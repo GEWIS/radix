@@ -126,11 +126,15 @@ class MeetingService
 
         $num = 0;
         foreach ($meetings as $meeting) {
+            if (
+                0 < $num
+                && 0 === $num % 20
+            ) {
+                $this->emWeb->flush();
+                $this->emWeb->clear();
+            }
+
             $this->generateMeeting($meeting[0]);
-            $this->emWeb->flush();
-            // Nothing generated so far is needed again by name, and keeping all of it makes every subsequent flush
-            // more expensive than the last.
-            $this->emWeb->clear();
             ++$num;
 
             if (null === $onProgress) {
@@ -139,6 +143,11 @@ class MeetingService
 
             $onProgress($num, $total);
         }
+
+        // The linking pass reads projected decisions back by name, and an entity that is only
+        // persisted is in neither the identity map nor the table, so the last batch has to
+        // reach the database before it runs.
+        $this->emWeb->flush();
 
         $this->linkCounterparts();
 
