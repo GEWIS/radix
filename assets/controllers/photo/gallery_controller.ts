@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 
+import { consumeInitialPid, registerPopStateGuard } from '../../js/popstate_guard.ts';
 import { spriteIcon, ViewerInteractions } from './viewer_interactions.ts';
 
 interface ManifestEntry {
@@ -95,6 +96,10 @@ export default class extends Controller<HTMLElement> {
     private lightbox: any = null;
     private aborted = false;
     private renderScheduled = false;
+    // Path and query of the album page this controller is mounted on, used to recognise same-page #pid popstate events.
+    private pagePath = '';
+    private lastHash = '';
+    private unregisterPopStateGuard: (() => void) | null = null;
     // Whether opening the viewer pushed a history entry (an in-page open). A deep link arriving with #pid already in
     // the URL pushes nothing, so closing must strip the hash rather than navigate back off the album page.
     private pushedHistory = false;
@@ -104,11 +109,14 @@ export default class extends Controller<HTMLElement> {
 
     private readonly onScroll = (): void => this.scheduleRender();
     private readonly onResize = (): void => this.relayout();
-    private readonly onPopState = (): void => this.syncFromHash();
     private readonly onClick = (event: Event): void => this.handleTileClick(event);
 
     async connect(): Promise<void> {
         this.aborted = false;
+        this.pagePath = window.location.pathname + window.location.search;
+        this.lastHash = window.location.hash;
+        const reloadedPid = consumeInitialPid();
+        this.pushedHistory = null !== reloadedPid && window.location.hash === `#pid=${reloadedPid}`;
 
         const manifest = await this.loadManifest();
         // The controller may have disconnected (navigation) while the manifest was loading.
@@ -133,7 +141,9 @@ export default class extends Controller<HTMLElement> {
 
         window.addEventListener('scroll', this.onScroll, { passive: true });
         window.addEventListener('resize', this.onResize);
-        window.addEventListener('popstate', this.onPopState);
+        this.unregisterPopStateGuard = registerPopStateGuard(
+            (event: PopStateEvent): boolean => this.handlePopState(event),
+        );
         this.gridTarget.addEventListener('click', this.onClick);
 
         this.syncFromHash();
@@ -143,7 +153,8 @@ export default class extends Controller<HTMLElement> {
         this.aborted = true;
         window.removeEventListener('scroll', this.onScroll);
         window.removeEventListener('resize', this.onResize);
-        window.removeEventListener('popstate', this.onPopState);
+        this.unregisterPopStateGuard?.();
+        this.unregisterPopStateGuard = null;
         this.gridTarget.removeEventListener('click', this.onClick);
         this.lightbox?.destroy();
         this.lightbox = null;
@@ -202,6 +213,9 @@ export default class extends Controller<HTMLElement> {
 
         this.lightbox = new PhotoSwipeLightbox({
             dataSource: this.slides,
+            // PhotoSwipe's returnFocus calls focus() without preventScroll, which can scroll the page back to an
+            // element near the top on close. Focus is restored with preventScroll in the destroy listener below.
+            returnFocus: false,
             // secondaryZoomLevel is the gentle double-tap / zoom-button target; pinch and the mouse wheel keep zooming
             // past it, up to maxZoomLevel, for close inspection.
             secondaryZoomLevel: 1.5,
@@ -233,7 +247,23 @@ export default class extends Controller<HTMLElement> {
             iconSpriteUrl: this.iconSpriteUrlValue,
             labels: this.labelsValue,
         });
+        this.lightbox.on('openingAnimationEnd', (): void => {
+            // PhotoSwipe ignores close() while its opening animation runs, so a fast Back press before the animation
+            // finishes would leave the viewer open without a #pid hash.
+            if (!window.location.hash.startsWith('#pid=')) {
+                this.lightbox?.pswp?.close();
+            }
+        });
         this.lightbox.on('close', (): void => this.onViewerClosed());
+        this.lightbox.on('destroy', (): void => {
+            if (this.aborted) {
+                return;
+            }
+
+            const index = this.lightbox?.pswp?.currIndex;
+            const tile = 'number' === typeof index ? this.slots[index]?.element : null;
+            tile?.focus({ preventScroll: true });
+        });
         this.lightbox.init();
     }
 
@@ -284,11 +314,13 @@ export default class extends Controller<HTMLElement> {
 
         this.gridTarget.style.height = `${Math.max(...heights)}px`;
 
-        // Positions changed, so drop every mounted tile and re-mount the window from scratch.
+        // Positions changed, so drop every mounted tile (including any leftover tiles from a Turbo snapshot) and
+        // re-mount the window from scratch.
         for (const slot of this.slots) {
             this.unmount(slot);
         }
 
+        this.gridTarget.replaceChildren();
         this.renderWindow();
     }
 
@@ -518,13 +550,40 @@ export default class extends Controller<HTMLElement> {
         // Update the hash so the mobile back button closes the viewer instead of leaving the page,
         // and so pressing back from the original album returns to this photo, not the first one opened.
         if (window.location.hash !== `#pid=${pid}`) {
-            if (!this.pushedHistory) {
+            if (!this.pushedHistory && !window.location.hash.startsWith('#pid=')) {
                 window.history.pushState({ pid }, '', `#pid=${pid}`);
                 this.pushedHistory = true;
             } else {
-                window.history.replaceState({ pid }, '', `#pid=${pid}`);
+                const state = this.pushedHistory ? { pid } : window.history.state;
+                window.history.replaceState(state, '', `#pid=${pid}`);
             }
+
+            this.lastHash = window.location.hash;
         }
+    }
+
+    private handlePopState(event: PopStateEvent): boolean {
+        const previousHash = this.lastHash;
+        const currentHash = window.location.hash;
+        this.lastHash = currentHash;
+
+        if (window.location.pathname + window.location.search !== this.pagePath) {
+            return false;
+        }
+
+        const hasPidState = null !== event.state && 'number' === typeof event.state.pid;
+        const involvesViewer = hasPidState
+            || currentHash.startsWith('#pid=')
+            || previousHash.startsWith('#pid=')
+            || Boolean(this.lightbox?.pswp);
+        if (!involvesViewer) {
+            return false;
+        }
+
+        this.pushedHistory = hasPidState;
+        this.syncFromHash();
+
+        return true;
     }
 
     /**
@@ -558,6 +617,10 @@ export default class extends Controller<HTMLElement> {
     }
 
     private onViewerClosed(): void {
+        if (this.aborted) {
+            return;
+        }
+
         // Closed by a back navigation already removed the hash; nothing to do.
         if (!window.location.hash.startsWith('#pid=')) {
             this.pushedHistory = false;
@@ -565,20 +628,22 @@ export default class extends Controller<HTMLElement> {
             return;
         }
 
-        if (this.pushedHistory) {
+        const shouldPop = this.pushedHistory;
+        this.pushedHistory = false;
+
+        if (shouldPop) {
             // We pushed this entry on an in-page open, so pop it to land back on the clean album URL.
             window.history.back();
         } else {
             // Opened from a deep link that was already in the URL (e.g. a #pid link from another page): strip the hash
             // in place so closing stays on the album instead of navigating back to where the link was clicked.
             window.history.replaceState(
-                null,
+                window.history.state,
                 '',
                 window.location.pathname + window.location.search,
             );
+            this.lastHash = window.location.hash;
         }
-
-        this.pushedHistory = false;
     }
 
     private registerToolbarButtons(): void {
