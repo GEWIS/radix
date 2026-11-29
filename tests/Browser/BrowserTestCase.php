@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Browser;
 
+use Facebook\WebDriver\WebDriverDimension;
 use Override;
 use RuntimeException;
+use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\PantherTestCase;
 
 use function getenv;
@@ -37,6 +39,10 @@ use function sprintf;
  */
 abstract class BrowserTestCase extends PantherTestCase
 {
+    private ?Client $resizedClient = null;
+
+    private ?WebDriverDimension $viewportBefore = null;
+
     /**
      * Chromium writes its profile into `XDG_CONFIG_HOME` and `XDG_DATA_HOME`. The application image points both at
      * Caddy's directories, which are owned by root while the container runs as `nonroot`, and Chromium then exits
@@ -89,5 +95,33 @@ abstract class BrowserTestCase extends PantherTestCase
                 $directory,
             ));
         }
+    }
+
+    /**
+     * One browser serves every test in the run rather than every test in a class, so a window size a test sets is the
+     * size the tests after it also get, and a narrow one changes what they see. The size the browser had is put back
+     * when this test ends, so a test that needs another size asks instead of inheriting one.
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        if (
+            null !== $this->resizedClient
+            && null !== $this->viewportBefore
+        ) {
+            $this->resizedClient->manage()->window()->setSize($this->viewportBefore);
+        }
+
+        parent::tearDown();
+    }
+
+    protected function resize(
+        Client $client,
+        int $width,
+        int $height,
+    ): void {
+        $this->resizedClient ??= $client;
+        $this->viewportBefore ??= $client->manage()->window()->getSize();
+        $client->manage()->window()->setSize(new WebDriverDimension($width, $height));
     }
 }

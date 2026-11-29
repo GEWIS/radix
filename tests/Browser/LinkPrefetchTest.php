@@ -9,7 +9,6 @@ use Symfony\Component\Panther\Client;
 
 use function intval;
 use function strval;
-use function usleep;
 
 /**
  * Turbo fetches a link while the pointer is over it, and renders that response when the link is clicked. Such a
@@ -54,6 +53,11 @@ final class LinkPrefetchTest extends BrowserTestCase
         );
     }
 
+    /**
+     * Turbo dispatches `turbo:before-prefetch` on a link it is about to prefetch, at the moment the pointer enters it,
+     * so the event is the decision itself and no delay has to be waited out. A link that is not prefetched never
+     * dispatches it.
+     */
     public function testCrossingTheLogoutLinkDoesNotSignOut(): void
     {
         $client = static::createPantherClient();
@@ -66,9 +70,28 @@ final class LinkPrefetchTest extends BrowserTestCase
         );
         $client->executeScript('document.getElementById("gws-member").click();');
         $client->waitFor('a[href*="logout"]');
+        $client->executeScript(<<<'JS'
+            window.__prefetchable = false;
+            window.__entered = false;
+            document.addEventListener(
+                'turbo:before-prefetch',
+                () => { window.__prefetchable = true; },
+                { capture: true },
+            );
+            document.querySelector('a[href*="logout"]')
+                .addEventListener('mouseenter', () => { window.__entered = true; }, { once: true });
+        JS);
         $client->getMouse()->mouseMoveTo('a[href*="logout"]');
-        // A prefetch would start 100ms after the pointer enters the link, so this waits longer than that.
-        usleep(500000);
+        // Turbo reads the link in a capture listener on the document, so its decision is made once the link's own
+        // listener has run.
+        $client->wait()->until(
+            static fn (): bool => (bool) $client->executeScript('return window.__entered;'),
+        );
+
+        self::assertFalse(
+            (bool) $client->executeScript('return window.__prefetchable;'),
+            'The logout link is prefetched, so crossing it signs the user out.',
+        );
 
         $client->executeScript('Turbo.visit("/en/user/security");');
         $client->wait()->until(

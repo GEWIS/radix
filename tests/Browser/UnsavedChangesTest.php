@@ -10,7 +10,6 @@ use Symfony\Component\Panther\Client;
 
 use function intval;
 use function strval;
-use function usleep;
 
 /**
  * The warning before a form with changes that were not saved is left.
@@ -41,9 +40,8 @@ final class UnsavedChangesTest extends BrowserTestCase
         );
 
         $client->executeScript('Turbo.visit("' . self::INDEX . '");');
+        // The visit is cancelled before the dialog is opened, so once it has been opened the address is final.
         $client->wait()->until(fn (): bool => 0 < $this->asked($client));
-        // A visit that was not stopped would have changed the address by now.
-        usleep(500000);
 
         self::assertSame(
             self::EDITOR,

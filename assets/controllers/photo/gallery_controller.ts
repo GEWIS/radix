@@ -98,6 +98,8 @@ export default class extends Controller<HTMLElement> {
     // Whether opening the viewer pushed a history entry (an in-page open). A deep link arriving with #pid already in
     // the URL pushes nothing, so closing must strip the hash rather than navigate back off the album page.
     private pushedHistory = false;
+    // Index the viewer was opened at. Closing scrolls the grid to the last-viewed photo only when it differs.
+    private openedIndex: number | null = null;
     // In selection mode a click selects rather than opens, and the ids are kept in the form the bulk actions submit.
     private selecting = false;
     private readonly selected = new Set<number>();
@@ -109,6 +111,7 @@ export default class extends Controller<HTMLElement> {
 
     async connect(): Promise<void> {
         this.aborted = false;
+        this.openedIndex = null;
 
         const manifest = await this.loadManifest();
         // The controller may have disconnected (navigation) while the manifest was loading.
@@ -509,6 +512,7 @@ export default class extends Controller<HTMLElement> {
             return;
         }
 
+        this.openedIndex = index;
         this.updateHash(index);
         this.lightbox.loadAndOpen(index);
     }
@@ -517,14 +521,24 @@ export default class extends Controller<HTMLElement> {
         const pid = this.slides[index].pid;
         // Update the hash so the mobile back button closes the viewer instead of leaving the page,
         // and so pressing back from the original album returns to this photo, not the first one opened.
-        if (window.location.hash !== `#pid=${pid}`) {
-            if (!this.pushedHistory) {
-                window.history.pushState({ pid }, '', `#pid=${pid}`);
-                this.pushedHistory = true;
-            } else {
-                window.history.replaceState({ pid }, '', `#pid=${pid}`);
-            }
+        if (window.location.hash === `#pid=${pid}`) {
+            return;
         }
+
+        if (!this.pushedHistory && !window.location.hash.startsWith('#pid=')) {
+            // Clearing the album entry's state makes Turbo ignore the back navigation on close: a restore visit
+            // would re-render the album before the grid has height and clamp the restored scroll to the top.
+            window.history.replaceState({}, '', window.location.href);
+            window.history.pushState({ pid }, '', `#pid=${pid}`);
+            this.pushedHistory = true;
+
+            return;
+        }
+
+        // A deep link opened the viewer without pushing, so keep that entry and only move its hash. Pushing here
+        // would make closing pop back to the original #pid and reopen it.
+        const state = this.pushedHistory ? { pid } : window.history.state;
+        window.history.replaceState(state, '', `#pid=${pid}`);
     }
 
     /**
@@ -544,11 +558,8 @@ export default class extends Controller<HTMLElement> {
             return;
         }
 
-        const slot = this.slots[index];
-        const gridTop = this.gridTarget.getBoundingClientRect().top + window.scrollY;
-        const target = gridTop + slot.y - (window.innerHeight - slot.height) / 2;
-        window.scrollTo({ top: Math.max(0, target) });
-        this.renderWindow();
+        this.openedIndex = index;
+        this.scrollToPhoto(index);
 
         if (this.lightbox.pswp) {
             this.lightbox.pswp.goTo(index);
@@ -557,28 +568,52 @@ export default class extends Controller<HTMLElement> {
         }
     }
 
-    private onViewerClosed(): void {
-        // Closed by a back navigation already removed the hash; nothing to do.
-        if (!window.location.hash.startsWith('#pid=')) {
-            this.pushedHistory = false;
-
+    private scrollToPhoto(index: number): void {
+        const slot = this.slots[index];
+        if (undefined === slot) {
             return;
         }
 
-        if (this.pushedHistory) {
+        const gridTop = this.gridTarget.getBoundingClientRect().top + window.scrollY;
+        const target = gridTop + slot.y - (window.innerHeight - slot.height) / 2;
+        window.scrollTo({ top: Math.max(0, target) });
+        this.renderWindow();
+    }
+
+    private onViewerClosed(): void {
+        // The page is being replaced; the viewer's history entry belongs to the old page now.
+        if (this.aborted) {
+            return;
+        }
+
+        const index = this.lightbox?.pswp?.currIndex;
+        if ('number' === typeof index && index !== this.openedIndex) {
+            // Browsing inside the viewer moves its hash but not the page behind it; closing should land on the photo
+            // that was last shown.
+            this.scrollToPhoto(index);
+        }
+
+        const pushedHistory = this.pushedHistory;
+        this.pushedHistory = false;
+        this.openedIndex = null;
+
+        // Closed by a back navigation already removed the hash; nothing to do.
+        if (!window.location.hash.startsWith('#pid=')) {
+            return;
+        }
+
+        if (pushedHistory) {
             // We pushed this entry on an in-page open, so pop it to land back on the clean album URL.
             window.history.back();
         } else {
             // Opened from a deep link that was already in the URL (e.g. a #pid link from another page): strip the hash
-            // in place so closing stays on the album instead of navigating back to where the link was clicked.
+            // in place, keeping Turbo's state on the album entry, so closing stays on the album page.
             window.history.replaceState(
-                null,
+                window.history.state,
                 '',
                 window.location.pathname + window.location.search,
             );
         }
-
-        this.pushedHistory = false;
     }
 
     private registerToolbarButtons(): void {

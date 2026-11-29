@@ -28,7 +28,7 @@ trait SignsInThroughTheBrowser
             '/en/user/login',
         );
 
-        // One browser serves every test in a class, so a later one arrives already signed in and this page offers to
+        // One browser serves every test in the run, so a later one arrives already signed in and this page offers to
         // sign out rather than in.
         if (0 < $client->getCrawler()->filter('[href*="logout"]')->count()) {
             return;
