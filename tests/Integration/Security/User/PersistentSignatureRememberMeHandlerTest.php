@@ -49,8 +49,9 @@ final class PersistentSignatureRememberMeHandlerTest extends DatabaseTestCase
         parent::setUp();
 
         // A bare DATETIME is read back in PHP's own zone, so the clock has to keep it or the signature stops matching.
+        // Starting at the current time keeps the ninety-day session ahead of the wall clock the expiry check uses.
         $this->clock = new MockClock(
-            '2026-08-31 12:00:00',
+            'now',
             date_default_timezone_get(),
         );
 
