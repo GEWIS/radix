@@ -6,8 +6,6 @@ namespace App\Tests\Browser;
 
 use App\Tests\Browser\Support\SignsInThroughTheBrowser;
 
-use function sleep;
-
 /**
  * When a decision form is submitted and validation fails, the form is re-rendered.
  * The body selection UI must be restored from the hidden reference fields so the
@@ -53,14 +51,21 @@ final class BodySelectionRestorationTest extends BrowserTestCase
             document.querySelector('#install_subdecision_sequence').value = '0';
         JS);
 
-        // Submit the form without adding any mutations.
-        // This should trigger a validation error because no changes were made.
+        // Submit the form without adding any mutations. The validator refuses it and renders the form again, replacing
+        // the document, so a node put there now is what tells the two renderings apart.
+        $client->executeScript(<<<'JS'
+            const marker = document.createElement('div');
+            marker.id = 'before-submit';
+            document.body.append(marker);
+        JS);
+        // The submit button stays disabled until an organ is picked in the search, which this test does not do, so the
+        // form is submitted directly. What is under test is the form the validator renders, not the button.
         $client->executeScript(
-            'document.querySelector("[data-body-lookup-target=submit]").click();',
+            'document.querySelector("[data-body-lookup-target=submit]").form.requestSubmit();',
         );
-
-        // Wait for the page to settle. Give it a few seconds.
-        sleep(5);
+        $client->wait()->until(static fn (): bool => (bool) $client->executeScript(
+            'return null === document.getElementById("before-submit");',
+        ));
 
         // The key test: verify the hidden fields still have the correct values
         // after the form is re-rendered. This proves the restoration worked.

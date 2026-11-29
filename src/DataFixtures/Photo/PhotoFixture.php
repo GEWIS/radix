@@ -55,7 +55,7 @@ use function unlink;
  *
  * The core tree below is always seeded and is what the integration tests assert against:
  *   Gala 2024                (published)
- *     ├─ Gala 2024 - Dinner       (published)   a graduate is tagged here
+ *     ├─ Gala 2024 - Dinner       (published)   a graduate is tagged here; twenty-four photos for the browser suite
  *     └─ Gala 2024 - Afterparty   (published)   a different graduate is tagged here
  *   Trip 2024                (published)         has the visible weekly photo
  *   Draft Album              (unpublished)
@@ -279,6 +279,17 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
         );
         $manager->persist($dinnerPhoto2);
         $manager->persist($this->memberTag($dinnerPhoto2, 8031, null, null));
+
+        // Further Dinner photos give the browser suite an album with several rows to scroll and deep-link into.
+        for ($i = 0; $i < 22; ++$i) {
+            $manager->persist($this->makePhoto(
+                $dinner,
+                sprintf(
+                    '-6 months 21:%02d',
+                    $i,
+                ),
+            ));
+        }
 
         // --- Afterparty sub-album ---
         $afterPhoto = $this->makePhoto(
