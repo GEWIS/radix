@@ -55,8 +55,9 @@ final class PersistentSignatureRememberMeHandlerBranchesTest extends DatabaseTes
     {
         parent::setUp();
 
+        // Starting at the current time keeps the ninety-day session ahead of the wall clock the expiry check uses.
         $this->clock = new MockClock(
-            '2026-08-31 12:00:00',
+            'now',
             date_default_timezone_get(),
         );
 
