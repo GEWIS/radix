@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Twig\Components\Photo;
 
 use App\Entity\Photo\Album;
+use App\Entity\Photo\Enums\AlbumBadge;
 use App\Service\Photo\AlbumService;
 use App\Twig\Components\Application\AbstractInfiniteScrollOverview;
 use Override;
@@ -46,6 +47,9 @@ final class AlbumOverview extends AbstractInfiniteScrollOverview
 
     /** @var array<string, Album[]>|null */
     private ?array $window = null;
+
+    /** @var array<int, AlbumBadge>|null */
+    private ?array $badges = null;
 
     public function __construct(
         private readonly AlbumService $albumService,
@@ -134,6 +138,23 @@ final class AlbumOverview extends AbstractInfiniteScrollOverview
         }
 
         return $window;
+    }
+
+    /**
+     * The New/Updated badge of each card in the window, gathered in one pass over the window's albums.
+     *
+     * @return array<int, AlbumBadge>
+     */
+    public function getBadges(): array
+    {
+        $grouped = $this->getAlbumsByMonth();
+        if ([] === $grouped) {
+            return [];
+        }
+
+        return $this->badges ??= $this->albumService->getCardBadges(
+            array_merge(...array_values($grouped)),
+        );
     }
 
     /**

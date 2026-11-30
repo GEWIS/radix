@@ -10,6 +10,7 @@ use App\Service\Photo\AlbumService;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * The overview's year switcher must list only the association years that actually have a published root album: a year
@@ -33,6 +34,7 @@ final class AlbumServiceYearsTest extends TestCase
             $albumRepository,
             self::createStub(PhotoRepository::class),
             self::createStub(Security::class),
+            new MockClock(),
         );
 
         self::assertSame(

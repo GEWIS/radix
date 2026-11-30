@@ -60,6 +60,15 @@ use function unlink;
  *   Trip 2024                (published)         has the visible weekly photo
  *   Draft Album              (unpublished)
  *
+ * The badge tree is dated relative to the seed time: parents eight days back, additions one day back, so the one-week
+ * badge window separates them both in the dev stack and under a test's frozen clock. A test freezes the clock between
+ * them rather than moving album data:
+ *   Weekend                  (published)         Sunday was added seven days after the parent
+ *   Talent Show              (published)         the album and its sub-album were both added in the recent week
+ *   Reunion                  (published)         the addition is a grandchild
+ *   Day Trip                 (published)         the only addition is a published album below an unpublished one
+ *   Open Day                 (published)         the only addition is unpublished
+ *
  * Outside the test environment a larger set of demo albums is added on top (see {@see loadDemoAlbums}) so the year
  * filter, month dividers, masonry grid and viewer paging can be browsed with realistic data.
  *
@@ -259,6 +268,106 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
         );
         $manager->persist($movieNight);
 
+        // The badge tree: a parent is dated eight days back and its additions one day back, so the badge service's
+        // one-week window separates them whenever the seed is loaded, dev stack included.
+        $badgeParentStart = '-8 days 12:00';
+        $badgeAdditionStart = '-1 day 12:00';
+
+        $weekend = $this->makeAlbum(
+            'Weekend',
+            true,
+            null,
+            $badgeParentStart,
+        );
+        $manager->persist($weekend);
+        $weekendSaturday = $this->makeAlbum(
+            'Weekend - Saturday',
+            true,
+            $weekend,
+            $badgeParentStart,
+        );
+        $manager->persist($weekendSaturday);
+        $weekendSunday = $this->makeAlbum(
+            'Weekend - Sunday',
+            true,
+            $weekend,
+            $badgeAdditionStart,
+        );
+        $manager->persist($weekendSunday);
+
+        $talentShow = $this->makeAlbum(
+            'Talent Show',
+            true,
+            null,
+            $badgeAdditionStart,
+        );
+        $manager->persist($talentShow);
+        $talentShowBackstage = $this->makeAlbum(
+            'Talent Show - Backstage',
+            true,
+            $talentShow,
+            $badgeAdditionStart,
+        );
+        $manager->persist($talentShowBackstage);
+
+        $reunion = $this->makeAlbum(
+            'Reunion',
+            true,
+            null,
+            $badgeParentStart,
+        );
+        $manager->persist($reunion);
+        $reunionDay = $this->makeAlbum(
+            'Reunion - Day',
+            true,
+            $reunion,
+            $badgeParentStart,
+        );
+        $manager->persist($reunionDay);
+        $reunionEvening = $this->makeAlbum(
+            'Reunion - Evening',
+            true,
+            $reunionDay,
+            $badgeAdditionStart,
+        );
+        $manager->persist($reunionEvening);
+
+        $dayTrip = $this->makeAlbum(
+            'Day Trip',
+            true,
+            null,
+            $badgeParentStart,
+        );
+        $manager->persist($dayTrip);
+        $dayTripPhotos = $this->makeAlbum(
+            'Day Trip - Photos',
+            false,
+            $dayTrip,
+            $badgeParentStart,
+        );
+        $manager->persist($dayTripPhotos);
+        $dayTripSelection = $this->makeAlbum(
+            'Day Trip - Selection',
+            true,
+            $dayTripPhotos,
+            $badgeAdditionStart,
+        );
+        $manager->persist($dayTripSelection);
+
+        $openDay = $this->makeAlbum(
+            'Open Day',
+            true,
+            null,
+            $badgeParentStart,
+        );
+        $manager->persist($openDay);
+        $manager->persist($this->makeAlbum(
+            'Open Day - Photos',
+            false,
+            $openDay,
+            $badgeAdditionStart,
+        ));
+
         // Flush the albums first so their ids exist: photo originals are stored scoped per album.
         $manager->flush();
 
@@ -330,6 +439,32 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
         $manager->persist($this->makePhoto(
             $movieNight,
             '-2 months 21:00',
+        ));
+
+        // --- Badge albums, one photo each so every published album has content of its own ---
+        $manager->persist($this->makePhoto(
+            $weekendSaturday,
+            $badgeParentStart,
+        ));
+        $manager->persist($this->makePhoto(
+            $weekendSunday,
+            $badgeAdditionStart,
+        ));
+        $manager->persist($this->makePhoto(
+            $talentShowBackstage,
+            $badgeAdditionStart,
+        ));
+        $manager->persist($this->makePhoto(
+            $reunionDay,
+            $badgeParentStart,
+        ));
+        $manager->persist($this->makePhoto(
+            $reunionEvening,
+            $badgeAdditionStart,
+        ));
+        $manager->persist($this->makePhoto(
+            $dayTripSelection,
+            $badgeAdditionStart,
         ));
 
         // The visible weekly photo (from the trip) and an older hidden one (from the dinner), so the anonymous

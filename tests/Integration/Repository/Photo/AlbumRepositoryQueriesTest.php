@@ -13,13 +13,15 @@ use Override;
 use function array_map;
 use function array_search;
 use function iterator_to_array;
+use function ksort;
 
 /**
  * The album queries a page is built from: which albums fall in a date range or under a parent, how many sub-albums and
  * photos they hold, and which of them are published at all.
  *
- * The albums are built here rather than taken from the seed, so that "in range", "root" and "unpublished" each have an
- * album that is exactly one of those things.
+ * Most albums are built here rather than taken from the seed, so that "in range", "root" and "unpublished" each have
+ * an album that is exactly one of those things. The descendant query reads the seeded badge tree instead, because its
+ * dates and drafts are arranged for exactly that shape.
  */
 final class AlbumRepositoryQueriesTest extends DatabaseTestCase
 {
@@ -363,6 +365,61 @@ final class AlbumRepositoryQueriesTest extends DatabaseTestCase
         }
     }
 
+    public function testRecentPublishedDescendantsAreFoundThroughPublishedAlbumsOnly(): void
+    {
+        $sunday = $this->albumNamed('Weekend - Sunday');
+        $since = $sunday->startDateTime;
+        self::assertInstanceOf(
+            DateTimeImmutable::class,
+            $since,
+        );
+
+        $weekend = $this->albumNamed('Weekend');
+        $reunion = $this->albumNamed('Reunion');
+        $cards = [
+            $weekend,
+            $reunion,
+            $this->albumNamed('Day Trip'),
+            $this->albumNamed('Open Day'),
+        ];
+
+        $pairs = $this->repository->findRecentPublishedDescendants(
+            array_map(
+                static fn (Album $album): int => (int) $album->id,
+                $cards,
+            ),
+            $since,
+        );
+
+        // The query does not order its rows, so compare the cards it marks with the descendant that marked each.
+        $marked = [];
+        foreach ($pairs as $pair) {
+            $marked[$pair['rootId']] = $pair['descendantId'];
+        }
+
+        ksort($marked);
+
+        self::assertSame(
+            [
+                (int) $weekend->id => (int) $sunday->id,
+                (int) $reunion->id => (int) $this->albumNamed('Reunion - Evening')->id,
+            ],
+            $marked,
+            'Day Trip is below a draft and Open Day has an unpublished child, so neither may be reached.',
+        );
+    }
+
+    public function testRecentPublishedDescendantsOfNoCardsIsNoPairs(): void
+    {
+        self::assertSame(
+            [],
+            $this->repository->findRecentPublishedDescendants(
+                [],
+                new DateTimeImmutable('-1 week'),
+            ),
+        );
+    }
+
     private function album(
         string $name,
         bool $published,
@@ -383,6 +440,18 @@ final class AlbumRepositoryQueriesTest extends DatabaseTestCase
         }
 
         $this->entityManager->persist($album);
+
+        return $album;
+    }
+
+    private function albumNamed(string $name): Album
+    {
+        $album = $this->repository->findOneBy(['name' => $name]);
+        self::assertInstanceOf(
+            Album::class,
+            $album,
+            'The seed is expected to contain the album.',
+        );
 
         return $album;
     }

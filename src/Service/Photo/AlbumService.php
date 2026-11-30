@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\Service\Photo;
 
 use App\Entity\Activity\Activity;
+use App\Entity\Database\Enums\MembershipTypes;
 use App\Entity\Decision\AssociationYear;
 use App\Entity\Photo\Album;
+use App\Entity\Photo\Enums\AlbumBadge;
+use App\Entity\User\User;
 use App\Repository\Photo\AlbumRepository;
 use App\Repository\Photo\PhotoRepository;
 use App\Security\Photo\AlbumVoter;
+use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 
 use function array_keys;
@@ -27,13 +32,14 @@ final readonly class AlbumService
         private AlbumRepository $albumRepository,
         private PhotoRepository $photoRepository,
         private Security $security,
+        private ClockInterface $clock,
     ) {
     }
 
     /**
-     * The sub-album and direct-photo counts an overview's album cards need, each gathered in one query, so a grid does
-     * not issue a `COUNT` per card. Both maps are keyed by album id; a missing key means zero. Public overviews pass
-     * `$publishedOnly` so draft sub-albums are not counted (the admin overview counts them).
+     * The sub-album and direct-photo counts an overview's album cards need. Both maps are keyed by album id; a missing
+     * key means zero. Public overviews pass `$publishedOnly` so draft sub-albums are not counted (the admin overview
+     * counts them), and so a graduate's count does not include sub-albums the voter hides from them.
      *
      * @param Album[] $albums
      *
@@ -44,12 +50,180 @@ final readonly class AlbumService
         bool $publishedOnly = false,
     ): array {
         return [
-            'subAlbums' => $this->albumRepository->getSubAlbumCounts(
+            'subAlbums' => $this->subAlbumCounts(
                 $albums,
                 $publishedOnly,
             ),
             'photos' => $this->photoRepository->getDirectPhotoCounts($albums),
         ];
+    }
+
+    /**
+     * One aggregated query for everyone the voter lets open every published album. Only graduates have published
+     * sub-albums hidden from them, and their count must not reveal those, so it is taken after the voter has run per
+     * sub-album.
+     *
+     * @param Album[] $albums
+     *
+     * @return array<int, int>
+     */
+    private function subAlbumCounts(
+        array $albums,
+        bool $publishedOnly,
+    ): array {
+        $user = $this->security->getUser();
+        $graduate = $publishedOnly
+            && $user instanceof User
+            && MembershipTypes::Graduate === $user->member->type;
+
+        if (!$graduate) {
+            return $this->albumRepository->getSubAlbumCounts(
+                $albums,
+                $publishedOnly,
+            );
+        }
+
+        $counts = [];
+        foreach ($this->albumRepository->findPublishedChildrenOf($albums) as $child) {
+            if (
+                !$this->security->isGranted(
+                    AlbumVoter::VIEW,
+                    $child,
+                )
+            ) {
+                continue;
+            }
+
+            $parent = $child->getParent();
+            if (null === $parent?->id) {
+                continue;
+            }
+
+            $counts[$parent->id] = ($counts[$parent->id] ?? 0) + 1;
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The "New"/"Updated" badge for each of the given album cards, keyed by album id; albums without a badge are
+     * absent. "Updated" marks an album with a published descendant created within the week; for a graduate only
+     * descendants they may open are counted, so the badge does not reveal an album the voter hides.
+     *
+     * @param Album[] $albums
+     *
+     * @return array<int, AlbumBadge>
+     */
+    public function getCardBadges(array $albums): array
+    {
+        if ([] === $albums) {
+            return [];
+        }
+
+        $since = $this->clock->now()->modify('-1 week');
+
+        $cardIds = [];
+        foreach ($albums as $album) {
+            if (null === $album->id) {
+                continue;
+            }
+
+            $cardIds[] = $album->id;
+        }
+
+        $updated = $this->updatedCardIds(
+            $cardIds,
+            $since,
+        );
+
+        $badges = [];
+        foreach ($albums as $album) {
+            if (null === $album->id) {
+                continue;
+            }
+
+            if ($album->getCreatedAt() >= $since) {
+                $badges[$album->id] = AlbumBadge::New;
+            } elseif (isset($updated[$album->id])) {
+                $badges[$album->id] = AlbumBadge::Updated;
+            }
+        }
+
+        return $badges;
+    }
+
+    /**
+     * The ids of the given cards that have a published descendant created within the week. The repository walks down
+     * from the cards, so only their shelves are read; a recent descendant a graduate may not open is dropped, so the
+     * badge does not reveal an album the voter hides.
+     *
+     * @param int[] $cardIds
+     *
+     * @return array<int, true>
+     */
+    private function updatedCardIds(
+        array $cardIds,
+        DateTimeImmutable $since,
+    ): array {
+        $recentByCard = [];
+        foreach (
+            $this->albumRepository->findRecentPublishedDescendants(
+                $cardIds,
+                $since,
+            ) as $pair
+        ) {
+            $recentByCard[$pair['rootId']][$pair['descendantId']] = true;
+        }
+
+        if ([] === $recentByCard) {
+            return [];
+        }
+
+        $user = $this->security->getUser();
+        // Only graduates have published albums hidden from them.
+        $graduate = $user instanceof User && MembershipTypes::Graduate === $user->member->type;
+
+        /** @var array<int, true>|null $viewable null when every recent descendant is visible */
+        $viewable = null;
+        if ($graduate) {
+            $recentIds = [];
+            foreach ($recentByCard as $cardDescendants) {
+                foreach (array_keys($cardDescendants) as $recentId) {
+                    $recentIds[$recentId] = true;
+                }
+            }
+
+            $viewable = [];
+            foreach ($this->albumRepository->findBy(['id' => array_keys($recentIds)]) as $recent) {
+                if (
+                    !$this->security->isGranted(
+                        AlbumVoter::VIEW,
+                        $recent,
+                    )
+                ) {
+                    continue;
+                }
+
+                $viewable[(int) $recent->id] = true;
+            }
+        }
+
+        $updated = [];
+        foreach ($recentByCard as $cardId => $recentIds) {
+            if (null === $viewable) {
+                $updated[$cardId] = true;
+                continue;
+            }
+
+            foreach (array_keys($recentIds) as $recentId) {
+                if (isset($viewable[$recentId])) {
+                    $updated[$cardId] = true;
+                    break;
+                }
+            }
+        }
+
+        return $updated;
     }
 
     /**
