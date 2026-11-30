@@ -8,6 +8,13 @@ flysystem:
         default.storage:
             local:
                 directory: '%kernel.project_dir%/data'
+        # The public archive on Nextcloud. Nextcloud returns absolute paths in PROPFIND responses, so the adapter's prefix
+        # must contain the whole URL path. `/remote.php/dav/files/` is Nextcloud's fixed WebDAV route; only the service
+        # account and the share name vary.
+        public_archive.storage:
+            webdav:
+                client: 'Sabre\DAV\Client'
+                prefix: '/remote.php/dav/files/%env(PUBLIC_ARCHIVE_USERNAME)%/%env(PUBLIC_ARCHIVE_SHARE)%'
 
 when@test:
     flysystem:

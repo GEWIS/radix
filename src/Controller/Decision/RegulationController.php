@@ -16,7 +16,7 @@ use function basename;
 use function in_array;
 
 /**
- * Serves the association's regulations from the SFTP-mirrored public archive by their dashboard slug. The board keeps
+ * Serves the association's regulations from the mirrored public archive by their dashboard slug. The board keeps
  * the current version of a policy in that policy's own folder as `<slug>-latest.pdf`, so the address of a regulation
  * never changes when a new version is approved.
  *

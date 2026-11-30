@@ -146,7 +146,7 @@ class MemberController extends AbstractController
     }
 
     /**
-     * Browses the SFTP-mirrored public archive: a directory path renders its listing, a file path downloads the file.
+     * Browses the mirrored public archive: a directory path renders its listing, a file path downloads the file.
      */
     #[Route(
         path: '/archive/{path}',

@@ -18,14 +18,14 @@ use function strtolower;
 use function usort;
 
 /**
- * Read-only view of the SFTP-mirrored public archive (`data/public-archive/`). Paths come straight from the URL, so
+ * Read-only view of the mirrored public archive (`data/public-archive/`). Paths come straight from the URL, so
  * everything is validated: no `..` segments, no hidden entries, and the resolved location (through any symlink) must
  * stay inside the archive root.
  */
 final readonly class PublicArchiveBrowser
 {
-    // Windows Explorer and Finder create these in every folder they show. The OS hides them, the SFTP mirror does
-    // not. The other macOS files start with a dot and are already hidden as dot entries.
+    // Windows Explorer and Finder create these in every folder they show. The OS hides them, the mirror does not. The
+    // other macOS files start with a dot and are already hidden as dot entries.
     private const array HIDDEN_NAMES = [
         'thumbs.db',
         'ehthumbs.db',
