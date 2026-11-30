@@ -55,7 +55,7 @@ parameters:
     # it does. Members on one of these are asked to give the board an address that outlives their studies.
     app.user.student_email_domain: '@student.tue.nl'
     # Regulations on the members-area dashboard: slug (used in the URL) to the folder that contains the document inside
-    # the SFTP-mirrored public archive (`data/public-archive/`). The board keeps the current version of a policy in that
+    # the mirrored public archive (`data/public-archive/`). The board keeps the current version of a policy in that
     # folder as `<slug>-latest.pdf`, so a new version replaces the old one without the link having to change.
     app.regulations:
         activity-policy: 'Policies & Regulations/Activity Policy'
@@ -243,6 +243,15 @@ services:
               event: Symfony\Component\Security\Http\Event\LogoutEvent
               dispatcher: security.event_dispatcher.company
               priority: 10
+
+    # The public archive is read over WebDAV from Nextcloud. flysystem's WebDAV adapter requires a Sabre client for the
+    # requests; its base URI and credentials come from the environment.
+    Sabre\DAV\Client:
+        arguments:
+            -
+                baseUri: '%env(PUBLIC_ARCHIVE_URL)%'
+                userName: '%env(PUBLIC_ARCHIVE_USERNAME)%'
+                password: '%env(PUBLIC_ARCHIVE_PASSWORD)%'
 
     # The external-application signing service uses the bundle-managed JWS builder and the association's key set. Both
     # are referenced by their bundle service id because several of each exist and autowiring cannot pick by type.

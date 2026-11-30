@@ -93,10 +93,12 @@ x-app-environment: &app_environment
     STRIPE_CANCEL_URL: "${STRIPE_CANCEL_URL:?STRIPE_CANCEL_URL must be set}"
     STRIPE_SUCCESS_URL: "${STRIPE_SUCCESS_URL:?STRIPE_SUCCESS_URL must be set}"
 
-    # Public archive sync over SSH (App\Command\Application\SyncPublicArchiveCommand).
-    SSH_REMOTE: "${SSH_REMOTE:?SSH_REMOTE must be set}"
-    SSH_USERNAME: "${SSH_USERNAME:?SSH_USERNAME must be set}"
-    SSH_PASSWORD: "${SSH_PASSWORD:?SSH_PASSWORD must be set}"
+    # Public archive sync over WebDAV (App\Command\Application\SyncPublicArchiveCommand). The URL is the Nextcloud host,
+    # the share is the folder name, and the username is the service account with access to the share.
+    PUBLIC_ARCHIVE_URL: "${PUBLIC_ARCHIVE_URL:?PUBLIC_ARCHIVE_URL must be set}"
+    PUBLIC_ARCHIVE_SHARE: "${PUBLIC_ARCHIVE_SHARE:?PUBLIC_ARCHIVE_SHARE must be set}"
+    PUBLIC_ARCHIVE_USERNAME: "${PUBLIC_ARCHIVE_USERNAME:?PUBLIC_ARCHIVE_USERNAME must be set}"
+    PUBLIC_ARCHIVE_PASSWORD: "${PUBLIC_ARCHIVE_PASSWORD:?PUBLIC_ARCHIVE_PASSWORD must be set}"
 
     MATOMO_DOMAIN: "${MATOMO_DOMAIN:?MATOMO_DOMAIN must be set}"
     # The association's own agenda, drawn behind the days bodies ask for in the option calendar. Both fall back to

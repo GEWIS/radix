@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Command\Application;
 
 use App\Command\HoldsRunLockTrait;
+use League\Flysystem\FileAttributes;
+use League\Flysystem\FilesystemOperator;
 use Override;
-use phpseclib4\Net\SFTP;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -15,17 +16,28 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Scheduler\Attribute\AsCronTask;
 use Throwable;
 
-use function rtrim;
+use function dirname;
+use function fclose;
+use function filemtime;
+use function filesize;
+use function fopen;
+use function is_file;
+use function is_resource;
 use function sprintf;
+use function stream_copy_to_stream;
+use function strlen;
+use function touch;
+use function usort;
 
 #[AsCommand(
     name: 'app:public-archive:sync',
-    description: 'Mirror the remote public archive over SFTP into data/public-archive/.',
+    description: 'Mirror the remote public archive over WebDAV into data/public-archive/.',
 )]
 #[AsCronTask(
     expression: '7 * * * *',
@@ -35,23 +47,9 @@ final class SyncPublicArchiveCommand extends Command
 {
     use HoldsRunLockTrait;
 
-    private const string REMOTE_ROOT = '/datas/Public Archive';
-    private const int CONNECT_TIMEOUT_SECONDS = 30;
-
-    /**
-     * phpseclib marks its own SFTP file type constants internal, so we mirror the small subset we care about as class
-     * constants and compare against the numeric values it places in rawlist()['type']
-     */
-    private const int SFTP_TYPE_REGULAR = 1;
-    private const int SFTP_TYPE_DIRECTORY = 2;
-
     public function __construct(
-        #[Autowire('%env(SSH_REMOTE)%')]
-        private readonly string $sshRemote,
-        #[Autowire('%env(SSH_USERNAME)%')]
-        private readonly string $sshUsername,
-        #[Autowire('%env(SSH_PASSWORD)%')]
-        private readonly string $sshPassword,
+        #[Target('publicArchiveStorage')]
+        private readonly FilesystemOperator $publicArchiveStorage,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
         private readonly LoggerInterface $logger,
@@ -81,42 +79,15 @@ final class SyncPublicArchiveCommand extends Command
         $filesystem = new Filesystem();
         $filesystem->mkdir($localRoot);
 
-        $sftp = new SFTP($this->sshRemote);
-        $sftp->setTimeout(self::CONNECT_TIMEOUT_SECONDS);
-
-        // TODO: pin the remote host key via $sftp->getServerPublicHostKey() once a known-good fingerprint is recorded.
-        // Matches the StrictHostKeyChecking=no behaviour from the script for now.
-        if (
-            !$sftp->login(
-                $this->sshUsername,
-                $this->sshPassword,
-            )
-        ) {
-            $io->error(sprintf('Could not authenticate against %s as %s.', $this->sshRemote, $this->sshUsername));
-            $this->logger->error(
-                'Public archive sync failed: SFTP login rejected.',
-                [
-                    'remote' => $this->sshRemote,
-                    'username' => $this->sshUsername,
-                ],
-            );
-
-            return Command::FAILURE;
-        }
-
         try {
-            $this->clearLocalRoot(
-                $filesystem,
-                $localRoot,
-            );
-
             $stats = [
                 'files' => 0,
                 'bytes' => 0,
+                'skipped' => 0,
+                'removed' => 0,
             ];
-            $this->mirror(
-                $sftp,
-                self::REMOTE_ROOT,
+            $this->sync(
+                $filesystem,
                 $localRoot,
                 $stats,
             );
@@ -128,15 +99,14 @@ final class SyncPublicArchiveCommand extends Command
             );
 
             return Command::FAILURE;
-        } finally {
-            $sftp->disconnect();
         }
 
         $summary = sprintf(
-            'Mirrored %d file(s) (%d bytes) from %s.',
+            'Downloaded %d file(s) (%d bytes), skipped %d unchanged, removed %d stale entries.',
             $stats['files'],
             $stats['bytes'],
-            self::REMOTE_ROOT,
+            $stats['skipped'],
+            $stats['removed'],
         );
         $io->success($summary);
         $this->logger->info($summary);
@@ -144,104 +114,265 @@ final class SyncPublicArchiveCommand extends Command
         return Command::SUCCESS;
     }
 
-    private function clearLocalRoot(
+    /**
+     * @param array{files: int, bytes: int, skipped: int, removed: int} $stats
+     */
+    private function sync(
         Filesystem $filesystem,
         string $localRoot,
+        array &$stats,
     ): void {
-        if (!$filesystem->exists($localRoot)) {
-            return;
+        $remoteFiles = [];
+        $remoteDirectories = ['' => true];
+
+        // Reconciling instead of wiping keeps the previous copy when the listing fails and avoids downloading
+        // unchanged files.
+        foreach (
+            $this->publicArchiveStorage->listContents(
+                '',
+                true,
+            ) as $entry
+        ) {
+            $path = $entry->path();
+
+            if ($entry->isDir()) {
+                $remoteDirectories[$path] = true;
+                $filesystem->mkdir($localRoot . '/' . $path);
+
+                continue;
+            }
+
+            if (!$entry instanceof FileAttributes) {
+                $this->logger->debug(
+                    'Skipping non-file WebDAV entry.',
+                    ['path' => $path],
+                );
+
+                continue;
+            }
+
+            $remoteFiles[$path] = $entry;
         }
 
-        // Wipe only the children, preserving the directory and its tracked .gitignore (which keeps the archive contents
-        // out of git).
-        $children = new Finder()
-            ->in($localRoot)
-            ->depth(0)
-            ->ignoreDotFiles(false)
-            ->notName('.gitignore');
-        $filesystem->remove($children);
+        $this->removeStaleEntries(
+            $filesystem,
+            $localRoot,
+            $remoteFiles,
+            $remoteDirectories,
+            $stats,
+        );
+        $this->downloadChangedFiles(
+            $filesystem,
+            $localRoot,
+            $remoteFiles,
+            $stats,
+        );
     }
 
     /**
-     * @param array{files: int, bytes: int} $stats
+     * @param array<string, FileAttributes>                             $remoteFiles
+     * @param array<string, true>                                       $remoteDirectories
+     * @param array{files: int, bytes: int, skipped: int, removed: int} $stats
      */
-    private function mirror(
-        SFTP $sftp,
-        string $remoteDir,
-        string $localDir,
+    private function removeStaleEntries(
+        Filesystem $filesystem,
+        string $localRoot,
+        array $remoteFiles,
+        array $remoteDirectories,
         array &$stats,
     ): void {
-        // phpseclib reports failure by throwing, so the paths are wrapped to keep the remote location in the message.
-        try {
-            $entries = $sftp->rawlist($remoteDir);
-        } catch (Throwable $e) {
-            throw new RuntimeException(
-                sprintf(
-                    'Could not list remote directory: %s',
-                    $remoteDir,
-                ),
-                0,
-                $e,
+        foreach ($this->localFiles($localRoot) as $path => $localPath) {
+            if (isset($remoteFiles[$path])) {
+                continue;
+            }
+
+            $filesystem->remove($localPath);
+            $stats['removed']++;
+        }
+
+        $staleDirectories = [];
+        foreach ($this->localDirectories($localRoot) as $path => $localPath) {
+            if (isset($remoteDirectories[$path])) {
+                continue;
+            }
+
+            $staleDirectories[] = $localPath;
+        }
+
+        // Deepest first, so a directory is empty when it is removed.
+        usort(
+            $staleDirectories,
+            static fn (string $left, string $right): int => strlen($right) <=> strlen($left),
+        );
+        foreach ($staleDirectories as $localPath) {
+            $filesystem->remove($localPath);
+            $stats['removed']++;
+        }
+    }
+
+    /**
+     * @param array<string, FileAttributes>                             $remoteFiles
+     * @param array{files: int, bytes: int, skipped: int, removed: int} $stats
+     */
+    private function downloadChangedFiles(
+        Filesystem $filesystem,
+        string $localRoot,
+        array $remoteFiles,
+        array &$stats,
+    ): void {
+        foreach ($remoteFiles as $path => $entry) {
+            $localPath = $localRoot . '/' . $path;
+
+            if (
+                $this->isUnchanged(
+                    $localPath,
+                    $entry,
+                )
+            ) {
+                $stats['skipped']++;
+
+                continue;
+            }
+
+            $this->download(
+                $filesystem,
+                $path,
+                $localPath,
+                $entry,
+                $stats,
             );
         }
+    }
 
-        foreach ($entries as $name => $attrs) {
-            if (
-                '.' === $name
-                || '..' === $name
-            ) {
-                continue;
-            }
-
-            $remotePath = rtrim(
-                $remoteDir,
-                '/',
-            ) . '/' . $name;
-            $localPath = $localDir . '/' . $name;
-            $type = $attrs['type'] ?? null;
-
-            if (self::SFTP_TYPE_DIRECTORY === $type) {
-                new Filesystem()->mkdir($localPath);
-                $this->mirror(
-                    $sftp,
-                    $remotePath,
-                    $localPath,
-                    $stats,
-                );
-
-                continue;
-            }
-
-            if (self::SFTP_TYPE_REGULAR !== $type) {
-                $this->logger->debug(
-                    'Skipping non-regular SFTP entry.',
-                    [
-                        'path' => $remotePath,
-                        'type' => $type,
-                    ],
-                );
-
-                continue;
-            }
-
-            try {
-                $sftp->get(
-                    $remotePath,
-                    $localPath,
-                );
-            } catch (Throwable $e) {
-                throw new RuntimeException(
-                    sprintf(
-                        'Failed to download remote file: %s',
-                        $remotePath,
-                    ),
-                    0,
-                    $e,
-                );
-            }
-
-            $stats['files']++;
-            $stats['bytes'] += (int) ($attrs['size'] ?? 0);
+    private function isUnchanged(
+        string $localPath,
+        FileAttributes $remote,
+    ): bool {
+        if (!is_file($localPath)) {
+            return false;
         }
+
+        $size = filesize($localPath);
+        $modified = filemtime($localPath);
+        if (
+            false === $size
+            || false === $modified
+        ) {
+            return false;
+        }
+
+        $remoteSize = $remote->fileSize();
+        $remoteModified = $remote->lastModified();
+        if (
+            null === $remoteSize
+            && null === $remoteModified
+        ) {
+            return false;
+        }
+
+        if (
+            null !== $remoteSize
+            && $size !== $remoteSize
+        ) {
+            return false;
+        }
+
+        return null === $remoteModified || $modified === $remoteModified;
+    }
+
+    /**
+     * @param array{files: int, bytes: int, skipped: int, removed: int} $stats
+     */
+    private function download(
+        Filesystem $filesystem,
+        string $path,
+        string $localPath,
+        FileAttributes $entry,
+        array &$stats,
+    ): void {
+        $filesystem->mkdir(dirname($localPath));
+
+        $remote = $this->publicArchiveStorage->readStream($path);
+        if (!is_resource($remote)) {
+            throw new RuntimeException(sprintf('Could not open remote file: %s', $path));
+        }
+
+        $local = fopen(
+            $localPath,
+            'wb',
+        );
+        if (false === $local) {
+            fclose($remote);
+
+            throw new RuntimeException(sprintf('Could not open local file: %s', $localPath));
+        }
+
+        try {
+            $bytes = stream_copy_to_stream(
+                $remote,
+                $local,
+            );
+            if (false === $bytes) {
+                throw new RuntimeException(sprintf('Could not copy remote file: %s', $path));
+            }
+        } finally {
+            fclose($remote);
+            fclose($local);
+        }
+
+        $modified = $entry->lastModified();
+        if (
+            null !== $modified
+            && !touch(
+                $localPath,
+                $modified,
+            )
+        ) {
+            throw new RuntimeException(sprintf('Could not set the modification time of: %s', $localPath));
+        }
+
+        $stats['files']++;
+        $stats['bytes'] += $bytes;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function localFiles(string $localRoot): array
+    {
+        $files = [];
+        $finder = new Finder()
+            ->files()
+            ->in($localRoot)
+            ->ignoreDotFiles(false);
+
+        foreach ($finder as $file) {
+            $path = $file->getRelativePathname();
+            if ('.gitignore' === $path) {
+                continue;
+            }
+
+            $files[$path] = $file->getPathname();
+        }
+
+        return $files;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function localDirectories(string $localRoot): array
+    {
+        $directories = [];
+        $finder = new Finder()
+            ->directories()
+            ->in($localRoot)
+            ->ignoreDotFiles(false);
+
+        foreach ($finder as $directory) {
+            $directories[$directory->getRelativePathname()] = $directory->getPathname();
+        }
+
+        return $directories;
     }
 }
