@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 twig:
     file_name_pattern: '*.twig'
     # Lets base.html.twig inline color-modes.js with `source()`, so the theme is set before the first paint.

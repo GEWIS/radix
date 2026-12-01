@@ -45,8 +45,6 @@ class MeetingService
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private readonly EntityManagerInterface $emWeb,
         private readonly MailerInterface $mailer,
-        private readonly string $mailFromAddress,
-        private readonly string $mailFromName,
         private readonly string $mailToReportErrorAddress,
         private readonly string $mailToReportErrorName,
     ) {
@@ -703,7 +701,6 @@ class MeetingService
             BODYTEXT;
 
         $email = new Email()
-            ->from(new Address($this->mailFromAddress, $this->mailFromName))
             ->to(new Address($this->mailToReportErrorAddress, $this->mailToReportErrorName))
             ->subject('Database fout')
             ->text($body);

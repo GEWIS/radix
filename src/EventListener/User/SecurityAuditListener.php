@@ -25,6 +25,7 @@ use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 use Symfony\Component\Security\Http\Event\SwitchUserEvent;
+use Symfony\Component\Security\Http\Event\TokenDeauthenticatedEvent;
 use Throwable;
 
 use function strrchr;
@@ -132,6 +133,29 @@ final readonly class SecurityAuditListener
                 : ($this->impersonatedIdentifier() ?? $event->getTargetUser()->getUserIdentifier()),
             $this->firewallFor($event->getRequest()),
             [],
+            $event->getRequest(),
+        );
+    }
+
+    /**
+     * A session ended by the refresh-time user checker, or by the user changing underneath it, is recorded here.
+     * Neither is a logout: the token is discarded while the request continues anonymously, so the logout event never
+     * fires, and the reason is the exception the checker gave or the free-form reason the firewall attached.
+     */
+    #[AsEventListener(event: TokenDeauthenticatedEvent::class)]
+    public function onTokenDeauthenticated(TokenDeauthenticatedEvent $event): void
+    {
+        $exception = $event->getException();
+
+        $this->securityEvents->record(
+            SecurityEventType::ReloginForced,
+            $event->getOriginalToken()->getUserIdentifier(),
+            $this->firewallFor($event->getRequest()),
+            [
+                'reason' => null !== $exception
+                    ? self::reason($exception)
+                    : ($event->getReason() ?? 'The user was refreshed and no longer matches the session'),
+            ],
             $event->getRequest(),
         );
     }

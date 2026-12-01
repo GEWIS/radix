@@ -472,14 +472,17 @@
     {# Always show impersonator notice first, to show that other notices are the effect of the impersonation. #}
     {% if is_granted('IS_IMPERSONATOR') %}
         <div class="special-notice impersonator-notice sticky-top">
-            <p class="text-center">
+            <div class="text-center">
                 <strong>
                     {{ 'You are currently impersonating %name% (%lidnr%)!'|trans({'%name%': app.user.member.getFullName, '%lidnr%': app.user.member.lidnr}) }}
-                    <a href="{{ impersonation_exit_path(path('frontpage/index')) }}">
-                        {{ 'Exit impersonation'|trans }}
-                    </a>
                 </strong>
-            </p>
+                {{ impersonation_exit_button(
+                    'Exit impersonation'|trans,
+                    path('frontpage/index'),
+                    {class: 'btn btn-link special-notice-action'},
+                    {class: 'd-inline'},
+                ) }}
+            </div>
         </div>
     {% endif %}
     {% if is_granted('ROLE_ADMIN') %}

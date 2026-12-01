@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 framework:
     asset_mapper:
         # The paths to make available to the asset mapper.

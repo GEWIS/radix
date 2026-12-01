@@ -74,6 +74,23 @@ final class AdminUserSecurityTest extends DatabaseTestCase
         );
     }
 
+    public function testTheMemberDeviceListExplainsWhenThereAreNoSessions(): void
+    {
+        $this->authenticate();
+        $this->pushRequest();
+
+        $response = $this->controller()->userSessions(self::SUBJECT);
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+        self::assertStringContainsString(
+            'No active sessions.',
+            (string) $response->getContent(),
+        );
+    }
+
     public function testADeviceListForAMemberWhoIsNotOnFileIsNotFound(): void
     {
         $this->authenticate();

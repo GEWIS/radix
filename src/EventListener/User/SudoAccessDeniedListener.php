@@ -29,10 +29,10 @@ use function str_starts_with;
  * Intercepts an `AccessDeniedException` with the `SUDO` attribute and redirects to the sudo-confirmation route of the
  * firewall the request matches.
  *
- * Runs at priority 10, ahead of Symfony's per-firewall `ExceptionListener` (priority 1), which would otherwise redirect
- * an `IS_AUTHENTICATED_REMEMBERED` user to the login form. For sudo, a remember-me session must be allowed to step up
- * by re-typing the password instead. `stopPropagation()` ensures the built-in listener does not run for sudo denials;
- * other denials fall through unchanged.
+ * Runs ahead of {@see MfaEnforcementListener}, and therefore ahead of Symfony's per-firewall `ExceptionListener`,
+ * which would otherwise redirect an `IS_AUTHENTICATED_REMEMBERED` user to the login form. For sudo, a remember-me
+ * session must be allowed to step up by re-typing the password instead. `stopPropagation()` ensures the built-in
+ * listener does not run for sudo denials; other denials fall through unchanged.
  *
  * A request issued by script receives a different response, because `fetch` follows a redirect transparently and
  * returns the confirmation page to a caller expecting a result. That is why an upload reported success for a file
@@ -43,7 +43,7 @@ use function str_starts_with;
  */
 #[AsEventListener(
     event: ExceptionEvent::class,
-    priority: 10,
+    before: MfaEnforcementListener::class . '::__invoke',
 )]
 final class SudoAccessDeniedListener
 {

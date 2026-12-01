@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\EventListener\User;
 
+use App\Entity\User\User;
 use App\Security\User\SudoMode;
 use App\Security\User\SudoVoter;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -24,6 +25,9 @@ use Symfony\Component\Security\Http\SecurityEvents;
  *
  * The event that ends an impersonation has the original token rather than a `SwitchUserToken`, and is never refused:
  * an administrator whose grant expired while impersonating has to be able to get back to their own account.
+ *
+ * A deleted account is refused whatever the grant: its member has left the association, and there is no site state
+ * left to inspect as them.
  */
 #[AsEventListener(event: SecurityEvents::SWITCH_USER)]
 final class RequireSudoToImpersonateListener
@@ -36,6 +40,14 @@ final class RequireSudoToImpersonateListener
     {
         if (!$event->getToken() instanceof SwitchUserToken) {
             return;
+        }
+
+        $target = $event->getTargetUser();
+        if (
+            $target instanceof User
+            && $target->member->deleted
+        ) {
+            throw new AccessDeniedException('A deleted account cannot be impersonated.');
         }
 
         if ($this->sudoMode->isActive()) {

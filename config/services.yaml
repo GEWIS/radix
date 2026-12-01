@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=schema.json
 
 # This file is the entry point to configure your own services.
 # Files in the packages/ subdirectory configure your dependencies.
@@ -157,10 +157,8 @@ services:
             $defaultMaxProposals: '%app.activity.default_max_proposals%' # int
             $googleCalendarId: '%env(string:GOOGLE_CALENDAR_KEY)%' # string
             $googleApiKey: '%env(string:GOOGLE_API_KEY)%' # string
-            # Who the register writes as, and who it writes to. The secretary signs off on membership; the checker
-            # results, the error reports and the subscription notices each go to the address responsible for them.
-            $mailFromAddress: '%env(string:MAIL_FROM_ADDRESS)%' # string
-            $mailFromName: '%env(string:MAIL_FROM_NAME)%' # string
+            # Who the register writes to. The secretary signs off on membership; the checker results, the error
+            # reports and the subscription notices each go to the address responsible for them.
             $mailReplyToSecretaryAddress: '%env(string:MAIL_REPLY_TO_SECRETARY_ADDRESS)%' # string
             $mailReplyToSecretaryName: '%env(string:MAIL_REPLY_TO_SECRETARY_NAME)%' # string
             $mailToCheckerResultAddress: '%env(string:MAIL_TO_CHECKER_RESULT_ADDRESS)%' # string

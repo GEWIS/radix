@@ -30,8 +30,6 @@ final class RefundProblemEmailHandlerTest extends TestCase
         $handler = new RefundProblemEmailHandler(
             new Email(
                 $mailer,
-                'noreply@example.com',
-                'GEWIS',
                 'secretary@example.com',
                 'Secretary',
             ),

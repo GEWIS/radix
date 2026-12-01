@@ -18,6 +18,7 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Http\Firewall\ExceptionListener;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
@@ -28,15 +29,15 @@ use function assert;
  * Converts a `ROLE_ADMIN` / `ROLE_BOARD` access denial into a redirect to the MFA enrolment page when the current user
  * is in scope per {@see MfaPolicy} but has not yet enrolled.
  *
- * Runs at priority 9, just below {@see SudoAccessDeniedListener} (priority 10), so a denial that mentions both `SUDO`
- * and a role still routes to the sudo confirmation page first. After sudo is granted, the user retries the request and
- * lands here if MFA is still missing.
+ * Runs after {@see SudoAccessDeniedListener}, so a denial that mentions both `SUDO` and a role still routes to the
+ * sudo confirmation page first. After sudo is granted, the user retries the request and lands here if MFA is still
+ * missing. It also runs before Symfony's per-firewall `ExceptionListener`, which would otherwise render the 403.
  *
  * Unrelated access denials (e.g. `ROLE_COMPANY_ADMIN`, expression voters) fall through to Symfony's default 403 page.
  */
 #[AsEventListener(
     event: ExceptionEvent::class,
-    priority: 9,
+    before: ExceptionListener::class . '::onKernelException',
 )]
 final class MfaEnforcementListener
 {

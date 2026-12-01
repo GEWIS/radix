@@ -128,13 +128,14 @@ final class UserAreaAuthorizationTest extends DatabaseTestCase
     }
 
     /**
-     * The navbar switch is a signed POST; without the same-origin signal the stateless token is not valid, which is
-     * treated as an access denial and sends the browser to sign in again rather than flipping the preference.
+     * The navbar switch is a signed POST; without the same-origin signal the stateless token is not valid. Since
+     * 8.2 the attribute throws a 403 rather than the authentication exception the firewall turned into a sign-in
+     * redirect, so the fetch sees a refusal it can handle.
      */
     public function testTheCosmeticsSwitchIsRefusedWithoutASameOriginSignal(): void
     {
         self::assertSame(
-            Response::HTTP_FOUND,
+            Response::HTTP_FORBIDDEN,
             $this->statusFor(
                 self::MEMBER,
                 '/en/user/cosmetics',

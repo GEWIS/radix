@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 framework:
     messenger:
         failure_transport: '%app.messenger.failure_transport%'
@@ -10,7 +10,9 @@ framework:
             # `doctrine:schema:create --em=database` probe through the transport, take the `TableNotFoundException`
             # it hits on the ledger for a missing transport table, and create `messenger_messages` on `application`,
             # which the schema builds then fail on.
-            failed: 'doctrine://application?queue_name=failed&auto_setup=false'
+            failed:
+                dsn: 'doctrine://application?queue_name=failed&auto_setup=false'
+                sign: true
             # Where a failure goes when `failed` cannot be written to, which is whenever the website database is itself
             # what failed. Nothing consumes it; `app:messenger:recover-failures` moves what is stored here into `failed`
             # once that is available again.
@@ -69,6 +71,7 @@ framework:
             # cost another hour of `app:decision:generate`. Failures reach `failed` either way.
             cron:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                sign: true
                 retry_strategy:
                     max_retries: 1
                     delay: 30000
@@ -80,6 +83,7 @@ framework:
                         cron_queue: ~
             gdpr:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                sign: true
                 retry_strategy:
                     max_retries: 1
                     delay: 30000
@@ -91,6 +95,7 @@ framework:
                         gdpr_queue: ~
             maintenance:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                sign: true
                 retry_strategy:
                     max_retries: 0
                 options:

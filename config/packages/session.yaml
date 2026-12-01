@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 parameters:
     # Sudo mode has two expirations. The first is extended by every guarded write; the second is measured from the
     # confirmation and is never extended, so a browser in use all day still requires a new confirmation. The session

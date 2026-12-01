@@ -25,12 +25,12 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
  * where the component requires the grant itself ({@see SudoComponents}). Every other component writes on pages the
  * grant has nothing to do with.
  *
- * Priority 6 places this below {@see SudoEnforcementListener} at 7, so a request without a grant has already been
- * refused before this runs.
+ * It runs after {@see SudoEnforcementListener}, so a request without a grant has already been refused before this
+ * runs.
  */
 #[AsEventListener(
     event: RequestEvent::class,
-    priority: 6,
+    after: SudoEnforcementListener::class . '::__invoke',
 )]
 final readonly class SudoRefreshListener
 {

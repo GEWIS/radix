@@ -8,8 +8,11 @@ use App\Entity\Application\Enums\ImageVariant;
 use App\Message\Application\PregenerateImageVariantMessage;
 use App\Service\Application\TransportStatusProvider;
 use App\ViewModel\Application\TransportStatus;
+use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 
 use function array_column;
 use function array_filter;
@@ -44,7 +47,7 @@ final class TransportStatusProviderTest extends KernelTestCase
         );
     }
 
-    public function testATransportThatCannotBeCountedReportsUnknownRatherThanEmpty(): void
+    public function testAnInMemoryTransportCountsWhatWasDispatched(): void
     {
         self::bootKernel();
         $container = self::getContainer();
@@ -54,10 +57,33 @@ final class TransportStatusProviderTest extends KernelTestCase
             ImageVariant::W320,
         ));
 
-        // Under test every queue is an `InMemoryTransport`, which is not `MessageCountAwareInterface`; production's
-        // AMQP and Doctrine transports both are. The message just dispatched is therefore invisible here, and the
-        // point of the assertion is that this reads as "unknown" rather than as an empty queue.
-        self::assertNull($this->transport('images')->waiting);
+        // Symfony 8.2 gives the in-memory transport `MessageCountAwareInterface`, so the message just dispatched is
+        // counted. The unknown case for a transport that cannot count is covered separately.
+        self::assertSame(
+            1,
+            $this->transport('images')->waiting,
+        );
+    }
+
+    public function testATransportThatCannotBeCountedReportsUnknownRatherThanEmpty(): void
+    {
+        $transport = self::createStub(TransportInterface::class);
+
+        $provider = new TransportStatusProvider(
+            new ServiceLocator([
+                'uncountable' => static fn (): TransportInterface => $transport,
+            ]),
+            'failed',
+            new NullLogger(),
+        );
+
+        $status = $provider->transports()[0];
+
+        self::assertSame(
+            'uncountable',
+            $status->name,
+        );
+        self::assertNull($status->waiting);
     }
 
     public function testTheFailureTransportIsMarkedAndSortedLast(): void

@@ -12,7 +12,7 @@
             <small class="text-body-secondary">{{ 'just now'|trans }}</small>
             <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="{{ 'Close'|trans }}"></button>
         </div>
-        <div class="toast-body">{{ message|default('')|trans }}</div>
+        <div class="toast-body">{% if message is not null %}{{ message|trans }}{% endif %}</div>
     </div>
 {% endmacro %}
 

@@ -39,6 +39,8 @@
 /.vscode/
 /nbproject/
 /coverage/
+config/reference.php
+config/schema.json
 ###< app/local ###
 
 ###> app/storage ###

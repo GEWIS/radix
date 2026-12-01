@@ -20,8 +20,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
-use function bin2hex;
-
 /**
  * Re-authentication in front of a guarded write. The grant is a Valkey key scoped to the firewall and the PHP session,
  * so each test starts one of its own; the rate limiters are reset first because they are counted per account.
@@ -168,11 +166,6 @@ final class SecurityControllerSudoTest extends DatabaseTestCase
             'Sec-Fetch-Site',
             'same-origin',
         );
-
-        $this->limiter('limiter.sudo_confirm_ip')->create((string) $request->getClientIp())->reset();
-        $this->limiter('limiter.sudo_confirm_credentials')
-            ->create(bin2hex($this->user()->getUserIdentifier()))
-            ->reset();
     }
 
     private function limiter(string $service): RateLimiterFactory

@@ -101,15 +101,18 @@ final class SignupList
     protected function instantiateForm(): FormInterface
     {
         $signup = $this->memberSignup();
+        $prefill = null !== $signup
+            ? SignupType::fieldPrefill(
+                $this->signupList,
+                $signup,
+            )
+            : null;
 
-        return $this->formFactory->create(
+        // The factory types its return on whether $prefill is null; both branches create the same form type.
+        /** @var FormInterface<array<string, mixed>|null> $form */
+        $form = $this->formFactory->create(
             SignupType::class,
-            null !== $signup
-                ? SignupType::fieldPrefill(
-                    $this->signupList,
-                    $signup,
-                )
-                : null,
+            $prefill,
             [
                 'signupList' => $this->signupList,
                 'mode' => SignupType::MODE_MEMBER,
@@ -117,6 +120,8 @@ final class SignupList
                 'csrf_protection' => false,
             ],
         );
+
+        return $form;
     }
 
     /**

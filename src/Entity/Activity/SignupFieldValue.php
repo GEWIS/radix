@@ -86,7 +86,9 @@ class SignupFieldValue
         Languages $language,
     ): string {
         return match ($this->field->type) {
-            SignupFieldTypes::YesNo => $translator->trans($this->value ?? ''),
+            SignupFieldTypes::YesNo => null === $this->value
+                ? ''
+                : $translator->trans($this->value),
             SignupFieldTypes::Choice => $this->option?->value->getText($language) ?? '',
             default => $this->value ?? '',
         };

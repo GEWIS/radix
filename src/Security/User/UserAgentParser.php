@@ -92,7 +92,7 @@ final readonly class UserAgentParser
         foreach ($request->headers->all() as $name => $values) {
             if (
                 !str_starts_with(
-                    $name,
+                    (string) $name,
                     'sec-ch-ua',
                 )
             ) {

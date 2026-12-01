@@ -4709,6 +4709,10 @@
         <source>Immediately</source>
         <target>Immediately</target>
       </trans-unit>
+      <trans-unit id="LcHFTP1" resname="Impersonate">
+        <source>Impersonate</source>
+        <target>Impersonate</target>
+      </trans-unit>
       <trans-unit id="ThV9CKS" resname="Impersonation">
         <source>Impersonation</source>
         <target state="translated">Impersonation</target>
@@ -8693,6 +8697,10 @@
         <source>Session expired</source>
         <target state="translated">Session expired</target>
       </trans-unit>
+      <trans-unit id="CoPZW.p" resname="Session not found or already expired.">
+        <source>Session not found or already expired.</source>
+        <target>Session not found or already expired.</target>
+      </trans-unit>
       <trans-unit id="RFBMnb7" resname="Session resumed from a remembered device">
         <source>Session resumed from a remembered device</source>
         <target state="translated">Session resumed from a remembered device</target>
@@ -8700,6 +8708,10 @@
       <trans-unit id="BEy8HxS" resname="Session terminated">
         <source>Session terminated</source>
         <target state="translated">Session terminated</target>
+      </trans-unit>
+      <trans-unit id="2tF_p.p" resname="Session terminated.">
+        <source>Session terminated.</source>
+        <target>Session terminated.</target>
       </trans-unit>
       <trans-unit id="K84Ihek" resname="Sessions">
         <source>Sessions</source>

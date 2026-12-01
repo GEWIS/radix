@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     #
@@ -81,6 +81,7 @@ security:
             provider: user_provider
             login_throttling: true
             user_checker: App\Security\User\UserChecker
+            user_checker_on_refresh: true
             form_login:
                 login_path: user_login
                 check_path: user_login
@@ -98,7 +99,11 @@ security:
                 target: frontpage/index
 
             # https://symfony.com/doc/current/security/impersonating_user.html
-            switch_user: { role: ROLE_ADMIN, parameter: _impersonate }
+            switch_user:
+                role: ROLE_ADMIN
+                parameter: _impersonate
+                path: admin_impersonate
+                enable_csrf: true
 
     role_hierarchy:
         ROLE_GUEST: [ 'PUBLIC_ACCESS' ]
@@ -139,17 +144,17 @@ security:
         - { path: '^/(%app.locales%)/admin/(members|query|bodies/functions)', methods: [POST, PUT, PATCH, DELETE], roles: [ROLE_DATABASE_ADMIN] }
         # Anchored, so that `attention-needed`, `updates` and `bulk-renewal` are not part of what the board reads,
         # and restricted to the methods that read, because a note is posted to the member page.
-        - { path: '^/(%app.locales%)/admin/members(/searchFiltered|/[0-9]{1,9})?$', methods: [GET, HEAD], roles: [ROLE_DATABASE_READ_ONLY, ROLE_DATABASE_MEMBER_READ_ONLY] }
+        - { path: '^/(%app.locales%)/admin/members(/searchFiltered|/[0-9]{1,9})?$', methods: [GET, HEAD], allow_if: "is_granted('ROLE_DATABASE_READ_ONLY') or is_granted('ROLE_DATABASE_MEMBER_READ_ONLY')" }
         - { path: '^/(%app.locales%)/admin/(members|query|bodies/functions)', roles: [ROLE_DATABASE_READ_ONLY] }
         # Bearer tokens that read the register over the API. Credentials rather than a page about them, so reading the
         # list requires an administrator as much as changing it does. The association's administrator is named next to
         # the register's because a token is not the register: nothing about issuing one or revoking one has to happen
         # from the network the register itself is restricted to.
-        - { path: '^/(%app.locales%)/admin/users/api-principals', roles: [ROLE_ADMIN, ROLE_DATABASE_ADMIN] }
+        - { path: '^/(%app.locales%)/admin/users/api-principals', allow_if: "is_granted('ROLE_ADMIN') or is_granted('ROLE_DATABASE_ADMIN')" }
         # The rest of the administration. The register's roles are named here as well because the meeting and body
         # pages are shared with the board: this rule lets a register reader through, and the controllers behind it
         # decide what they are shown.
-        - { path: '^/(%app.locales%)/admin', roles: [ROLE_ACTIVE_MEMBER, ROLE_BOARD, ROLE_ADMIN, ROLE_DATABASE_READ_ONLY] }
+        - { path: '^/(%app.locales%)/admin', allow_if: "is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_DATABASE_READ_ONLY')" }
         # Everything a representative needs before they have a session, which the rule below would otherwise send them
         # to the login page for, which is itself one of these paths.
         # `realtime/grant` is open on purpose: what a subscribe cookie grants is read from the current user.

@@ -88,8 +88,11 @@ final readonly class ScheduledTaskStatusProvider
     }
 
     /**
-     * The command line a recurring message runs. Every task on this schedule redispatches a `RunCommandMessage`
-     * onto a transport, so anything else cannot be identified by command and is skipped.
+     * The command line a recurring message runs. Every task on this schedule redispatchs a `RunCommandMessage` onto a
+     * transport, so anything else cannot be identified by command and is skipped.
+     *
+     * The schedule stores the task wrapped in a `RedispatchMessage`; `SchedulerTransport` unwraps that to the
+     * message itself when it yields it. Both shapes are accepted because the wrapper is deprecated and will go away.
      */
     private function command(RecurringMessage $recurringMessage): ?string
     {
@@ -101,14 +104,13 @@ final readonly class ScheduledTaskStatusProvider
         );
 
         foreach ($recurringMessage->getMessages($context) as $message) {
-            if (
-                !$message instanceof RedispatchMessage
-                || !$message->envelope instanceof RunCommandMessage
-            ) {
-                continue;
-            }
+            $message = $message instanceof RedispatchMessage
+                ? $message->envelope
+                : $message;
 
-            return (string) $message->envelope;
+            if ($message instanceof RunCommandMessage) {
+                return (string) $message;
+            }
         }
 
         return null;

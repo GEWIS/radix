@@ -210,8 +210,6 @@ final class RegistrationUpdateEmailHandlerTest extends TestCase
             $prospectiveMembers,
             new Email(
                 $mailer,
-                'noreply@example.com',
-                'GEWIS',
                 self::SECRETARY_ADDRESS,
                 'Secretary',
             ),

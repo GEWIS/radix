@@ -4709,6 +4709,10 @@
         <source>Immediately</source>
         <target>Direct</target>
       </trans-unit>
+      <trans-unit id="LcHFTP1" resname="Impersonate">
+        <source>Impersonate</source>
+        <target>Account overnemen</target>
+      </trans-unit>
       <trans-unit id="ThV9CKS" resname="Impersonation">
         <source>Impersonation</source>
         <target state="translated">Overnemen van een account</target>
@@ -8693,6 +8697,10 @@
         <source>Session expired</source>
         <target state="translated">Sessie verlopen</target>
       </trans-unit>
+      <trans-unit id="CoPZW.p" resname="Session not found or already expired.">
+        <source>Session not found or already expired.</source>
+        <target>Sessie niet gevonden of al verlopen.</target>
+      </trans-unit>
       <trans-unit id="RFBMnb7" resname="Session resumed from a remembered device">
         <source>Session resumed from a remembered device</source>
         <target state="translated">Sessie hervat vanaf een onthouden apparaat</target>
@@ -8700,6 +8708,10 @@
       <trans-unit id="BEy8HxS" resname="Session terminated">
         <source>Session terminated</source>
         <target state="translated">Sessie beëindigd</target>
+      </trans-unit>
+      <trans-unit id="2tF_p.p" resname="Session terminated.">
+        <source>Session terminated.</source>
+        <target>Sessie beëindigd.</target>
       </trans-unit>
       <trans-unit id="K84Ihek" resname="Sessions">
         <source>Sessions</source>

@@ -42,7 +42,10 @@
             </div>
             <div class="panel-body">
                 {% if sessions|length == 0 %}
-                    <p class="text-muted mb-0">{{ 'No active sessions.'|trans }}</p>
+                    <div class="text-center text-muted py-4">
+                        <span class="fas fa-display fs-3 d-block mb-2"></span>
+                        <p class="mb-0">{{ 'No active sessions.'|trans }}</p>
+                    </div>
                 {% else %}
                     <div class="d-flex flex-column gap-2">
                         {% for session in sessions %}
