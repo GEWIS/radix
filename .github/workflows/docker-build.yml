@@ -15,20 +15,13 @@ concurrency:
 
 permissions: {}
 
-env:
-    IS_RELEASE: ${{ format('{0}', startsWith(github.ref, 'refs/tags/')) }}
-
 jobs:
-    build:
+    commit:
         runs-on: ubuntu-latest
         permissions:
             contents: read
-        # One application image, built from the root Dockerfile by target, plus the Matomo sidecar. There is no
-        # separate web server image: that is Caddy inside FrankenPHP, and the messenger and scheduler workers run
-        # this same image with a different command. The matrix name is the repository name under `web/radix/`.
-        strategy:
-            matrix:
-                image: ['app', 'matomo']
+        outputs:
+            short-sha: ${{ steps.sha.outputs.short-sha }}
         steps:
             -   name: Checkout
                 uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,28 +29,23 @@ jobs:
                     persist-credentials: false
 
             -   name: Get short commit SHA
-                run: echo "SHORT_COMMIT_SHA=$(git rev-parse --short ${{ github.sha }})" >> $GITHUB_ENV
+                id: sha
+                run: echo "short-sha=$(git rev-parse --short "${GITHUB_SHA}")" >> "${GITHUB_OUTPUT}"
 
-            -   name: Set up Docker Buildx
-                uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-            -   name: Login to Docker Registry
-                uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-                with:
-                    registry: ${{ vars.ABC_DOCKER_REGISTRY }}
-                    username: ${{ secrets.SVC_GH_ABCWMM_USERNAME }}
-                    password: ${{ secrets.SVC_GH_ABCWMM_PWD }}
-
-            -   name: Build and push image
-                uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-                with:
-                    build-args: GIT_COMMIT=${{ env.SHORT_COMMIT_SHA }}
-                    # Scoped per image, or the two legs write the same key and the second one exports nothing.
-                    cache-from: type=gha,scope=${{ matrix.image }}
-                    cache-to: type=gha,mode=max,scope=${{ matrix.image }}
-                    context: ${{ matrix.image == 'app' && '.' || format('./docker/{0}', matrix.image) }}
-                    file: ${{ matrix.image == 'app' && './Dockerfile' || format('./docker/{0}/Dockerfile', matrix.image) }}
-                    target: ${{ matrix.image == 'app' && (env.IS_RELEASE == 'true' && 'radix_app_production' || 'radix_app_development') || '' }}
-                    platforms: linux/amd64
-                    push: true
-                    tags: ${{ format('{0}:{1}', format('{0}/web/radix/{1}', vars.ABC_DOCKER_REGISTRY, matrix.image), env.IS_RELEASE == 'true' && format('{0},{1}:latest', github.ref_name, format('{0}/web/radix/{1}', vars.ABC_DOCKER_REGISTRY, matrix.image)) || 'development') }}
+    # One application image, built from the root Dockerfile by target, plus the Matomo sidecar. There is no separate web
+    # server image: that is Caddy inside FrankenPHP, and the messenger and scheduler workers run this same image with a
+    # different command. Releases build `radix_app_production` tagged with the version and `latest`; main builds
+    # `radix_app_development` tagged `development`.
+    build:
+        needs: commit
+        permissions:
+            contents: read
+            id-token: write
+        uses: GEWIS/actions/.github/workflows/docker-release-trusted.yml@49cc0f3f1e5970be3a64be38321cb8a457f18f16 # v1.22.0
+        with:
+            projects: '[".", "docker/matomo"]'
+            docker-paths: '["web/radix/app", "web/radix/matomo"]'
+            targets: ${{ github.ref_type == 'tag' && '["radix_app_production", ""]' || '["radix_app_development", ""]' }}
+            version: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+            tag: development
+            build-args: GIT_COMMIT=${{ needs.commit.outputs.short-sha }}
