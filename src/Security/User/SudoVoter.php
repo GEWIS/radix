@@ -13,6 +13,10 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Grants the `SUDO` attribute when the user has a live sudo-mode session grant.
  *
+ * A denial asks the firewall for a re-authentication, so Symfony's `ExceptionListener` starts
+ * {@see SudoReAuthenticationEntryPoint} rather than answering with a 403. The request is added to the vote the
+ * `AccessDecision` carries, which is why a refusal has to carry that decision.
+ *
  * Layered on top of {@see Symfony\Component\Security\Http\Authorization\AuthenticatedVoter}'s
  * `IS_AUTHENTICATED_REMEMBERED` check. We must never grant SUDO to a fully-anonymous token.
  *
@@ -50,6 +54,12 @@ final class SudoVoter extends Voter
             return false;
         }
 
-        return $this->sudoMode->isActive();
+        if ($this->sudoMode->isActive()) {
+            return true;
+        }
+
+        $vote?->requestReAuthentication(self::ATTRIBUTE);
+
+        return false;
     }
 }

@@ -12,6 +12,7 @@ framework:
             - submit
             - authenticate
             - logout
+            - switch_user
         # Turbo submits a form by fetch, and `assets/controllers/csrf_protection_controller.js` sends the token in a
         # header on that submission as well as in the field.
         check_header: true

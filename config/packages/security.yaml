@@ -64,6 +64,9 @@ security:
                 login_path: company_user_login
                 check_path: company_user_login
                 enable_csrf: true
+            # Use our own re-authentication logic that allows for one form that can ask for both the password and,
+            # where the account has it, the second factor.
+            re_authentication_entry_point: App\Security\User\SudoReAuthenticationEntryPoint
             remember_me:
                 always_remember_me: true
                 service: app.security.remember_me.company
@@ -86,6 +89,8 @@ security:
                 login_path: user_login
                 check_path: user_login
                 enable_csrf: true
+            # Use our own re-authentication logic that allows for one form.
+            re_authentication_entry_point: App\Security\User\SudoReAuthenticationEntryPoint
             remember_me:
                 always_remember_me: true
                 service: app.security.remember_me.main

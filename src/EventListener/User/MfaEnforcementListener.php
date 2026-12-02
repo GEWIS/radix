@@ -29,9 +29,9 @@ use function assert;
  * Converts a `ROLE_ADMIN` / `ROLE_BOARD` access denial into a redirect to the MFA enrolment page when the current user
  * is in scope per {@see MfaPolicy} but has not yet enrolled.
  *
- * Runs after {@see SudoAccessDeniedListener}, so a denial that mentions both `SUDO` and a role still routes to the
- * sudo confirmation page first. After sudo is granted, the user retries the request and lands here if MFA is still
- * missing. It also runs before Symfony's per-firewall `ExceptionListener`, which would otherwise render the 403.
+ * A denial that only names `SUDO` is left to Symfony's per-firewall `ExceptionListener`, which starts the sudo
+ * re-authentication. After the grant the user retries the request and lands here if MFA is still missing. This runs
+ * before that listener, which would otherwise render the 403.
  *
  * Unrelated access denials (e.g. `ROLE_COMPANY_ADMIN`, expression voters) fall through to Symfony's default 403 page.
  */

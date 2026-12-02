@@ -7,16 +7,21 @@ namespace App\Tests\EventListener\User;
 use App\EventListener\User\SudoEnforcementListener;
 use App\Security\User\SudoArea;
 use App\Security\User\SudoVoter;
+use App\Tests\Support\BuildsSudoMode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManager;
+use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 final class SudoEnforcementListenerTest extends TestCase
 {
+    use BuildsSudoMode;
+
     /**
      * @return list<array{string}>
      */
@@ -96,6 +101,44 @@ final class SudoEnforcementListenerTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         $this->listener(false)($this->event($path));
+    }
+
+    /**
+     * Symfony's ExceptionListener only starts the re-authentication when the denial carries a vote that asked for
+     * one, so the listener has to pass the decision to the authorization checker.
+     */
+    public function testTheRefusalCarriesTheVoteThatAsksForReAuthentication(): void
+    {
+        $tokenStorage = $this->tokenStorage('8000');
+        $authorizationChecker = new AuthorizationChecker(
+            $tokenStorage,
+            new AccessDecisionManager([
+                new SudoVoter($this->sudoMode(
+                    $this->session(),
+                    $tokenStorage,
+                )),
+            ]),
+        );
+        $listener = new SudoEnforcementListener(
+            $authorizationChecker,
+            new SudoArea('en|nl'),
+        );
+
+        try {
+            $listener($this->event('/en/admin'));
+        } catch (AccessDeniedException $exception) {
+            $decision = $exception->getAccessDecision();
+            self::assertNotNull($decision);
+            self::assertNotEmpty($decision->votes);
+            self::assertSame(
+                SudoVoter::ATTRIBUTE,
+                $decision->votes[0]->reAuthenticationAttribute,
+            );
+
+            return;
+        }
+
+        self::fail('A guarded area was reachable without a sudo grant.');
     }
 
     /**

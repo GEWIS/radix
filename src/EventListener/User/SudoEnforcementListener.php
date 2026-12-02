@@ -8,6 +8,7 @@ use App\Security\User\SudoArea;
 use App\Security\User\SudoVoter;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Firewall;
@@ -17,8 +18,8 @@ use Symfony\Component\Security\Http\Firewall;
  * remembered to mark.
  *
  * It runs after the firewall, so `access_control` decides the roles first and a user who may not have access at all is
- * sent to the login page instead of a password prompt. {@see SudoAccessDeniedListener} turns the denial into the
- * redirect to the confirmation form.
+ * sent to the login page instead of a password prompt. The `SUDO` attribute on the exception lets Symfony's
+ * `ExceptionListener` start the re-authentication through {@see \App\Security\User\SudoReAuthenticationEntryPoint}.
  *
  * Live components are served under `/_components` and declare `#[IsGranted(SudoVoter::ATTRIBUTE)]` themselves.
  */
@@ -51,12 +52,20 @@ final class SudoEnforcementListener
             return;
         }
 
-        if ($this->authorizationChecker->isGranted(SudoVoter::ATTRIBUTE)) {
+        $accessDecision = new AccessDecision();
+        if (
+            $this->authorizationChecker->isGranted(
+                SudoVoter::ATTRIBUTE,
+                null,
+                $accessDecision,
+            )
+        ) {
             return;
         }
 
         $exception = new AccessDeniedException('This part of the site is behind sudo.');
         $exception->setAttributes(SudoVoter::ATTRIBUTE);
+        $exception->setAccessDecision($accessDecision);
 
         throw $exception;
     }

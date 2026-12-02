@@ -70,7 +70,7 @@ final class SudoModeBranchesTest extends TestCase
         );
         $sudo->grant();
 
-        $clock->modify('+' . (self::IDLE_SECONDS + 1) . ' seconds');
+        $clock->modify('+' . (self::TTL_SECONDS + 1) . ' seconds');
         $sudo->touch();
 
         self::assertFalse($sudo->isActive());
@@ -89,7 +89,7 @@ final class SudoModeBranchesTest extends TestCase
         $clock->modify('+100 seconds');
 
         self::assertSame(
-            self::IDLE_SECONDS - 100,
+            self::TTL_SECONDS - 100,
             $sudo->remainingSeconds(),
         );
     }
@@ -126,7 +126,7 @@ final class SudoModeBranchesTest extends TestCase
         $valkey->setex(
             $this->key($session),
             100,
-            $now . ':' . $now . ':8001',
+            $now . ':8001',
         );
 
         self::assertSame(
@@ -148,7 +148,7 @@ final class SudoModeBranchesTest extends TestCase
         $valkey->setex(
             $this->key($session),
             100,
-            'now:now:8025',
+            'now:8025',
         );
 
         self::assertSame(
