@@ -12,6 +12,7 @@ use App\Entity\Decision\MeetingDocumentVersion;
 use App\Entity\Decision\MeetingMinutesVersion;
 use App\Entity\Decision\MeetingPoint;
 use App\Entity\User\User;
+use App\Repository\Decision\MeetingRepository;
 use App\Service\Application\FileStorage;
 use App\Service\Application\FileStorageException;
 use App\Service\Decision\MeetingDocumentService;
@@ -654,19 +655,13 @@ final class MeetingDocumentServiceTest extends DatabaseTestCase
      */
     private function upcomingMeeting(): Meeting
     {
-        $meeting = $this->entityManager->find(
-            Meeting::class,
-            [
-                'type' => MeetingTypes::ALV,
-                'number' => 215,
-            ],
-        );
-        self::assertInstanceOf(
-            Meeting::class,
-            $meeting,
+        $meetings = self::getContainer()->get(MeetingRepository::class)->findUpcomingALVs();
+        self::assertArrayHasKey(
+            0,
+            $meetings,
         );
 
-        return $meeting;
+        return $meetings[0];
     }
 
     private function emptyMeeting(): Meeting
