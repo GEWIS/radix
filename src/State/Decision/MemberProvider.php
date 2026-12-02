@@ -25,16 +25,12 @@ use function array_filter;
 use function array_map;
 use function array_values;
 use function iterator_to_array;
-use function max;
-use function min;
 
 /**
  * @implements ProviderInterface<object>
  */
 final readonly class MemberProvider implements ProviderInterface
 {
-    private const int MAXIMUM_BIRTHDAY_DAYS = 31;
-
     public function __construct(
         private MemberRepository $memberRepository,
         private CollectionPagination $pagination,
@@ -78,10 +74,6 @@ final readonly class MemberProvider implements ProviderInterface
                 $operation,
                 $context,
                 $groups,
-                QueryValue::number(
-                    $request instanceof Request ? $request : null,
-                    'days',
-                ),
             ),
             default => $this->one(
                 $uriVariables,
@@ -177,7 +169,6 @@ final readonly class MemberProvider implements ProviderInterface
         Operation $operation,
         array $context,
         array $groups,
-        int $days,
     ): iterable {
         $window = $this->pagination->window(
             $operation,
@@ -186,15 +177,7 @@ final readonly class MemberProvider implements ProviderInterface
         $offset = $window[1];
         $limit = $window[2];
 
-        $members = $this->memberRepository->findBirthdayMembers(
-            min(
-                self::MAXIMUM_BIRTHDAY_DAYS,
-                max(
-                    0,
-                    $days,
-                ),
-            ),
-        );
+        $members = $this->memberRepository->findBirthdayMembers();
 
         return new ArrayPaginator(
             $this->resources(

@@ -189,20 +189,20 @@ final class MemberRepositoryTest extends DatabaseTestCase
         );
     }
 
-    public function testFindBirthdayMembersOnlyReturnsVisibleMembersWhoseBirthdayFallsInTheWindow(): void
+    public function testFindBirthdayMembersOnlyReturnsVisibleMembersWhoseBirthdayIsToday(): void
     {
         $today = new DateTimeImmutable('today');
 
-        // A non-leap year, so the day of the year is the same as today's.
+        // The leap year 2000 keeps February 29 a valid birth date, whichever day the test runs on.
         $birthday = $this->build->member();
-        $birthday->setBirth(new DateTimeImmutable('2001-' . $today->format('m-d')));
+        $birthday->setBirth(new DateTimeImmutable('2000-' . $today->format('m-d')));
         $hidden = $this->build->member();
-        $hidden->setBirth(new DateTimeImmutable('2001-' . $today->format('m-d')));
+        $hidden->setBirth(new DateTimeImmutable('2000-' . $today->format('m-d')));
         $hidden->hidden = true;
         $this->ledger->flush();
 
         $lidnrs = array_column(
-            $this->repository->findBirthdayMembers(0),
+            $this->repository->findBirthdayMembers(),
             'lidnr',
         );
 
@@ -214,6 +214,63 @@ final class MemberRepositoryTest extends DatabaseTestCase
             $hidden->lidnr,
             $lidnrs,
         );
+    }
+
+    public function testFindBirthdayMembersComparesMonthAndDayAcrossLeapYears(): void
+    {
+        $today = new DateTimeImmutable('today');
+
+        // A leap-year birth date after February has a day of the year one higher than the same month and day in a
+        // non-leap year, which used to put this member on the following day.
+        $birthday = $this->build->member();
+        $birthday->setBirth(new DateTimeImmutable('2000-' . $today->format('m-d')));
+        $yesterday = $this->build->member();
+        $yesterday->setBirth(new DateTimeImmutable('2000-' . $today->modify('-1 day')->format('m-d')));
+        $this->ledger->flush();
+
+        $lidnrs = array_column(
+            $this->repository->findBirthdayMembers(),
+            'lidnr',
+        );
+
+        self::assertContains(
+            $birthday->lidnr,
+            $lidnrs,
+        );
+        self::assertNotContains(
+            $yesterday->lidnr,
+            $lidnrs,
+        );
+    }
+
+    public function testFindBirthdayMembersObservesFebruary29OnMarchFirstWithoutFebruary29(): void
+    {
+        $today = new DateTimeImmutable('today');
+        $isLeapYear = (bool) $today->format('L');
+
+        $leapDay = $this->build->member();
+        $leapDay->setBirth(new DateTimeImmutable('2000-02-29'));
+        $this->ledger->flush();
+
+        $lidnrs = array_column(
+            $this->repository->findBirthdayMembers(),
+            'lidnr',
+        );
+
+        $isBirthday = '02-29' === $today->format('m-d')
+            || (!$isLeapYear && '03-01' === $today->format('m-d'));
+
+        if ($isBirthday) {
+            self::assertContains(
+                $leapDay->lidnr,
+                $lidnrs,
+            );
+        } else {
+            self::assertNotContains(
+                $leapDay->lidnr,
+                $lidnrs,
+            );
+        }
     }
 
     public function testOrganInstallationsMoveFromCurrentToHistoricalOnDischarge(): void
