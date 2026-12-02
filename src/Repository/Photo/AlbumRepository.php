@@ -8,12 +8,14 @@ use App\Entity\Activity\Activity;
 use App\Entity\Photo\Album;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
 
 use function addcslashes;
+use function intval;
 
 /**
  * @extends ServiceEntityRepository<Album>
@@ -218,6 +220,83 @@ class AlbumRepository extends ServiceEntityRepository
                 'published' => true,
             ],
         );
+    }
+
+    /**
+     * The cards among `$albumIds` that have a published descendant created since `$since`, as card/descendant pairs.
+     * The recursion visits published albums only, so a published album below a draft is never reached and cannot mark a
+     * card. One query for a whole grid, where walking the ancestors of every recent album cost a query per ancestor.
+     *
+     * @param int[] $albumIds
+     *
+     * @return list<array{rootId: int, descendantId: int}>
+     */
+    public function findRecentPublishedDescendants(
+        array $albumIds,
+        DateTimeImmutable $since,
+    ): array {
+        if ([] === $albumIds) {
+            return [];
+        }
+
+        $sql = <<<'QUERY'
+            WITH RECURSIVE album_subtree (root_id, id, created_at) AS (
+                SELECT id, id, createdat FROM Album WHERE id IN (:album_ids)
+                UNION ALL
+                SELECT s.root_id, a.id, a.createdat
+                FROM Album a
+                INNER JOIN album_subtree s ON a.parent_id = s.id
+                WHERE a.published = TRUE
+            )
+            SELECT root_id AS "rootId", id AS "descendantId"
+            FROM album_subtree
+            WHERE id <> root_id
+              AND created_at >= :since
+            QUERY;
+
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            $sql,
+            [
+                'album_ids' => $albumIds,
+                'since' => $since->format('Y-m-d H:i:s'),
+            ],
+            ['album_ids' => ArrayParameterType::INTEGER],
+        );
+
+        $pairs = [];
+        foreach ($rows as $row) {
+            $pairs[] = [
+                'rootId' => intval($row['rootId']),
+                'descendantId' => intval($row['descendantId']),
+            ];
+        }
+
+        return $pairs;
+    }
+
+    /**
+     * The published sub-albums of the given albums, so their count can pass the voter per sub-album rather than being
+     * summed in SQL.
+     *
+     * @param Album[] $albums
+     *
+     * @return Album[]
+     */
+    public function findPublishedChildrenOf(array $albums): array
+    {
+        if ([] === $albums) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('a')
+            ->where('a.parent IN (:parents)')
+            ->andWhere('a.published = TRUE')
+            ->setParameter(
+                'parents',
+                $albums,
+            )
+            ->getQuery()
+            ->getResult();
     }
 
     /**

@@ -20,6 +20,7 @@
         <p class="text-muted text-center py-4">{{ 'There are no albums to show.'|trans }}</p>
     {% else %}
         {% set cardCounts = this.cardCounts %}
+        {% set badges = this.badges %}
         {% for albums in albumsByMonth %}
             <div class="month-divider">
                 {{ albums|first.startDateTime|format_datetime(pattern: 'MMMM yyyy', locale: app.request.locale) }}
@@ -30,6 +31,7 @@
                         'album': album,
                         'subAlbumCount': cardCounts.subAlbums[album.id] ?? 0,
                         'photoCount': cardCounts.photos[album.id] ?? 0,
+                        'badge': badges[album.id] ?? null,
                     } only %}
                 {% endfor %}
             </div>

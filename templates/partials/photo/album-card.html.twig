@@ -17,8 +17,12 @@
             </div>
             <div class="panel-body">
                 <h6 class="mb-1 text-body">
-                    {% if album.createdAt >= date('-1 week') %}
-                        <span class="badge badge-gewis-primary align-middle me-1">{{ 'New'|trans }}</span>
+                    {% if badge is defined and badge is not null %}
+                        {% if badge.value == 'new' %}
+                            <span class="badge badge-gewis-primary align-middle me-1">{{ 'New'|trans }}</span>
+                        {% else %}
+                            <span class="badge badge-secondary align-middle me-1">{{ 'Updated'|trans }}</span>
+                        {% endif %}
                     {% endif %}
                     {{ album.name }}
                 </h6>

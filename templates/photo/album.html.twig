@@ -46,7 +46,12 @@
     {% if children is not empty %}
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xxl-6 g-3 mb-4">
             {% for child in children %}
-                {% include 'partials/photo/album-card.html.twig' with { 'album': child } only %}
+                {% include 'partials/photo/album-card.html.twig' with {
+                    'album': child,
+                    'subAlbumCount': cardCounts.subAlbums[child.id] ?? 0,
+                    'photoCount': cardCounts.photos[child.id] ?? 0,
+                    'badge': badges[child.id] ?? null,
+                } only %}
             {% endfor %}
         </div>
     {% endif %}

@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Photo;
 
+use App\DataFixtures\Photo\PhotoFixture;
 use App\Entity\Decision\AssociationYear;
 use App\Entity\Photo\Album;
+use App\Entity\Photo\Enums\AlbumBadge;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Photo\AlbumRepository;
 use App\Service\Photo\AlbumService;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 use function array_map;
@@ -236,6 +239,210 @@ final class AlbumServiceTest extends DatabaseTestCase
             3,
             $gala->getAlbumCount(),
         );
+    }
+
+    public function testGraduatesDoNotCountSubAlbumsTheyCannotOpen(): void
+    {
+        // Weekend and Saturday start together; Sunday starts a week later. Ending the membership a day after the
+        // Weekend leaves Sunday hidden, and its number must not appear on the parent's card.
+        $this->pinMembershipEnd(
+            PhotoFixture::GRADUATE_TAGGED_NOWHERE,
+            $this->albumStart('Weekend')->modify('+1 day'),
+        );
+        $this->authenticate(
+            PhotoFixture::GRADUATE_TAGGED_NOWHERE,
+            UserRoles::Graduate,
+        );
+
+        $weekend = $this->reloadAlbum('Weekend');
+        $weekendId = intval($weekend->id);
+        self::assertSame(
+            1,
+            $this->service()->getCardCounts(
+                [$weekend],
+                true,
+            )['subAlbums'][$weekendId],
+            'Sunday starts after the membership ended, so it must not be counted.',
+        );
+
+        $this->pinMembershipEnd(
+            PhotoFixture::GRADUATE_TAGGED_NOWHERE,
+            $this->albumStart('Weekend - Sunday')->modify('+1 day'),
+        );
+        $this->authenticate(
+            PhotoFixture::GRADUATE_TAGGED_NOWHERE,
+            UserRoles::Graduate,
+        );
+
+        self::assertSame(
+            2,
+            $this->service()->getCardCounts(
+                [$this->reloadAlbum('Weekend')],
+                true,
+            )['subAlbums'][$weekendId],
+            'With both sub-albums inside the membership, both are counted.',
+        );
+    }
+
+    public function testAParentCardIsMarkedUpdatedWhenAPublishedSubAlbumIsRecent(): void
+    {
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            8030,
+            UserRoles::Member,
+        );
+
+        $weekend = $this->reloadAlbum('Weekend');
+
+        self::assertSame(
+            [(int) $weekend->id => AlbumBadge::Updated],
+            $this->service()->getCardBadges([$weekend]),
+        );
+    }
+
+    public function testAnAlbumCreatedWithinTheWeekIsMarkedNewRatherThanUpdated(): void
+    {
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            8030,
+            UserRoles::Member,
+        );
+
+        $talentShow = $this->reloadAlbum('Talent Show');
+
+        self::assertSame(
+            [(int) $talentShow->id => AlbumBadge::New],
+            $this->service()->getCardBadges([$talentShow]),
+        );
+    }
+
+    public function testADraftSubAlbumDoesNotBadgeItsParent(): void
+    {
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            8030,
+            UserRoles::Member,
+        );
+
+        self::assertSame(
+            [],
+            $this->service()->getCardBadges([$this->reloadAlbum('Open Day')]),
+        );
+    }
+
+    public function testAPublishedAlbumBelowADraftDoesNotBadgeItsAncestors(): void
+    {
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            8030,
+            UserRoles::Member,
+        );
+
+        self::assertSame(
+            [],
+            $this->service()->getCardBadges([$this->reloadAlbum('Day Trip')]),
+        );
+    }
+
+    public function testAPublishedAlbumBelowAPublishedSubAlbumBadgesTheRoot(): void
+    {
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            8030,
+            UserRoles::Member,
+        );
+
+        $reunion = $this->reloadAlbum('Reunion');
+
+        self::assertSame(
+            [(int) $reunion->id => AlbumBadge::Updated],
+            $this->service()->getCardBadges([$reunion]),
+        );
+    }
+
+    public function testAGraduateIsNotToldAboutASubAlbumTheyCannotOpen(): void
+    {
+        // The Sunday album starts after the membership ends, and the graduate is tagged nowhere.
+        $this->pinMembershipEnd(
+            PhotoFixture::GRADUATE_TAGGED_NOWHERE,
+            $this->albumStart('Weekend')->modify('+2 days'),
+        );
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            PhotoFixture::GRADUATE_TAGGED_NOWHERE,
+            UserRoles::Graduate,
+        );
+
+        self::assertSame(
+            [],
+            $this->service()->getCardBadges([$this->reloadAlbum('Weekend')]),
+        );
+    }
+
+    public function testAGraduateGetsTheBadgeForASubAlbumTheyCanOpen(): void
+    {
+        $this->pinMembershipEnd(
+            PhotoFixture::GRADUATE_TAGGED_NOWHERE,
+            $this->albumStart('Weekend - Sunday')->modify('+1 day'),
+        );
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            PhotoFixture::GRADUATE_TAGGED_NOWHERE,
+            UserRoles::Graduate,
+        );
+
+        $weekend = $this->reloadAlbum('Weekend');
+
+        self::assertSame(
+            [(int) $weekend->id => AlbumBadge::Updated],
+            $this->service()->getCardBadges([$weekend]),
+        );
+    }
+
+    /**
+     * Two days after the badge tree's additions, which leaves the parents outside the week.
+     */
+    private function freezeClockAtBadgeWeek(): void
+    {
+        self::getContainer()->set(
+            'clock',
+            new MockClock($this->albumStart('Weekend - Sunday')->modify('+2 days')),
+        );
+    }
+
+    private function albumStart(string $name): DateTimeImmutable
+    {
+        $start = $this->reloadAlbum($name)->startDateTime;
+        self::assertInstanceOf(
+            DateTimeImmutable::class,
+            $start,
+        );
+
+        return $start;
+    }
+
+    private function pinMembershipEnd(
+        int $lidnr,
+        DateTimeImmutable $endsOn,
+    ): void {
+        $this->entityManager->getConnection()->update(
+            'Member',
+            ['membershipEndsOn' => $endsOn->format('Y-m-d H:i:s')],
+            ['lidnr' => $lidnr],
+        );
+        $this->entityManager->clear();
+    }
+
+    private function reloadAlbum(string $name): Album
+    {
+        $album = $this->albumRepository()->findOneBy(['name' => $name]);
+        self::assertInstanceOf(
+            Album::class,
+            $album,
+            'The seed is expected to contain the album.',
+        );
+
+        return $album;
     }
 
     /**

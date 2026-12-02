@@ -360,12 +360,18 @@ class PhotoController extends AbstractController
     private function regularAlbum(int $album): Response
     {
         $albumEntity = $this->viewableAlbum($album);
+        $children = $this->albumService->getViewableChildren($albumEntity);
 
         return $this->render(
             'photo/album.html.twig',
             [
                 'album' => $albumEntity,
-                'children' => $this->albumService->getViewableChildren($albumEntity),
+                'children' => $children,
+                'cardCounts' => $this->albumService->getCardCounts(
+                    $children,
+                    true,
+                ),
+                'badges' => $this->albumService->getCardBadges($children),
             ],
         );
     }

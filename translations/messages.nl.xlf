@@ -10949,6 +10949,10 @@
         <source>Update Address</source>
         <target state="translated">Adres bijwerken</target>
       </trans-unit>
+      <trans-unit id="YBDJnwa" resname="Updated">
+        <source>Updated</source>
+        <target state="translated">Bijgewerkt</target>
+      </trans-unit>
       <trans-unit id="4oyaNcE" resname="Upload">
         <source>Upload</source>
         <target state="translated">Uploaden</target>

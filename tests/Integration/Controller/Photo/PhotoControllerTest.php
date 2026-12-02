@@ -23,6 +23,7 @@ use App\Service\Application\FileStorage;
 use App\Service\Photo\AlbumService;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
@@ -128,6 +129,43 @@ final class PhotoControllerTest extends DatabaseTestCase
         // The seed's Gala and Trip albums share an association year, so the overview renders at least one month group.
         self::assertStringContainsString(
             'month-divider',
+            (string) $response->getContent(),
+        );
+    }
+
+    public function testTheOverviewBadgesAParentAlbumWithARecentSubAlbum(): void
+    {
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            8030,
+            UserRoles::Member,
+        );
+        $this->pushRequest();
+
+        $response = $this->controller()->index();
+
+        self::assertStringContainsString(
+            '>Updated</span>',
+            (string) $response->getContent(),
+        );
+    }
+
+    public function testTheAlbumPageBadgesARecentSubAlbum(): void
+    {
+        $this->freezeClockAtBadgeWeek();
+        $this->authenticate(
+            8030,
+            UserRoles::Member,
+        );
+        $this->pushRequest();
+
+        $response = $this->controller()->album(
+            AlbumType::Regular,
+            $this->albumId('Weekend'),
+        );
+
+        self::assertStringContainsString(
+            '>New</span>',
             (string) $response->getContent(),
         );
     }
@@ -732,6 +770,26 @@ final class PhotoControllerTest extends DatabaseTestCase
         return self::getContainer()->get('router')->generate(
             'activity/view',
             ['activity' => $activity->id],
+        );
+    }
+
+    private function freezeClockAtBadgeWeek(): void
+    {
+        $sunday = self::getContainer()->get(AlbumRepository::class)->findOneBy(['name' => 'Weekend - Sunday']);
+        self::assertInstanceOf(
+            Album::class,
+            $sunday,
+            'The seed is expected to contain the Sunday sub-album.',
+        );
+        $start = $sunday->startDateTime;
+        self::assertInstanceOf(
+            DateTimeImmutable::class,
+            $start,
+        );
+
+        self::getContainer()->set(
+            'clock',
+            new MockClock($start->modify('+2 days')),
         );
     }
 
