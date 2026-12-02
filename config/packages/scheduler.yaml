@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 # Symfony Scheduler replaced the container crontab. One schedule, `default` (src/Scheduler/MainSchedule.php); each
 # job states its own due times with `#[AsCronTask]` on the command.
 #
@@ -16,3 +16,5 @@
 # locks its own run through `App\Command\HoldsRunLockTrait`.
 #
 # Command output reaches the monolog handlers through the worker rather than a per-job file under /data/logs.
+scheduler:
+    use_messenger_routing: true

@@ -26,13 +26,15 @@ When MFA enforcement is on, an in-scope user who has not enrolled has their prot
 
 ## Sudo
 
-A time-bounded grant. `App\Security\User\SudoVoter` gates the `SUDO` attribute; `App\Security\User\SudoMode` keeps it in Valkey, scoped to the firewall, account and session it was given on. Two expirations: an idle TTL (1800 s, `app.sudo_idle_ttl`) extended by every guarded write (a GET does not extend it), and an absolute TTL (7200 s, `app.sudo_absolute_ttl`) measured from the confirmation, never extended.
+A time-bounded grant. `App\Security\User\SudoVoter` gates the `SUDO` attribute; `App\Security\User\SudoMode` keeps it in Valkey, scoped to the firewall, account and session it was given on. One sliding TTL (3600 s, `app.sudo_ttl`), extended by every guarded write; a GET does not extend it.
+
+The `SUDO` attribute stays custom rather than using `IS_AUTHENTICATED_RECENTLY`: `AuthenticatedVoter` requires a full-fledged token before consulting the trust resolver, and a remember-me session must be able to step up by confirming. `SudoVoter` asks the vote for a re-authentication on denial, and `App\Security\User\SudoReAuthenticationEntryPoint` is wired as `re_authentication_entry_point` on both firewalls, so Symfony's `ExceptionListener` starts the confirmation page. A refusal therefore has to carry an `AccessDecision`; `denyAccessUnlessGranted()` and `#[IsGranted]` already do, and the three custom refusals build one explicitly.
 
 - Whole areas are behind the grant, not lists of actions. `App\EventListener\User\SudoEnforcementListener` requires it on every address `App\Security\User\SudoArea` names (`/{_locale}/{admin, user/settings, user/security, company/security}`), so a new controller in any of them needs no `#[IsGranted(SudoVoter::ATTRIBUTE)]`.
 - Deliberately **outside** the area: signing in, resetting a password and confirming sudo (under `/user` and `/company` but outside `/security`, so somebody without a grant can still get one); the live components an admin page is built from (under `/{_locale}/_components`, which carry the attribute themselves); and `/user/cosmetics`, which every page `fetch`es.
 - Two places keep the attribute because the rule is about the object, not the URL: the review screens in `AbstractRevisionReviewController` and the administrative actions on `ProspectiveMemberController`.
 - `App\EventListener\User\SudoGrantOnLoginListener` grants the permission on fresh sign-in so the just-typed password is not asked again. It follows the passport credentials, not the login: a remember-me cookie presents nothing to check. Do not reach for `InteractiveLoginEvent`; Symfony calls the remember-me authenticator interactive as well.
-- **An XHR endpoint inside a guarded area answers a lapsed grant with the confirmation page, not its JSON**, which nothing the asking script can act on. Check this before putting a new `fetch` target inside one of these areas.
+- **An XHR endpoint inside a guarded area answers a lapsed grant with a `401` and a confirmation URL, not a redirect**, because `fetch` follows a redirect and would report the confirmation page as a result. Check this before putting a new `fetch` target inside one of these areas.
 
 ## Remember-me
 

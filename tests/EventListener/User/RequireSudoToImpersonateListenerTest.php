@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Tests\EventListener\User;
 
 use App\EventListener\User\RequireSudoToImpersonateListener;
+use App\Security\User\SudoMode;
 use App\Security\User\SudoVoter;
 use App\Tests\Support\BuildsSudoMode;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManager;
+use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Http\Event\SwitchUserEvent;
@@ -28,7 +31,10 @@ final class RequireSudoToImpersonateListenerTest extends TestCase
         );
         $sudoMode->grant();
 
-        $listener = new RequireSudoToImpersonateListener($sudoMode);
+        $listener = $this->listener(
+            $tokenStorage,
+            $sudoMode,
+        );
         $listener($this->switchEvent($tokenStorage));
 
         // Getting here without an exception is the assertion.
@@ -43,7 +49,10 @@ final class RequireSudoToImpersonateListenerTest extends TestCase
             $tokenStorage,
         );
 
-        $listener = new RequireSudoToImpersonateListener($sudoMode);
+        $listener = $this->listener(
+            $tokenStorage,
+            $sudoMode,
+        );
 
         try {
             $listener($this->switchEvent($tokenStorage));
@@ -71,7 +80,10 @@ final class RequireSudoToImpersonateListenerTest extends TestCase
             $tokenStorage,
         );
 
-        $listener = new RequireSudoToImpersonateListener($sudoMode);
+        $listener = $this->listener(
+            $tokenStorage,
+            $sudoMode,
+        );
         $listener(new SwitchUserEvent(
             new Request(),
             new InMemoryUser(
@@ -82,6 +94,16 @@ final class RequireSudoToImpersonateListenerTest extends TestCase
         ));
 
         self::assertFalse($sudoMode->isActive());
+    }
+
+    private function listener(
+        TokenStorageInterface $tokenStorage,
+        SudoMode $sudoMode,
+    ): RequireSudoToImpersonateListener {
+        return new RequireSudoToImpersonateListener(new AuthorizationChecker(
+            $tokenStorage,
+            new AccessDecisionManager([new SudoVoter($sudoMode)]),
+        ));
     }
 
     private function switchEvent(TokenStorageInterface $tokenStorage): SwitchUserEvent

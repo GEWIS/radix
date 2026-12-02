@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 # Both locks here span containers: the schedule's spans a rolling deploy, and a scheduled command's spans the
 # consumers of its transport (see `App\Command\HoldsRunLockTrait`). A `flock` is visible only inside one container,
 # so both use the Valkey already used for the cache.

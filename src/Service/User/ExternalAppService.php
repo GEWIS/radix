@@ -11,9 +11,10 @@ use App\Entity\User\ExternalAppAuthentication;
 use App\Entity\User\User;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use IgorPhp\IgorBundle\Attribute\WorkerSafe;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
-use Jose\Component\KeyManagement\JWKFactory;
+use Jose\Component\KeyManagement\JWKFactoryInterface;
 use Jose\Component\Signature\JWSBuilder;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use RuntimeException;
@@ -34,6 +35,7 @@ class ExternalAppService
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private readonly EntityManagerInterface $entityManager,
         private readonly JWSBuilder $jwsBuilder,
+        private readonly JWKFactoryInterface $jwkFactory,
         private readonly JWKSet $signingKeySet,
         private readonly SecurityEventLogger $securityEvents,
     ) {
@@ -110,6 +112,9 @@ class ExternalAppService
     /**
      * @param array<string, bool|int|string|null> $claims
      */
+    #[WorkerSafe(
+        reason: 'The JWS builder is immutable: withPayload() and addSignature() return modified copies.',
+    )]
     private function sign(
         ExternalApp $app,
         array $claims,
@@ -117,7 +122,7 @@ class ExternalAppService
         $signature = $app->signature;
 
         if ($signature->usesSharedSecret()) {
-            $key = JWKFactory::createFromSecret($app->secret ?? '');
+            $key = $this->jwkFactory->fromSecret($app->secret ?? '');
             $header = ['alg' => $signature->value];
         } else {
             $key = $this->signingKey($signature);
@@ -128,7 +133,6 @@ class ExternalAppService
         }
 
         $jws = $this->jwsBuilder
-            ->create()
             ->withPayload(json_encode($claims, JSON_THROW_ON_ERROR))
             ->addSignature(
                 $key,

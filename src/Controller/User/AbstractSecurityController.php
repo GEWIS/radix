@@ -57,6 +57,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function assert;
@@ -770,6 +771,9 @@ abstract class AbstractSecurityController extends AbstractController
         string $stash,
         string $next,
     ): Response {
+        // The confirmation the entry point started is over, whether this request granted it or found it already live.
+        $request->getSession()->remove(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE);
+
         if (
             '' !== $stash
             && $request->isMethod(Request::METHOD_POST)

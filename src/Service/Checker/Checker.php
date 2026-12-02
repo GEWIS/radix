@@ -37,8 +37,6 @@ class Checker
         private readonly MeetingService $meetingService,
         private readonly OrganService $organService,
         private readonly MailerInterface $mailer,
-        private readonly string $mailFromAddress,
-        private readonly string $mailFromName,
         private readonly string $mailToCheckerResultAddress,
         private readonly string $mailToCheckerResultName,
     ) {
@@ -99,7 +97,6 @@ class Checker
     {
         $message = new TemplatedEmail()
             ->to(new Address($this->mailToCheckerResultAddress, $this->mailToCheckerResultName))
-            ->from(new Address($this->mailFromAddress, $this->mailFromName))
             ->subject('Database Checker Report')
             ->textTemplate('database/checker/report.txt.twig')
             ->context(['reports' => $reports]);

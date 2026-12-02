@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 # What a custom page is allowed to contain. A page is written in a visual editor and stored as HTML, so what the editor
 # produces is trusted no further than anything else that arrives over a form: this is applied on save, and what it
 # returns is the only thing that is ever stored.

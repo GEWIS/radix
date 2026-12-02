@@ -36,9 +36,8 @@ trait BuildsSudoMode
 {
     use StandsInForValkey;
 
-    /** The two windows, as `config/packages/session.yaml` sets them. */
-    private const int IDLE_SECONDS = 1800;
-    private const int ABSOLUTE_SECONDS = 7200;
+    /** The window, as `config/packages/session.yaml` sets it. */
+    private const int TTL_SECONDS = 3600;
 
     /** How long a refused write is kept, as `config/packages/session.yaml` sets it. */
     private const int STASH_TTL_SECONDS = 3600;
@@ -64,8 +63,7 @@ trait BuildsSudoMode
                 $firewall,
             ),
             $valkey ?? $this->valkey($clock),
-            self::IDLE_SECONDS,
-            self::ABSOLUTE_SECONDS,
+            self::TTL_SECONDS,
         );
     }
 

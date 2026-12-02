@@ -73,6 +73,22 @@ body {
         color: var(--#{$prefix}warning-text-emphasis);
     }
 
+    .special-notice-action {
+        padding: 0;
+        border: 0;
+        color: inherit;
+        font-size: inherit;
+        font-weight: bold;
+        line-height: inherit;
+        text-decoration: underline;
+        vertical-align: baseline;
+
+        &:hover,
+        &:focus {
+            color: inherit;
+        }
+    }
+
     > p {
         margin: 0;
     }

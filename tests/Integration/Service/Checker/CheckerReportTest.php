@@ -87,8 +87,6 @@ final class CheckerReportTest extends DatabaseTestCase
             self::getContainer()->get(Meeting::class),
             self::getContainer()->get(Organ::class),
             $mailer,
-            'sender@gewis.nl',
-            'GEWIS',
             'secretary@gewis.nl',
             'Secretary',
         );

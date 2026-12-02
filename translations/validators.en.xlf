@@ -425,6 +425,18 @@
         <source>The end time must be in the future.</source>
         <target state="translated">The end time must be in the future.</target>
       </trans-unit>
+      <trans-unit id="DAd59Rr" resname="The file could not be uploaded.">
+        <source>The file could not be uploaded.</source>
+        <target>The file could not be uploaded.</target>
+      </trans-unit>
+      <trans-unit id="OEeVt7G" resname="The file is too large.">
+        <source>The file is too large.</source>
+        <target>The file is too large.</target>
+      </trans-unit>
+      <trans-unit id="UPTnJIu" resname="The file is too large. Allowed maximum size is {{ limit }} {{ suffix }}.">
+        <source>The file is too large. Allowed maximum size is {{ limit }} {{ suffix }}.</source>
+        <target>The file is too large. Allowed maximum size is {{ limit }} {{ suffix }}.</target>
+      </trans-unit>
       <trans-unit id="Oed6bKp" resname="The full name may not be longer than {{ limit }} characters.">
         <source>The full name may not be longer than {{ limit }} characters.</source>
         <target>The full name may not be longer than {{ limit }} characters.</target>
@@ -472,6 +484,10 @@
       <trans-unit id="kcNXe_q" resname="The vacancy has to close after the day it opens.">
         <source>The vacancy has to close after the day it opens.</source>
         <target state="translated">The vacancy has to close after the day it opens.</target>
+      </trans-unit>
+      <trans-unit id="iu.5Ngj" resname="The value {{ value }} is not valid.">
+        <source>The value {{ value }} is not valid.</source>
+        <target>The value {{ value }} is not valid.</target>
       </trans-unit>
       <trans-unit id="OhNUwCI" resname="The website already answers to this address, so a page cannot take it.">
         <source>The website already answers to this address, so a page cannot take it.</source>

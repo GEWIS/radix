@@ -29,7 +29,7 @@ trait RequiresBoardWithSudoTrait
     /**
      * Two refusals that are identical here and different to the caller. A user without a board seat cannot resolve
      * the refusal by confirming a password and is refused outright; a user whose sudo grant expired can, and the
-     * attribute {@see \App\EventListener\User\SudoAccessDeniedListener} matches on marks that case.
+     * attribute {@see SudoVoter::ATTRIBUTE} marks that case for Symfony's re-authentication flow.
      */
     private function assertAccess(): void
     {
@@ -41,7 +41,8 @@ trait RequiresBoardWithSudoTrait
             throw new AccessDeniedException();
         }
 
-        if ($this->security->isGranted(SudoVoter::ATTRIBUTE)) {
+        $accessDecision = $this->security->getAccessDecision(SudoVoter::ATTRIBUTE);
+        if ($accessDecision->isGranted) {
             $this->accessAsserted = true;
 
             return;
@@ -49,6 +50,7 @@ trait RequiresBoardWithSudoTrait
 
         $refused = new AccessDeniedException('This part of the site is behind sudo.');
         $refused->setAttributes(SudoVoter::ATTRIBUTE);
+        $refused->setAccessDecision($accessDecision);
 
         throw $refused;
     }

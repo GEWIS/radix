@@ -43,6 +43,7 @@ trait SignsInThroughTheKernel
     private function signedInCookies(
         ?UserInterface $member = null,
         ?UserInterface $companyUser = null,
+        bool $sudo = true,
     ): array {
         $session = $this->newSession();
         $cookies = [$session->getName() => $session->getId()];
@@ -53,6 +54,7 @@ trait SignsInThroughTheKernel
                 $member,
                 'main',
                 '/en/user/settings/general',
+                $sudo,
             );
         }
 
@@ -62,6 +64,7 @@ trait SignsInThroughTheKernel
                 $companyUser,
                 'company',
                 '/en/company/security',
+                $sudo,
             );
         }
 
@@ -79,6 +82,7 @@ trait SignsInThroughTheKernel
         UserInterface $user,
         string $firewall,
         string $insideFirewall,
+        bool $sudo = true,
     ): array {
         $container = self::getContainer();
 
@@ -142,7 +146,9 @@ trait SignsInThroughTheKernel
             'The handler is expected to have set a remember-me cookie.',
         );
 
-        $container->get(SudoMode::class)->grant();
+        if ($sudo) {
+            $container->get(SudoMode::class)->grant();
+        }
 
         $requestStack->pop();
 

@@ -29,10 +29,9 @@ use function assert;
  * The bare 403 reads as "your account cannot do this" when the truth is "not from here", and the register's links are
  * already absent from their menus, so the denial is otherwise unexplained.
  *
- * Priority 8: below {@see \App\EventListener\User\SudoAccessDeniedListener} (10) and
- * {@see \App\EventListener\User\MfaEnforcementListener} (9), which name an action that can still be taken, and
- * above Symfony's per-firewall `ExceptionListener` (1), which would send a remember-me session back to the login form
- * where signing in again changes nothing.
+ * Priority 8: below {@see \App\EventListener\User\MfaEnforcementListener} (9), which names an action that can still
+ * be taken, and above Symfony's per-firewall `ExceptionListener` (1), which would send a remember-me session back to
+ * the login form where signing in again changes nothing.
  */
 #[AsEventListener(
     event: ExceptionEvent::class,

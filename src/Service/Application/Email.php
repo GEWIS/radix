@@ -24,8 +24,6 @@ class Email
 {
     public function __construct(
         private readonly MailerInterface $mailer,
-        private readonly string $mailFromAddress,
-        private readonly string $mailFromName,
         private readonly string $mailReplyToSecretaryAddress,
         private readonly string $mailReplyToSecretaryName,
     ) {
@@ -47,7 +45,6 @@ class Email
         array $headers = [],
     ): void {
         $message = new TemplatedEmail()
-            ->from(new Address($this->mailFromAddress, $this->mailFromName))
             ->to(
                 $recipient,
                 ...$alsoTo,

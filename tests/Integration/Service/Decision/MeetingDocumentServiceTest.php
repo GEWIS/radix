@@ -652,6 +652,9 @@ final class MeetingDocumentServiceTest extends DatabaseTestCase
 
     /**
      * The upcoming GMM, whose agenda points carry one seeded document.
+     *
+     * The calendar numbers its meetings from a fixed first number while its months move with the run date, so the
+     * meeting is found by its place in the calendar rather than by a number.
      */
     private function upcomingMeeting(): Meeting
     {

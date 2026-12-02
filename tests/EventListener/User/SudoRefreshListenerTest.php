@@ -28,7 +28,7 @@ final class SudoRefreshListenerTest extends TestCase
     public function testAWriteInTheAreaExtendsTheGrant(): void
     {
         self::assertSame(
-            self::IDLE_SECONDS,
+            self::TTL_SECONDS,
             $this->remainingAfter(Request::create(
                 '/en/admin/meetings',
                 'POST',
@@ -39,7 +39,7 @@ final class SudoRefreshListenerTest extends TestCase
     public function testReadingAPageOfTheAreaDoesNotExtendTheGrant(): void
     {
         self::assertSame(
-            self::IDLE_SECONDS - self::ELAPSED_SECONDS,
+            self::TTL_SECONDS - self::ELAPSED_SECONDS,
             $this->remainingAfter(Request::create('/en/admin/meetings')),
         );
     }
@@ -51,7 +51,7 @@ final class SudoRefreshListenerTest extends TestCase
     public function testAReRenderThatAppliesInlineEditsExtendsTheGrant(): void
     {
         self::assertSame(
-            self::IDLE_SECONDS,
+            self::TTL_SECONDS,
             $this->remainingAfter($this->liveComponentRequest('meeting')),
         );
     }
@@ -59,7 +59,7 @@ final class SudoRefreshListenerTest extends TestCase
     public function testAReRenderThatOnlyRendersDoesNotExtendTheGrant(): void
     {
         self::assertSame(
-            self::IDLE_SECONDS - self::ELAPSED_SECONDS,
+            self::TTL_SECONDS - self::ELAPSED_SECONDS,
             $this->remainingAfter($this->liveComponentRequest('overview')),
         );
     }

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 when@dev:
     web_profiler:
         toolbar: true
@@ -6,6 +6,10 @@ when@dev:
     framework:
         profiler:
             enabled: true
+            excluded_paths:
+                - '^/\.well-known/'
+                - '^/favicon\.ico$'
+                - '^/health$'
 
 when@test:
     framework:

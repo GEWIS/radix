@@ -162,6 +162,8 @@ RUN <<-EOF
     # left to the workers that use it.
     mkdir -p var/cache var/log var/share var/opcache
     composer dump-autoload --classmap-authoritative --no-dev
+    # Reduce Intl component size by stripping unused locales.
+    php vendor/symfony/intl/Resources/bin/prune en nl
     composer dump-env prod
     # `post-install-cmd` is inlined rather than run: the `cache:clear` in its `auto-scripts` runs the optional cache
     # warmers, and Doctrine's instantiates both entity managers, which resolves DATABASE_DSN, APPLICATION_DSN and

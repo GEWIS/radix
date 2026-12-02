@@ -1,7 +1,10 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
+
+    router:
+        strict_requirements: true
 
     # Which proxies are trusted comes from SYMFONY_TRUSTED_PROXIES, which a deployment sets; this is what they
     # are allowed to tell us. The host and the port matter as much as the protocol: an absolute URL the application

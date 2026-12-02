@@ -41,6 +41,16 @@ database_routes:
     requirements:
         _locale: '%app.locales%'
 
+# Admin impersonation of another user. There is no controller: the `switch_user` listener of the firewall handles the
+# POST and redirects. Declared POST-only so a link, a crawler or a prefetch cannot result in unwanted impersonation.
+admin_impersonate:
+    path: '/{_locale}/admin/impersonate'
+    methods: [POST]
+    requirements:
+        _locale: '%app.locales%'
+    defaults:
+        _locale: '%kernel.default_locale%'
+
 # The reference list of installation functions.
 application_routes:
     resource: '../src/Controller/Application/ApplicationController.php'

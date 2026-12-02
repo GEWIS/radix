@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 framework:
     validation:
         # The association's own lookup takes a whole hash rather than the five-character prefix haveibeenpwned's

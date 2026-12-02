@@ -131,21 +131,32 @@
                                     </div>
                                 </td>
                                 <td class="text-end">
-                                    <div class="btn-group btn-group-sm" role="group">
-                                        <a href="{{ path('admin/users/sessions', {'lidnr': row.lidnr}) }}"
-                                           class="btn btn-outline-secondary {% if not row.isActivated %}disabled{% endif %}"
-                                           {% if not row.isActivated %}aria-disabled="true" tabindex="-1"{% endif %}>
-                                            <span class="fas fa-display"></span> {{ 'Sessions'|trans }}
-                                        </a>
-                                        <button type="button"
-                                                class="btn btn-outline-warning"
-                                                {% if not row.mfaEnabled %}disabled{% endif %}
-                                                data-bs-toggle="modal" data-bs-target="#modal-admin-mfa-reset"
-                                                data-action="{{ path('admin/users/mfa/reset', {'lidnr': row.lidnr}) }}"
-                                                data-name="{{ row.fullName }}"
-                                                data-csrf-token="{{ csrf_token('admin_mfa_reset-' ~ row.lidnr) }}">
-                                            <span class="fas fa-rotate-left"></span> {{ 'Reset MFA'|trans }}
-                                        </button>
+                                    <div class="d-flex flex-wrap justify-content-end gap-1">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{{ path('admin/users/sessions', {'lidnr': row.lidnr}) }}"
+                                               class="btn btn-outline-secondary {% if not row.isActivated %}disabled{% endif %}"
+                                               {% if not row.isActivated %}aria-disabled="true" tabindex="-1"{% endif %}>
+                                                <span class="fas fa-display"></span> {{ 'Sessions'|trans }}
+                                            </a>
+                                            <button type="button"
+                                                    class="btn btn-outline-warning"
+                                                    {% if not row.mfaEnabled %}disabled{% endif %}
+                                                    data-bs-toggle="modal" data-bs-target="#modal-admin-mfa-reset"
+                                                    data-action="{{ path('admin/users/mfa/reset', {'lidnr': row.lidnr}) }}"
+                                                    data-name="{{ row.fullName }}"
+                                                    data-csrf-token="{{ csrf_token('admin_mfa_reset-' ~ row.lidnr) }}">
+                                                <span class="fas fa-rotate-left"></span> {{ 'Reset MFA'|trans }}
+                                            </button>
+                                        </div>
+                                        {% if row.isActivated and not row.deleted and row.lidnr != app.user.userIdentifier %}
+                                            {{ impersonation_button(
+                                                'Impersonate'|trans,
+                                                row.lidnr,
+                                                path('frontpage/index'),
+                                                {class: 'btn btn-outline-gewis-primary btn-sm'},
+                                                {class: 'd-inline'},
+                                            ) }}
+                                        {% endif %}
                                     </div>
                                 </td>
                             </tr>

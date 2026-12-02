@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\EventListener\User;
+namespace App\Tests\Security\User;
 
-use App\EventListener\User\SudoAccessDeniedListener;
+use App\Security\User\SudoReAuthenticationEntryPoint;
 use App\Security\User\SudoVoter;
 use App\Tests\Support\BuildsSudoMode;
 use PHPUnit\Framework\TestCase;
@@ -14,10 +14,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Event\ExceptionEvent;
-use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Http\SecurityRequestAttributes;
 
 use function http_build_query;
 use function json_decode;
@@ -31,13 +30,13 @@ use function strval;
  * for the opposite reason: it renders the body of anything it does not recognise into an overlay, and a redirect is
  * what it recognises.
  */
-final class SudoAccessDeniedListenerTest extends TestCase
+final class SudoReAuthenticationEntryPointTest extends TestCase
 {
     use BuildsSudoMode;
 
     public function testANavigationIsRedirectedBackToTheAddressItWasRefusedAt(): void
     {
-        $request = Request::create('/en/admin/pages/1/edit');
+        $request = $this->request('/en/admin/pages/1/edit');
         $response = $this->refuse($request);
 
         self::assertInstanceOf(
@@ -48,6 +47,10 @@ final class SudoAccessDeniedListenerTest extends TestCase
             'next=%2Fen%2Fadmin%2Fpages%2F1%2Fedit',
             $response->getTargetUrl(),
         );
+        self::assertSame(
+            SudoVoter::ATTRIBUTE,
+            $request->getSession()->get(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE),
+        );
     }
 
     /**
@@ -56,7 +59,7 @@ final class SudoAccessDeniedListenerTest extends TestCase
      */
     public function testALiveComponentIsRedirectedBackToThePageItIsOn(): void
     {
-        $request = Request::create(
+        $request = $this->request(
             '/en/_components/Activity:Admin:SignupOverview/sendTest',
             'POST',
         );
@@ -85,7 +88,7 @@ final class SudoAccessDeniedListenerTest extends TestCase
 
     public function testARequestTheBrowserMadeForItselfReceivesAStatusItCanTest(): void
     {
-        $request = Request::create(
+        $request = $this->request(
             '/en/admin/meetings/AV/42/documents/upload',
             'POST',
         );
@@ -129,7 +132,7 @@ final class SudoAccessDeniedListenerTest extends TestCase
      */
     public function testARefererFromAnotherHostIsNotFollowed(): void
     {
-        $request = Request::create('/en/admin/pages/1/edit');
+        $request = $this->request('/en/admin/pages/1/edit');
         $request->headers->set(
             'Referer',
             'https://example.org/en/elsewhere',
@@ -152,7 +155,7 @@ final class SudoAccessDeniedListenerTest extends TestCase
      */
     public function testARefererWithoutAPathIsNotFollowed(): void
     {
-        $request = Request::create('/en/admin/pages/1/edit');
+        $request = $this->request('/en/admin/pages/1/edit');
         $request->headers->set(
             'Referer',
             'http://localhost',
@@ -175,7 +178,7 @@ final class SudoAccessDeniedListenerTest extends TestCase
      */
     public function testTheRefererQueryIsCarriedIntoTheReturnAddress(): void
     {
-        $request = Request::create('/en/admin/pages/1/edit');
+        $request = $this->request('/en/admin/pages/1/edit');
         $request->headers->set(
             'Referer',
             'http://localhost/en/pages?tab=2',
@@ -193,7 +196,24 @@ final class SudoAccessDeniedListenerTest extends TestCase
         );
     }
 
-    private function confirmUrl(?Response $response): string
+    private function request(
+        string $uri,
+        string $method = 'GET',
+    ): Request {
+        $request = Request::create(
+            $uri,
+            $method,
+        );
+        $request->setSession($this->session());
+        $request->attributes->set(
+            SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
+            SudoVoter::ATTRIBUTE,
+        );
+
+        return $request;
+    }
+
+    private function confirmUrl(Response $response): string
     {
         self::assertInstanceOf(
             JsonResponse::class,
@@ -209,10 +229,14 @@ final class SudoAccessDeniedListenerTest extends TestCase
         return strval($payload['confirmUrl']);
     }
 
-    private function refuse(Request $request): ?Response
+    private function refuse(Request $request): Response
     {
-        $refused = new AccessDeniedException('This part of the site is behind sudo.');
-        $refused->setAttributes(SudoVoter::ATTRIBUTE);
+        $tokenStorage = $this->tokenStorage('8025');
+        $token = $tokenStorage->getToken();
+        self::assertInstanceOf(
+            TokenInterface::class,
+            $token,
+        );
 
         $urlGenerator = self::createStub(UrlGeneratorInterface::class);
         $urlGenerator->method('generate')->willReturnCallback(
@@ -227,23 +251,18 @@ final class SudoAccessDeniedListenerTest extends TestCase
             'security.user_checker',
         ));
 
-        $listener = new SudoAccessDeniedListener(
+        $entryPoint = new SudoReAuthenticationEntryPoint(
             $urlGenerator,
             $firewallMap,
             $this->sudoStash(
-                $this->session(),
-                $this->tokenStorage('8025'),
+                $request->getSession(),
+                $tokenStorage,
             ),
         );
 
-        $event = new ExceptionEvent(
-            self::createStub(HttpKernelInterface::class),
+        return $entryPoint->startReAuthentication(
             $request,
-            HttpKernelInterface::MAIN_REQUEST,
-            $refused,
+            $token,
         );
-        $listener($event);
-
-        return $event->getResponse();
     }
 }

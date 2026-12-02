@@ -62,13 +62,8 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
             composer install --no-cache --prefer-dist --no-progress --no-interaction
         fi
 
-        # AssetMapper serves whatever is in public/assets/ in preference to the live files, so the previous run's
-        # compiled output has to go. Nothing recreates it here: in development the asset map is served on demand, and
-        # `asset-map:compile` belongs to the production build.
-        rm -rf public/assets/
-
-        # One watcher per compiled language. Sass alone leaves TypeScript compiled once and never again, which reads
-        # as a Stimulus controller whose changes have no effect until the container is restarted.
+        # AssetMapper 8.2 ignores the metadata that `asset-map:compile` writes when debug is on, so a `public/assets/`
+        # left by an earlier build no longer shadows the source files. However, the watchers are still required.
         php bin/console sass:build --watch > /dev/stdout 2>&1 &
         php bin/console typescript:build --watch > /dev/stdout 2>&1 &
         php bin/console importmap:install

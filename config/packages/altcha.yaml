@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+# yaml-language-server: $schema=../schema.json
 altcha:
     # Self-hosted proof-of-work captcha. The server issues and verifies the challenge (no third party); the widget JS is
     # served from the asset mapper via the bundle's Stimulus controller. hmacSignature signs the challenge so a solved

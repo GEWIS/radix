@@ -25,7 +25,6 @@ use Tito10047\AltchaBundle\Service\DriverKeyProviderInterface;
 
 use function array_filter;
 use function base64_encode;
-use function bin2hex;
 use function json_encode;
 
 /**
@@ -179,11 +178,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
         );
         $request->setSession($session);
         self::getContainer()->get('request_stack')->push($request);
-        $this->resetLimiters(
-            '198.51.100.20',
-            '8030',
-            'someone@example.com',
-        );
 
         $response = self::getContainer()->get(UserController::class)->passwordResetRequest(
             $request,
@@ -225,8 +219,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             $session,
         );
         $email = 'recruitment@nexunt.example.com';
-        $this->limiter('limiter.password_reset_ip')->create('198.51.100.23')->reset();
-        $this->limiter('limiter.password_reset_credentials')->create(bin2hex($email))->reset();
 
         $request = Request::create(
             '/en/company/forgot-password',
@@ -289,11 +281,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
                 'security' => $payload,
             ],
         ];
-        $this->resetLimiters(
-            '198.51.100.21',
-            '8030',
-            'someone@example.com',
-        );
 
         foreach ([1, 2] as $attempt) {
             $request = Request::create(
@@ -343,11 +330,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             FlashBagAwareSessionInterface::class,
             $session,
         );
-        $this->resetLimiters(
-            '198.51.100.22',
-            '8030',
-            'someone@example.com',
-        );
         $limiter = $this->limiter('limiter.password_reset_ip');
         for ($i = 0; $i < 5; $i++) {
             $limiter->create('198.51.100.22')->consume();
@@ -392,17 +374,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             [],
             $session->getFlashBag()->get('danger'),
         );
-    }
-
-    private function resetLimiters(
-        string $ip,
-        string $membershipNumber,
-        string $email,
-    ): void {
-        $this->limiter('limiter.password_reset_ip')->create($ip)->reset();
-        $this->limiter('limiter.password_reset_credentials')
-            ->create(bin2hex($membershipNumber . '-' . $email))
-            ->reset();
     }
 
     private function solvedAltcha(): string

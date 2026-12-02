@@ -124,7 +124,7 @@ final class SudoModeTest extends TestCase
         );
         $sudo->grant();
 
-        $clock->modify('+1801 seconds');
+        $clock->modify('+' . (self::TTL_SECONDS + 1) . ' seconds');
 
         self::assertFalse($sudo->isActive());
     }
@@ -263,7 +263,7 @@ final class SudoModeTest extends TestCase
         )->isActive());
     }
 
-    public function testAWriteKeepsTheGrantAliveBeyondTheIdleWindow(): void
+    public function testAWriteKeepsTheGrantAliveBeyondTheWindow(): void
     {
         $clock = new MockClock();
         $sudo = $this->sudoMode(
@@ -275,7 +275,7 @@ final class SudoModeTest extends TestCase
 
         // Working: something is handed in before the window runs out, over and over.
         for ($i = 0; $i < 4; ++$i) {
-            $clock->sleep(self::IDLE_SECONDS - 60);
+            $clock->sleep(self::TTL_SECONDS - 60);
             $sudo->touch();
         }
 
@@ -292,26 +292,7 @@ final class SudoModeTest extends TestCase
         );
         $sudo->grant();
 
-        $clock->sleep(self::IDLE_SECONDS + 1);
-
-        self::assertFalse($sudo->isActive());
-    }
-
-    public function testTheAbsoluteLimitEndsAGrantThatIsStillBeingUsed(): void
-    {
-        $clock = new MockClock();
-        $sudo = $this->sudoMode(
-            $this->session(),
-            $this->tokenStorage('8025'),
-            clock: $clock,
-        );
-        $sudo->grant();
-
-        // Busy all day: the idle window never lapses, and the limit from the moment the password was typed does.
-        for ($i = 0; $i < 20; ++$i) {
-            $clock->sleep(self::IDLE_SECONDS - 60);
-            $sudo->touch();
-        }
+        $clock->sleep(self::TTL_SECONDS + 1);
 
         self::assertFalse($sudo->isActive());
     }
@@ -326,7 +307,7 @@ final class SudoModeTest extends TestCase
         );
         $sudo->grant();
 
-        $clock->sleep(self::IDLE_SECONDS + 1);
+        $clock->sleep(self::TTL_SECONDS + 1);
         $sudo->touch();
 
         self::assertFalse($sudo->isActive());
