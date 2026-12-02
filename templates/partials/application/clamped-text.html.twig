@@ -1,0 +1,14 @@
+{# `content` is already rendered HTML from a trusted Markdown filter; this partial does not escape it. #}
+<div class="clamped-text {{ class|default('') }}" data-controller="description-toggle"
+     data-description-toggle-more-value="{{ 'Show more'|trans }}"
+     data-description-toggle-less-value="{{ 'Show less'|trans }}">
+    <div class="clamped-text__content" data-description-toggle-target="content"
+         style="--clamp-lines: {{ lines|default(3) }}">
+        {{ content|raw }}
+    </div>
+    <button type="button" class="btn btn-link btn-sm p-0 d-none"
+            data-description-toggle-target="button"
+            data-action="description-toggle#toggle">
+        {{ 'Show more'|trans }}
+    </button>
+</div>

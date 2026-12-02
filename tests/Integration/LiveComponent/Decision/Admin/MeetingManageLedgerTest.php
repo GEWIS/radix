@@ -16,6 +16,7 @@ use App\Exception\Database\DecisionStillReferenced;
 use App\Repository\Decision\MeetingActivityLogRepository;
 use App\Repository\Decision\MeetingDocumentRepository;
 use App\Repository\Decision\MeetingPointRepository;
+use App\Repository\Decision\MeetingRepository;
 use App\Repository\Decision\ReferenceDocumentRepository;
 use App\Security\User\SudoMode;
 use App\Service\Database\Meeting as DatabaseMeetingService;
@@ -32,6 +33,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -469,9 +471,11 @@ final class MeetingManageLedgerTest extends DatabaseTestCase
             translator: self::getContainer()->get(TranslatorInterface::class),
             databaseMeetingService: $service,
             meetingQueryService: self::getContainer()->get(MeetingQueryService::class),
+            meetingRepository: self::getContainer()->get(MeetingRepository::class),
             meetingPointRepository: self::getContainer()->get(MeetingPointRepository::class),
             meetingDocumentRepository: self::getContainer()->get(MeetingDocumentRepository::class),
             meetingActivityLogRepository: self::getContainer()->get(MeetingActivityLogRepository::class),
+            requestStack: self::getContainer()->get(RequestStack::class),
             meetingDocumentService: self::getContainer()->get(MeetingDocumentService::class),
             meetingMinutesService: self::getContainer()->get(MeetingMinutesService::class),
             referenceDocumentRepository: self::getContainer()->get(ReferenceDocumentRepository::class),

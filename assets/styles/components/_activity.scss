@@ -12,25 +12,6 @@
     }
 }
 
-.activity-description-content {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-
-    &.expanded {
-        display: block;
-        overflow: visible;
-        -webkit-line-clamp: none;
-        line-clamp: none;
-    }
-
-    > :last-child {
-        margin-bottom: 0;
-    }
-}
-
 // The selector is `.panel.panel-surface` (specificity 0,2,0) on purpose: _activity.scss is imported before
 // _panel.scss, so a single-class modifier would lose the source-order tie to `.panel { --bs-panel-bg }`.
 .panel.panel-surface {

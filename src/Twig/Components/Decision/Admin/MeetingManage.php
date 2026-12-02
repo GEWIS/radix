@@ -6,6 +6,7 @@ namespace App\Twig\Components\Decision\Admin;
 
 use App\Attribute\Application\WritesOnRender;
 use App\Entity\Database\Enums\MeetingTypes;
+use App\Entity\Decision\Enums\MeetingDocumentTag;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingActivityLog;
 use App\Entity\Decision\MeetingDocument;
@@ -18,9 +19,12 @@ use App\Exception\Database\AnnulmentNotPossible;
 use App\Exception\Database\CounterpartNotPossible;
 use App\Exception\Database\DecisionNamesDeletedMember;
 use App\Exception\Database\DecisionStillReferenced;
+use App\Exception\Decision\DocumentTagConflict;
+use App\Exception\Decision\DocumentTagsLocked;
 use App\Repository\Decision\MeetingActivityLogRepository;
 use App\Repository\Decision\MeetingDocumentRepository;
 use App\Repository\Decision\MeetingPointRepository;
+use App\Repository\Decision\MeetingRepository;
 use App\Repository\Decision\ReferenceDocumentRepository;
 use App\Service\Database\Meeting as DatabaseMeetingService;
 use App\Service\Decision\MeetingDocumentService;
@@ -35,6 +39,7 @@ use App\ViewModel\Decision\MeetingReadiness;
 use App\ViewModel\Decision\MeetingView;
 use DateTimeImmutable;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -85,6 +90,16 @@ final class MeetingManage
     public int $number;
 
     /**
+     * The earlier meeting whose documents the add-from-earlier panel lists; null means the immediately previous
+     * meeting.
+     */
+    #[LiveProp]
+    public ?int $earlierMeetingNumber = null;
+
+    /** @var list<Meeting>|null */
+    private ?array $earlierMeetings = null;
+
+    /**
      * Pending inline edits of agenda points, keyed by point id: `{number?: string, title?: string}`. Applied and
      * cleared by {@see syncEdits()} on the next request.
      *
@@ -94,7 +109,7 @@ final class MeetingManage
     public array $pointEdits = [];
 
     /**
-     * Pending inline renames of documents, keyed by document id: `{name?: string}`.
+     * Pending inline document edits, keyed by document id: `{name?: string, discussionClosesAt?: string}`.
      *
      * @var array<int|string, array<string, string>>
      */
@@ -128,9 +143,11 @@ final class MeetingManage
         private readonly TranslatorInterface $translator,
         private readonly DatabaseMeetingService $databaseMeetingService,
         private readonly MeetingQueryService $meetingQueryService,
+        private readonly MeetingRepository $meetingRepository,
         private readonly MeetingPointRepository $meetingPointRepository,
         private readonly MeetingDocumentRepository $meetingDocumentRepository,
         private readonly MeetingActivityLogRepository $meetingActivityLogRepository,
+        private readonly RequestStack $requestStack,
         private readonly MeetingDocumentService $meetingDocumentService,
         private readonly MeetingMinutesService $meetingMinutesService,
         private readonly ReferenceDocumentRepository $referenceDocumentRepository,
@@ -189,6 +206,7 @@ final class MeetingManage
         $view = $this->meetingQueryService->getMeetingView(
             $this->type,
             $this->number,
+            true,
         );
 
         if (null === $view) {
@@ -208,6 +226,15 @@ final class MeetingManage
     #[PostMount]
     public function seedInitialEdits(): void
     {
+        $requested = $this->requestStack->getCurrentRequest()?->query->getInt('fromMeeting');
+        if (
+            null === $this->earlierMeetingNumber
+            && null !== $requested
+            && $requested > 0
+        ) {
+            $this->earlierMeetingNumber = $requested;
+        }
+
         $this->seedEdits($this->getView());
     }
 
@@ -231,12 +258,12 @@ final class MeetingManage
             $this->pointEdits[$id]['title'] ??= $pointView->point->title;
 
             foreach ($pointView->documents as $document) {
-                $this->documentEdits[(string) $document->id]['name'] ??= $document->name;
+                $this->seedDocumentEdit($document);
             }
         }
 
         foreach ($view->meetingLevelDocuments as $document) {
-            $this->documentEdits[(string) $document->id]['name'] ??= $document->name;
+            $this->seedDocumentEdit($document);
         }
 
         foreach ($view->references as $selection) {
@@ -251,6 +278,56 @@ final class MeetingManage
 
         $this->details['startTime'] ??= $view->localDetails?->startTime?->format('H:i') ?? '';
         $this->details['location'] ??= $view->localDetails->location ?? '';
+    }
+
+    private function seedDocumentEdit(MeetingDocument $document): void
+    {
+        $id = (string) $document->id;
+        $this->documentEdits[$id]['name'] ??= $document->name;
+        $this->documentEdits[$id]['discussionClosesAt'] ??= $document->discussionClosesAt?->format('Y-m-d\TH:i') ?? '';
+    }
+
+    /**
+     * The earlier meetings of this type a document can be added from, newest first.
+     *
+     * @return list<Meeting>
+     */
+    public function getEarlierMeetings(): array
+    {
+        return $this->earlierMeetings ??= $this->meetingRepository->findPrevious(
+            $this->meeting(),
+            50,
+        );
+    }
+
+    /**
+     * The earlier meeting selected with `?fromMeeting=`; the immediately previous meeting by default.
+     */
+    public function getEarlierMeeting(): ?Meeting
+    {
+        $previous = $this->getEarlierMeetings();
+
+        if (null !== $this->earlierMeetingNumber) {
+            foreach ($previous as $meeting) {
+                if ($meeting->number === $this->earlierMeetingNumber) {
+                    return $meeting;
+                }
+            }
+        }
+
+        return $previous[0] ?? null;
+    }
+
+    /**
+     * @return list<MeetingDocument>
+     */
+    public function getEarlierMeetingDocuments(): array
+    {
+        $source = $this->getEarlierMeeting();
+
+        return null === $source
+            ? []
+            : $this->meetingDocumentRepository->findForMeeting($source);
     }
 
     public function getReadiness(): MeetingReadiness
@@ -311,19 +388,59 @@ final class MeetingManage
 
         foreach ($this->documentEdits as $id => $fields) {
             $document = $this->document((int) $id);
-            $name = trim(strval($fields['name'] ?? ''));
 
-            if (
-                null === $document
-                || '' === $name
-                || $name === $document->name
-            ) {
+            if (null === $document) {
                 continue;
             }
 
-            $this->meetingDocumentService->renameDocument(
+            $name = trim(strval($fields['name'] ?? ''));
+            if (
+                '' !== $name
+                && $name !== $document->name
+            ) {
+                $this->meetingDocumentService->renameDocument(
+                    $document,
+                    $name,
+                    $this->actor(),
+                );
+                $applied = true;
+            }
+
+            $deadlineValue = trim(strval($fields['discussionClosesAt'] ?? ''));
+            $currentDeadline = $document->discussionClosesAt?->format('Y-m-d\TH:i') ?? '';
+            if ($deadlineValue === $currentDeadline) {
+                continue;
+            }
+
+            $deadline = '' === $deadlineValue
+                ? null
+                : DateTimeImmutable::createFromFormat(
+                    'Y-m-d\TH:i',
+                    $deadlineValue,
+                );
+            $parseErrors = '' === $deadlineValue
+                ? false
+                : DateTimeImmutable::getLastErrors();
+
+            if (
+                false === $deadline
+                || (
+                    false !== $parseErrors
+                    && (
+                        0 < $parseErrors['warning_count']
+                        || 0 < $parseErrors['error_count']
+                    )
+                )
+            ) {
+                $this->feedback = new TranslatableMessage('Enter a valid discussion deadline.')
+                    ->trans($this->translator);
+
+                continue;
+            }
+
+            $this->meetingDocumentService->setDiscussionClosesAt(
                 $document,
-                $name,
+                $deadline,
                 $this->actor(),
             );
             $applied = true;
@@ -471,6 +588,102 @@ final class MeetingManage
             $document,
             $this->actor(),
         );
+        $this->markSaved();
+    }
+
+    #[LiveAction]
+    public function toggleDocumentTag(
+        #[LiveArg]
+        int $id,
+        #[LiveArg]
+        string $tag,
+    ): void {
+        $this->assertAccess();
+
+        $document = $this->document($id);
+        $value = MeetingDocumentTag::tryFrom($tag);
+
+        if (
+            null === $document
+            || null === $value
+        ) {
+            return;
+        }
+
+        try {
+            $this->meetingDocumentService->toggleTag(
+                $document,
+                $value,
+                $this->actor(),
+            );
+            $this->markSaved();
+        } catch (DocumentTagsLocked) {
+            $this->feedback = new TranslatableMessage(
+                'Tags can no longer be changed once the meeting has taken place.',
+            )->trans($this->translator);
+        } catch (DocumentTagConflict) {
+            $this->feedback = new TranslatableMessage(
+                'A document cannot be open for discussion and up for decision at the same time.',
+            )->trans($this->translator);
+        }
+    }
+
+    #[LiveAction]
+    public function restoreDocument(#[LiveArg]
+    int $id,): void
+    {
+        $this->assertAccess();
+
+        $document = $this->document($id);
+        if (null === $document) {
+            return;
+        }
+
+        $this->meetingDocumentService->restoreDocument(
+            $document,
+            $this->actor(),
+        );
+        $this->markSaved();
+    }
+
+    #[LiveAction]
+    public function closeDiscussion(#[LiveArg]
+    int $id,): void
+    {
+        $this->assertAccess();
+
+        $document = $this->document($id);
+        if (null === $document) {
+            return;
+        }
+
+        $now = new DateTimeImmutable();
+        $this->meetingDocumentService->setDiscussionClosesAt(
+            $document,
+            $now,
+            $this->actor(),
+        );
+        $this->documentEdits[(string) $id]['discussionClosesAt'] = $now->format('Y-m-d\TH:i');
+        $this->markSaved();
+    }
+
+    #[LiveAction]
+    public function clearDiscussionDeadline(#[LiveArg]
+    int $id,): void
+    {
+        $this->assertAccess();
+
+        $document = $this->document($id);
+        if (null === $document) {
+            return;
+        }
+
+        $this->meetingDocumentService->setDiscussionClosesAt(
+            $document,
+            null,
+            $this->actor(),
+        );
+        $this->documentEdits[(string) $id]['discussionClosesAt'] = '';
         $this->markSaved();
     }
 

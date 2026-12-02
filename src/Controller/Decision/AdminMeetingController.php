@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Controller\Decision;
 
 use App\Attribute\User\Replayable;
+use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Database\Enums\MeetingTypes;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingDocument;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Decision\AuthorizationRepository;
+use App\Repository\Decision\MeetingDocumentRepository;
 use App\Repository\Decision\MeetingPointRepository;
 use App\Repository\Decision\MeetingRepository;
 use App\Service\Application\FileStorageException;
@@ -26,6 +28,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -71,6 +74,7 @@ class AdminMeetingController extends AbstractController
     public function __construct(
         private readonly MeetingRepository $meetingRepository,
         private readonly AuthorizationRepository $authorizationRepository,
+        private readonly MeetingDocumentRepository $meetingDocumentRepository,
         private readonly MeetingPointRepository $meetingPointRepository,
         private readonly MeetingDocumentService $meetingDocumentService,
         private readonly MeetingMinutesService $meetingMinutesService,
@@ -363,6 +367,97 @@ class AdminMeetingController extends AbstractController
         }
 
         return new JsonResponse(['ok' => true]);
+    }
+
+    #[Route(
+        path: '/{type}/{number}/documents/add-from-earlier',
+        name: 'documents_add_from_earlier',
+        requirements: [
+            'type' => 'ALV|BV|VV|Virt',
+            'number' => '\d+',
+        ],
+        methods: ['POST'],
+    )]
+    #[IsGranted(UserRoles::Board->value)]
+    #[IsCsrfTokenValid(
+        id: 'admin_meeting_add_documents',
+        tokenKey: '_csrf_token',
+    )]
+    public function addDocumentsFromEarlierMeeting(
+        Request $request,
+        MeetingTypes $type,
+        int $number,
+    ): Response {
+        $meeting = $this->resolveMeeting(
+            $type,
+            $number,
+        );
+
+        $documents = $request->request->all('documents');
+        $points = $request->request->all('points');
+        $added = 0;
+
+        foreach ($documents as $id) {
+            $source = $this->meetingDocumentRepository->find((int) $id);
+
+            if (
+                null === $source
+                || $source->meeting->type !== $type
+                || $source->meeting->number >= $number
+                || $source->isRemoved()
+            ) {
+                continue;
+            }
+
+            if (
+                null !== $this->meetingDocumentRepository->findOneForMeetingAndSeries(
+                    $meeting,
+                    $source->series,
+                )
+            ) {
+                continue;
+            }
+
+            $point = null;
+            $pointId = (int) ($points[(string) $id] ?? 0);
+            if ($pointId > 0) {
+                $point = $this->meetingPointRepository->find($pointId);
+
+                if ($point?->meeting !== $meeting) {
+                    $point = null;
+                }
+            }
+
+            $this->meetingDocumentService->addFromEarlierMeeting(
+                $source,
+                $meeting,
+                $point,
+                $this->actor(),
+            );
+            $added++;
+        }
+
+        if (0 === $added) {
+            $this->addFlash(
+                AlertTypes::Warning->value,
+                $this->translator->trans('No documents were added.'),
+            );
+        } else {
+            $this->addFlash(
+                AlertTypes::Success->value,
+                $this->translator->trans('The selected documents were added.'),
+            );
+        }
+
+        return $this->redirectToRoute(
+            'admin/meetings/view',
+            [
+                'type' => $type->value,
+                'number' => $number,
+                '_fragment' => 'manage-agenda-pane',
+            ],
+            Response::HTTP_SEE_OTHER,
+        );
     }
 
     private function resolveMeeting(

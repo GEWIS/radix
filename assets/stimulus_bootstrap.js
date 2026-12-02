@@ -29,6 +29,7 @@ loadControllers(
     },
     {
         // Application-wide, domain-agnostic controllers.
+        'comment-permalink': () => import('./controllers/application/comment_permalink_controller.ts'),
         'confirm-modal': () => import('./controllers/application/confirm_modal_controller.ts'),
         'copy': () => import('./controllers/application/copy_controller.ts'),
         'description-toggle': () => import('./controllers/application/description_toggle_controller.ts'),

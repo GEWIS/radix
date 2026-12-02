@@ -106,6 +106,12 @@
 
 .poll-comment {
     padding-top: 0.75rem;
+    scroll-margin-top: 6rem;
+
+    &:target {
+        background-color: var(--#{$prefix}tertiary-bg);
+        border-radius: var(--#{$prefix}border-radius);
+    }
 
     &__avatar {
         align-items: center;
@@ -125,6 +131,14 @@
     &__body p:last-child {
         margin-bottom: 0;
     }
+}
+
+.comment-removal {
+    background-color: var(--#{$prefix}warning-bg-subtle);
+    border: var(--#{$prefix}border-width) solid var(--#{$prefix}warning-border-subtle);
+    border-radius: var(--#{$prefix}border-radius);
+    overflow: visible;
+    padding: 0.5rem 0.75rem;
 }
 
 .poll-thread {

@@ -1,0 +1,20 @@
+// Long prose that is collapsed to a number of lines until the reader asks for the rest. The line count is set by the
+// caller through `--clamp-lines`, so the same controller and markup serve activity descriptions and comments.
+.clamped-text__content {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--clamp-lines, 3);
+    line-clamp: var(--clamp-lines, 3);
+
+    &.expanded {
+        display: block;
+        overflow: visible;
+        -webkit-line-clamp: none;
+        line-clamp: none;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}

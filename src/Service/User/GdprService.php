@@ -7,6 +7,8 @@ namespace App\Service\User;
 use App\Entity\Decision\Member;
 use App\Repository\Activity\UserSignupRepository;
 use App\Repository\Decision\AuthorizationRepository;
+use App\Repository\Decision\MeetingDocumentCommentReactionRepository;
+use App\Repository\Decision\MeetingDocumentCommentRepository;
 use App\Repository\Education\SummaryRepository;
 use App\Repository\Frontpage\PollCommentRepository;
 use App\Repository\Frontpage\PollRepository;
@@ -45,6 +47,8 @@ class GdprService
         private readonly ExternalAppAuthenticationRepository $externalAppAuthenticationRepository,
         private readonly UserSignupRepository $signupRepository,
         private readonly AuthorizationRepository $authorizationRepository,
+        private readonly MeetingDocumentCommentRepository $meetingDocumentCommentRepository,
+        private readonly MeetingDocumentCommentReactionRepository $meetingDocumentCommentReactionRepository,
         private readonly SummaryRepository $summaryRepository,
         private readonly MemberTagRepository $memberTagRepository,
         private readonly VoteRepository $voteRepository,
@@ -126,6 +130,16 @@ class GdprService
                         $member,
                         false,
                     ),
+                ),
+            ],
+            'meetings' => [
+                'document_comments' => array_map(
+                    static fn ($comment) => $comment->toGdprArray(),
+                    $this->meetingDocumentCommentRepository->findByMember($member),
+                ),
+                'document_comment_reactions' => array_map(
+                    static fn ($reaction) => $reaction->toGdprArray(),
+                    $this->meetingDocumentCommentReactionRepository->findByMember($member),
                 ),
             ],
             'education' => [

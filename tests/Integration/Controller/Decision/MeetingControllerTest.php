@@ -13,6 +13,7 @@ use App\Entity\Decision\ReferenceDocumentVersion;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Decision\MeetingRepository;
+use App\Service\Decision\MeetingDocumentService;
 use App\Tests\Integration\DatabaseTestCase;
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\HttpFoundation\Request;
@@ -94,6 +95,104 @@ final class MeetingControllerTest extends DatabaseTestCase
         self::assertStringContainsString(
             'documents.zip',
             $content,
+        );
+    }
+
+    public function testTheMeetingPageShowsDocumentTagsAndDiscussionLinks(): void
+    {
+        $this->authenticateMember();
+        $request = $this->pushRequest();
+        $meeting = self::getContainer()->get(MeetingRepository::class)->findUpcomingALVs()[0];
+        self::assertInstanceOf(
+            Meeting::class,
+            $meeting,
+        );
+
+        $response = $this->controller()->view(
+            $request,
+            'gmm',
+            $meeting->number,
+        );
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+
+        $content = (string) $response->getContent();
+        self::assertStringContainsString(
+            'Open for discussion',
+            $content,
+        );
+        self::assertStringContainsString(
+            '/documents/',
+            $content,
+        );
+        self::assertStringContainsString(
+            '/discussion',
+            $content,
+        );
+    }
+
+    public function testACopiedDocumentWithoutATagStillLinksToItsEarlierDiscussion(): void
+    {
+        $complete = $this->meeting();
+        $future = self::getContainer()->get(MeetingRepository::class)->findMeeting(
+            MeetingTypes::ALV,
+            $complete->number + 3,
+        );
+        self::assertInstanceOf(
+            Meeting::class,
+            $future,
+        );
+
+        $source = null;
+        foreach ($complete->getDocuments() as $document) {
+            if ('Budget' === $document->name) {
+                $source = $document;
+                break;
+            }
+        }
+
+        self::assertNotNull(
+            $source,
+            'The seed is expected to contain the budget of the complete GMM.',
+        );
+
+        $board = $this->entityManager->getRepository(User::class)->find(8000);
+        self::assertInstanceOf(
+            User::class,
+            $board,
+        );
+        $added = self::getContainer()->get(MeetingDocumentService::class)->addFromEarlierMeeting(
+            $source,
+            $future,
+            null,
+            $board,
+        );
+        self::assertSame(
+            [],
+            $added->getTags(),
+        );
+        self::assertGreaterThan(
+            0,
+            $added->series->getComments()->count(),
+        );
+
+        $this->authenticateMember();
+        $request = $this->pushRequest();
+        $response = $this->controller()->view(
+            $request,
+            'gmm',
+            $future->number,
+        );
+
+        self::assertStringContainsString(
+            sprintf(
+                '/documents/%d/discussion',
+                $added->id,
+            ),
+            (string) $response->getContent(),
         );
     }
 

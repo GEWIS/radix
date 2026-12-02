@@ -1,0 +1,23 @@
+{% macro reactions(comment, types, mine, open) %}
+    <div class="d-flex flex-wrap gap-1 mt-2">
+        {% set counts = comment.reactionCounts %}
+        {% for type in types %}
+            {% set count = counts[type.value]|default(0) %}
+            {% if open or count > 0 %}
+                <button type="button"
+                        class="btn btn-sm {{ mine == type ? 'btn-gewis-primary' : 'btn-outline-secondary' }}"
+                        {% if open %}
+                            data-action="live#action"
+                            data-live-action-param="react"
+                            data-live-comment-param="{{ comment.id }}"
+                            data-live-type-param="{{ type.value }}"
+                        {% else %}disabled{% endif %}
+                        title="{{ type|trans }}">
+                    <span class="fas {{ type.icon }}" aria-hidden="true"></span>
+                    <span class="visually-hidden">{{ type|trans }}</span>
+                    {{ count }}
+                </button>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endmacro %}
