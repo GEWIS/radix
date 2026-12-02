@@ -264,17 +264,22 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find all members with a birthday in the next $days days.
+     * Find all members whose birthday is today.
      *
-     * When $days equals 0 or is not given, it will give all birthdays of today.
-     * We do not show members whose membership has expired or who are hidden
+     * We do not show members whose membership has expired or who are hidden.
      *
-     * @param int $days the number of days to look ahead
-     *
-     * @return Member[] sorted by birthday
+     * @return Member[]
      */
-    public function findBirthdayMembers(int $days): array
+    public function findBirthdayMembers(): array
     {
+        $today = new DateTimeImmutable('today');
+        $month = (int) $today->format('n');
+        $day = (int) $today->format('j');
+        $isLeapYear = (bool) $today->format('L');
+
+        // A February 29 birthday is observed on March 1 in a year that has no February 29.
+        $observeLeapDay = !$isLeapYear && 3 === $month && 1 === $day;
+
         // unfortunately, there is no support for functions like DAY() and MONTH()
         // in doctrine2, thus we have to use the NativeSQL here
         $builder = new ResultSetMappingBuilder($this->getEntityManager());
@@ -285,17 +290,25 @@ class MemberRepository extends ServiceEntityRepository
 
         $select = $builder->generateSelectClause(['m' => 't1']);
 
-        // The day of the year the birthday falls on, relative to today's: the DATEDIFF chain's anniversary
-        // arithmetic in one extract.
         $sql = <<<QUERY
             SELECT $select FROM member AS t1
             LEFT JOIN usersettings AS us ON us.lidnr = t1.lidnr
-            WHERE EXTRACT(DOY FROM t1.birth) - EXTRACT(DOY FROM CURRENT_DATE) BETWEEN 0 AND :days
+            WHERE (
+                (
+                    EXTRACT(MONTH FROM t1.birth) = :month
+                    AND EXTRACT(DAY FROM t1.birth) = :day
+                )
+                OR (
+                    :observeLeapDay
+                    AND EXTRACT(MONTH FROM t1.birth) = 2
+                    AND EXTRACT(DAY FROM t1.birth) = 29
+                )
+            )
             AND t1.deleted = FALSE
             AND t1.expiration > CURRENT_DATE
             AND t1.hidden = FALSE
             AND COALESCE(us.hideBirthdayOnFrontpage, FALSE) = FALSE
-            ORDER BY EXTRACT(DOY FROM t1.birth) ASC
+            ORDER BY t1.lidnr ASC
             QUERY;
 
         $query = $this->getEntityManager()->createNativeQuery(
@@ -303,8 +316,17 @@ class MemberRepository extends ServiceEntityRepository
             $builder,
         );
         $query->setParameter(
-            'days',
-            $days,
+            'month',
+            $month,
+        );
+        $query->setParameter(
+            'day',
+            $day,
+        );
+        $query->setParameter(
+            'observeLeapDay',
+            $observeLeapDay,
+            Types::BOOLEAN,
         );
 
         return $query->getResult();

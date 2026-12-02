@@ -70,7 +70,7 @@ final readonly class HomePageService
         // Who has a birthday today is only shown to members, and finding out costs a date calculation over every member
         // plus a photo lookup for each of them, so an anonymous visitor does not pay for a panel they never see.
         $birthdayMembers = $this->security->isGranted(UserRoles::User->value)
-            ? $this->memberRepository->findBirthdayMembers(0)
+            ? $this->memberRepository->findBirthdayMembers()
             : [];
         // The age is withheld (null) when the current viewer may not see this member's year of birth; the member still
         // appears on the panel, only ageless.

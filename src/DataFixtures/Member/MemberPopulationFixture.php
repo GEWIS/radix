@@ -197,7 +197,7 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
     ];
 
     /**
-     * The members whose birthday falls on the day the seed is loaded, so the front page's birthday panel has a member
+     * The members whose birthday is the day the seed is loaded, so the front page's birthday panel has a member
      * to show without a row being edited by hand.
      */
     private const array BORN_TODAY = [

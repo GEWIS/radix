@@ -75,22 +75,9 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             uriTemplate: '/members/birthdays',
             openapi: new OpenApiOperation(
                 summary: 'Get members celebrating a birthday',
-                description: 'Members whose birthday falls today, or within the next `days` days. Members who asked '
-                    . 'for their birthday not to be published are never part of this list.',
-                parameters: [
-                    new Parameter(
-                        name: 'days',
-                        in: 'query',
-                        description: 'How many days ahead to look. 0 is today. More than 31 is read as 31; a value '
-                            . 'that is not a whole number is ignored rather than refused.',
-                        schema: [
-                            'type' => 'integer',
-                            'default' => 0,
-                            'minimum' => 0,
-                            'maximum' => 31,
-                        ],
-                    ),
-                ],
+                description: 'Members with a birthday today, where a birthday on February 29 is observed on March 1 '
+                    . 'in a year that has no February 29. Members who asked for their birthday not to be published '
+                    . 'are never part of this list.',
             ),
             security: "is_granted('" . ApiPermissions::MembersBirthdaysR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MembersBirthdaysR->value
