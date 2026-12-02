@@ -107,6 +107,28 @@ class PageFixture extends Fixture implements FixtureGroupInterface
                     'nl' => '<p>Hier is ons verenigingslied.</p>',
                 ],
             ],
+            '/association/merchandise' => [
+                'category' => [
+                    'en' => 'association',
+                    'nl' => 'vereniging',
+                ],
+                'subCategory' => [
+                    'en' => 'merchandise',
+                    'nl' => 'merchandise',
+                ],
+                'name' => [
+                    'en' => null,
+                    'nl' => null,
+                ],
+                'title' => [
+                    'en' => 'Merchandise',
+                    'nl' => 'Merchandise',
+                ],
+                'content' => [
+                    'en' => '<p>Browse our merchandise.</p>',
+                    'nl' => '<p>Bekijk onze merchandise.</p>',
+                ],
+            ],
             '/association/regulations' => [
                 'category' => [
                     'en' => 'association',
