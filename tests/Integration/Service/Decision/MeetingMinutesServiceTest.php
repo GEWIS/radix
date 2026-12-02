@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Decision;
 
-use App\Entity\Database\Enums\MeetingTypes;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingMinutes;
 use App\Entity\Decision\MeetingMinutesVersion;
 use App\Entity\User\User;
+use App\Repository\Decision\MeetingRepository;
 use App\Service\Application\FileStorage;
 use App\Service\Application\FileStorageException;
 use App\Service\Decision\MeetingMinutesService;
@@ -32,7 +32,7 @@ final class MeetingMinutesServiceTest extends DatabaseTestCase
 {
     public function testUploadingMinutesCreatesThemAndStoresTheFile(): void
     {
-        $meeting = $this->meeting(215);
+        $meeting = $this->upcomingMeeting();
         self::assertNull($meeting->getMinutes());
 
         $version = $this->service()->uploadMinutes(
@@ -100,7 +100,7 @@ final class MeetingMinutesServiceTest extends DatabaseTestCase
 
     public function testAnInvalidUploadIsRefusedAndLeavesNoMinutes(): void
     {
-        $meeting = $this->meeting(216);
+        $meeting = $this->upcomingMeeting(1);
         self::assertNull($meeting->getMinutes());
 
         try {
@@ -118,13 +118,13 @@ final class MeetingMinutesServiceTest extends DatabaseTestCase
         // The refused call left a new MeetingMinutes scheduled; discarding it is what shows none was written.
         $this->entityManager->clear();
 
-        $reloaded = $this->meeting(216);
+        $reloaded = $this->upcomingMeeting(1);
         self::assertNull($reloaded->getMinutes());
     }
 
     public function testDeletingMinutesRemovesTheFileAndTheReference(): void
     {
-        $meeting = $this->meeting(215);
+        $meeting = $this->upcomingMeeting();
         $version = $this->service()->uploadMinutes(
             $meeting,
             $this->pdfFile('Minutes to delete'),
@@ -143,12 +143,12 @@ final class MeetingMinutesServiceTest extends DatabaseTestCase
 
         $this->entityManager->clear();
 
-        self::assertNull($this->meeting(215)->getMinutes());
+        self::assertNull($this->upcomingMeeting()->getMinutes());
     }
 
     public function testDeletingMinutesThatDoNotExistIsSafe(): void
     {
-        $meeting = $this->meeting(216);
+        $meeting = $this->upcomingMeeting(1);
         self::assertNull($meeting->getMinutes());
 
         $this->service()->deleteMinutes(
@@ -157,7 +157,7 @@ final class MeetingMinutesServiceTest extends DatabaseTestCase
         );
 
         self::assertNull($meeting->getMinutes());
-        self::assertNull($this->meeting(216)->getMinutes());
+        self::assertNull($this->upcomingMeeting(1)->getMinutes());
     }
 
     /**
@@ -193,21 +193,18 @@ final class MeetingMinutesServiceTest extends DatabaseTestCase
         return $minutes;
     }
 
-    private function meeting(int $number): Meeting
+    /**
+     * The seeded upcoming GMM, by how far ahead it is.
+     */
+    private function upcomingMeeting(int $offset = 0): Meeting
     {
-        $meeting = $this->entityManager->find(
-            Meeting::class,
-            [
-                'type' => MeetingTypes::ALV,
-                'number' => $number,
-            ],
-        );
-        self::assertInstanceOf(
-            Meeting::class,
-            $meeting,
+        $meetings = self::getContainer()->get(MeetingRepository::class)->findUpcomingALVs();
+        self::assertArrayHasKey(
+            $offset,
+            $meetings,
         );
 
-        return $meeting;
+        return $meetings[$offset];
     }
 
     private function user(): User

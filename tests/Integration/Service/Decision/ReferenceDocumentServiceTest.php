@@ -10,6 +10,7 @@ use App\Entity\Decision\MeetingReferenceSelection;
 use App\Entity\Decision\ReferenceDocument;
 use App\Entity\Decision\ReferenceDocumentVersion;
 use App\Entity\User\User;
+use App\Repository\Decision\MeetingRepository;
 use App\Service\Application\FileStorage;
 use App\Service\Application\FileStorageException;
 use App\Service\Decision\ReferenceDocumentService;
@@ -215,7 +216,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
 
     public function testTogglingSelectsTheLatestVersionAndTogglingAgainDeselects(): void
     {
-        $meeting = $this->meeting(216);
+        $meeting = $this->upcomingMeeting(1);
         $document = $this->document('Financial Definition List');
 
         $this->service()->toggleSelection(
@@ -256,7 +257,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
         $this->entityManager->persist($document);
         $this->entityManager->flush();
 
-        $meeting = $this->meeting(216);
+        $meeting = $this->upcomingMeeting(1);
 
         $this->service()->toggleSelection(
             $meeting,
@@ -275,7 +276,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
      */
     public function testPinningSwitchesTheSelectedVersion(): void
     {
-        $meeting = $this->meeting(213);
+        $meeting = $this->completeMeeting();
         $document = $this->document('Scenarios and Procedures');
         $versions = $this->versions($document);
         self::assertCount(
@@ -306,7 +307,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
         $this->entityManager->clear();
 
         $selection = $this->selection(
-            $this->meeting(213),
+            $this->completeMeeting(),
             $this->document('Scenarios and Procedures'),
         );
         self::assertInstanceOf(
@@ -321,7 +322,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
 
     public function testPinningWithoutASelectionDoesNothing(): void
     {
-        $meeting = $this->meeting(216);
+        $meeting = $this->upcomingMeeting(1);
         $document = $this->document('Scenarios and Procedures');
 
         $this->service()->pinVersion(
@@ -339,7 +340,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
 
     public function testPinningAVersionOfAnotherDocumentDoesNothing(): void
     {
-        $meeting = $this->meeting(213);
+        $meeting = $this->completeMeeting();
         $selected = $this->document('Scenarios and Procedures');
         $other = $this->document('Financial Definition List');
         $before = $this->selection(
@@ -375,8 +376,8 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
 
     public function testCarryingOverCopiesThePreviousMeetingsSelectionsIncludingTheirPins(): void
     {
-        $source = $this->meeting(215);
-        $target = $this->meeting(216);
+        $source = $this->upcomingMeeting();
+        $target = $this->upcomingMeeting(1);
         self::assertCount(
             0,
             $this->selections($target),
@@ -417,7 +418,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
 
     public function testCarryingOverKeepsTheSelectionsTheMeetingAlreadyHas(): void
     {
-        $target = $this->meeting(215);
+        $target = $this->upcomingMeeting();
         $before = $this->selections($target);
         self::assertNotCount(
             0,
@@ -503,21 +504,36 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
         return $document;
     }
 
-    private function meeting(int $number): Meeting
+    /**
+     * The seeded upcoming GMM, by how far ahead it is; the second one carries no reference selection.
+     */
+    private function upcomingMeeting(int $offset = 0): Meeting
     {
-        $meeting = $this->entityManager->find(
-            Meeting::class,
-            [
-                'type' => MeetingTypes::ALV,
-                'number' => $number,
-            ],
-        );
-        self::assertInstanceOf(
-            Meeting::class,
-            $meeting,
+        $meetings = self::getContainer()->get(MeetingRepository::class)->findUpcomingALVs();
+        self::assertArrayHasKey(
+            $offset,
+            $meetings,
         );
 
-        return $meeting;
+        return $meetings[$offset];
+    }
+
+    /**
+     * The seeded GMM the fixtures call complete: the one held before the latest.
+     */
+    private function completeMeeting(): Meeting
+    {
+        $meetings = self::getContainer()->get(MeetingRepository::class)->findPast(
+            2,
+            MeetingTypes::ALV,
+        );
+        self::assertCount(
+            2,
+            $meetings,
+            'The seed is expected to have at least two held GMMs.',
+        );
+
+        return $meetings[1];
     }
 
     private function user(): User
