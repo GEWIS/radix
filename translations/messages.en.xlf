@@ -5705,6 +5705,10 @@
         <source>Member¹ - Read body membership (per user/body)</source>
         <target>Member¹ - Read body membership (per user/body)</target>
       </trans-unit>
+      <trans-unit id="Pq2ixkz" resname="Merchandise">
+        <source>Merchandise</source>
+        <target state="translated">Merchandise</target>
+      </trans-unit>
       <trans-unit id="vtsk56f" resname="Message">
         <source>Message</source>
         <target>Message</target>
