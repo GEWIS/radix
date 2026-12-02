@@ -46,6 +46,7 @@ export default class extends Controller {
     private observer: MutationObserver | null = null;
     private aborted = false;
     private lastFocusedAt = 0;
+    private creating = false;
     private readonly readOnlyLock = 'localised-fields-disabled';
 
     connect(): void {
@@ -129,27 +130,46 @@ export default class extends Controller {
     }
 
     private async createEditor(): Promise<void> {
-        if (null !== this.editor || this.aborted) {
+        if (null !== this.editor || this.creating || this.aborted) {
             return;
         }
 
-        const editor = await createEditor(
-            this.textarea,
-            this.languageValue,
-            (c) => this.config(c),
-            () => this.aborted || null !== this.editor,
-        );
+        this.creating = true;
+        try {
+            const editor = await createEditor(
+                this.textarea,
+                this.languageValue,
+                (c) => this.config(c),
+                () => this.aborted || null !== this.editor,
+            );
 
-        if (null === editor) {
-            return;
+            if (null === editor) {
+                return;
+            }
+
+            this.editor = editor;
+            this.applyDisabledState();
+        } finally {
+            this.creating = false;
         }
-
-        this.editor = editor;
-        this.applyDisabledState();
     }
 
     clear(): void {
-        this.editor?.setData('');
+        // A Live Component re-render can remove the editor's DOM while the textarea survives inside `data-live-ignore`.
+        // The controller stays connected to the textarea, so it detects that the editor is gone and builds it again.
+        if (null !== this.editor && null === this.textarea.parentElement?.querySelector('.ck-editor')) {
+            void this.editor.destroy().catch(() => {});
+            this.editor = null;
+        }
+
+        if (null === this.editor) {
+            this.textarea.value = '';
+            void this.createEditor();
+
+            return;
+        }
+
+        this.editor.setData('');
         this.textarea.value = '';
     }
 

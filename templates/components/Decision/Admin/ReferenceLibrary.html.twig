@@ -86,7 +86,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-danger"
                                         data-bs-toggle="modal" data-bs-target="#confirm-modal"
                                         data-confirm-title="{{ 'Remove library document?'|trans }}"
-                                        data-confirm-message="{{ 'This removes “%name%” with all its versions from the library. It only works when no meeting uses it.'|trans({'%name%': document.name}) }}"
+                                        data-confirm-message="{{ 'This removes "%name%" with all its versions from the library. It only works when no meeting uses it.'|trans({'%name%': document.name}) }}"
                                         data-confirm-label="{{ 'Remove'|trans }}"
                                         data-confirm-live-action="deleteDocument"
                                         data-confirm-live-args='{"id": {{ document.id }}}'

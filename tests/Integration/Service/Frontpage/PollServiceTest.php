@@ -253,7 +253,7 @@ final class PollServiceTest extends DatabaseTestCase
         );
     }
 
-    public function testAReactionCanBeChangedAndTakenBack(): void
+    public function testAReactionCanBeChangedAndRemoved(): void
     {
         $poll = $this->livePoll();
         $service = $this->service();

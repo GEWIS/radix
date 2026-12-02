@@ -7,6 +7,7 @@ namespace App\Service\Decision;
 use App\Entity\Database\Enums\MeetingTypes;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingPoint;
+use App\Repository\Decision\MeetingDocumentCommentRepository;
 use App\Repository\Decision\MeetingDocumentRepository;
 use App\Repository\Decision\MeetingReferenceSelectionRepository;
 use App\Repository\Decision\MeetingRepository;
@@ -16,11 +17,13 @@ use App\ViewModel\Decision\MeetingReadiness;
 use App\ViewModel\Decision\MeetingStatus;
 use App\ViewModel\Decision\MeetingView;
 use App\ViewModel\Decision\NearbyMeeting;
+use DateTimeImmutable;
 
 use function array_count_values;
 use function array_filter;
 use function array_keys;
 use function array_map;
+use function array_unique;
 use function array_values;
 use function count;
 use function spl_object_id;
@@ -36,6 +39,7 @@ final readonly class MeetingQueryService
     public function __construct(
         private MeetingRepository $meetingRepository,
         private MeetingDocumentRepository $meetingDocumentRepository,
+        private MeetingDocumentCommentRepository $meetingDocumentCommentRepository,
         private MeetingReferenceSelectionRepository $meetingReferenceSelectionRepository,
         private MeetingPointDecisionMatcher $matcher,
     ) {
@@ -44,6 +48,7 @@ final readonly class MeetingQueryService
     public function getMeetingView(
         MeetingTypes $type,
         int $number,
+        bool $includeRemoved = false,
     ): ?MeetingView {
         $meeting = $this->meetingRepository->findMeeting(
             $type,
@@ -75,8 +80,22 @@ final readonly class MeetingQueryService
         $documentsByPointId = [];
         $meetingLevelDocuments = [];
         $documentCount = count($references);
-        foreach ($this->meetingDocumentRepository->findForMeeting($meeting) as $document) {
-            $documentCount++;
+        $documentIds = [];
+        $seriesIds = [];
+        $discussionOpen = [];
+        $now = new DateTimeImmutable();
+        $documents = $this->meetingDocumentRepository->findForMeeting(
+            $meeting,
+            $includeRemoved,
+        );
+        foreach ($documents as $document) {
+            if (!$document->isRemoved()) {
+                $documentCount++;
+            }
+
+            $documentIds[] = (int) $document->id;
+            $seriesIds[] = (int) $document->series->id;
+            $discussionOpen[(int) $document->id] = $document->isDiscussionOpen($now);
             $point = $document->point;
 
             if (null === $point) {
@@ -85,6 +104,18 @@ final readonly class MeetingQueryService
             }
 
             $documentsByPointId[(int) $point->id][] = $document;
+        }
+
+        $commentCountsByDocument = $this->meetingDocumentCommentRepository->countForDocumentIds($documentIds);
+        $commentCountsBySeries = $this->meetingDocumentCommentRepository->countForSeriesIds(
+            array_values(array_unique($seriesIds)),
+        );
+        $commentCounts = [];
+        $seriesCommentCounts = [];
+        foreach ($documents as $document) {
+            $id = (int) $document->id;
+            $commentCounts[$id] = $commentCountsByDocument[$id] ?? 0;
+            $seriesCommentCounts[$id] = $commentCountsBySeries[(int) $document->series->id] ?? 0;
         }
 
         $match = $this->matcher->match(
@@ -128,6 +159,9 @@ final readonly class MeetingQueryService
             $meeting->getMinutes(),
             $meeting->localDetails,
             $documentCount,
+            $commentCounts,
+            $seriesCommentCounts,
+            $discussionOpen,
         );
     }
 

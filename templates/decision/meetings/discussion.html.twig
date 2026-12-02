@@ -1,0 +1,108 @@
+{% extends 'layout.html.twig' %}
+
+{% import 'partials/application/confirm-target-modal.html.twig' as modals %}
+
+{% set abbr = meeting.type.getName|trans %}
+{% set latest = document.latestVersion %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {# The comment boxes are markdown editors; without this they render unstyled. #}
+    <link rel="stylesheet" href="{{ asset('styles/ckeditor5/ckeditor5.css') }}">
+{% endblock %}
+
+{% block page_title %}{{ document.name }}{{ ' - ' }}{{ 'Discussion'|trans }}{{ ' - ' }}{{ abbr ~ ' ' ~ meeting.number }}{{ parent() }}{% endblock %}
+
+{% block breadcrumbs %}
+    <li class="breadcrumb-item"><a href="{{ path('members/index') }}">{{ 'Members'|trans }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ path('meetings/index') }}">{{ 'Meetings'|trans }}</a></li>
+    <li class="breadcrumb-item">
+        <a href="{{ path('meetings/view', {'type': meeting.type.urlToken, 'number': meeting.number}) }}">
+            {{ abbr }} {{ meeting.number }}
+        </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ document.name }}</li>
+{% endblock %}
+
+{% block pre_body %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_status %}
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="page-header-meta">{{ meeting.date|format_date('full') }}</span>
+                {% for tag in document.tags %}
+                    <span class="badge {{ tag.badgeClass }}">
+                        <span class="fas {{ tag.icon }}" aria-hidden="true"></span>
+                        {{ tag.label|trans }}
+                    </span>
+                {% endfor %}
+                {% if document.sourceDocument %}
+                    <span class="page-header-meta">
+                        {{ 'Previously at'|trans }}
+                        <a href="{{ path('meetings/view', {
+                            'type': document.sourceDocument.meeting.type.urlToken,
+                            'number': document.sourceDocument.meeting.number,
+                        }) }}">
+                            {{ document.sourceDocument.meeting.type.getName|trans }} {{ document.sourceDocument.meeting.number }}
+                        </a>
+                    </span>
+                {% endif %}
+            </div>
+        {% endblock %}
+        {% block header_title %}{{ document.name }}{% endblock %}
+        {% block header_actions %}
+            {% if latest %}
+                <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
+                   class="btn btn-outline-gewis-primary">
+                    <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                    {{ 'Download document'|trans }}
+                </a>
+            {% endif %}
+            <a href="{{ path('meetings/view', {'type': meeting.type.urlToken, 'number': meeting.number}) }}"
+               class="btn btn-outline-secondary">
+                <span class="fas fa-arrow-left" aria-hidden="true"></span>
+                {{ 'Back to the meeting'|trans }}
+            </a>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
+
+{% block contents %}
+    {% if document.isRemoved %}
+        <div class="alert alert-warning d-flex gap-3" role="alert">
+            <span class="fas fa-triangle-exclamation" aria-hidden="true"></span>
+            <div>
+                <strong>{{ 'This document was removed from the meeting.'|trans }}</strong><br>
+                {{ 'The discussion is kept so the record stays complete.'|trans }}
+            </div>
+        </div>
+    {% endif %}
+
+    <div data-controller="comment-permalink">
+        {{ component('Decision:MeetingDocumentDiscussion', {'document': document}) }}
+    </div>
+
+    {% set remove_comment_body %}
+        <p class="small text-muted">
+            {{ 'The comment stays in the record. Members see that it was removed; the board still sees the text.'|trans }}
+        </p>
+        <div class="mb-3">
+            <label class="form-label" for="remove-comment-reason">{{ 'Reason'|trans }}</label>
+            <select class="form-select" id="remove-comment-reason" name="reason" required>
+                {% for reason in enum('App\\Entity\\Decision\\Enums\\MeetingDocumentCommentRemovalReason').cases() %}
+                    <option value="{{ reason.value }}">{{ reason.label|trans }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="remove-comment-reason-text">{{ 'Explanation (required for other)'|trans }}</label>
+            <input type="text" class="form-control" id="remove-comment-reason-text" name="reasonText">
+        </div>
+    {% endset %}
+    {{ modals.confirm_modal(
+        'remove-comment-modal',
+        'Remove comment'|trans,
+        remove_comment_body,
+        'Remove'|trans,
+        'danger',
+    ) }}
+{% endblock %}

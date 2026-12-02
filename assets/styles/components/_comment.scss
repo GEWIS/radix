@@ -1,0 +1,54 @@
+// One comment and its replies, as templates/partials/application/comment-thread.html.twig renders them: the poll
+// discussion and the meeting document discussion share these.
+.comment {
+    padding-top: 0.75rem;
+    scroll-margin-top: 6rem;
+
+    &:target {
+        background-color: var(--#{$prefix}tertiary-bg);
+        border-radius: var(--#{$prefix}border-radius);
+    }
+
+    &__avatar {
+        align-items: center;
+        background-color: rgba($gewis-red, .1);
+        border-radius: var(--#{$prefix}border-radius);
+        color: $gewis-red;
+        display: inline-flex;
+        flex: none;
+        font-size: 0.75rem;
+        font-weight: 700;
+        height: 2.125rem;
+        justify-content: center;
+        width: 2.125rem;
+    }
+
+    // What a comment may contain is four inline marks, so it never needs the spacing a document would.
+    &__body p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.comment-removal {
+    background-color: var(--#{$prefix}warning-bg-subtle);
+    border: var(--#{$prefix}border-width) solid var(--#{$prefix}warning-border-subtle);
+    border-radius: var(--#{$prefix}border-radius);
+    overflow: visible;
+    padding: 0.5rem 0.75rem;
+}
+
+.comment-thread {
+    margin-left: $nav-row-sublist-margin-start;
+    padding-left: $nav-row-sublist-padding-start;
+    border-left: $nav-row-sublist-accent-width solid #{$nav-menu-active-bg};
+
+    &--flat {
+        margin-left: 0;
+    }
+}
+
+// Added to the write buttons while their request is in flight: pointer-events: none keeps a double click from
+// posting the same comment twice.
+.comment-btn-busy {
+    pointer-events: none;
+}

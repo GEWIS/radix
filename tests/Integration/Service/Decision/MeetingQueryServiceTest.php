@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Service\Decision;
 use App\Entity\Database\Enums\MeetingTypes;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingDocument;
+use App\Entity\Decision\MeetingDocumentComment;
 use App\Entity\Decision\MeetingMinutes;
 use App\Entity\Decision\MeetingReferenceSelection;
 use App\Service\Decision\MeetingPointDecisionMatcher;
@@ -40,6 +41,7 @@ final class MeetingQueryServiceTest extends DatabaseTestCase
         $this->queryService = new MeetingQueryService(
             $this->entityManager->getRepository(Meeting::class),
             $this->entityManager->getRepository(MeetingDocument::class),
+            $this->entityManager->getRepository(MeetingDocumentComment::class),
             $this->entityManager->getRepository(MeetingReferenceSelection::class),
             new MeetingPointDecisionMatcher(),
         );
@@ -100,6 +102,35 @@ final class MeetingQueryServiceTest extends DatabaseTestCase
         self::assertSame(
             8,
             $view->documentCount,
+        );
+    }
+
+    public function testSeriesCommentCountIncludesEarlierAppearances(): void
+    {
+        $view = $this->view($this->completeGmmNumber() + 2);
+        $budget = null;
+
+        foreach ($view->points as $pointView) {
+            foreach ($pointView->documents as $document) {
+                if ('Budget' === $document->name) {
+                    $budget = $document;
+                    break 2;
+                }
+            }
+        }
+
+        self::assertInstanceOf(
+            MeetingDocument::class,
+            $budget,
+        );
+        $id = (int) $budget->id;
+        self::assertGreaterThan(
+            0,
+            $view->documentCommentCounts[$id] ?? 0,
+        );
+        self::assertGreaterThan(
+            $view->documentCommentCounts[$id] ?? 0,
+            $view->seriesCommentCounts[$id] ?? 0,
         );
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\LiveComponent\Decision\Admin;
 
 use App\Entity\Database\Enums\MeetingTypes;
+use App\Entity\Decision\Enums\MeetingDocumentTag;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingDocument;
 use App\Entity\Decision\MeetingMinutes;
@@ -15,6 +16,7 @@ use App\Security\User\SudoMode;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Decision\Admin\MeetingManage;
 use App\ViewModel\Decision\MeetingPointView;
+use DateTimeImmutable;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -59,6 +61,28 @@ final class MeetingManageTest extends DatabaseTestCase
             $added->number,
         );
         self::assertNotNull($component->savedAt);
+    }
+
+    public function testAnInvalidDiscussionDeadlineIsRefused(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor(2);
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+        $before = $document->discussionClosesAt;
+
+        $component->documentEdits = [
+            (string) $document->id => ['discussionClosesAt' => '2026-02-31T12:00'],
+        ];
+        $component->syncEdits();
+
+        self::assertNotNull($component->feedback);
+        self::assertSame(
+            $before,
+            $document->discussionClosesAt,
+        );
     }
 
     public function testSyncEditsAppliesPendingPointAndDocumentEdits(): void
@@ -123,6 +147,179 @@ final class MeetingManageTest extends DatabaseTestCase
         self::assertCount(
             3,
             $view->points,
+        );
+    }
+
+    public function testDocumentTagsAreToggledAndTheDiscussionDecisionRuleIsEnforced(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor(2);
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+
+        self::assertTrue($document->hasTag(MeetingDocumentTag::Information));
+        self::assertTrue($document->hasTag(MeetingDocumentTag::Discussion));
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Decision->value,
+        );
+        self::assertNotNull($component->feedback);
+        self::assertFalse($document->hasTag(MeetingDocumentTag::Decision));
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Discussion->value,
+        );
+        self::assertFalse($document->hasTag(MeetingDocumentTag::Discussion));
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Decision->value,
+        );
+        self::assertTrue($document->hasTag(MeetingDocumentTag::Decision));
+    }
+
+    public function testRemovingTheDiscussionTagClearsTheDeadlineForGood(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor(2);
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+        $deadline = $document->discussionClosesAt;
+        self::assertNotNull($deadline);
+
+        // The edit cache still contains the seeded deadline, as it would on a re-render; syncEdits() must not
+        // write it back after toggleTag() has cleared it.
+        $component->documentEdits = [
+            (string) $document->id => [
+                'discussionClosesAt' => $deadline->format('Y-m-d\TH:i'),
+            ],
+        ];
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Discussion->value,
+        );
+        $component->syncEdits();
+
+        self::assertFalse($document->hasTag(MeetingDocumentTag::Discussion));
+        self::assertNull($document->discussionClosesAt);
+    }
+
+    public function testClosingTheDiscussionSetsTheDeadlineToNow(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor(2);
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+
+        $component->closeDiscussion(
+            (int) $document->id,
+        );
+
+        $deadline = $document->discussionClosesAt;
+        self::assertNotNull($deadline);
+        self::assertTrue(
+            $deadline > new DateTimeImmutable('-1 minute'),
+        );
+
+        // The edit cache carries the deadline the service just wrote, so syncEdits() leaves it alone.
+        $formatted = $deadline->format('Y-m-d\TH:i');
+        self::assertSame(
+            $formatted,
+            $component->documentEdits[(string) $document->id]['discussionClosesAt'] ?? '',
+        );
+
+        $component->syncEdits();
+
+        self::assertSame(
+            $formatted,
+            $document->discussionClosesAt?->format('Y-m-d\TH:i'),
+        );
+    }
+
+    public function testClearingTheDiscussionDeadlineFallsBackToTheMeetingDefault(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor(2);
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+        self::assertNotNull($document->discussionClosesAt);
+
+        $component->clearDiscussionDeadline(
+            (int) $document->id,
+        );
+
+        self::assertNull($document->discussionClosesAt);
+        self::assertSame(
+            '',
+            $component->documentEdits[(string) $document->id]['discussionClosesAt'] ?? null,
+        );
+
+        $component->syncEdits();
+
+        self::assertNull($document->discussionClosesAt);
+    }
+
+    public function testRestoreDocumentBringsBackADocumentRemovedFromTheMeeting(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor(2);
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+
+        // The upcoming Agenda has a discussion of its own in the seed, so deleting it marks it removed instead
+        // of removing its rows.
+        $component->deleteDocument(
+            (int) $document->id,
+        );
+        self::assertTrue($document->isRemoved());
+
+        // The management view keeps removed documents, so the board can restore them from it.
+        self::assertSame(
+            $document->id,
+            $this->documentNamed(
+                $component,
+                'Agenda',
+            )->id,
+        );
+
+        $component->restoreDocument(
+            (int) $document->id,
+        );
+        self::assertFalse($document->isRemoved());
+    }
+
+    public function testDocumentTagsCannotBeChangedAfterTheMeeting(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor();
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+        $tags = $document->getTags();
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Information->value,
+        );
+
+        self::assertNotNull($component->feedback);
+        self::assertSame(
+            $tags,
+            $document->getTags(),
         );
     }
 
@@ -567,6 +764,27 @@ final class MeetingManageTest extends DatabaseTestCase
         );
 
         return $document;
+    }
+
+    private function documentNamed(
+        MeetingManage $component,
+        string $name,
+    ): MeetingDocument {
+        foreach ($component->getView()->points as $pointView) {
+            foreach ($pointView->documents as $document) {
+                if ($document->name === $name) {
+                    return $document;
+                }
+            }
+        }
+
+        foreach ($component->getView()->meetingLevelDocuments as $document) {
+            if ($document->name === $name) {
+                return $document;
+            }
+        }
+
+        self::fail('The meeting does not contain the document ' . $name . '.');
     }
 
     private function point(string $number): MeetingPoint

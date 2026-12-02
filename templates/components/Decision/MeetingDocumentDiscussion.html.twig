@@ -1,0 +1,117 @@
+{% import 'partials/application/comment-thread.html.twig' as thread %}
+
+{% set thread_options = {
+    authorField: 'authorName',
+    timeField: 'createdAt',
+    bodyField: 'body',
+    anchorPrefix: 'comment-',
+    repliesPrefix: 'meeting-document-replies-',
+    editorPrefix: 'meeting-document-reply-',
+    postedEvent: 'meeting-document-reply:posted',
+    moderated: true,
+    moderation: {
+        removalKind: 'App\\Entity\\Decision\\Enums\\MeetingDocumentCommentRemovalKind',
+        restoreRoute: 'meetings/document_discussion_comment_restore',
+        withdrawRoute: 'meetings/document_discussion_comment_withdraw',
+        removeRoute: 'meetings/document_discussion_comment_remove',
+        csrfPrefix: 'meeting_document_comment_',
+    },
+} %}
+
+{% set readOnly_options = thread_options|merge({readOnly: true}) %}
+
+<div{{ attributes }}>
+    <div class="panel mt-0">
+        <div class="panel-heading d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+            <h3>{{ 'Discussion'|trans }}</h3>
+            {% if this.isOpen %}
+                <span class="small text-muted">
+                    {% if this.document.discussionClosesAt %}
+                        {{ 'Discussion closes %date%'|trans({'%date%': this.document.discussionClosesAt|format_datetime('medium')}) }}
+                    {% else %}
+                        {{ 'Discussion closes at the start of the meeting day.'|trans }}
+                    {% endif %}
+                </span>
+            {% endif %}
+        </div>
+        <div class="panel-body">
+            {% if this.problem %}
+                <div class="alert alert-warning py-2">{{ this.problem }}</div>
+            {% endif %}
+
+            {% set comments = this.currentComments %}
+            {% if comments is empty %}
+                <p class="text-muted">{{ 'Nobody has said anything yet.'|trans }}</p>
+            {% endif %}
+
+            {% for comment in comments %}
+                <div class="mb-4">
+                    {{ thread.thread(comment, this, 0, thread_options) }}
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if this.isOpen %}
+            {% if this.canSpeak %}
+                <div class="panel-footer">
+                    <label class="form-label" for="meeting-document-comment-content">{{ 'Your comment'|trans }}</label>
+                    <div data-live-ignore>
+                        <textarea class="form-control" id="meeting-document-comment-content" rows="3"
+                                  data-model="norender|content"
+                                  data-controller="markdown-editor"
+                                  data-markdown-editor-toolbar-value="comment"
+                                  data-markdown-editor-language-value="{{ app.request.locale }}"
+                                  data-action="meeting-document-comment:posted@window->markdown-editor#clear"></textarea>
+                    </div>
+                    <div class="form-text">
+                        {{ 'Your member name is shown with your comment.'|trans }}
+                        {% if this.document.latestVersion %}
+                            {{ 'It is attached to %version%.'|trans({'%version%': this.document.latestVersion.versionLabel}) }}
+                        {% endif %}
+                    </div>
+                    <button type="button" class="btn btn-gewis-primary mt-2"
+                            data-action="live#action" data-live-action-param="post"
+                            data-loading="addClass(comment-btn-busy)|action(post)">
+                        {{ 'Post comment'|trans }}
+                    </button>
+                </div>
+            {% else %}
+                <div class="panel-footer">
+                    <p class="text-muted small mb-0">{{ 'You can attend this meeting as a listener, but not take part in the discussion.'|trans }}</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="panel-footer">
+                <p class="text-muted small mb-0">{{ 'This discussion is closed; the thread remains readable.'|trans }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {% set previous = this.previousDiscussions %}
+    {% if previous is not empty %}
+        <h3 class="panel-title mt-4">{{ 'Previous discussions'|trans }}</h3>
+        {% for discussion in previous %}
+            <div class="panel">
+                <div class="panel-heading d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+                    <h3>{{ discussion.document.meeting.type.getName|trans }} {{ discussion.document.meeting.number }}</h3>
+                    <span class="small text-muted">{{ discussion.document.meeting.date|format_date('full') }}</span>
+                    <button type="button" class="btn btn-link btn-sm p-0 collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#previous-discussion-{{ discussion.document.id }}"
+                            aria-expanded="false"
+                            aria-controls="previous-discussion-{{ discussion.document.id }}">
+                        <span class="panel-collapse-chevron fas fa-chevron-down" aria-hidden="true"></span>
+                        {{ '%count% comment|%count% comments'|trans({'%count%': discussion.commentCount}) }}
+                    </button>
+                </div>
+                <div class="collapse" id="previous-discussion-{{ discussion.document.id }}">
+                    <div class="panel-body">
+                        {% for comment in discussion.comments %}
+                            {{ thread.thread(comment, this, 0, readOnly_options) }}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>

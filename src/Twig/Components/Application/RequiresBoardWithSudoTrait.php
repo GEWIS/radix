@@ -6,7 +6,6 @@ namespace App\Twig\Components\Application;
 
 use App\Entity\User\Enums\UserRoles;
 use App\Security\User\SudoVoter;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
@@ -17,8 +16,6 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 trait RequiresBoardWithSudoTrait
 {
-    private readonly Security $security;
-
     /**
      * Whether this render has already been through the checks below. Every guarded getter calls them, and one render
      * of the meeting administration calls them twelve times; each `SUDO` decision is a read of the grant in Valkey,
