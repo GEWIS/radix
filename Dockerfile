@@ -24,10 +24,10 @@ WORKDIR /app
 VOLUME /app/data/
 VOLUME /app/var/
 
-# The `pcntl` extension is required for Symfony Messenger to perform graceful shutdowns. Both database stacks are
-# present: `pdo_pgsql` for the ledger and `pdo_mysql` for everything else. `gmp` is what `brick/math` detects for the
-# big-integer arithmetic behind the external-application RSA signatures; it falls back to a pure-PHP calculator when
-# neither `gmp` nor `bcmath` is loaded, which takes seconds per RS512 token and minutes per PS512 one.
+# The `pcntl` extension is required for Symfony Messenger to perform graceful shutdowns. Both connections are
+# PostgreSQL, hence `pdo_pgsql`. `gmp` is what `brick/math` detects for the big-integer arithmetic behind the
+# external-application RSA signatures; it falls back to a pure-PHP calculator when neither `gmp` nor `bcmath` is
+# loaded, which takes seconds per RS512 token and minutes per PS512 one.
 RUN <<-EOF
     apt-get update
     apt-get install -y --no-install-recommends \
@@ -42,8 +42,6 @@ RUN <<-EOF
     install-php-extensions \
         @composer \
         amqp \
-        apcu \
-        calendar \
         exif \
         ffi \
         gd \
@@ -52,7 +50,6 @@ RUN <<-EOF
         maxminddb \
         opcache \
         pcntl \
-        pdo_mysql \
         pdo_pgsql \
         redis \
         zip

@@ -68,7 +68,7 @@ jobs:
                 uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
                 with:
                     php-version: '8.5'
-                    extensions: 'amqp, apcu, calendar, curl, ffi, gd, intl, opcache, pcntl, pdo_pgsql, pdo_sqlite, pgsql, redis, zip'
+                    extensions: 'amqp, curl, ffi, gd, intl, opcache, pcntl, pdo_pgsql, redis, zip'
                     # PCOV rather than Xdebug: line coverage is enough and PCOV is faster. Without a directory, PCOV
                     # measures everything the entry point can reach, so it is restricted to `src`.
                     coverage: pcov
