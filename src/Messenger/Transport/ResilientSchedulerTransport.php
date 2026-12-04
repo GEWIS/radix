@@ -12,8 +12,8 @@ use Symfony\Component\Messenger\Transport\TransportInterface;
 use function func_get_args;
 
 /**
- * The same as {@see ResilientAmqpTransport} for the schedule, which reads its checkpoint from Valkey and so has an
- * outage of its own to survive. `SchedulerTransport` implements `TransportInterface` and nothing else.
+ * The schedule reads its checkpoint from Valkey, so an outage there has to be survived the same way a broker outage
+ * is: yield nothing and retry in the process. `SchedulerTransport` implements `TransportInterface` and nothing else.
  */
 final readonly class ResilientSchedulerTransport implements TransportInterface
 {
@@ -33,7 +33,7 @@ final readonly class ResilientSchedulerTransport implements TransportInterface
     #[Override]
     public function get(int $fetchSize = 1): iterable
     {
-        // See ResilientAmqpTransport::get() for why the argument is declared but forwarded positionally.
+        // Forwarded positionally because the decorated transport may not declare the interface's fetch-size argument.
         $arguments = func_get_args();
 
         return $this->survivingReceiveFailure(

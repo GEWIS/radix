@@ -11,6 +11,7 @@ use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Endroid\QrCodeBundle\EndroidQrCodeBundle;
 use IgorPhp\IgorBundle\IgorPhpBundle;
 use Jose\Bundle\JoseFramework\JoseFrameworkBundle;
+use Jwage\PhpAmqpLibMessengerBundle\PhpAmqpLibMessengerBundle;
 use League\FlysystemBundle\FlysystemBundle;
 use Nelmio\CorsBundle\NelmioCorsBundle;
 use Nelmio\SecurityBundle\NelmioSecurityBundle;
@@ -75,4 +76,5 @@ return [
     FlysystemBundle::class => ['all' => true],
     JoseFrameworkBundle::class => ['all' => true],
     TurboBundle::class => ['all' => true],
+    PhpAmqpLibMessengerBundle::class => ['all' => true],
 ];

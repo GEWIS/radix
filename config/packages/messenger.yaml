@@ -24,6 +24,8 @@ framework:
                         type: direct
                     queues:
                         failed_fallback_queue: ~
+                    delay:
+                        durable: true
             high_priority:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
                 options:
@@ -32,6 +34,8 @@ framework:
                         type: direct
                     queues:
                         high_priority_queue: ~
+                    delay:
+                        durable: true
             normal_priority:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
                 options:
@@ -40,6 +44,8 @@ framework:
                         type: direct
                     queues:
                         normal_priority_queue: ~
+                    delay:
+                        durable: true
             bulk:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
                 options:
@@ -48,6 +54,8 @@ framework:
                         type: direct
                     queues:
                         bulk_queue: ~
+                    delay:
+                        durable: true
             # Dedicated transport for the image pipeline (variant pre-generation + album cover mosaics) so heavy,
             # slow encoding never blocks the priority/bulk email queues and can be scaled independently.
             images:
@@ -58,6 +66,8 @@ framework:
                         type: direct
                     queues:
                         images_queue: ~
+                    delay:
+                        durable: true
 
             # The queues the schedule dispatches to. Only one worker ever advances a schedule (see scheduler.yaml), so
             # anything run there runs serially. `#[AsCronTask(transports: ...)]` redispatches here instead, where
@@ -81,6 +91,8 @@ framework:
                         type: direct
                     queues:
                         cron_queue: ~
+                    delay:
+                        durable: true
             gdpr:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
                 sign: true
@@ -93,6 +105,8 @@ framework:
                         type: direct
                     queues:
                         gdpr_queue: ~
+                    delay:
+                        durable: true
             maintenance:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
                 sign: true
@@ -104,6 +118,8 @@ framework:
                         type: direct
                     queues:
                         maintenance_queue: ~
+                    delay:
+                        durable: true
 
         default_bus: messenger.bus.default
 
