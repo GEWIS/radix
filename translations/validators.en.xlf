@@ -541,6 +541,10 @@
         <source>Upload a JPEG, PNG or WebP image.</source>
         <target state="translated">Upload a JPEG, PNG or WebP image.</target>
       </trans-unit>
+      <trans-unit id="Xm4Ri_z" resname="We could not check your password against known data breaches right now. Please try again later.">
+        <source>We could not check your password against known data breaches right now. Please try again later.</source>
+        <target state="translated">We could not check your password against known data breaches right now. Please try again later.</target>
+      </trans-unit>
       <trans-unit id="25GvEX2" resname="Write a Mastodon account as username@instance.">
         <source>Write a Mastodon account as username@instance.</source>
         <target state="translated">Write a Mastodon account as username@instance.</target>

@@ -9,10 +9,10 @@ use App\Validator\User\NotCompromisedPasswordValidator;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
-use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 
 /**
  * @extends ConstraintValidatorTestCase<NotCompromisedPasswordValidator>
@@ -49,6 +49,7 @@ class NotCompromisedPasswordValidatorTest extends ConstraintValidatorTestCase
         return new NotCompromisedPasswordValidator(
             $this->client,
             true,
+            new NullLogger(),
         );
     }
 
@@ -126,22 +127,25 @@ class NotCompromisedPasswordValidatorTest extends ConstraintValidatorTestCase
     }
 
     /**
-     * A service that cannot be reached is no reason to give somebody an account with a breached password on it, so
-     * the lookup failing refuses the password rather than letting it through.
+     * A lookup that fails refuses the password rather than accepting one that may be breached. The refusal is a form
+     * error, not a server error, so the user can retry.
      */
-    public function testLetsALookupThatFailedThrough(): void
+    public function testRefusesAPasswordTheLookupCouldNotCheck(): void
     {
         $this->response = new MockResponse(
             '',
-            ['http_code' => 404],
+            ['http_code' => 503],
         );
-
-        $this->expectException(ClientExceptionInterface::class);
 
         $this->validate(
             'password',
             new NotCompromisedPassword(),
         );
+
+        // phpcs:ignore Generic.Files.LineLength.TooLong -- user-visible strings should not be split
+        $this->buildViolation('We could not check your password against known data breaches right now. Please try again later.')
+            ->setCode(NotCompromisedPassword::LOOKUP_FAILED_ERROR)
+            ->assertRaised();
     }
 
     public function testKeepsQuietAboutAFailedLookupWhenAskedTo(): void
@@ -169,6 +173,7 @@ class NotCompromisedPasswordValidatorTest extends ConstraintValidatorTestCase
         $this->validator = new NotCompromisedPasswordValidator(
             $this->client,
             false,
+            new NullLogger(),
         );
 
         $this->validate(
