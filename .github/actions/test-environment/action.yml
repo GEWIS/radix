@@ -1,0 +1,112 @@
+name: Prepare the test environment
+description: Install the system dependencies, PHP, the application dependencies, the test databases and the front-end assets.
+
+# Called by unit-tests.yml and browser-tests.yml. Like those workflows it executes the pull request's own checkout and
+# receives no secrets; the calling job's token is the only credential, and both callers keep it read-only. CODEOWNERS
+# covers this directory, so a change to it needs the same review as a change to a workflow.
+#
+# The postgresql and valkey service containers stay in the calling workflows: a composite action cannot declare
+# services. Everything else here is identical for both, so a new PHP extension or migration set is added once.
+
+runs:
+    using: composite
+    steps:
+        # php-vips dlopens libvips at runtime. The course document pipeline shells out to `pdftoppm` and draws its
+        # watermark in DejaVu Sans Bold, and the activity share cards are drawn in Inter. The runner image ships none
+        # of these.
+        -   name: Install system dependencies
+            shell: bash
+            run: |
+                sudo apt-get update
+                sudo apt-get install -y --no-install-recommends libvips42t64 poppler-utils fonts-dejavu-core fonts-inter
+
+        -   name: Install PHP
+            uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+            with:
+                php-version: '8.5'
+                extensions: 'curl, ffi, gd, intl, opcache, pcntl, pdo_pgsql, redis, sockets, zip'
+                # PCOV rather than Xdebug: line coverage is enough and PCOV is faster. Without a directory, PCOV
+                # measures everything the entry point can reach, so it is restricted to `src`. It is installed for
+                # both workflows; the browser one simply never asks PHPUnit for coverage.
+                coverage: pcov
+                # The image sets date.timezone to Europe/Amsterdam and PHPUnit sets the same. The console commands
+                # below would write the fixtures in UTC, which the tests then read as Europe/Amsterdam.
+                ini-values: 'memory_limit=-1, pcov.directory=${{ github.workspace }}/src, date.timezone=Europe/Amsterdam'
+
+        -   name: Setup problem matchers for PHPUnit
+            shell: bash
+            run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+
+        -   name: Install dependencies with Composer
+            uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+            with:
+                composer-options: '--no-scripts'
+
+        -   name: Load environment variables
+            uses: c-py/action-dotenv-to-setenv@925b5d99a3f1e4bd7b4e9928be4e2491e29891d9 # v5
+            with:
+                env-file: .env.test
+
+        -   name: Create the isolated test databases on PostgreSQL
+            shell: bash
+            env:
+                PGPASSWORD: radix
+            # Only the empty databases; the schemas are built by the migrations below. The names are the ones
+            # `.env.test` points at, with the `_test` suffix `when@test` appends.
+            run: |
+                psql --host=127.0.0.1 --port=5432 --username=radix --dbname=radixdev_db \
+                  --command="CREATE DATABASE radixdev_db_test;"
+                psql --host=127.0.0.1 --port=5432 --username=radix --dbname=radixdev_db \
+                  --command="CREATE DATABASE radixdev_app_test;"
+
+        -   name: Run migrations for the test databases
+            shell: bash
+            env:
+                APP_ENV: test
+            # Run the migrations rather than doctrine:schema:create so the test databases are built the same way as
+            # development and production. This ensures extensions like unaccent are created and that any
+            # migration-specific behaviour is tested. The --no-interaction flag prevents prompts.
+            run: |
+                bin/console doctrine:migrations:migrate --no-interaction --configuration=config/packages/migrations/database.yaml
+                bin/console doctrine:migrations:migrate --no-interaction --configuration=config/packages/migrations/application.yaml
+
+        -   name: Load test fixtures
+            shell: bash
+            env:
+                APP_ENV: test
+            run: |
+                bin/console app:fixtures:load --no-interaction
+                bin/console app:decision:generate
+
+        -   name: Cache the built front-end assets
+            id: assets-cache
+            uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+            with:
+                path: |
+                    var/sass
+                    var/typescript
+                    assets/vendor
+                    assets/fonts/fontawesome
+                    assets/sprites/fontawesome
+                    assets/js/bootstrap.bundle.min.js
+                # Content-hashed and identical in both workflows, so whichever run builds the assets first serves the
+                # other. A pull request cannot write a cache that main restores.
+                key: assets-${{ hashFiles('assets/**', '.swcrc', 'importmap.php', 'composer.lock') }}
+
+        -   name: Build the front-end assets
+            if: steps.assets-cache.outputs.cache-hit != 'true'
+            shell: bash
+            env:
+                APP_ENV: test
+                SWC_VERSION: v1.16.2
+            # Full pages are rendered by both suites, so base.html.twig and app.scss resolve the Font Awesome
+            # fonts/sprites and Bootstrap bundle (copied out of vendor/ by assets:update), the importmap's vendored JS
+            # (importmap:install), and the Sass/TypeScript compiled to var/sass and var/typescript. None of it is
+            # committed and composer ran with --no-scripts, so it is all built here.
+            run: |
+                composer run-script assets:update
+                bin/console importmap:install
+                sudo curl -sSL -o /usr/local/bin/swc "https://github.com/swc-project/swc/releases/download/${SWC_VERSION}/swc-linux-x64-gnu"
+                sudo chmod +x /usr/local/bin/swc
+                bin/console sass:build
+                bin/console typescript:build

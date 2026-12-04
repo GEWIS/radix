@@ -1,0 +1,65 @@
+name: PHP Browser Tests
+
+# Runs on pull requests only. The browser suite drives a real Chromium against a server of its own, and it is not part
+# of the coverage number, so a run on main has nothing to record.
+on:
+    pull_request:
+
+# Cancel running jobs that have become stale through updates to the ref (e.g., pushes to a pull request).
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+    browser:
+        name: Browser tests
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+
+        # The server Panther starts uses a connection of its own, outside the transaction the ordinary suite is rolled
+        # back with, so its writes are permanent for the job. Service containers of its own give it a fresh seed and
+        # remove the ordering against the ordinary suite.
+        services:
+            postgresql:
+                image: postgres:17
+                env:
+                    POSTGRES_USER: radix
+                    POSTGRES_PASSWORD: radix
+                    POSTGRES_DB: radixdev_db
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd="pg_isready --username=radix --dbname=postgres"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=10
+
+            # symfony/lock points at Valkey in every environment, including this one; see config/packages/lock.yaml.
+            valkey:
+                image: valkey/valkey:8-alpine
+                ports:
+                    - 6379:6379
+                options: >-
+                    --health-cmd="valkey-cli ping"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=10
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+                with:
+                    persist-credentials: false
+
+            -   name: Prepare the test environment
+                uses: $/.github/actions/test-environment
+
+            # Nothing has to be installed or started for this: the runner image ships Chrome and ChromeDriver, and
+            # Panther starts a web server of its own.
+            -   name: Run the browser tests
+                env:
+                    APP_ENV: test
+                run: bin/phpunit --testsuite "Browser Test Suite"

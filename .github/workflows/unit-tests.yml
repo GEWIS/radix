@@ -1,10 +1,16 @@
 name: PHP Unit Tests
 
-# Only run this action on pull requests (creation, synchronisation, and reopening).
+# Runs on pull requests and on pushes to main. The main run records the coverage baseline a pull request compares
+# against, and only a run on the code that landed can. The browser suite is a separate workflow (browser-tests.yml)
+# because it drives a server of its own.
 on:
+    push:
+        branches:
+            - main
     pull_request:
 
-# Cancel running jobs that have become stale through updates to the ref (e.g., pushes to a pull request).
+# Cancel running jobs that have become stale through updates to the ref (e.g., pushes to a pull request). On main
+# this leaves the baseline of the latest successful run rather than of every merge.
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
@@ -57,105 +63,8 @@ jobs:
                 with:
                     persist-credentials: false
 
-            # php-vips dlopens this at runtime; without it the only image driver cannot load and every test that
-            # touches an image fails.
-            -   name: Install libvips
-                run: |
-                    sudo apt-get update
-                    sudo apt-get install -y --no-install-recommends libvips42t64
-
-            -   name: Install PHP
-                uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-                with:
-                    php-version: '8.5'
-                    extensions: 'curl, ffi, gd, intl, opcache, pcntl, pdo_pgsql, redis, sockets, zip'
-                    # PCOV rather than Xdebug: line coverage is enough and PCOV is faster. Without a directory, PCOV
-                    # measures everything the entry point can reach, so it is restricted to `src`.
-                    coverage: pcov
-                    # The image sets date.timezone to Europe/Amsterdam and PHPUnit sets the same. The console commands
-                    # below would write the fixtures in UTC, which the tests then read as Europe/Amsterdam.
-                    ini-values: 'memory_limit=-1, pcov.directory=${{ github.workspace }}/src, date.timezone=Europe/Amsterdam'
-
-            -   name: Setup problem matchers for PHPUnit
-                run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
-
-            -   name: Install dependencies with Composer
-                uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
-                with:
-                    composer-options: '--no-scripts'
-
-            -   name: Load environment variables
-                uses: c-py/action-dotenv-to-setenv@925b5d99a3f1e4bd7b4e9928be4e2491e29891d9 # v5
-                with:
-                    env-file: .env.test
-
-            -   name: Create the isolated test databases on PostgreSQL
-                env:
-                    PGPASSWORD: radix
-                # Only the empty databases; the schemas are built from the mapping metadata below. The names are the
-                # ones `.env.test` points at, with the `_test` suffix `when@test` appends.
-                run: |
-                    psql --host=127.0.0.1 --port=5432 --username=radix --dbname=radixdev_db \
-                      --command="CREATE DATABASE radixdev_db_test;"
-                    psql --host=127.0.0.1 --port=5432 --username=radix --dbname=radixdev_db \
-                      --command="CREATE DATABASE radixdev_app_test;"
-
-            -   name: Run migrations for the test databases
-                env:
-                    APP_ENV: test
-                # Run the migrations rather than doctrine:schema:create so the test databases are built the same way
-                # as development and production. This ensures extensions like unaccent are created and that any
-                # migration-specific behaviour is tested. The --no-interaction flag prevents prompts, and
-                # --allow-no-migrations handles the case where there are no pending migrations.
-                run: |
-                    bin/console doctrine:migrations:migrate --no-interaction --configuration=config/packages/migrations/database.yaml
-                    bin/console doctrine:migrations:migrate --no-interaction --configuration=config/packages/migrations/application.yaml
-
-            -   name: Load test fixtures
-                env:
-                    APP_ENV: test
-                run: |
-                    bin/console app:fixtures:load --no-interaction
-                    bin/console app:decision:generate
-
-            -   name: Cache the built front-end assets
-                id: assets-cache
-                uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-                with:
-                    path: |
-                        var/sass
-                        var/typescript
-                        assets/vendor
-                        assets/fonts/fontawesome
-                        assets/sprites/fontawesome
-                        assets/js/bootstrap.bundle.min.js
-                    key: assets-${{ hashFiles('assets/**', '.swcrc', 'importmap.php', 'composer.lock') }}
-
-            -   name: Build the front-end assets
-                if: steps.assets-cache.outputs.cache-hit != 'true'
-                env:
-                    APP_ENV: test
-                    SWC_VERSION: v1.16.2
-                # The controller and frontpage tests render full pages, so base.html.twig and app.scss resolve the
-                # Font Awesome fonts/sprites and Bootstrap bundle (copied out of vendor/ by assets:update), the
-                # importmap's vendored JS such as the live-component CSS (importmap:install), and the sass/TypeScript
-                # compiled to var/sass and var/typescript. None of that is committed and composer ran with
-                # --no-scripts, so it is all built here.
-                run: |
-                    composer run-script assets:update
-                    bin/console importmap:install
-                    sudo curl -sSL -o /usr/local/bin/swc "https://github.com/swc-project/swc/releases/download/${SWC_VERSION}/swc-linux-x64-gnu"
-                    sudo chmod +x /usr/local/bin/swc
-                    bin/console sass:build
-                    bin/console typescript:build
-
-            -   name: Install poppler and the fonts
-                # The course document pipeline shells out to `pdftoppm` and draws its watermark in DejaVu Sans Bold,
-                # and the activity share cards are drawn in Inter. Every other environment gets these from the image,
-                # but PHPUnit runs on the bare runner here.
-                run: |
-                    sudo apt-get update
-                    sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-inter poppler-utils
+            -   name: Prepare the test environment
+                uses: $/.github/actions/test-environment
 
             # The default branch records the baseline a pull request is compared against. A missing artifact is not a
             # failure: the first run has nothing to compare against, and a fork cannot read one.
@@ -181,20 +90,6 @@ jobs:
                     mkdir -p var/coverage
                     bin/phpunit --coverage-clover var/coverage/clover.xml
 
-            -   name: Run the browser tests
-                env:
-                    APP_ENV: test
-                # Excluded from the run above by the `browser` group, and run separately here rather than not at all.
-                # Nothing has to be installed or started for them: the runner image ships Chrome and ChromeDriver, and
-                # Panther starts a web server of its own.
-                #
-                # They run last because their server uses its own connection, outside the transaction that rolls the
-                # other tests back, so their writes stay for the rest of the job. Nothing later touches the database,
-                # and `make test-browser` loads the seed again locally.
-                run: bin/phpunit --testsuite "Browser Test Suite"
-
-            # Only the ordinary suite is measured: code that runs inside the browser server's own process is outside
-            # this report, and the logic behind a workflow belongs in a unit or integration test.
             -   name: Summarise the coverage
                 env:
                     APP_ENV: test

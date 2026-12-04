@@ -1,1 +1,1 @@
-./src/ApiResource/AGENTS.md
+../../ApiResource/AGENTS.md
