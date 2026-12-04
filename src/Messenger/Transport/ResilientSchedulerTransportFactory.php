@@ -15,7 +15,7 @@ use Symfony\Component\Messenger\Transport\TransportFactoryInterface;
 use Symfony\Component\Messenger\Transport\TransportInterface;
 
 /**
- * As {@see ResilientAmqpTransportFactory}, for the schedule.
+ * Wraps the schedule's transport so a receive failure waits for the next attempt instead of ending the worker.
  *
  * @implements TransportFactoryInterface<TransportInterface>
  */

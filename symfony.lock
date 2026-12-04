@@ -76,6 +76,9 @@
     "endroid/qr-code-bundle": {
         "version": "7.0.1"
     },
+    "jwage/phpamqplib-messenger": {
+        "version": "0.12.2"
+    },
     "league/flysystem-bundle": {
         "version": "3.7",
         "recipe": {

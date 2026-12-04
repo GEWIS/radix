@@ -48,7 +48,7 @@ x-app-environment: &app_environment
     # unset, so an old deployment keeps its current behaviour.
     APPLICATION_DSN: "postgresql://${POSTGRESQL_USER:?POSTGRESQL_USER must be set}:${POSTGRESQL_PASSWORD:?POSTGRESQL_PASSWORD must be set}@${POSTGRESQL_HOST:?POSTGRESQL_HOST must be set}:${POSTGRESQL_PORT:?POSTGRESQL_PORT must be set}/${POSTGRESQL_APPLICATION_DATABASE:?POSTGRESQL_APPLICATION_DATABASE must be set}?serverVersion=${POSTGRES_VERSION:?POSTGRES_VERSION must be set}&charset=utf8&sslmode=${POSTGRESQL_SSLMODE:?POSTGRESQL_SSLMODE must be set}&role=${POSTGRESQL_ROLE:?POSTGRESQL_ROLE must be set}"
 
-    MESSENGER_TRANSPORT_DSN: "amqp://${RABBITMQ_DEFAULT_USER:?RABBITMQ_DEFAULT_USER must be set}:${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS must be set}@${RABBITMQ_HOST:-rabbitmq}:${RABBITMQ_PORT:-5672}"
+    MESSENGER_TRANSPORT_DSN: "phpamqplib://${RABBITMQ_DEFAULT_USER:?RABBITMQ_DEFAULT_USER must be set}:${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS must be set}@${RABBITMQ_HOST:-rabbitmq}:${RABBITMQ_PORT:-5672}"
     # The cache, Doctrine's second-level cache and symfony/lock all sit on this one Valkey. The locks have to be
     # visible to every container: each schedule is consumed by a worker of its own, and during a rolling deploy the
     # outgoing and the incoming container both hold one for a moment, which a per-container `flock` cannot see across.
