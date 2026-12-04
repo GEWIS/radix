@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Validator\User;
 
 use Override;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -16,6 +17,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use function is_scalar;
 use function sha1;
 use function strtoupper;
+use function Symfony\Component\Translation\t;
 use function trim;
 
 class NotCompromisedPasswordValidator extends ConstraintValidator
@@ -25,6 +27,7 @@ class NotCompromisedPasswordValidator extends ConstraintValidator
         private readonly HttpClientInterface $pwnedPasswordsClient,
         #[Autowire('%app.user.compromised_password_check_enabled%')]
         private readonly bool $enabled,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -72,7 +75,25 @@ class NotCompromisedPasswordValidator extends ConstraintValidator
                 return;
             }
 
-            throw $e;
+            $this->logger->warning(
+                'The pwned-passwords lookup failed, so the password was refused.',
+                ['exception' => $e],
+            );
+
+            // An unreachable service is not a server error: the password is refused with an error on the field, so the
+            // user can retry.
+            $this->context->buildViolation(
+                t(
+                    // phpcs:ignore Generic.Files.LineLength.TooLong -- user-visible strings should not be split
+                    'We could not check your password against known data breaches right now. Please try again later.',
+                    [],
+                    'validators',
+                )->getMessage(),
+            )
+                ->setCode(NotCompromisedPassword::LOOKUP_FAILED_ERROR)
+                ->addViolation();
+
+            return;
         }
 
         // `0` or `1`, and a number of appearances should the service ever start counting them.
