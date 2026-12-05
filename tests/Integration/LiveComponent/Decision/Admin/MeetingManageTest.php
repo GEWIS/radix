@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\LiveComponent\Decision\Admin;
 
 use App\Entity\Database\Enums\MeetingTypes;
+use App\Entity\Decision\Enums\MeetingDocumentTag;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingDocument;
 use App\Entity\Decision\MeetingMinutes;
@@ -59,6 +60,28 @@ final class MeetingManageTest extends DatabaseTestCase
             $added->number,
         );
         self::assertNotNull($component->savedAt);
+    }
+
+    public function testAnInvalidDiscussionDeadlineIsRefused(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor(2);
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+        $before = $document->discussionClosesAt;
+
+        $component->documentEdits = [
+            (string) $document->id => ['discussionClosesAt' => '2026-02-31T12:00'],
+        ];
+        $component->syncEdits();
+
+        self::assertNotNull($component->feedback);
+        self::assertSame(
+            $before,
+            $document->discussionClosesAt,
+        );
     }
 
     public function testSyncEditsAppliesPendingPointAndDocumentEdits(): void
@@ -123,6 +146,60 @@ final class MeetingManageTest extends DatabaseTestCase
         self::assertCount(
             3,
             $view->points,
+        );
+    }
+
+    public function testDocumentTagsAreToggledAndTheStageRuleIsEnforced(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor(2);
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+
+        self::assertTrue($document->hasTag(MeetingDocumentTag::Information));
+        self::assertTrue($document->hasTag(MeetingDocumentTag::Discussion));
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Decision->value,
+        );
+        self::assertNotNull($component->feedback);
+        self::assertFalse($document->hasTag(MeetingDocumentTag::Decision));
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Discussion->value,
+        );
+        self::assertFalse($document->hasTag(MeetingDocumentTag::Discussion));
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Decision->value,
+        );
+        self::assertTrue($document->hasTag(MeetingDocumentTag::Decision));
+    }
+
+    public function testDocumentTagsCannotBeChangedAfterTheMeeting(): void
+    {
+        $this->authenticate();
+        $component = $this->manageFor();
+        $document = $this->documentNamed(
+            $component,
+            'Agenda',
+        );
+        $tags = $document->getTags();
+
+        $component->toggleDocumentTag(
+            (int) $document->id,
+            MeetingDocumentTag::Information->value,
+        );
+
+        self::assertNotNull($component->feedback);
+        self::assertSame(
+            $tags,
+            $document->getTags(),
         );
     }
 
@@ -567,6 +644,27 @@ final class MeetingManageTest extends DatabaseTestCase
         );
 
         return $document;
+    }
+
+    private function documentNamed(
+        MeetingManage $component,
+        string $name,
+    ): MeetingDocument {
+        foreach ($component->getView()->points as $pointView) {
+            foreach ($pointView->documents as $document) {
+                if ($document->name === $name) {
+                    return $document;
+                }
+            }
+        }
+
+        foreach ($component->getView()->meetingLevelDocuments as $document) {
+            if ($document->name === $name) {
+                return $document;
+            }
+        }
+
+        self::fail('The meeting does not contain the document ' . $name . '.');
     }
 
     private function point(string $number): MeetingPoint

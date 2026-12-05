@@ -131,6 +131,8 @@ export default class extends Controller<HTMLElement> {
 
         if ('' === this.labelTarget.value.trim()) {
             this.labelTarget.value = this.suggestedLabelValue;
+            // Without the selection, typing a label appends to the suggestion and produces values like `1.1v1.1`.
+            this.labelTarget.select();
         }
 
         if (this.hasPickerTarget) {

@@ -4,10 +4,12 @@
     {% set readiness = this.readiness %}
     {% set minutesLatest = view.minutes ? view.minutes.latestVersion : null %}
     {% set ledgerView = this.ledgerView %}
+    {% set tagsEditable = view.status is same as(enum('App\\ViewModel\\Decision\\MeetingStatus').Upcoming) %}
 
-    {% macro admin_document_row(document, this) %}
+    {% macro admin_document_row(document, this, commentCount, tagsEditable) %}
         {% set latest = document.latestVersion %}
         {% set versionCount = document.versions|length %}
+        {% set discussionTag = enum('App\\Entity\\Decision\\Enums\\MeetingDocumentTag').Discussion %}
         <div class="border rounded p-2 bg-body" data-live-sortable-target="entry" data-live-sortable-id-param="{{ document.id }}">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="sortable-handle fas fa-grip-vertical text-muted" draggable="true"
@@ -22,9 +24,17 @@
                     <span class="small text-muted">
                         {% if latest %}
                             {{ latest.versionLabel }}
-                            {%- if latest.uploadedAt %} &middot; {{ 'uploaded %date%'|trans({'%date%': latest.uploadedAt|format_date('medium')}) }}{% endif %}
-                            {%- if latest.uploadedBy %} &middot; {{ latest.uploadedBy.member.fullName }}{% endif %}
-                            {%- if versionCount > 1 %} &middot; {{ '%count% version|%count% versions'|trans({'%count%': versionCount}) }}{% endif %}
+                            {%- if latest.uploadedAt %}, {{ 'uploaded %date%'|trans({'%date%': latest.uploadedAt|format_date('medium')}) }}{% endif %}
+                            {%- if latest.uploadedBy %}, {{ latest.uploadedBy.member.fullName }}{% endif %}
+                            {%- if versionCount > 1 %}, {{ '%count% version|%count% versions'|trans({'%count%': versionCount}) }}{% endif %}
+                        {% endif %}
+                        {% if document.isRemoved %}
+                            <span class="badge badge-warning">{{ 'Removed'|trans }}</span>
+                        {% endif %}
+                        {% if document.sourceDocument %}
+                            {{ 'from %meeting%'|trans({
+                                '%meeting%': document.sourceDocument.meeting.type.getName|trans ~ ' ' ~ document.sourceDocument.meeting.number,
+                            }) }}
                         {% endif %}
                     </span>
                 </div>
@@ -42,44 +52,102 @@
                             <span class="fas fa-download" aria-hidden="true"></span>
                         </a>
                     {% endif %}
-                    <div class="d-inline-block" data-controller="document-upload"
-                         data-document-upload-url-value="{{ path('admin/meetings/document_version_upload', {'document': document.id}) }}"
-                         data-document-upload-suggested-label-value="{{ this.suggestLabel(latest ? latest.versionLabel : null) }}"
-                         data-action="decision-upload:success->live#$render">
-                        <input type="file" accept="application/pdf" class="d-none"
-                               data-document-upload-target="input" data-action="document-upload#picked">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-document-upload-target="picker"
-                                data-action="document-upload#browse">
-                            {{ 'New version'|trans }}
+                    {% if document.isRemoved %}
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-action="live#action" data-live-action-param="restoreDocument"
+                                data-live-id-param="{{ document.id }}">
+                            <span class="fas fa-rotate-left" aria-hidden="true"></span>
+                            {{ 'Restore'|trans }}
                         </button>
-                        <div class="d-none position-absolute bg-body border rounded shadow-sm p-2 mt-1 z-3" data-document-upload-target="form">
-                            <div class="small mb-1" data-document-upload-target="filename"></div>
-                            <div class="d-flex align-items-center gap-1">
-                                <label class="visually-hidden" for="document-version-label-{{ document.id }}">{{ 'Version label'|trans }}</label>
-                                <input type="text" class="form-control form-control-sm" id="document-version-label-{{ document.id }}"
-                                       data-document-upload-target="label" placeholder="{{ 'Version label'|trans }}">
-                                <button type="button" class="btn btn-sm btn-gewis-primary" data-action="document-upload#submit">
-                                    {{ 'Upload'|trans }}
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="document-upload#cancel">
-                                    {{ 'Cancel'|trans }}
-                                </button>
+                    {% else %}
+                        <div class="d-inline-block" data-controller="document-upload"
+                             data-document-upload-url-value="{{ path('admin/meetings/document_version_upload', {'document': document.id}) }}"
+                             data-document-upload-suggested-label-value="{{ this.suggestLabel(latest ? latest.versionLabel : null) }}"
+                             data-action="decision-upload:success->live#$render">
+                            <input type="file" accept="application/pdf" class="d-none"
+                                   data-document-upload-target="input" data-action="document-upload#picked">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-document-upload-target="picker"
+                                    data-action="document-upload#browse">
+                                {{ 'New version'|trans }}
+                            </button>
+                            <div class="d-none position-absolute bg-body border rounded shadow-sm p-2 mt-1 z-3" data-document-upload-target="form">
+                                <div class="small mb-1" data-document-upload-target="filename"></div>
+                                <div class="d-flex align-items-center gap-1">
+                                    <label class="visually-hidden" for="document-version-label-{{ document.id }}">{{ 'Version label'|trans }}</label>
+                                    <input type="text" class="form-control form-control-sm" id="document-version-label-{{ document.id }}"
+                                           data-document-upload-target="label" placeholder="{{ 'Version label'|trans }}">
+                                    <button type="button" class="btn btn-sm btn-gewis-primary" data-action="document-upload#submit">
+                                        {{ 'Upload'|trans }}
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="document-upload#cancel">
+                                        {{ 'Cancel'|trans }}
+                                    </button>
+                                </div>
+                                <div class="d-none small text-danger mt-1" data-document-upload-target="error"></div>
                             </div>
-                            <div class="d-none small text-danger mt-1" data-document-upload-target="error"></div>
                         </div>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-danger"
-                            data-bs-toggle="modal" data-bs-target="#confirm-modal"
-                            data-confirm-title="{{ 'Remove document?'|trans }}"
-                            data-confirm-message="{{ 'This removes “%name%” with all its versions.'|trans({'%name%': document.name}) }}"
-                            data-confirm-label="{{ 'Remove'|trans }}"
-                            data-confirm-live-action="deleteDocument"
-                            data-confirm-live-args='{"id": {{ document.id }}}'
-                            aria-label="{{ 'Remove'|trans }}">
-                        <span class="far fa-trash-can" aria-hidden="true"></span>
-                    </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal" data-bs-target="#confirm-modal"
+                                data-confirm-title="{{ 'Remove document?'|trans }}"
+                                {% if commentCount > 0 %}
+                                    data-confirm-message="{{ 'This removes “%name%” from this meeting. Its discussion is kept.'|trans({'%name%': document.name}) }}"
+                                {% else %}
+                                    data-confirm-message="{{ 'This removes “%name%” with all its versions.'|trans({'%name%': document.name}) }}"
+                                {% endif %}
+                                data-confirm-label="{{ 'Remove'|trans }}"
+                                data-confirm-live-action="deleteDocument"
+                                data-confirm-live-args='{"id": {{ document.id }}}'
+                                aria-label="{{ 'Remove'|trans }}">
+                            <span class="far fa-trash-can" aria-hidden="true"></span>
+                        </button>
+                    {% endif %}
                 </div>
             </div>
+
+            {% if tagsEditable or document.tags is not empty %}
+            <div class="d-flex flex-wrap align-items-center gap-1 mt-2">
+                <span class="small text-muted">{{ 'Tags'|trans }}:</span>
+                {% if tagsEditable %}
+                    {% for tag in enum('App\\Entity\\Decision\\Enums\\MeetingDocumentTag').cases() %}
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary {{ document.hasTag(tag) ? 'active' : '' }}"
+                                data-action="live#action" data-live-action-param="toggleDocumentTag"
+                                data-live-id-param="{{ document.id }}" data-live-tag-param="{{ tag.value }}"
+                                title="{{ tag.description|trans }}">
+                            <span class="fas {{ tag.icon }}" aria-hidden="true"></span>
+                            {{ tag.label|trans }}
+                        </button>
+                    {% endfor %}
+                {% else %}
+                    {% for tag in document.tags %}
+                        <span class="badge {{ tag.badgeClass }}">
+                            <span class="fas {{ tag.icon }}" aria-hidden="true"></span>
+                            {{ tag.label|trans }}
+                        </span>
+                    {% endfor %}
+                {% endif %}
+                {% if document.hasTag(discussionTag) %}
+                    <span class="vr mx-1"></span>
+                    <label class="small text-muted" for="document-deadline-{{ document.id }}">{{ 'Discussion closes'|trans }}</label>
+                    <input type="datetime-local" class="form-control form-control-sm w-auto" id="document-deadline-{{ document.id }}"
+                           data-model="on(change)|documentEdits.{{ document.id }}.discussionClosesAt"
+                           value="{{ document.discussionClosesAt ? document.discussionClosesAt|date('Y-m-d\\TH:i') : '' }}">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            data-action="live#action" data-live-action-param="closeDiscussion"
+                            data-live-id-param="{{ document.id }}">
+                        {{ 'Close now'|trans }}
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            data-action="live#action" data-live-action-param="clearDiscussionDeadline"
+                            data-live-id-param="{{ document.id }}">
+                        {{ 'Use meeting date'|trans }}
+                    </button>
+                    <span class="small text-muted w-100">
+                        {{ 'Leave empty to close at the start of the meeting day (%date%).'|trans({'%date%': document.meeting.date|format_date('medium')}) }}
+                    </span>
+                {% endif %}
+            </div>
+            {% endif %}
             {% if versionCount > 1 %}
                 {% include 'partials/decision/version-history.html.twig' with {
                     'versions': document.versions,
@@ -176,7 +244,7 @@
             </li>
         </ul>
         {% if this.savedAt %}
-            <span class="small text-muted">{{ 'All changes saved'|trans }} &middot; {{ this.savedAt }}</span>
+            <span class="small text-muted">{{ 'All changes saved'|trans }}, {{ this.savedAt }}</span>
         {% endif %}
     </div>
 
@@ -246,7 +314,7 @@
                                          data-live-sortable-extra-value='{"pointId": {{ point.id }}}'
                                          data-action="dragover->live-sortable#dragOver drop->live-sortable#drop">
                                         {% for document in pointView.documents %}
-                                            {{ _self.admin_document_row(document, this) }}
+                                            {{ _self.admin_document_row(document, this, view.documentCommentCounts[document.id]|default(0), tagsEditable) }}
                                         {% endfor %}
                                     </div>
                                     <div class="mt-2 ms-4">
@@ -262,12 +330,12 @@
                             <h3>{{ 'Meeting-level documents'|trans }}</h3>
                         </div>
                         <div class="panel-body">
-                            <p class="text-muted small mb-2">{{ 'Documents not filed under an agenda point, including everything carried over from before agenda points existed.'|trans }}</p>
+                            <p class="text-muted small mb-2">{{ 'Documents not filed under an agenda point, including everything migrated from before agenda points existed.'|trans }}</p>
                             <div class="d-flex flex-column gap-2" data-controller="live-sortable"
                                  data-live-sortable-action-value="reorderDocuments"
                                  data-action="dragover->live-sortable#dragOver drop->live-sortable#drop">
                                 {% for document in view.meetingLevelDocuments %}
-                                    {{ _self.admin_document_row(document, this) }}
+                                    {{ _self.admin_document_row(document, this, view.documentCommentCounts[document.id]|default(0), tagsEditable) }}
                                 {% endfor %}
                             </div>
                             <div class="mt-2">
@@ -275,6 +343,71 @@
                             </div>
                         </div>
                     </div>
+
+                    {% if this.earlierMeetings is not empty %}
+                        {% set earlierMeeting = this.earlierMeeting %}
+                        <div class="panel">
+                            <div class="panel-heading">
+                                <h3>{{ 'Documents from an earlier meeting'|trans }}</h3>
+                            </div>
+                            <div class="panel-body">
+                                <p class="text-muted small mb-2">
+                                    {{ 'A document keeps its versions and discussion. Tags start empty so you can choose this meeting\'s stage.'|trans }}
+                                </p>
+                                <form method="get" class="d-flex flex-wrap align-items-center gap-2 mb-3"
+                                      action="{{ path('admin/meetings/view', {'type': this.type.value, 'number': this.number}) }}">
+                                    <label class="small text-muted" for="earlier-meeting">{{ 'Earlier meeting'|trans }}</label>
+                                    <select class="form-select form-select-sm w-auto" id="earlier-meeting" name="fromMeeting">
+                                        {% for meeting in this.earlierMeetings %}
+                                            <option value="{{ meeting.number }}"
+                                                    {% if earlierMeeting and earlierMeeting.number == meeting.number %}selected{% endif %}>
+                                                {{ meeting.type.getName|trans }} {{ meeting.number }} ({{ meeting.date|format_date('medium') }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Show documents'|trans }}</button>
+                                </form>
+
+                                {% if this.earlierMeetingDocuments is not empty %}
+                                    <form method="post"
+                                          action="{{ path('admin/meetings/documents_add_from_earlier', {'type': this.type.value, 'number': this.number}) }}">
+                                        <input type="hidden" name="_csrf_token"
+                                               value="{{ csrf_token('admin_meeting_add_documents') }}">
+                                        <div class="d-flex flex-column gap-2">
+                                            {% for document in this.earlierMeetingDocuments %}
+                                                <div class="d-flex flex-wrap align-items-center gap-2 border-top pt-2">
+                                                    <div class="form-check mb-0">
+                                                        <input class="form-check-input" type="checkbox"
+                                                               id="earlier-document-{{ document.id }}"
+                                                               name="documents[]" value="{{ document.id }}">
+                                                        <label class="form-check-label" for="earlier-document-{{ document.id }}">
+                                                            <span class="fw-semibold">{{ document.name }}</span>
+                                                            {% if document.latestVersion %}
+                                                                <span class="small text-muted">{{ document.latestVersion.versionLabel }}</span>
+                                                            {% endif %}
+                                                        </label>
+                                                    </div>
+                                                    <label class="small text-muted ms-auto" for="earlier-point-{{ document.id }}">{{ 'Agenda point'|trans }}</label>
+                                                    <select class="form-select form-select-sm w-auto" id="earlier-point-{{ document.id }}"
+                                                            name="points[{{ document.id }}]">
+                                                        <option value="">{{ 'Meeting-level'|trans }}</option>
+                                                        {% for pointView in view.points %}
+                                                            <option value="{{ pointView.point.id }}">{{ pointView.point.number }}. {{ pointView.point.title }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                        <button type="submit" class="btn btn-sm btn-gewis-primary mt-3">
+                                            {{ 'Add selected'|trans }}
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <p class="text-muted small mb-0">{{ 'That meeting has no documents to add.'|trans }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
 
                 <div class="tab-pane fade" id="manage-reference-pane" role="tabpanel"
@@ -316,8 +449,8 @@
                                         <span class="small text-muted">
                                             {% if selection %}
                                                 {{ selection.pinnedVersion.versionLabel }}
-                                                {%- if selection.pinnedVersion.uploadedAt %} &middot; {{ selection.pinnedVersion.uploadedAt|format_date('medium') }}{% endif %}
-                                                {%- if latest and selection.pinnedVersion.id != latest.id %} &middot; {{ 'a newer version exists (%label%)'|trans({'%label%': latest.versionLabel}) }}{% endif %}
+                                                {%- if selection.pinnedVersion.uploadedAt %}, {{ selection.pinnedVersion.uploadedAt|format_date('medium') }}{% endif %}
+                                                {%- if latest and selection.pinnedVersion.id != latest.id %}, {{ 'a newer version exists (%label%)'|trans({'%label%': latest.versionLabel}) }}{% endif %}
                                             {% elseif latest %}
                                                 {{ 'Latest'|trans }} {{ latest.versionLabel }}
                                             {% endif %}
@@ -330,7 +463,7 @@
                                                 data-model="pins.{{ document.id }}">
                                             {% for version in document.versions|reverse %}
                                                 <option value="{{ version.id }}" {% if selection.pinnedVersion.id == version.id %}selected{% endif %}>
-                                                    {{ version.versionLabel }}{% if version.uploadedAt %} &middot; {{ version.uploadedAt|format_date('short') }}{% endif %}
+                                                    {{ version.versionLabel }}{% if version.uploadedAt %}, {{ version.uploadedAt|format_date('short') }}{% endif %}
                                                 </option>
                                             {% endfor %}
                                         </select>
@@ -380,8 +513,8 @@
                                         <span class="fw-semibold d-block">{{ 'Minutes %meeting%'|trans({'%meeting%': meeting.type.getName|trans ~ ' ' ~ meeting.number}) }}</span>
                                         <span class="small text-muted">
                                             {{ minutesLatest.versionLabel }}
-                                            {%- if minutesLatest.uploadedAt %} &middot; {{ 'uploaded %date%'|trans({'%date%': minutesLatest.uploadedAt|format_date('medium')}) }}{% endif %}
-                                            {%- if minutesLatest.uploadedBy %} &middot; {{ minutesLatest.uploadedBy.member.fullName }}{% endif %}
+                                            {%- if minutesLatest.uploadedAt %}, {{ 'uploaded %date%'|trans({'%date%': minutesLatest.uploadedAt|format_date('medium')}) }}{% endif %}
+                                            {%- if minutesLatest.uploadedBy %}, {{ minutesLatest.uploadedBy.member.fullName }}{% endif %}
                                         </span>
                                     </div>
                                     {% if view.minutes.versions|length > 1 %}

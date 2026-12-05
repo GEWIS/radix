@@ -46,7 +46,9 @@ final class MeetingActivityLogRepositoryTest extends DatabaseTestCase
 
         self::assertSame(
             [
+                'Committee budgets',
                 '7b Budget explanation',
+                'Agenda',
                 'Budget (v2.1)',
                 '7a Budget',
             ],

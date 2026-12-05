@@ -311,8 +311,8 @@ final class MeetingDocumentServiceTest extends DatabaseTestCase
         $document = $this->service()->uploadDocument(
             $meeting,
             null,
-            'Carried over letter',
-            $this->pdfFile('Carried over letter v1'),
+            'Earlier letter',
+            $this->pdfFile('Earlier letter v1'),
             'v1',
             $this->user(),
         );

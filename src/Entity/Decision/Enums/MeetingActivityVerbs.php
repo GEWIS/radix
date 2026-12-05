@@ -19,6 +19,12 @@ enum MeetingActivityVerbs: string
     case DocumentVersionUploaded = 'document_version_uploaded';
     case DocumentRenamed = 'document_renamed';
     case DocumentDeleted = 'document_deleted';
+    case DocumentRestored = 'document_restored';
+    case DocumentAddedFromEarlierMeeting = 'document_added_from_earlier';
+    case DocumentTagsUpdated = 'document_tags_updated';
+    case DiscussionDeadlineUpdated = 'discussion_deadline_updated';
+    case CommentThreadLocked = 'comment_thread_locked';
+    case CommentThreadUnlocked = 'comment_thread_unlocked';
     case DocumentsReordered = 'documents_reordered';
     case MinutesUploaded = 'minutes_uploaded';
     case MinutesDeleted = 'minutes_deleted';
@@ -71,6 +77,30 @@ enum MeetingActivityVerbs: string
             ),
             self::DocumentDeleted => new TranslatableMessage(
                 '%actor% removed %subject%',
+                $parameters,
+            ),
+            self::DocumentRestored => new TranslatableMessage(
+                '%actor% restored %subject%',
+                $parameters,
+            ),
+            self::DocumentAddedFromEarlierMeeting => new TranslatableMessage(
+                '%actor% added %subject% from an earlier meeting',
+                $parameters,
+            ),
+            self::DocumentTagsUpdated => new TranslatableMessage(
+                '%actor% changed the tags of %subject%',
+                $parameters,
+            ),
+            self::DiscussionDeadlineUpdated => new TranslatableMessage(
+                '%actor% changed the discussion deadline of %subject%',
+                $parameters,
+            ),
+            self::CommentThreadLocked => new TranslatableMessage(
+                '%actor% locked a discussion thread on %subject%',
+                $parameters,
+            ),
+            self::CommentThreadUnlocked => new TranslatableMessage(
+                '%actor% unlocked a discussion thread on %subject%',
                 $parameters,
             ),
             self::DocumentsReordered => new TranslatableMessage(

@@ -14,6 +14,7 @@ use App\Entity\Decision\MeetingPoint;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Decision\AuthorizationRepository;
+use App\Repository\Decision\MeetingDocumentRepository;
 use App\Repository\Decision\MeetingRepository;
 use App\Security\User\SudoMode;
 use App\Tests\Integration\DatabaseTestCase;
@@ -456,6 +457,80 @@ final class AdminMeetingControllerTest extends DatabaseTestCase
         self::assertNotNull(
             $this->entityManager->getRepository(MeetingMinutes::class)->findOneBy(['meeting' => $meeting]),
         );
+    }
+
+    public function testDocumentsAreAddedFromAnEarlierMeeting(): void
+    {
+        $this->authenticateBoard();
+        $this->pushRequest();
+
+        $complete = $this->entityManager->getRepository(MeetingMinutes::class)->findAll()[0]->meeting;
+        $target = self::getContainer()->get(MeetingRepository::class)->findUpcomingALVs()[0];
+        $source = $this->documentNamed(
+            $complete,
+            'Financial report',
+        );
+        $point = $target->getPoints()->first();
+        self::assertInstanceOf(
+            MeetingPoint::class,
+            $point,
+        );
+
+        $request = Request::create(
+            '/',
+            'POST',
+            [
+                'documents' => [(string) $source->id],
+                'points' => [(string) $source->id => (string) $point->id],
+            ],
+        );
+
+        $response = $this->controller()->addDocumentsFromEarlierMeeting(
+            $request,
+            MeetingTypes::ALV,
+            $target->number,
+        );
+
+        self::assertSame(
+            Response::HTTP_SEE_OTHER,
+            $response->getStatusCode(),
+        );
+
+        $this->entityManager->clear();
+        $added = null;
+        foreach (self::getContainer()->get(MeetingDocumentRepository::class)->findForMeeting($target) as $document) {
+            if ($document->series->id === $source->series->id) {
+                $added = $document;
+                break;
+            }
+        }
+
+        self::assertInstanceOf(
+            MeetingDocument::class,
+            $added,
+        );
+        self::assertSame(
+            $source->name,
+            $added->name,
+        );
+        self::assertSame(
+            $point->id,
+            $added->point?->id,
+        );
+        self::assertNotNull($added->sourceDocument);
+    }
+
+    private function documentNamed(
+        Meeting $meeting,
+        string $name,
+    ): MeetingDocument {
+        foreach (self::getContainer()->get(MeetingDocumentRepository::class)->findForMeeting($meeting) as $document) {
+            if ($document->name === $name) {
+                return $document;
+            }
+        }
+
+        self::fail('The meeting does not contain the document ' . $name . '.');
     }
 
     private function controller(): AdminMeetingController

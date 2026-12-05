@@ -1,0 +1,325 @@
+{% import 'partials/application/comment-reactions.html.twig' as comment_reactions %}
+
+{% macro removal_notice(comment, isBoard) %}
+    {% set removedByBoard = comment.removalKind is same as(enum('App\\Entity\\Decision\\Enums\\MeetingDocumentCommentRemovalKind').RemovedByBoard) %}
+    <div class="comment-removal">
+        <div class="d-flex flex-wrap align-items-center gap-2 small">
+            <span class="fas fa-circle-info" aria-hidden="true"></span>
+            <strong>
+                {% if removedByBoard %}
+                    {{ 'Removed by the board'|trans }}
+                {% else %}
+                    {{ 'Withdrawn by the author'|trans }}
+                {% endif %}
+            </strong>
+            {% if comment.removalReason %}
+                <span class="badge badge-warning">{{ comment.removalReason.label|trans }}</span>
+            {% endif %}
+        </div>
+        {% if comment.removalReasonText %}
+            <p class="small mb-0 mt-1">{{ comment.removalReasonText }}</p>
+        {% endif %}
+        {% if isBoard %}
+            <div class="mt-2 text-body">{{ comment.body|markdown_comment }}</div>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% macro moderation(comment, component, document) %}
+    {% set removedByBoard = comment.removalKind is same as(enum('App\\Entity\\Decision\\Enums\\MeetingDocumentCommentRemovalKind').RemovedByBoard) %}
+    {% set withdrawn = comment.removalKind is same as(enum('App\\Entity\\Decision\\Enums\\MeetingDocumentCommentRemovalKind').Withdrawn) %}
+    {% set isAuthor = component.currentUserIsAuthor(comment) %}
+    {% set isBoard = component.isBoard %}
+    {% set canModerate = component.isModerationOpen %}
+
+    {% set showRestore = canModerate and comment.isRemoved and ((isBoard and removedByBoard) or (isAuthor and withdrawn)) %}
+    {% set showWithdraw = canModerate and not comment.isRemoved and isAuthor %}
+    {% set showRemove = canModerate and not comment.isRemoved and isBoard %}
+    {% set showLock = canModerate and isBoard and not comment.isRemoved and comment.parent is null %}
+
+    {% if showRestore or showWithdraw or showRemove or showLock %}
+        <div class="dropdown">
+            <button type="button" class="btn btn-link btn-sm text-muted p-0" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="{{ 'Comment actions'|trans }}">
+                <span class="fas fa-ellipsis-vertical" aria-hidden="true"></span>
+            </button>
+            <ul class="dropdown-menu">
+                {% if showRestore %}
+                    <li>
+                        <form method="post"
+                              action="{{ path('meetings/document_discussion_comment_restore', {
+                                  'type': document.meeting.type.urlToken,
+                                  'number': document.meeting.number,
+                                  'document': document.id,
+                                  'comment': comment.id,
+                              }) }}">
+                            <input type="hidden" name="_csrf_token"
+                                   value="{{ csrf_token('meeting_document_comment_restore-' ~ comment.id) }}">
+                            <button type="submit" class="dropdown-item">
+                                {% if removedByBoard %}
+                                    {{ 'Restore'|trans }}
+                                {% else %}
+                                    {{ 'Undo withdrawal'|trans }}
+                                {% endif %}
+                            </button>
+                        </form>
+                    </li>
+                {% endif %}
+                {% if showWithdraw %}
+                    <li>
+                        <form method="post"
+                              action="{{ path('meetings/document_discussion_comment_withdraw', {
+                                  'type': document.meeting.type.urlToken,
+                                  'number': document.meeting.number,
+                                  'document': document.id,
+                                  'comment': comment.id,
+                              }) }}">
+                            <input type="hidden" name="_csrf_token"
+                                   value="{{ csrf_token('meeting_document_comment_withdraw-' ~ comment.id) }}">
+                            <button type="submit" class="dropdown-item">{{ 'Withdraw'|trans }}</button>
+                        </form>
+                    </li>
+                {% endif %}
+                {% if showLock %}
+                    <li>
+                        <button type="button" class="dropdown-item"
+                                data-action="live#action" data-live-action-param="toggleThreadLock"
+                                data-live-comment-param="{{ comment.id }}">
+                            {% if comment.isLocked %}
+                                {{ 'Unlock thread'|trans }}
+                            {% else %}
+                                {{ 'Lock thread'|trans }}
+                            {% endif %}
+                        </button>
+                    </li>
+                {% endif %}
+                {% if showLock and showRemove %}
+                    <li><hr class="dropdown-divider"></li>
+                {% endif %}
+                {% if showRemove %}
+                    <li>
+                        <button type="button" class="dropdown-item text-gewis-primary"
+                                data-bs-toggle="modal" data-bs-target="#remove-comment-modal"
+                                data-action="{{ path('meetings/document_discussion_comment_remove', {
+                                    'type': document.meeting.type.urlToken,
+                                    'number': document.meeting.number,
+                                    'document': document.id,
+                                    'comment': comment.id,
+                                }) }}"
+                                data-csrf-token="{{ csrf_token('meeting_document_comment_remove-' ~ comment.id) }}">
+                            {{ 'Remove comment'|trans }}
+                        </button>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{# Past `maxDepth` the replies stop moving right, so a long back and forth does not extend past the panel. #}
+{% macro thread(comment, component, document, depth, readOnly) %}
+    {% import _self as self %}
+    {% set maxDepth = 4 %}
+    {% set replies = comment.replies %}
+    {% set repliesId = 'meeting-document-replies-' ~ comment.id %}
+    {% set repliesOpen = component.expanded == comment.id %}
+    {% set locked = component.threadLocked(comment) %}
+    <div class="poll-comment d-flex gap-3" id="comment-{{ comment.id }}">
+        {% include 'partials/application/image-or-monogram.html.twig' with {
+            'path': null,
+            'name': comment.authorName,
+            'baseClass': 'poll-comment__avatar',
+        } only %}
+        <div class="flex-grow-1 min-w-0">
+            <div class="d-flex flex-wrap align-items-baseline gap-2">
+                <strong>{{ comment.authorName }}</strong>
+                {% if comment.postedUnderVersionLabel %}
+                    <span class="text-muted small">{{ comment.postedUnderVersionLabel }}</span>
+                {% endif %}
+                <a href="#comment-{{ comment.id }}" class="text-muted small text-decoration-none"
+                   title="{{ 'Link to this comment'|trans }}">{{ relative_time(comment.createdAt) }}</a>
+                {% if component.isOlderVersion(comment) %}
+                    <span class="badge badge-warning" title="{{ 'The document has a newer version.'|trans }}">
+                        {{ 'Older version'|trans }}
+                    </span>
+                {% endif %}
+                {% if depth == 0 and locked %}
+                    <span class="badge badge-warning">
+                        <span class="fas fa-lock" aria-hidden="true"></span>
+                        {{ 'Locked'|trans }}
+                    </span>
+                {% endif %}
+                {% if not readOnly %}
+                    <div class="ms-auto">{{ self.moderation(comment, component, document) }}</div>
+                {% endif %}
+            </div>
+
+            {% if comment.isRemoved %}
+                {{ self.removal_notice(comment, component.isBoard) }}
+            {% else %}
+                <div class="poll-comment__body">
+                    {% set body %}{{ comment.body|markdown_comment }}{% endset %}
+                    {% include 'partials/application/clamped-text.html.twig' with {
+                        'content': body,
+                        'lines': 5,
+                    } only %}
+                </div>
+                {{ comment_reactions.reactions(
+                    comment,
+                    component.reactionTypes,
+                    component.myReaction(comment),
+                    component.isOpen and not readOnly and not locked and component.canSpeak,
+                ) }}
+            {% endif %}
+
+            {% if component.isOpen and not readOnly and not locked and not comment.isRemoved and component.canSpeak and component.replyTo != comment.id %}
+                <button type="button" class="btn btn-link btn-sm px-0"
+                        data-action="live#action"
+                        data-live-action-param="startReply"
+                        data-live-comment-param="{{ comment.id }}">
+                    {{ 'Reply'|trans }}
+                </button>
+            {% endif %}
+
+            {% if component.isOpen and not readOnly and not locked and component.canSpeak and component.replyTo == comment.id %}
+                <div class="mt-2">
+                    <label class="form-label" for="meeting-document-reply-{{ comment.id }}">{{ 'Your reply'|trans }}</label>
+                    <div data-live-ignore>
+                        <textarea class="form-control" id="meeting-document-reply-{{ comment.id }}" rows="2"
+                                  data-model="norender|replyContent"
+                                  data-controller="markdown-editor"
+                                  data-markdown-editor-toolbar-value="comment"
+                                  data-markdown-editor-language-value="{{ app.request.locale }}"
+                                  data-action="meeting-document-reply:posted@window->markdown-editor#clear"></textarea>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button type="button" class="btn btn-sm btn-gewis-primary"
+                                data-action="live#action"
+                                data-live-action-param="reply"
+                                data-live-comment-param="{{ comment.id }}">
+                            {{ 'Post reply'|trans }}
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-action="live#action"
+                                data-live-action-param="cancelReply">
+                            {{ 'Cancel'|trans }}
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if replies is not empty %}
+        <div class="poll-thread{{ depth >= maxDepth ? ' poll-thread--flat' }}">
+            <button type="button" class="btn btn-link btn-sm px-0 {{ repliesOpen ? '' : 'collapsed' }}"
+                    data-bs-toggle="collapse" data-bs-target="#{{ repliesId }}"
+                    aria-expanded="{{ repliesOpen ? 'true' : 'false' }}" aria-controls="{{ repliesId }}">
+                <span class="panel-collapse-chevron fas fa-chevron-down" aria-hidden="true"></span>
+                {{ '%count% reply|%count% replies'|trans({'%count%': replies|length}) }}
+            </button>
+            <div class="collapse {{ repliesOpen ? 'show' }}" id="{{ repliesId }}">
+                {% for reply in replies %}
+                    {{ self.thread(reply, component, document, depth + 1, readOnly) }}
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% import _self as thread %}
+
+<div{{ attributes }}>
+    <div class="panel mt-0">
+        <div class="panel-heading d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+            <h3>{{ 'Discussion'|trans }}</h3>
+            {% if this.isOpen %}
+                <span class="small text-muted">
+                    {% if this.document.discussionClosesAt %}
+                        {{ 'Discussion closes %date%'|trans({'%date%': this.document.discussionClosesAt|format_datetime('medium')}) }}
+                    {% else %}
+                        {{ 'Discussion closes at the start of the meeting day.'|trans }}
+                    {% endif %}
+                </span>
+            {% endif %}
+        </div>
+        <div class="panel-body">
+            {% if this.problem %}
+                <div class="alert alert-warning py-2">{{ this.problem }}</div>
+            {% endif %}
+
+            {% set comments = this.currentComments %}
+            {% if comments is empty %}
+                <p class="text-muted">{{ 'Nobody has said anything yet.'|trans }}</p>
+            {% endif %}
+
+            {% for comment in comments %}
+                <div class="mb-4">
+                    {{ thread.thread(comment, this, this.document, 0, false) }}
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if this.isOpen %}
+            {% if this.canSpeak %}
+                <div class="panel-footer">
+                    <label class="form-label" for="meeting-document-comment-content">{{ 'Your comment'|trans }}</label>
+                    <div data-live-ignore>
+                        <textarea class="form-control" id="meeting-document-comment-content" rows="3"
+                                  data-model="norender|content"
+                                  data-controller="markdown-editor"
+                                  data-markdown-editor-toolbar-value="comment"
+                                  data-markdown-editor-language-value="{{ app.request.locale }}"
+                                  data-action="meeting-document-comment:posted@window->markdown-editor#clear"></textarea>
+                    </div>
+                    <div class="form-text">
+                        {{ 'Your member name is shown with your comment.'|trans }}
+                        {% if this.document.latestVersion %}
+                            {{ 'It is attached to %version%.'|trans({'%version%': this.document.latestVersion.versionLabel}) }}
+                        {% endif %}
+                    </div>
+                    <button type="button" class="btn btn-gewis-primary mt-2"
+                            data-action="live#action" data-live-action-param="post">
+                        {{ 'Post comment'|trans }}
+                    </button>
+                </div>
+            {% else %}
+                <div class="panel-footer">
+                    <p class="text-muted small mb-0">{{ 'You can attend this meeting as a listener, but not take part in the discussion.'|trans }}</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="panel-footer">
+                <p class="text-muted small mb-0">{{ 'This discussion is closed; the thread remains readable.'|trans }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {% set previous = this.previousDiscussions %}
+    {% if previous is not empty %}
+        <h3 class="panel-title mt-4">{{ 'Previous discussions'|trans }}</h3>
+        {% for discussion in previous %}
+            <div class="panel">
+                <div class="panel-heading d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+                    <h3>{{ discussion.document.meeting.type.getName|trans }} {{ discussion.document.meeting.number }}</h3>
+                    <span class="small text-muted">{{ discussion.document.meeting.date|format_date('full') }}</span>
+                    <button type="button" class="btn btn-link btn-sm p-0 collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#previous-discussion-{{ discussion.document.id }}"
+                            aria-expanded="false"
+                            aria-controls="previous-discussion-{{ discussion.document.id }}">
+                        <span class="panel-collapse-chevron fas fa-chevron-down" aria-hidden="true"></span>
+                        {{ '%count% comment|%count% comments'|trans({'%count%': discussion.commentCount}) }}
+                    </button>
+                </div>
+                <div class="collapse" id="previous-discussion-{{ discussion.document.id }}">
+                    <div class="panel-body">
+                        {% for comment in discussion.comments %}
+                            {{ thread.thread(comment, this, discussion.document, 0, true) }}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>

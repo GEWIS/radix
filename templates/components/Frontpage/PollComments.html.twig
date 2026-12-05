@@ -1,26 +1,4 @@
-{% macro reactions(comment, types, mine, open) %}
-    <div class="d-flex flex-wrap gap-1 mt-2">
-        {% set counts = comment.reactionCounts %}
-        {% for type in types %}
-            {% set count = counts[type.value]|default(0) %}
-            {% if open or count > 0 %}
-                <button type="button"
-                        class="btn btn-sm {{ mine == type ? 'btn-gewis-primary' : 'btn-outline-secondary' }}"
-                        {% if open %}
-                            data-action="live#action"
-                            data-live-action-param="react"
-                            data-live-comment-param="{{ comment.id }}"
-                            data-live-type-param="{{ type.value }}"
-                        {% else %}disabled{% endif %}
-                        title="{{ type|trans }}">
-                    <span class="fas {{ type.icon }}" aria-hidden="true"></span>
-                    <span class="visually-hidden">{{ type|trans }}</span>
-                    {{ count }}
-                </button>
-            {% endif %}
-        {% endfor %}
-    </div>
-{% endmacro %}
+{% import 'partials/application/comment-reactions.html.twig' as comment_reactions %}
 
 {# Past `maxDepth` the replies stop moving right, so a long back and forth does not extend past the panel. #}
 {% macro thread(comment, component, depth) %}
@@ -29,7 +7,7 @@
     {% set replies = comment.replies %}
     {% set repliesId = 'poll-replies-' ~ comment.id %}
     {% set repliesOpen = component.expanded == comment.id %}
-    <div class="poll-comment d-flex gap-3">
+    <div class="poll-comment d-flex gap-3" id="poll-comment-{{ comment.id }}">
         {% include 'partials/application/image-or-monogram.html.twig' with {
             'path': null,
             'name': comment.author,
@@ -41,10 +19,17 @@
                 {% if component.showsMembers and comment.user is not null %}
                     <span class="text-muted small">({{ comment.user.fullName }})</span>
                 {% endif %}
-                <span class="text-muted small">{{ relative_time(comment.createdOn) }}</span>
+                <a href="#poll-comment-{{ comment.id }}" class="text-muted small text-decoration-none"
+                   title="{{ 'Link to this comment'|trans }}">{{ relative_time(comment.createdOn) }}</a>
             </div>
-            <div class="poll-comment__body">{{ comment.content|markdown_comment }}</div>
-            {{ self.reactions(comment, component.reactionTypes, component.myReaction(comment), component.isOpen) }}
+            <div class="poll-comment__body">
+                {% set body %}{{ comment.content|markdown_comment }}{% endset %}
+                {% include 'partials/application/clamped-text.html.twig' with {
+                    'content': body,
+                    'lines': 5,
+                } only %}
+            </div>
+            {{ comment_reactions.reactions(comment, component.reactionTypes, component.myReaction(comment), component.isOpen) }}
 
             {% if component.isOpen and component.replyTo != comment.id %}
                 <button type="button" class="btn btn-link btn-sm px-0"

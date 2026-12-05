@@ -32,7 +32,7 @@
                 {% if isUpcoming and view.localDetails and (view.localDetails.startTime or view.localDetails.location) %}
                     <span class="page-header-meta">
                         {%- if view.localDetails.startTime %}{{ 'Starts %time%'|trans({'%time%': view.localDetails.startTime|date('H:i')}) }}{% endif %}
-                        {%- if view.localDetails.startTime and view.localDetails.location %} &middot; {% endif %}
+                        {%- if view.localDetails.startTime and view.localDetails.location %}, {% endif %}
                         {%- if view.localDetails.location %}{{ view.localDetails.location }}{% endif %}
                     </span>
                 {% endif %}
@@ -50,7 +50,7 @@
             {% if minutesLatest %}
                 <a href="{{ path('meetings/minutes_download', {'version': minutesLatest.id}) }}" data-turbo="false"
                    class="btn btn-outline-gewis-primary"
-                   title="{{ minutesLatest.versionLabel }}{% if minutesLatest.uploadedAt %} &middot; {{ minutesLatest.uploadedAt|format_date('medium') }}{% endif %}">
+                   title="{{ minutesLatest.versionLabel }}{% if minutesLatest.uploadedAt %}, {{ minutesLatest.uploadedAt|format_date('medium') }}{% endif %}">
                     <span class="fas fa-file-pdf" aria-hidden="true"></span>
                     {{ 'Download minutes'|trans }}
                 </a>
@@ -75,22 +75,46 @@
     {% endembed %}
 {% endblock %}
 
-{% macro document_row(document) %}
+{% macro document_row(document, commentCount, seriesCommentCount, discussionOpen) %}
     {% set latest = document.latestVersion %}
     {% set versionCount = document.versions|length %}
+    {% set discussionTag = enum('App\\Entity\\Decision\\Enums\\MeetingDocumentTag').Discussion %}
     {% if latest %}
-        <div class="border rounded p-2" data-version-count="{{ versionCount }}">
-            <div class="d-flex align-items-center gap-3">
+        <div class="panel panel-surface my-0" data-version-count="{{ versionCount }}">
+            <div class="panel-body d-flex align-items-center gap-3">
                 <span class="fas fa-file-pdf" aria-hidden="true"></span>
-                <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
-                   target="_blank" class="flex-grow-1 text-body">
-                    <span class="fw-semibold d-block">{{ document.name }}</span>
+                <div class="flex-grow-1 min-w-0">
+                    <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
+                       target="_blank" class="fw-semibold d-block text-body">{{ document.name }}</a>
                     <span class="small text-muted">
                         {{ latest.versionLabel }}
-                        {%- if latest.uploadedAt %} &middot; {{ latest.uploadedAt|format_date('medium') }}{% endif %}
-                        {%- if versionCount > 1 %} &middot; {{ 'latest of %count% versions'|trans({'%count%': versionCount}) }}{% endif %}
+                        {%- if latest.uploadedAt %}, {{ latest.uploadedAt|format_date('medium') }}{% endif %}
+                        {%- if versionCount > 1 %}, {{ 'latest of %count% versions'|trans({'%count%': versionCount}) }}{% endif %}
                     </span>
-                </a>
+                    {% if document.tags is not empty %}
+                        <span class="d-flex flex-wrap gap-1 mt-1">
+                            {% for tag in document.tags %}
+                                <span class="badge {{ tag.badgeClass }}">
+                                    <span class="fas {{ tag.icon }}" aria-hidden="true"></span>
+                                    {{ tag.label|trans }}
+                                </span>
+                            {% endfor %}
+                        </span>
+                    {% endif %}
+                </div>
+                {% if commentCount > 0 or seriesCommentCount > 0 or document.hasTag(discussionTag) %}
+                    <a href="{{ path('meetings/document_discussion', {
+                        'type': document.meeting.type.urlToken,
+                        'number': document.meeting.number,
+                        'document': document.id,
+                    }) }}" class="btn btn-sm {{ discussionOpen ? 'btn-outline-gewis-primary' : 'btn-outline-secondary' }}">
+                        <span class="fas {{ discussionOpen ? 'fa-comments' : 'fa-lock' }}" aria-hidden="true"></span>
+                        {{ 'Discussion'|trans }}
+                        {% if commentCount > 0 %}
+                            <span class="badge badge-secondary">{{ commentCount }}</span>
+                        {% endif %}
+                    </a>
+                {% endif %}
                 {% if versionCount > 1 %}
                     <button type="button" class="btn btn-sm btn-outline-secondary collapsed"
                             data-bs-toggle="collapse" data-bs-target="#document-history-{{ document.id }}"
@@ -203,17 +227,20 @@
                                 {% for pointView in view.points %}
                                     {% for document in pointView.documents %}
                                         {% set versionCount = document.versions|length %}
+                                        {% set commentCount = view.documentCommentCounts[document.id]|default(0) %}
                                         <a href="{{ path('meetings/document_download', {'version': document.latestVersion.id}) }}"
                                            data-turbo="false"
                                            target="_blank"
                                            class="list-group-item-condensed"
                                            data-version-count="{{ versionCount }}">
-                                            <span class="fw-semibold">{{ pointView.point.number }}. {{ document.name }}</span>
+                                            <span class="fw-semibold">
+                                                {{ pointView.point.number }}. {{ document.name }}
+                                                {% for tag in document.tags %}
+                                                    <span class="badge {{ tag.badgeClass }} ms-1">{{ tag.label|trans }}</span>
+                                                {% endfor %}
+                                            </span>
                                             <span class="small text-muted">
-                                                {{ 'v%version%'|trans({'%version%': versionCount}) }}
-                                                {% if document.latestVersion.uploadedAt %}
-                                                    &middot; {{ document.latestVersion.uploadedAt|format_date('medium') }}
-                                                {% endif %}
+                                                {{ 'v%version%'|trans({'%version%': versionCount}) }}{% if document.latestVersion.uploadedAt %}, {{ document.latestVersion.uploadedAt|format_date('medium') }}{% endif %}{% if commentCount > 0 %}, <span class="fas fa-comments" aria-hidden="true"></span> {{ commentCount }}{% endif %}
                                             </span>
                                             <span class="fas fa-download text-muted ms-auto" aria-hidden="true"></span>
                                         </a>
@@ -221,17 +248,20 @@
                                 {% endfor %}
                                 {% for document in view.meetingLevelDocuments %}
                                     {% set versionCount = document.versions|length %}
+                                    {% set commentCount = view.documentCommentCounts[document.id]|default(0) %}
                                     <a href="{{ path('meetings/document_download', {'version': document.latestVersion.id}) }}"
                                        data-turbo="false"
                                        target="_blank"
                                        class="list-group-item-condensed"
                                        data-version-count="{{ versionCount }}">
-                                        <span class="fw-semibold">{{ document.name }}</span>
+                                        <span class="fw-semibold">
+                                            {{ document.name }}
+                                            {% for tag in document.tags %}
+                                                <span class="badge {{ tag.badgeClass }} ms-1">{{ tag.label|trans }}</span>
+                                            {% endfor %}
+                                        </span>
                                         <span class="small text-muted">
-                                            {{ 'v%version%'|trans({'%version%': versionCount}) }}
-                                            {% if document.latestVersion.uploadedAt %}
-                                                &middot; {{ document.latestVersion.uploadedAt|format_date('medium') }}
-                                            {% endif %}
+                                            {{ 'v%version%'|trans({'%version%': versionCount}) }}{% if document.latestVersion.uploadedAt %}, {{ document.latestVersion.uploadedAt|format_date('medium') }}{% endif %}{% if commentCount > 0 %}, <span class="fas fa-comments" aria-hidden="true"></span> {{ commentCount }}{% endif %}
                                         </span>
                                         <span class="fas fa-download text-muted ms-auto" aria-hidden="true"></span>
                                     </a>
@@ -250,7 +280,12 @@
                                 </div>
                                 <div class="panel-body d-flex flex-column gap-2">
                                     {% for document in pointView.documents %}
-                                        {{ _self.document_row(document) }}
+                                        {{ _self.document_row(
+                                            document,
+                                            view.documentCommentCounts[document.id]|default(0),
+                                            view.seriesCommentCounts[document.id]|default(0),
+                                            view.discussionOpen[document.id]|default(false),
+                                        ) }}
                                     {% else %}
                                         <span class="text-muted small">{{ 'No documents were uploaded under this agenda point.'|trans }}</span>
                                     {% endfor %}
@@ -273,7 +308,12 @@
                                 </div>
                                 <div class="panel-body d-flex flex-column gap-2">
                                     {% for document in view.meetingLevelDocuments %}
-                                        {{ _self.document_row(document) }}
+                                        {{ _self.document_row(
+                                            document,
+                                            view.documentCommentCounts[document.id]|default(0),
+                                            view.seriesCommentCounts[document.id]|default(0),
+                                            view.discussionOpen[document.id]|default(false),
+                                        ) }}
                                     {% endfor %}
                                 </div>
                             </div>
@@ -371,7 +411,7 @@
                                     <span class="fas fa-file-pdf" aria-hidden="true"></span>
                                     <span class="flex-grow-1">
                                         <span class="fw-semibold d-block">{{ selection.referenceDocument.name }}</span>
-                                        <span class="small text-muted">{{ effective.versionLabel }}{% if effective.uploadedAt %} &middot; {{ effective.uploadedAt|format_date('medium') }}{% endif %}</span>
+                                        <span class="small text-muted">{{ effective.versionLabel }}{% if effective.uploadedAt %}, {{ effective.uploadedAt|format_date('medium') }}{% endif %}</span>
                                     </span>
                                     <span class="fas fa-download text-muted" aria-hidden="true"></span>
                                 </a>

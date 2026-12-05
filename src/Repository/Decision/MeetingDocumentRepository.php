@@ -6,6 +6,7 @@ namespace App\Repository\Decision;
 
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingDocument;
+use App\Entity\Decision\MeetingDocumentSeries;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -24,20 +25,32 @@ class MeetingDocumentRepository extends ServiceEntityRepository
     }
 
     /**
-     * All documents of a meeting with their versions, in display order.
+     * All documents of a meeting with their versions, tags and series, in display order.
      *
      * @return list<MeetingDocument>
      */
-    public function findForMeeting(Meeting $meeting): array
-    {
+    public function findForMeeting(
+        Meeting $meeting,
+        bool $includeRemoved = false,
+    ): array {
         $qb = $this->createQueryBuilder('document');
         $qb->select(
             'document',
             'version',
+            'series',
+            'tag',
         )
             ->leftJoin(
                 'document.versions',
                 'version',
+            )
+            ->join(
+                'document.series',
+                'series',
+            )
+            ->leftJoin(
+                'document.tagAssignments',
+                'tag',
             )
             ->join(
                 'document.meeting',
@@ -54,6 +67,10 @@ class MeetingDocumentRepository extends ServiceEntityRepository
                 SortDirection::Ascending,
             );
 
+        if (!$includeRemoved) {
+            $qb->andWhere('document.removedAt IS NULL');
+        }
+
         $qb->setParameter(
             ':type',
             $meeting->type,
@@ -67,5 +84,33 @@ class MeetingDocumentRepository extends ServiceEntityRepository
         $documents = $qb->getQuery()->getResult();
 
         return $documents;
+    }
+
+    public function findOneForMeetingAndSeries(
+        Meeting $meeting,
+        MeetingDocumentSeries $series,
+    ): ?MeetingDocument {
+        return $this->createQueryBuilder('document')
+            ->join(
+                'document.meeting',
+                'm',
+            )
+            ->where('m.type = :type')
+            ->andWhere('m.number = :number')
+            ->andWhere('document.series = :series')
+            ->setParameter(
+                'type',
+                $meeting->type,
+            )
+            ->setParameter(
+                'number',
+                $meeting->number,
+            )
+            ->setParameter(
+                'series',
+                $series,
+            )
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }
