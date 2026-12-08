@@ -12,6 +12,7 @@ use App\Repository\Career\CompanyAuditLogRepository;
 use App\Repository\User\CompanyUserRepository;
 use App\Service\Career\CompanyDraftService;
 use App\Tests\Integration\DatabaseTestCase;
+use DateTimeImmutable;
 use Override;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -132,6 +133,59 @@ final class CompanyDraftServiceTest extends DatabaseTestCase
             $revision->lastEditedByCompanyUser,
         );
         self::assertNull($revision->lastEditedBy);
+    }
+
+    /**
+     * A content-only save changes no field of the revision itself, so the row's timestamp changes only when the
+     * save writes it.
+     */
+    public function testASaveThatOnlyChangesTheContentUpdatesTheLastEditedTimestamp(): void
+    {
+        $company = $this->company();
+        $revision = $this->currentRevision($company);
+        $actor = $this->companyUser();
+
+        // The first save records the actor, so the second save changes nothing on the revision but the timestamp.
+        $this->service()->saveDraft(
+            $company,
+            $revision,
+            $actor,
+            null,
+            null,
+        );
+
+        // Change detection compares database-converted values and this column stores whole seconds, so a change
+        // within the same second is not detected; the stored value is therefore set an hour in the past first.
+        $stale = new DateTimeImmutable('-1 hour');
+        $this->entityManager->getConnection()->executeStatement(
+            'UPDATE companyrevision SET updatedat = :stale WHERE id = :id',
+            [
+                'stale' => $stale->format('Y-m-d H:i:s'),
+                'id' => $revision->id,
+            ],
+        );
+        $this->entityManager->refresh($revision);
+
+        $revision->description->updateValues(
+            'A changed description',
+            'Een gewijzigde omschrijving',
+        );
+
+        $this->service()->saveDraft(
+            $company,
+            $revision,
+            $actor,
+            null,
+            null,
+        );
+
+        // refresh() re-reads the row from the database, so the assertion is about what was stored.
+        $this->entityManager->refresh($revision);
+
+        self::assertGreaterThan(
+            $stale,
+            $revision->updatedAt,
+        );
     }
 
     private function service(): CompanyDraftService

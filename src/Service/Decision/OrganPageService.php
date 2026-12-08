@@ -107,6 +107,7 @@ final readonly class OrganPageService
     ): void {
         $draft->setAuthor($user->member);
         $draft->setLastEditedBy($user);
+        $draft->touch();
 
         $this->entityManager->flush();
 

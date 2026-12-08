@@ -14,6 +14,7 @@ use App\Service\Application\EditLockService;
 use App\Service\Application\FileStorage;
 use App\Service\Decision\OrganPageService;
 use App\Tests\Integration\DatabaseTestCase;
+use DateTimeImmutable;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use function count;
@@ -149,6 +150,59 @@ final class OrganPageServiceTest extends DatabaseTestCase
             $draft->lastEditedBy?->lidnr,
         );
         self::assertNull($this->lock($page));
+    }
+
+    /**
+     * A content-only save changes no field of the draft itself, so the row's timestamp changes only when the
+     * save writes it.
+     */
+    public function testASaveThatOnlyChangesTheContentUpdatesTheLastEditedTimestamp(): void
+    {
+        $user = $this->user();
+        $page = $this->page('GETÉST');
+        $draft = $page->getCurrentRevision();
+        self::assertInstanceOf(
+            OrganInformationRevision::class,
+            $draft,
+        );
+
+        // The first save records the actor, so the second save changes nothing on the draft but the timestamp.
+        $this->service()->saveDraft(
+            $page,
+            $draft,
+            $user,
+        );
+
+        // Change detection compares database-converted values and this column stores whole seconds, so a change
+        // within the same second is not detected; the stored value is therefore set an hour in the past first.
+        $stale = new DateTimeImmutable('-1 hour');
+        $this->entityManager->getConnection()->executeStatement(
+            'UPDATE organinformationrevision SET updatedat = :stale WHERE id = :id',
+            [
+                'stale' => $stale->format('Y-m-d H:i:s'),
+                'id' => $draft->id,
+            ],
+        );
+        $this->entityManager->refresh($draft);
+
+        $draft->description->updateValues(
+            'A changed description',
+            'Een gewijzigde omschrijving',
+        );
+
+        $this->service()->saveDraft(
+            $page,
+            $draft,
+            $user,
+        );
+
+        // refresh() re-reads the row from the database, so the assertion is about what was stored.
+        $this->entityManager->refresh($draft);
+
+        self::assertGreaterThan(
+            $stale,
+            $draft->updatedAt,
+        );
     }
 
     public function testUploadingABannerPutsItOnTheDraft(): void

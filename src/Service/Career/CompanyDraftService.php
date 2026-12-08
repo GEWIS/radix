@@ -98,6 +98,8 @@ final readonly class CompanyDraftService
             $draft->setLastEditedByCompanyUser($actor);
         }
 
+        $draft->touch();
+
         $this->entityManager->flush();
 
         // Releasing a lock the actor does not hold does nothing, so this is safe on the surfaces that never took one.

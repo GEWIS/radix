@@ -88,6 +88,55 @@ final class VacancyDraftServiceTest extends DatabaseTestCase
         self::assertNull($revision->lastEditedBy);
     }
 
+    /**
+     * A content-only save changes no field of the draft itself, so the row's timestamp changes only when the
+     * save writes it.
+     */
+    public function testASaveThatOnlyChangesTheContentUpdatesTheLastEditedTimestamp(): void
+    {
+        $vacancy = $this->vacancy();
+        $revision = $this->revision($vacancy);
+        $user = $this->user();
+
+        // The first save records the actor, so the second save changes nothing on the draft but the timestamp.
+        $this->service()->saveDraft(
+            $vacancy,
+            $revision,
+            $user,
+        );
+
+        // Change detection compares database-converted values and this column stores whole seconds, so a change
+        // within the same second is not detected; the stored value is therefore set an hour in the past first.
+        $stale = new DateTimeImmutable('-1 hour');
+        $this->entityManager->getConnection()->executeStatement(
+            'UPDATE vacancyrevision SET updatedat = :stale WHERE id = :id',
+            [
+                'stale' => $stale->format('Y-m-d H:i:s'),
+                'id' => $revision->id,
+            ],
+        );
+        $this->entityManager->refresh($revision);
+
+        $revision->description->updateValues(
+            'A changed description',
+            'Een gewijzigde omschrijving',
+        );
+
+        $this->service()->saveDraft(
+            $vacancy,
+            $revision,
+            $user,
+        );
+
+        // refresh() re-reads the row from the database, so the assertion is about what was stored.
+        $this->entityManager->refresh($revision);
+
+        self::assertGreaterThan(
+            $stale,
+            $revision->updatedAt,
+        );
+    }
+
     private function service(): VacancyDraftService
     {
         return self::getContainer()->get(VacancyDraftService::class);
