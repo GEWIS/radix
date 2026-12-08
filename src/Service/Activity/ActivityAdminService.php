@@ -116,6 +116,7 @@ final readonly class ActivityAdminService
         User $user,
     ): void {
         $revision->setLastEditedBy($user);
+        $revision->touch();
 
         $this->entityManager->persist($activity);
         $this->entityManager->persist($revision);

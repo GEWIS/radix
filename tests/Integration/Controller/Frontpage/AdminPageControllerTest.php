@@ -12,6 +12,7 @@ use App\Entity\User\User;
 use App\Repository\Frontpage\PageRepository;
 use App\Service\Frontpage\PageImageStore;
 use App\Tests\Integration\DatabaseTestCase;
+use DateTimeImmutable;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -78,6 +79,41 @@ final class AdminPageControllerTest extends DatabaseTestCase
         self::assertCount(
             $before,
             $this->repository()->findAll(),
+        );
+    }
+
+    /**
+     * Content is stored in owned children, so a content-only save has to write the timestamp to the page row
+     * itself, which is what the overview displays.
+     */
+    public function testAnEditThatOnlyChangesTheContentStillUpdatesTheLastEditedTimestamp(): void
+    {
+        $this->write();
+        $page = $this->written();
+
+        // Change detection compares database-converted values and this column stores whole seconds, so a change
+        // within the same second is not detected; the stored value is therefore set an hour in the past first.
+        $stale = new DateTimeImmutable('-1 hour');
+        $this->entityManager->getConnection()->executeStatement(
+            'UPDATE page SET updatedat = :stale WHERE id = :id',
+            [
+                'stale' => $stale->format('Y-m-d H:i:s'),
+                'id' => $page->id,
+            ],
+        );
+        $this->entityManager->refresh($page);
+
+        $this->revise(
+            $page,
+            ['title' => 'A changed title'],
+        );
+
+        // refresh() re-reads the row from the database, so the assertion is about what was stored.
+        $this->entityManager->refresh($page);
+
+        self::assertGreaterThan(
+            $stale,
+            $page->updatedAt,
         );
     }
 

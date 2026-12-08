@@ -36,6 +36,7 @@ final readonly class PageAdminService
             $this->sanitizer->sanitize($content->getValueNL()),
         );
 
+        $page->touch();
         $this->entityManager->persist($page);
         $this->entityManager->flush();
 

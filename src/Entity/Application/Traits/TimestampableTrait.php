@@ -56,4 +56,13 @@ trait TimestampableTrait
     {
         $this->updatedAt = new DateTimeImmutable();
     }
+
+    /**
+     * Set `updatedAt` to now. `preUpdate()` only runs when the entity's own fields changed, so entities whose
+     * content is stored in owned children must call this from their save paths, or the timestamp stays at creation.
+     */
+    public function touch(): void
+    {
+        $this->updatedAt = new DateTimeImmutable();
+    }
 }
