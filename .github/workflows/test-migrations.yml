@@ -31,7 +31,7 @@ env:
   # production volume back over `/app/data` and the application starts without its keys.
   COMPOSE_FILES: --env-file .env --env-file .env.local --file compose.yaml --file compose.override.yaml
   # The tag compose.override.yaml gives the development image; built below rather than by compose.
-  APP_IMAGE: abc.docker-registry.gewis.nl/web/radix/app:development
+  APP_IMAGE: registry.gewis.nl/radix/app:development
   # One set per database, each naming its own connection. Mirrors the Makefile.
   DATABASE_MIGRATIONS: --configuration=config/packages/migrations/database.yaml
   APPLICATION_MIGRATIONS: --configuration=config/packages/migrations/application.yaml
