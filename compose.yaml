@@ -176,7 +176,7 @@ x-app-environment: &app_environment
     FRANKENPHP_LOOP_MAX: "${FRANKENPHP_LOOP_MAX:-250}"
 
 x-app: &app
-    image: "abc.docker-registry.gewis.nl/web/radix/app:${RADIX_VERSION:-latest}"
+    image: "registry.gewis.nl/radix/app:${RADIX_VERSION:-latest}"
     restart: unless-stopped
     networks:
         - radix_network
@@ -363,7 +363,7 @@ services:
     # tracker points at whatever MATOMO_DOMAIN says. Its database is not in this stack; the credentials below name
     # the schema the deployment points it at.
     matomo:
-        image: "abc.docker-registry.gewis.nl/web/radix/matomo:${RADIX_VERSION:-latest}"
+        image: "registry.gewis.nl/radix/matomo:${RADIX_VERSION:-latest}"
         restart: unless-stopped
         environment:
             MATOMO_DATABASE_HOST: "${MATOMO_DATABASE_HOST:?MATOMO_DATABASE_HOST must be set}"

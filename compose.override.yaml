@@ -6,7 +6,7 @@
 # that production reaches over the network instead, the published ports, and a Mailpit that catches mail rather than
 # relaying it. The values compose.yaml's guards ask for come from `.env.local`, not from here.
 x-app-development: &app_development
-    image: abc.docker-registry.gewis.nl/web/radix/app:development
+    image: registry.gewis.nl/radix/app:development
     build:
         context: .
         dockerfile: Dockerfile

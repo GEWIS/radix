@@ -4,11 +4,6 @@ DOCKER = docker
 # from `.env.local`, and so do the services that are not the application — the Stripe CLI, postgres, pgadmin, Matomo —
 # which do not read Symfony's dotenv chain. `setuplocalenv` guarantees the second file exists.
 DOCKER_COMP      = $(DOCKER) compose --env-file=.env --env-file=.env.local
-# Production is compose.yaml on its own: naming it with -f is what keeps compose from merging the development
-# override, which is the same thing Portainer does.
-# RADIX_VERSION names the tag the stack runs; a shell variable beats the env file, so `upprod` runs what
-# `buildappprod` just built rather than what `.env.local` points at.
-DOCKER_COMP_PROD = RADIX_VERSION=production $(DOCKER) compose --env-file=.env.local -f compose.yaml
 
 # Docker containers
 # The image runs as `nonroot`, whose uid matches the host user's, which is what owns the bind-mounted source.
@@ -27,8 +22,8 @@ SYMFONY_TEST = $(DOCKER_COMP) exec -T -e APP_ENV=test app bin/console
 # Misc
 .DEFAULT_GOAL   = help
 .PHONY          : help seed translations igor openapi lint lint-fix lint-twig phpstan phpstan-pr \
-                  test test-browser test-coverage test-prepare build builddev buildprod buildapp buildappdev buildappprod \
-                  buildmatomo buildpgadmin setuplocalenv up upprod start startprod stop logs bash exec composer \
+                  test test-browser test-coverage test-prepare build builddev buildapp buildappdev \
+                  buildpgadmin setuplocalenv up start stop logs bash exec composer \
                   sf cc migrate migrate-to migration-up \
                   migration-down migration-diff preparemailman preparelistmonk stripewebhooksecret
 LAST_COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo abcabcabc)
@@ -137,24 +132,14 @@ test-prepare: ## Prepare the isolated test databases: (re)build both schemas and
 ## —— Docker ———————————————————————————————————————————————————————————————————
 builddev: buildappdev ## Builds the development Docker images
 
-buildprod: buildappprod buildmatomo ## Builds the production Docker images
-
 build: buildapp
 
-buildapp: buildappprod buildappdev
+buildapp: buildappdev
 
 # USER_UID/USER_GID are passed so the container user owns the bind-mounted source on a host where the developer is
 # not uid 1000; without them the image's default 1000 cannot write var/ or the sources.
 buildappdev:
-	@$(DOCKER) build --build-arg GIT_COMMIT="$(LAST_COMMIT)" --build-arg USER_UID="$(HOST_UID)" --build-arg USER_GID="$(HOST_GID)" --target radix_app_development -t abc.docker-registry.gewis.nl/web/radix/app:development .
-
-# compose.yaml carries no build definition — it describes what production runs, and production pulls a published
-# image — so the production image is built from the Dockerfile directly.
-buildappprod:
-	@$(DOCKER) build --build-arg GIT_COMMIT="$(LAST_COMMIT)" --target radix_app_production -t abc.docker-registry.gewis.nl/web/radix/app:production .
-
-buildmatomo:
-	@$(DOCKER) build -t abc.docker-registry.gewis.nl/web/radix/matomo:latest -f docker/matomo/Dockerfile docker/matomo
+	@$(DOCKER) build --build-arg GIT_COMMIT="$(LAST_COMMIT)" --build-arg USER_UID="$(HOST_UID)" --build-arg USER_GID="$(HOST_GID)" --target radix_app_development -t registry.gewis.nl/radix/app:development .
 
 buildpgadmin:
 	@$(DOCKER_COMP) build pgadmin
@@ -171,12 +156,7 @@ up: setuplocalenv ## Start the development Docker images in detached mode (no lo
 	@mkdir -p var
 	@$(DOCKER_COMP) up --detach --remove-orphans
 
-upprod: ## Start the production Docker images in detached mode (no logs)
-	@$(DOCKER_COMP_PROD) up --detach --force-recreate --remove-orphans
-
 start: builddev up ## Build and start the development Docker containers
-
-startprod: buildprod upprod ## Build the production images from local sources and start them
 
 stop: ## Stop the docker hub
 	@$(DOCKER_COMP) down --remove-orphans
