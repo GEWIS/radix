@@ -46,7 +46,7 @@ final readonly class PageAdminService
 
         if (
             !$this->pageImageStore->claim(
-                $page,
+                $page->id,
                 $flowRun,
                 $content,
             )
@@ -60,7 +60,7 @@ final readonly class PageAdminService
     public function delete(Page $page): void
     {
         $scope = $this->pageImageStore->scope(
-            $page,
+            $page->id,
             null,
         );
 

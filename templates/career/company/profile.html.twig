@@ -73,7 +73,7 @@
                             <dt class="col-sm-3">{{ 'Website'|trans }}</dt>
                             <dd class="col-sm-9">{{ live.website|localise_text }}</dd>
                             <dt class="col-sm-3">{{ 'Description'|trans }}</dt>
-                            <dd class="col-sm-9 markdown">{{ live.description|localise_text|markdown }}</dd>
+                            <dd class="col-sm-9 markdown">{{ live.description|localise_text|career_markdown(company.id) }}</dd>
                             <dt class="col-sm-3">{{ 'Contact'|trans }}</dt>
                             <dd class="col-sm-9">
                                 {{ live.contactName ?? '-' }}<br>

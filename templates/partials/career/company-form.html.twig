@@ -48,7 +48,15 @@
                             <hr>
                             {{ form_row(fields.sloganNL, {'attr': {'data-localised-fields-target': 'dutch'}}) }}
                             {{ form_row(fields.websiteNL, {'attr': {'data-localised-fields-target': 'dutch'}}) }}
-                            {{ form_row(fields.descriptionNL, {'attr': {'data-localised-fields-target': 'dutch', 'data-controller': 'markdown-editor', 'data-markdown-editor-language-value': app.request.locale}}) }}
+                            {{ form_row(fields.descriptionNL, {
+                                'attr': {
+                                    'data-localised-fields-target': 'dutch',
+                                    'data-controller': 'markdown-editor',
+                                    'data-markdown-editor-language-value': app.request.locale,
+                                    'data-markdown-editor-with-images-value': 'true',
+                                    'data-markdown-editor-browse-label-value': 'Images'|trans,
+                                },
+                            }) }}
                         </div>
                         <div class="col-md-6">
                             {{ form_row(fields.languageEnglish, {
@@ -62,7 +70,15 @@
                             <hr>
                             {{ form_row(fields.sloganEN, {'attr': {'data-localised-fields-target': 'english'}}) }}
                             {{ form_row(fields.websiteEN, {'attr': {'data-localised-fields-target': 'english'}}) }}
-                            {{ form_row(fields.descriptionEN, {'attr': {'data-localised-fields-target': 'english', 'data-controller': 'markdown-editor', 'data-markdown-editor-language-value': app.request.locale}}) }}
+                            {{ form_row(fields.descriptionEN, {
+                                'attr': {
+                                    'data-localised-fields-target': 'english',
+                                    'data-controller': 'markdown-editor',
+                                    'data-markdown-editor-language-value': app.request.locale,
+                                    'data-markdown-editor-with-images-value': 'true',
+                                    'data-markdown-editor-browse-label-value': 'Images'|trans,
+                                },
+                            }) }}
                         </div>
                     </div>
                 </div>

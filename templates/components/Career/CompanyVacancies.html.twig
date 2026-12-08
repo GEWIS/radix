@@ -26,7 +26,7 @@
                     </a>
                 </p>
                 <p class="text-muted small">
-                    {{ vacancy.description|localise_text|markdown_excerpt(220) }}
+                    {{ vacancy.description|localise_text|career_markdown_excerpt(220, vacancy.company.id) }}
                 </p>
             </div>
 

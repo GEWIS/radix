@@ -10,6 +10,8 @@ use function array_any;
 use function in_array;
 use function sprintf;
 use function str_contains;
+use function str_ends_with;
+use function str_starts_with;
 
 /**
  * The domains that {@see \App\Service\Application\FileStorage} stores files for. Each case maps a domain onto its
@@ -34,6 +36,9 @@ enum StorageNamespace: string
 
     /** Company logos and banner-package images, scoped per company (public). */
     case CompanyImage = 'company-image';
+
+    /** Images embedded in a company's or vacancy's description, scoped per company once one exists (public). */
+    case CompanyContentImage = 'company-content-image';
 
     /** Vacancy attachments (PDFs), scoped per company (public). */
     case CompanyAttachment = 'company-attachment';
@@ -113,6 +118,9 @@ enum StorageNamespace: string
                 'career/%s/images',
                 $this->requireScope($scope),
             ),
+            self::CompanyContentImage => $this->withContentScope(
+                $scope,
+            ),
             self::CompanyAttachment => sprintf(
                 'career/%s/attachments',
                 $this->requireScope($scope),
@@ -159,6 +167,7 @@ enum StorageNamespace: string
             self::PhotoOriginal,
             self::PhotoCover,
             self::CompanyImage,
+            self::CompanyContentImage,
             self::CompanyAttachment,
             self::MeetingDocument,
             self::MeetingMinutes,
@@ -268,6 +277,66 @@ enum StorageNamespace: string
         return sprintf(
             '%s/%s',
             $directory,
+            $scope,
+        );
+    }
+
+    /**
+     * Company content images are stored under the company whose descriptions show them. While that company is still
+     * being created it has no id, and its uploads are stored under the run of the creation flow instead; the claim
+     * moves them under the company once it exists. The scope is a company id or `pending/{run}`, both derived by the
+     * caller from an id or a validated run.
+     */
+    private function withContentScope(?string $scope): string
+    {
+        if (
+            null === $scope
+            || '' === $scope
+        ) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    'Storage namespace "%s" requires a scope.',
+                    $this->value,
+                ),
+            );
+        }
+
+        // A scope names one directory: a company, or the pending directory of one creation run. A dot segment or a
+        // backslash would point at a directory of another namespace, or of none, and a slash at either end would
+        // name the directory itself rather than a file inside it.
+        if (
+            str_contains(
+                $scope,
+                '\\',
+            )
+            || str_contains(
+                $scope,
+                '..',
+            )
+            || str_contains(
+                $scope,
+                '//',
+            )
+            || str_starts_with(
+                $scope,
+                '/',
+            )
+            || str_ends_with(
+                $scope,
+                '/',
+            )
+        ) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    'Storage namespace "%s" was given a scope that is a path: "%s".',
+                    $this->value,
+                    $scope,
+                ),
+            );
+        }
+
+        return sprintf(
+            'career/%s/content',
             $scope,
         );
     }

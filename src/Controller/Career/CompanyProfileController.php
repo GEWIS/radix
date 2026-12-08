@@ -19,6 +19,8 @@ use App\Form\Career\CompanyProfile\CompanyProfileFlowType;
 use App\Repository\Career\CompanyAuditLogRepository;
 use App\Repository\Career\CompanyRevisionCommentRepository;
 use App\Security\Application\RevisionVoter;
+use App\Service\Application\ContentImageUploadService;
+use App\Service\Career\CompanyContentImageStore;
 use App\Service\Career\CompanyDraftService;
 use App\ViewModel\Application\Review\RevisionAudience;
 use App\ViewModel\Application\RevisionActions;
@@ -60,6 +62,8 @@ class CompanyProfileController extends AbstractRevisionReviewController
         private readonly CompanyRevisionCommentRepository $commentRepository,
         private readonly CompanyAuditLogRepository $auditLogRepository,
         private readonly CompanyDraftService $companyDraftService,
+        private readonly CompanyContentImageStore $contentImageStore,
+        private readonly ContentImageUploadService $contentImageUpload,
     ) {
     }
 
@@ -80,6 +84,37 @@ class CompanyProfileController extends AbstractRevisionReviewController
                 'company' => $company,
                 'timeline' => $this->auditLogRepository->findRecentForCompany($company),
             ],
+        );
+    }
+
+    #[Route(
+        path: '/content-images/upload',
+        name: 'profile/content_images/upload',
+        methods: [
+            'POST',
+        ],
+    )]
+    #[IsCsrfTokenValid(
+        id: 'company_content_image_upload',
+        tokenKey: '_csrf_token',
+    )]
+    public function uploadContentImage(
+        Request $request,
+        #[CurrentUser]
+        CompanyUser $companyUser,
+    ): JsonResponse {
+        // The company is the signed-in representative's own, so no parameter can point at another company's images.
+        $scope = $this->contentImageStore->scope(
+            $companyUser->company->id,
+            null,
+        );
+
+        return $this->contentImageUpload->upload(
+            $this->contentImageStore,
+            $request->files->get('image'),
+            $scope,
+            $this->translator->trans('It is not clear which company this image belongs to.'),
+            $this->translator->trans('That file cannot be used as an image in a description.'),
         );
     }
 
@@ -180,6 +215,10 @@ class CompanyProfileController extends AbstractRevisionReviewController
                     'form' => $form,
                     'company' => $company,
                     'comments' => $this->commentRepository->findThreadForCompany($company),
+                    'contentImageTopic' => $this->contentImageStore->topicFor(
+                        $company->id,
+                        null,
+                    ),
                 ],
             );
         }

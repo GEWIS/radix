@@ -16,7 +16,8 @@ use function preg_match;
  */
 final readonly class ImageUrlBuilder
 {
-    private const string SERVING_PREFIX = '/img/';
+    /** The URL prefix of the serving route; public so renderers that validate a pipeline URL share it. */
+    public const string SERVING_PREFIX = '/img/';
 
     public function __construct(
         private ImageSigner $imageSigner,

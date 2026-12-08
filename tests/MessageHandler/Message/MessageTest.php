@@ -9,6 +9,7 @@ use App\Entity\Application\Enums\ImageProfile;
 use App\Entity\Application\Enums\ImageVariant;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Enums\RevisionStatus;
+use App\Entity\Application\Enums\StorageNamespace;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\Enums\UserTypes;
 use App\Message\Activity\ExternalSignupResendVerificationEmail;
@@ -17,6 +18,7 @@ use App\Message\Activity\OrganiserAnnouncementEmail;
 use App\Message\Activity\RenderActivityShareImageMessage;
 use App\Message\Application\GenerateImageVariantMessage;
 use App\Message\Application\PregenerateImageVariantMessage;
+use App\Message\Application\ProcessContentImageMessage;
 use App\Message\Application\PublishDomainNotificationMessage;
 use App\Message\Application\SendNotificationDigestMessage;
 use App\Message\Career\CareerReviewDecisionEmail;
@@ -27,7 +29,6 @@ use App\Message\Decision\AuthorizationCreatedEmail;
 use App\Message\Decision\AuthorizationRevokedEmail;
 use App\Message\Education\BuildWatermarkedDocumentMessage;
 use App\Message\Education\FlattenCourseDocumentMessage;
-use App\Message\Frontpage\ProcessPageImageMessage;
 use App\Message\Photo\GenerateAlbumCoverMessage;
 use App\Message\Photo\ProcessImageVariantsMessage;
 use App\Message\User\CompanyUserInviteEmail;
@@ -317,11 +318,12 @@ final class MessageTest extends TestCase
         );
     }
 
-    public function testThePageImageMessageCarriesTheScopeItReportsOn(): void
+    public function testTheContentImageMessageCarriesTheScopeItReportsOn(): void
     {
-        $message = new ProcessPageImageMessage(
+        $message = new ProcessContentImageMessage(
             'pages/images/1/a.jpg',
             '1',
+            StorageNamespace::PageImage,
         );
 
         self::assertSame(
@@ -331,6 +333,10 @@ final class MessageTest extends TestCase
         self::assertSame(
             '1',
             $message->getScope(),
+        );
+        self::assertSame(
+            StorageNamespace::PageImage,
+            $message->getNamespace(),
         );
     }
 

@@ -40,4 +40,11 @@
             </div>
         {% endif %}
     </div>
+
+    {% include 'partials/career/content-image-browser.html.twig' with {
+        'step': 'profile',
+        'company': company.id,
+        'uploadUrl': path('admin/career/content_images/upload'),
+    } %}
+    {% include 'partials/application/confirm-modal.html.twig' %}
 {% endblock %}

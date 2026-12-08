@@ -1,0 +1,55 @@
+{# The image browser of the description editors, shared by the page and career editors: the same modal, the same
+   controller, and only the strings, the editor outlet and the listing component differ. Rendered only on the step
+   that has an editor, because the modal's controller opens a Mercure connection as soon as it is in the page,
+   and a dialog on another step would open one for nothing.
+
+   Parameters: form, step, controller, outlet, modalId, topic, uploadUrl, uploadToken, owner, title, intro,
+   uploadLabel, component. #}
+{% if step == form_flow_current_step(form) %}
+    {% set flow_run = app.request.query.get('flow') %}
+    <div class="modal fade" id="{{ modalId }}" tabindex="-1" aria-hidden="true"
+         aria-labelledby="{{ modalId }}-title"
+         data-controller="{{ controller }}"
+         data-{{ controller }}-{{ outlet }}-outlet="textarea[data-controller~='{{ outlet }}']"
+         data-{{ controller }}-hub-url-value="{{ topic is not null ? mercure(topic) : '' }}"
+         data-{{ controller }}-upload-url-value="{{ uploadUrl }}"
+         data-{{ controller }}-upload-token-value="{{ uploadToken }}"
+         data-{{ controller }}-owner-value="{{ owner }}"
+         data-{{ controller }}-flow-value="{{ flow_run }}"
+         data-action="{{ outlet }}:browse@window->{{ controller }}#open">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="{{ modalId }}-title">{{ title }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="{{ 'Close'|trans }}"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">
+                        {{ intro }}
+                    </p>
+
+                    <div class="upload-dropzone p-4 text-center text-muted mb-3"
+                         data-action="dragover->{{ controller }}#dragOver dragleave->{{ controller }}#dragLeave drop->{{ controller }}#dropped">
+                        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
+                               class="d-none" data-{{ controller }}-target="input"
+                               data-action="{{ controller }}#picked">
+                        <button type="button" class="btn btn-link text-decoration-none text-muted p-0"
+                                data-action="{{ controller }}#browse">
+                            <span class="fas fa-arrow-up-from-bracket" aria-hidden="true"></span>
+                            {{ uploadLabel }}
+                        </button>
+                        <div class="d-none small text-danger mt-1" data-{{ controller }}-target="error">
+                            {{ 'That image could not be uploaded.'|trans }}
+                        </div>
+                    </div>
+
+                    {{ component(component, {
+                        'owner': owner > 0 ? owner : null,
+                        'flowRun': flow_run,
+                    }) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}

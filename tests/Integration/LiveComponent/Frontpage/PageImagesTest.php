@@ -129,7 +129,7 @@ final class PageImagesTest extends DatabaseTestCase
         return $store->store(
             $this->image(),
             strval($store->scope(
-                $page,
+                $page->id,
                 null,
             )),
         )->path;

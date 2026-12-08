@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\ViewModel\Frontpage;
+namespace App\ViewModel\Application;
 
 use DateTimeImmutable;
 
 /** `$ready` is false while the sizes the website serves are still being rendered, which is when it cannot be placed. */
-final readonly class PageImage
+final readonly class ContentImage
 {
     public function __construct(
         public string $path,

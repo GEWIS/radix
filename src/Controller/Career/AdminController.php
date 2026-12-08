@@ -16,11 +16,14 @@ use App\Entity\User\User;
 use App\Form\Career\CompanyProfile\CompanyProfileData;
 use App\Form\Career\CompanyProfile\CompanyProfileFlowType;
 use App\Repository\Career\CompanyAuditLogRepository;
+use App\Repository\Career\CompanyRepository;
 use App\Repository\Career\CompanyRevisionCommentRepository;
 use App\Repository\Career\VacancyRevisionRepository;
 use App\Security\Application\RevisionVoter;
+use App\Service\Application\ContentImageUploadService;
 use App\Service\Application\RevisionReviewService;
 use App\Service\Career\CareerOverviewCountsProvider;
+use App\Service\Career\CompanyContentImageStore;
 use App\Service\Career\CompanyDraftService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -60,9 +63,12 @@ class AdminController extends AbstractController
         private readonly CompanyAuditLogRepository $auditLogRepository,
         private readonly CompanyRevisionCommentRepository $commentRepository,
         private readonly VacancyRevisionRepository $vacancyRevisionRepository,
+        private readonly CompanyRepository $companyRepository,
         private readonly CareerOverviewCountsProvider $overviewCounts,
         private readonly CompanyDraftService $companyDraftService,
+        private readonly CompanyContentImageStore $contentImageStore,
         private readonly RevisionReviewService $revisionReviewService,
+        private readonly ContentImageUploadService $contentImageUpload,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -138,7 +144,13 @@ class AdminController extends AbstractController
 
             return $this->render(
                 'career/admin/create.html.twig',
-                ['form' => $form],
+                [
+                    'form' => $form,
+                    'contentImageTopic' => $this->contentImageStore->topicFor(
+                        null,
+                        $run,
+                    ),
+                ],
             );
         }
 
@@ -150,11 +162,17 @@ class AdminController extends AbstractController
             true,
         );
 
+        [
+            $squareLogo, $bannerLogo
+        ] = $this->uploadedLogos($flow);
+
         $this->warnOnRefusedLogo($this->companyDraftService->create(
             $company,
             $revision,
             $user,
-            ...$this->uploadedLogos($flow),
+            $squareLogo,
+            $bannerLogo,
+            $run,
         ));
         $flow->reset();
 
@@ -164,6 +182,48 @@ class AdminController extends AbstractController
         );
 
         return $this->backToCompany($company);
+    }
+
+    #[Replayable]
+    #[Route(
+        path: '/content-images/upload',
+        name: 'content_images/upload',
+        methods: [
+            'POST',
+        ],
+    )]
+    #[IsCsrfTokenValid(
+        id: 'company_content_image_upload',
+        tokenKey: '_csrf_token',
+    )]
+    public function uploadContentImage(
+        Request $request,
+    ): JsonResponse {
+        $scope = $this->contentImageStore->scope(
+            $this->uploadingCompany($request)?->id,
+            $request->request->getString('flow'),
+        );
+
+        return $this->contentImageUpload->upload(
+            $this->contentImageStore,
+            $request->files->get('image'),
+            $scope,
+            $this->translator->trans('It is not clear which company this image belongs to.'),
+            $this->translator->trans('That file cannot be used as an image in a description.'),
+        );
+    }
+
+    /** The company the id names, or null: a company being created has no id, and an unknown id is not trusted. */
+    private function uploadingCompany(
+        Request $request,
+    ): ?Company {
+        $id = $request->request->getInt('owner');
+
+        if (0 === $id) {
+            return null;
+        }
+
+        return $this->companyRepository->find($id);
     }
 
     #[Route(
@@ -304,6 +364,10 @@ class AdminController extends AbstractController
                     'form' => $form,
                     'company' => $company,
                     'comments' => $this->commentRepository->findThreadForCompany($company),
+                    'contentImageTopic' => $this->contentImageStore->topicFor(
+                        $company->id,
+                        null,
+                    ),
                 ],
             );
         }

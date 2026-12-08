@@ -7,7 +7,6 @@ namespace App\Controller\Frontpage;
 use App\Attribute\User\Replayable;
 use App\Controller\Application\HandlesFormFlowTrait;
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\Application\Enums\ImageVariant;
 use App\Entity\Application\Enums\Languages;
 use App\Entity\Frontpage\FrontpageLocalisedText;
 use App\Entity\Frontpage\Page;
@@ -15,13 +14,11 @@ use App\Entity\User\Enums\UserRoles;
 use App\Form\Frontpage\Page\PageData;
 use App\Form\Frontpage\Page\PageFlowType;
 use App\Repository\Frontpage\PageRepository;
-use App\Service\Application\FileStorageException;
-use App\Service\Application\ImageUrlBuilder;
+use App\Service\Application\ContentImageUploadService;
 use App\Service\Frontpage\PageAdminService;
 use App\Service\Frontpage\PageImageStore;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
-use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -54,7 +51,7 @@ class AdminPageController extends AbstractController
         private readonly PageRepository $pageRepository,
         private readonly PageAdminService $pageAdminService,
         private readonly PageImageStore $pageImageStore,
-        private readonly ImageUrlBuilder $imageUrlBuilder,
+        private readonly ContentImageUploadService $contentImageUpload,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -266,46 +263,18 @@ class AdminPageController extends AbstractController
     )]
     public function upload(Request $request): JsonResponse
     {
-        $file = $request->files->get('image');
-
-        if (!$file instanceof UploadedFile) {
-            return new JsonResponse(
-                ['error' => $this->translator->trans('No image was uploaded.')],
-                Response::HTTP_BAD_REQUEST,
-            );
-        }
-
         $scope = $this->pageImageStore->scope(
-            $this->uploadingPage($request),
+            $this->uploadingPage($request)?->id,
             $request->request->getString('flow'),
         );
 
-        if (null === $scope) {
-            return new JsonResponse(
-                ['error' => $this->translator->trans('It is not clear which page this image belongs to.')],
-                Response::HTTP_BAD_REQUEST,
-            );
-        }
-
-        try {
-            $stored = $this->pageImageStore->store(
-                $file->getPathname(),
-                $scope,
-            );
-        } catch (FileStorageException) {
-            return new JsonResponse(
-                ['error' => $this->translator->trans('That file cannot be used as an image on a page.')],
-                Response::HTTP_BAD_REQUEST,
-            );
-        }
-
-        return new JsonResponse([
-            // The widest a page column ever is, which is what an image dropped into one should be served at.
-            'url' => $this->imageUrlBuilder->url(
-                $stored->path,
-                ImageVariant::W1280,
-            ),
-        ]);
+        return $this->contentImageUpload->upload(
+            $this->pageImageStore,
+            $request->files->get('image'),
+            $scope,
+            $this->translator->trans('It is not clear which page this image belongs to.'),
+            $this->translator->trans('That file cannot be used as an image on a page.'),
+        );
     }
 
     /** Null when there is nowhere for an image to go, so the browser listens to nothing rather than to everything. */
@@ -314,7 +283,7 @@ class AdminPageController extends AbstractController
         ?string $flowRun,
     ): ?string {
         $scope = $this->pageImageStore->scope(
-            $page,
+            $page?->id,
             $flowRun,
         );
 
@@ -328,7 +297,7 @@ class AdminPageController extends AbstractController
     /** A page being created names none, and an id that matches no page is treated the same way rather than trusted. */
     private function uploadingPage(Request $request): ?Page
     {
-        $id = $request->request->getInt('page');
+        $id = $request->request->getInt('owner');
 
         if (0 === $id) {
             return null;

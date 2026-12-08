@@ -62,6 +62,13 @@ final readonly class FilePathResolver
                 'career/',
             ) && str_contains(
                 $path,
+                '/content/',
+            ) => StorageNamespace::CompanyContentImage,
+            str_starts_with(
+                $path,
+                'career/',
+            ) && str_contains(
+                $path,
                 '/attachments/',
             ) => StorageNamespace::CompanyAttachment,
             str_starts_with(
@@ -114,6 +121,7 @@ final readonly class FilePathResolver
             StorageNamespace::OrganImage => ImageProfile::OrganImage,
             StorageNamespace::ActivityShareImage => ImageProfile::ActivityShare,
             StorageNamespace::PageImage => ImageProfile::PageImage,
+            StorageNamespace::CompanyContentImage => ImageProfile::CompanyContentImage,
             StorageNamespace::CompanyImage => match ($variant) {
                 ImageVariant::Leaderboard, ImageVariant::Leaderboard2x => ImageProfile::CompanyBannerLeaderboard,
                 ImageVariant::Billboard, ImageVariant::Billboard2x => ImageProfile::CompanyBannerBillboard,
