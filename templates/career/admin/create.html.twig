@@ -25,4 +25,11 @@
             } only %}
         </div>
     </div>
+
+    {% include 'partials/career/content-image-browser.html.twig' with {
+        'step': 'profile',
+        'company': 0,
+        'uploadUrl': path('admin/career/content_images/upload'),
+    } %}
+    {% include 'partials/application/confirm-modal.html.twig' %}
 {% endblock %}

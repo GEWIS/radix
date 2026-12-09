@@ -63,6 +63,9 @@ loadControllers(
         'page-editor': () => import('./controllers/frontpage/page_editor_controller.ts'),
         'page-images': () => import('./controllers/frontpage/page_images_controller.ts'),
 
+        // Career-specific controllers.
+        'content-images': () => import('./controllers/career/content_images_controller.ts'),
+
         // Decision-specific controllers.
         'counterpart-modal': () => import('./controllers/decision/counterpart_modal_controller.ts'),
         'decision-counterpart': () => import('./controllers/decision/decision_counterpart_controller.ts'),

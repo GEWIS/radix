@@ -108,6 +108,8 @@ final class RealtimeAuthorizationTest extends KernelTestCase
                 'photo/album/{album}/cover',
                 'frontpage/page-images/{page}',
                 'frontpage/page-images/pending/{run}',
+                'career/content-images/{company}',
+                'career/content-images/pending/{run}',
             ],
             $this->grantsFor($token),
         );
@@ -118,6 +120,29 @@ final class RealtimeAuthorizationTest extends KernelTestCase
                 'gewis/user/main/8025',
             ],
             $this->topicsFor($token),
+        );
+    }
+
+    /**
+     * A company's representative is not a board member, so they are granted the career image browser topics and
+     * none of the board's.
+     */
+    public function testACompanyRepresentativeIsGrantedTheCareerImageBrowser(): void
+    {
+        $token = new UsernamePasswordToken(
+            $this->member(),
+            'main',
+            ['ROLE_COMPANY_USER'],
+        );
+
+        self::assertSame(
+            [
+                'gewis/public',
+                'gewis/user/main/8025',
+                'career/content-images/{company}',
+                'career/content-images/pending/{run}',
+            ],
+            $this->grantsFor($token),
         );
     }
 

@@ -10,11 +10,23 @@ use App\Entity\Career\CompanyRevision;
 use App\Entity\User\CompanyUser;
 use App\Repository\User\CompanyUserRepository;
 use App\Tests\Integration\DatabaseTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+
+use function imagecolorallocate;
+use function imagecreatetruecolor;
+use function imagefilledrectangle;
+use function imagejpeg;
+use function json_decode;
+use function strval;
+use function sys_get_temp_dir;
+use function tempnam;
+
+use const JSON_THROW_ON_ERROR;
 
 final class CompanyProfileControllerTest extends DatabaseTestCase
 {
@@ -139,6 +151,47 @@ final class CompanyProfileControllerTest extends DatabaseTestCase
         );
     }
 
+    public function testARepresentativeUploadsAnImageUnderTheirOwnCompany(): void
+    {
+        $companyUser = $this->signIn();
+
+        $url = $this->uploadUrl(
+            $this->uploadRequest(),
+            $companyUser,
+        );
+
+        self::assertStringStartsWith(
+            '/img/w1280/career/' . $companyUser->company->id . '/content/',
+            $url,
+        );
+    }
+
+    /**
+     * The company is the signed-in representative's own, so a parameter naming another company cannot move the file
+     * there: the endpoint never reads it.
+     */
+    public function testAParameterCannotPointTheUploadAtAnotherCompany(): void
+    {
+        $companyUser = $this->signIn();
+        $other = $this->representative('recruitment@orbit-analytics.example.com')->company;
+
+        $url = $this->uploadUrl(
+            $this->uploadRequest(
+                [
+                    'owner' => strval($other->id),
+                    'flow' => 'a1b2c3d4e5f60718',
+                ],
+            ),
+            $companyUser,
+        );
+
+        self::assertStringStartsWith(
+            '/img/w1280/career/' . $companyUser->company->id . '/content/',
+            $url,
+            'The upload is filed under the signed-in representative\'s company, whatever the request says.',
+        );
+    }
+
     private function signIn(string $email = 'recruitment@nexunt.example.com'): CompanyUser
     {
         $companyUser = $this->representative($email);
@@ -182,5 +235,86 @@ final class CompanyProfileControllerTest extends DatabaseTestCase
     private function controller(): CompanyProfileController
     {
         return self::getContainer()->get(CompanyProfileController::class);
+    }
+
+    private function uploadUrl(
+        Request $request,
+        CompanyUser $companyUser,
+    ): string {
+        $response = $this->controller()->uploadContentImage(
+            $request,
+            $companyUser,
+        );
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+
+        $body = json_decode(
+            strval($response->getContent()),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
+        return strval($body['url']);
+    }
+
+    /**
+     * @param array<string, string> $says
+     */
+    private function uploadRequest(array $says = []): Request
+    {
+        $request = new Request(
+            request: ['_csrf_token' => 'csrf-token'] + $says,
+            files: ['image' => $this->image()],
+            server: ['HTTP_SEC_FETCH_SITE' => 'same-origin'],
+        );
+        $request->setMethod(Request::METHOD_POST);
+
+        return $request;
+    }
+
+    private function image(): UploadedFile
+    {
+        $path = tempnam(
+            sys_get_temp_dir(),
+            'gewisweb-career-image',
+        );
+        self::assertIsString($path);
+
+        $image = imagecreatetruecolor(
+            64,
+            64,
+        );
+        self::assertNotFalse($image);
+        $colour = imagecolorallocate(
+            $image,
+            0x30,
+            0x60,
+            0x90,
+        );
+        self::assertNotFalse($colour);
+        imagefilledrectangle(
+            $image,
+            0,
+            0,
+            64,
+            64,
+            $colour,
+        );
+        imagejpeg(
+            $image,
+            $path,
+        );
+
+        return new UploadedFile(
+            $path,
+            'description.jpg',
+            'image/jpeg',
+            null,
+            true,
+        );
     }
 }

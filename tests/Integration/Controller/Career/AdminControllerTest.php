@@ -12,11 +12,23 @@ use App\Entity\Career\CompanyRevisionComment;
 use App\Entity\User\User;
 use App\Repository\Career\CompanyRepository;
 use App\Tests\Integration\DatabaseTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+
+use function imagecolorallocate;
+use function imagecreatetruecolor;
+use function imagefilledrectangle;
+use function imagejpeg;
+use function json_decode;
+use function strval;
+use function sys_get_temp_dir;
+use function tempnam;
+
+use const JSON_THROW_ON_ERROR;
 
 /**
  * The actions are invoked directly with the current user set on the token storage, rather than over HTTP, as the rest
@@ -24,6 +36,8 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
  */
 final class AdminControllerTest extends DatabaseTestCase
 {
+    private const string RUN = 'a1b2c3d4e5f60718';
+
     /**
      * A company out of contract is invisible to the public but must still be findable here, which is exactly when
      * the committee needs it. Searching and paging through the list is the component's job; see
@@ -203,6 +217,46 @@ final class AdminControllerTest extends DatabaseTestCase
         );
     }
 
+    /**
+     * A company that is still being created has no id to file an upload under, so the upload is filed under the run
+     * of the flow creating it.
+     */
+    public function testAnUploadedImageComesBackAsAnAddress(): void
+    {
+        $url = $this->upload(['flow' => self::RUN]);
+
+        self::assertMatchesRegularExpression(
+            '#^/img/w1280/career/pending/' . self::RUN . '/content/#',
+            $url,
+        );
+    }
+
+    public function testAnUploadForACompanyIsFiledUnderThatCompany(): void
+    {
+        $company = $this->company();
+
+        $url = $this->upload(['owner' => strval($company->id)]);
+
+        self::assertMatchesRegularExpression(
+            '#^/img/w1280/career/' . $company->id . '/content/#',
+            $url,
+        );
+    }
+
+    /**
+     * Nothing in the request names where the file belongs, and an image that cannot be told apart from another
+     * company's is worse than an upload that did not happen.
+     */
+    public function testAnUploadThatNamesNoCompanyIsRefused(): void
+    {
+        $request = $this->uploadRequest([]);
+
+        self::assertSame(
+            Response::HTTP_BAD_REQUEST,
+            $this->controller()->uploadContentImage($request)->getStatusCode(),
+        );
+    }
+
     private function renderEdit(Company $company): string
     {
         return (string) $this->controller()->edit(
@@ -269,5 +323,85 @@ final class AdminControllerTest extends DatabaseTestCase
         );
 
         return $user;
+    }
+
+    /**
+     * @param array<string, string> $says
+     */
+    private function upload(array $says): string
+    {
+        $response = $this->controller()->uploadContentImage($this->uploadRequest($says));
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+
+        $body = json_decode(
+            strval($response->getContent()),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
+        return strval($body['url']);
+    }
+
+    /**
+     * @param array<string, string> $says
+     */
+    private function uploadRequest(array $says): Request
+    {
+        $request = new Request(
+            request: ['_csrf_token' => 'csrf-token'] + $says,
+            files: ['image' => $this->image()],
+            server: ['HTTP_SEC_FETCH_SITE' => 'same-origin'],
+        );
+        $request->setMethod(Request::METHOD_POST);
+        $this->authenticate();
+
+        return $request;
+    }
+
+    private function image(): UploadedFile
+    {
+        $path = tempnam(
+            sys_get_temp_dir(),
+            'gewisweb-career-image',
+        );
+        self::assertIsString($path);
+
+        $image = imagecreatetruecolor(
+            64,
+            64,
+        );
+        self::assertNotFalse($image);
+        $colour = imagecolorallocate(
+            $image,
+            0x30,
+            0x60,
+            0x90,
+        );
+        self::assertNotFalse($colour);
+        imagefilledrectangle(
+            $image,
+            0,
+            0,
+            64,
+            64,
+            $colour,
+        );
+        imagejpeg(
+            $image,
+            $path,
+        );
+
+        return new UploadedFile(
+            $path,
+            'description.jpg',
+            'image/jpeg',
+            null,
+            true,
+        );
     }
 }

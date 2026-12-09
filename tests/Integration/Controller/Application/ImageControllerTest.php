@@ -158,6 +158,41 @@ final class ImageControllerTest extends DatabaseTestCase
         );
     }
 
+    /**
+     * The route receives the path percent-decoded, so a request can arrive with dot segments or with
+     * separators written as percent-encoded characters. They address no stored path, and a dot segment
+     * would otherwise resolve outside the directory the path prefix classifies the request as, into a
+     * namespace the signature and access checks do not cover.
+     */
+    public function testADotSegmentOrEncodedSeparatorIsNotFound(): void
+    {
+        foreach (
+            [
+                'career/1/content/../../photos/albums/ab/x.jpg',
+                'career/1/content/..%2F..%2Fphotos%2Falbums%2Fab%2Fx.jpg',
+                'career/1/content/%2E%2E%2Fphotos%2Falbums%2Fab%2Fx.jpg',
+                'photos\\albums\\ab\\x.jpg',
+            ] as $path
+        ) {
+            $refused = false;
+
+            try {
+                $this->controller()->serve(
+                    new Request(),
+                    'w320',
+                    $path,
+                );
+            } catch (NotFoundHttpException) {
+                $refused = true;
+            }
+
+            self::assertTrue(
+                $refused,
+                $path . ' addresses no stored path and must be refused.',
+            );
+        }
+    }
+
     public function testMissingOriginalIsNotFound(): void
     {
         // Nothing is queued for a file that does not exist.

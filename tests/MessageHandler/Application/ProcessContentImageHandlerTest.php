@@ -2,14 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\MessageHandler\Frontpage;
+namespace App\Tests\MessageHandler\Application;
 
 use App\Entity\Application\Enums\ImageVariant;
-use App\Message\Frontpage\ProcessPageImageMessage;
-use App\MessageHandler\Frontpage\ProcessPageImageHandler;
+use App\Entity\Application\Enums\StorageNamespace;
+use App\Message\Application\ProcessContentImageMessage;
+use App\MessageHandler\Application\ProcessContentImageHandler;
 use App\Service\Application\FileStorage;
 use App\Service\Application\ImageManagerProvider;
 use App\Service\Application\VariantGenerator;
+use App\Service\Career\CompanyContentImageStore;
 use App\Service\Frontpage\PageImageStore;
 use ArrayObject;
 use League\Flysystem\Filesystem;
@@ -20,13 +22,14 @@ use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Throwable;
 
 use function dirname;
 use function json_decode;
 
 use const JSON_THROW_ON_ERROR;
 
-final class ProcessPageImageHandlerTest extends TestCase
+final class ProcessContentImageHandlerTest extends TestCase
 {
     public function testItRendersTheSizesAndSaysTheImageIsReady(): void
     {
@@ -44,10 +47,13 @@ final class ProcessPageImageHandlerTest extends TestCase
         )->path;
         self::assertTrue($store->isPending($path));
 
-        $handler(new ProcessPageImageMessage(
-            $path,
-            '4',
-        ));
+        $handler(
+            new ProcessContentImageMessage(
+                $path,
+                '4',
+                StorageNamespace::PageImage,
+            ),
+        );
 
         self::assertTrue($storage->exists($generator->cachePath(
             $path,
@@ -86,28 +92,91 @@ final class ProcessPageImageHandlerTest extends TestCase
         );
     }
 
-    public function testAnImageThatCannotBeRenderedIsStillReportedOn(): void
+    public function testItReportsOnTheTopicOfTheNamespaceItWasFiledUnder(): void
     {
         [
-            $handler,
-            $store,,,
+            $handler,,,,
             $published,
         ] = $this->handler();
 
-        $handler(new ProcessPageImageMessage(
-            'pages/images/4/nothing-is-here.jpg',
-            '4',
-        ));
+        $handler(
+            new ProcessContentImageMessage(
+                'career/pending/a1b2c3d4e5f60718/content/nowhere.jpg',
+                'pending/a1b2c3d4e5f60718',
+                StorageNamespace::CompanyContentImage,
+            ),
+        );
 
-        self::assertFalse($store->isPending('pages/images/4/nothing-is-here.jpg'));
         self::assertCount(
             1,
             $published,
         );
+        $update = $published[0];
+        self::assertInstanceOf(
+            Update::class,
+            $update,
+        );
+        self::assertSame(
+            'career/content-images/pending/a1b2c3d4e5f60718',
+            $update->getTopics()[0],
+        );
+    }
+
+    public function testAnImageThatCannotBeRenderedIsNeitherSettledNorReported(): void
+    {
+        [
+            $handler,
+            $store,
+            $storage,,
+            $published,
+        ] = $this->handler();
+
+        $stored = $store->store(
+            $this->fixture(),
+            '4',
+        );
+        // Overwrite the stored original with bytes that cannot be decoded, so the render fails.
+        $storage->write(
+            $stored->path,
+            'not an image',
+        );
+
+        $propagated = false;
+        try {
+            $handler(
+                new ProcessContentImageMessage(
+                    $stored->path,
+                    '4',
+                    StorageNamespace::PageImage,
+                ),
+            );
+        } catch (Throwable) {
+            $propagated = true;
+        }
+
+        self::assertTrue(
+            $propagated,
+            'A render that cannot happen must let the exception propagate, so the message is recorded as failed.',
+        );
+        self::assertTrue(
+            $store->isPending($stored->path),
+            'The marker must stay up while the sizes are missing.',
+        );
+        self::assertCount(
+            0,
+            $published,
+            'An image whose sizes are missing must not be reported ready.',
+        );
     }
 
     /**
-     * @return array{ProcessPageImageHandler, PageImageStore, FileStorage, VariantGenerator, ArrayObject<int, Update>}
+     * @return array{
+     *     ProcessContentImageHandler,
+     *     PageImageStore,
+     *     FileStorage,
+     *     VariantGenerator,
+     *     ArrayObject<int, Update>,
+     * }
      */
     private function handler(): array
     {
@@ -142,9 +211,15 @@ final class ProcessPageImageHandlerTest extends TestCase
         );
 
         return [
-            new ProcessPageImageHandler(
+            new ProcessContentImageHandler(
                 $generator,
                 $store,
+                new CompanyContentImageStore(
+                    $storage,
+                    $generator,
+                    $messageBus,
+                    new ArrayAdapter(),
+                ),
                 $hub,
             ),
             $store,

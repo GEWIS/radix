@@ -1,0 +1,15 @@
+{# The career description editors share the browser modal of the shared partial; only the career strings, the
+   editor outlet and the listing component are career's own. The topic reaches the modal from the controller that
+   renders the page, so the scope rule stays in the store. #}
+{% include 'partials/application/content-image-browser.html.twig' with {
+    'controller': 'content-images',
+    'outlet': 'markdown-editor',
+    'modalId': 'career-content-images',
+    'topic': contentImageTopic,
+    'uploadToken': csrf_token('company_content_image_upload'),
+    'owner': company,
+    'title': 'The images of this company'|trans,
+    'intro': 'Everything uploaded for this company, whether or not a description shows it. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.'|trans,
+    'uploadLabel': 'Upload an image for this company'|trans,
+    'component': 'Career:ContentImages',
+} %}

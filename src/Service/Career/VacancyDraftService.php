@@ -23,6 +23,7 @@ final readonly class VacancyDraftService
 {
     public function __construct(
         private EditLockService $editLockService,
+        private CompanyContentImageStore $contentImageStore,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private EntityManagerInterface $entityManager,
     ) {
@@ -30,13 +31,36 @@ final readonly class VacancyDraftService
 
     /**
      * A brand-new vacancy and the first draft of it, which only exist together.
+     *
+     * Images uploaded while the vacancy was still being created are filed under the run of the flow; the claim moves
+     * them under the vacancy's company here and rewrites the description to point at their new paths.
      */
     public function createDraft(
         Vacancy $vacancy,
         VacancyRevision $revision,
+        ?string $flowRun = null,
     ): void {
         $this->entityManager->persist($vacancy);
         $this->entityManager->persist($revision);
+        $this->entityManager->flush();
+
+        if (
+            null === $flowRun
+            || !isset($vacancy->package)
+        ) {
+            return;
+        }
+
+        if (
+            !$this->contentImageStore->claim(
+                $vacancy->getCompany()->id,
+                $flowRun,
+                $revision->description,
+            )
+        ) {
+            return;
+        }
+
         $this->entityManager->flush();
     }
 

@@ -30,6 +30,7 @@ final readonly class CompanyDraftService
     public function __construct(
         private CompanyAuditLogger $auditLogger,
         private CompanyImageUploadService $imageUploadService,
+        private CompanyContentImageStore $contentImageStore,
         private EditLockService $editLockService,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private EntityManagerInterface $entityManager,
@@ -39,8 +40,10 @@ final readonly class CompanyDraftService
     /**
      * A brand-new company and the first draft of it, which only exist together.
      *
-     * Committed twice on purpose: the logos are stored under a directory named after the company's id, so the row has
-     * to exist before there is anywhere to put them.
+     * Committed twice on purpose: the logos and the description images are stored under a directory named after the
+     * company's id, so the row has to exist before there is anywhere to put them. Images uploaded while the company
+     * was still being created are filed under the run of the flow; the claim moves them under the company here and
+     * rewrites the description to point at their new paths.
      */
     public function create(
         Company $company,
@@ -48,10 +51,19 @@ final readonly class CompanyDraftService
         User $actor,
         ?UploadedFile $squareLogo,
         ?UploadedFile $bannerLogo,
+        ?string $flowRun = null,
     ): bool {
         $this->entityManager->persist($company);
         $this->entityManager->persist($revision);
         $this->entityManager->flush();
+
+        if (null !== $flowRun) {
+            $this->contentImageStore->claim(
+                $company->id,
+                $flowRun,
+                $revision->description,
+            );
+        }
 
         $stored = $this->applyLogos(
             $company,

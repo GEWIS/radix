@@ -47,7 +47,7 @@
                 {% endfor %}
             </div>
             <div class="vacancy-card-excerpt markdown small text-body-secondary">
-                {{ vacancy.description|localise_text|markdown(['p']) }}
+                {{ vacancy.description|localise_text|career_markdown(company.id, ['p']) }}
             </div>
             {% if vacancy.endDate is not null %}
                 <div class="text-body-secondary small mt-auto">

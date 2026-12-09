@@ -142,7 +142,7 @@ framework:
             'App\Message\Decision\AuthorizationRevokedEmail': normal_priority
             'App\Message\Application\SendNotificationDigestMessage': bulk
             'App\Message\Photo\ProcessImageVariantsMessage': images
-            'App\Message\Frontpage\ProcessPageImageMessage': images
+            'App\Message\Application\ProcessContentImageMessage': images
             'App\Message\Photo\GenerateAlbumCoverMessage': images
             'App\Message\Activity\RenderActivityShareImageMessage': images
             'App\Message\Application\GenerateImageVariantMessage': images

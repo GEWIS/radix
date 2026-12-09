@@ -100,6 +100,16 @@ final class RealtimeAuthorization
             $topics[] = 'frontpage/page-images/pending/{run}';
         }
 
+        // Career descriptions are uploaded by the committee and by a company's own representative. A representative
+        // is not a board member, so this grant follows these roles rather than the board roles above.
+        if (
+            $this->security->isGranted(UserRoles::CompanyAdmin->value)
+            || $this->security->isGranted(UserRoles::Company->value)
+        ) {
+            $topics[] = 'career/content-images/{company}';
+            $topics[] = 'career/content-images/pending/{run}';
+        }
+
         return $topics;
     }
 

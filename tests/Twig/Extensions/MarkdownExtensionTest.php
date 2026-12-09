@@ -13,6 +13,14 @@ use PHPUnit\Framework\TestCase;
  */
 final class MarkdownExtensionTest extends TestCase
 {
+    /** The address of an image a company has stored, in the shape the pipeline stores and serves it. */
+    private const string STORED_URL = '/img/w1280/career/5/content/'
+        . '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.jpg';
+
+    /** The address of an image stored under another company's directory, which company 5 may not embed. */
+    private const string OTHER_COMPANY_URL = '/img/w1280/career/6/content/'
+        . '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.jpg';
+
     private function comment(string $text): string
     {
         return new MarkdownExtension()->markdownComment($text);
@@ -87,6 +95,102 @@ final class MarkdownExtensionTest extends TestCase
         self::assertSame(
             "&lt;script&gt;alert()&lt;/script&gt;\n",
             $this->comment('<script>alert()</script>'),
+        );
+    }
+
+    public function testCareerMarkdownPlacesTheOwnCompanyImage(): void
+    {
+        $html = new MarkdownExtension()->careerMarkdown(
+            '![The office](' . self::STORED_URL . ')',
+            5,
+        );
+
+        self::assertStringContainsString(
+            '<img src="' . self::STORED_URL . '"',
+            $html,
+        );
+    }
+
+    public function testCareerMarkdownLeavesAnotherCompanyImageAsItsSourceText(): void
+    {
+        $html = new MarkdownExtension()->careerMarkdown(
+            '![x](' . self::OTHER_COMPANY_URL . ')',
+            5,
+        );
+
+        self::assertStringNotContainsString(
+            '<img',
+            $html,
+        );
+        self::assertStringContainsString(
+            '![x](' . self::OTHER_COMPANY_URL . ')',
+            $html,
+        );
+    }
+
+    public function testTheCareerConverterCacheDoesNotLeakOneCompanyIntoAnother(): void
+    {
+        $extension = new MarkdownExtension();
+        $markdown = '![The office](' . self::STORED_URL . ')';
+
+        self::assertStringContainsString(
+            '<img',
+            $extension->careerMarkdown(
+                $markdown,
+                5,
+            ),
+        );
+        self::assertStringNotContainsString(
+            '<img',
+            $extension->careerMarkdown(
+                $markdown,
+                6,
+            ),
+        );
+    }
+
+    public function testCareerMarkdownEmbedsAVideoLink(): void
+    {
+        $html = new MarkdownExtension()->careerMarkdown(
+            '[Our talk](https://www.youtube.com/watch?v=dQw4w9WgXcQ)',
+            5,
+        );
+
+        self::assertStringContainsString(
+            'src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"',
+            $html,
+        );
+    }
+
+    public function testThePlainMarkdownFilterStillRefusesImagesAndVideos(): void
+    {
+        $extension = new MarkdownExtension();
+
+        self::assertStringNotContainsString(
+            '<img',
+            $extension->markdown('![a cat](https://example.com/cat.png)'),
+        );
+        self::assertStringNotContainsString(
+            '<iframe',
+            $extension->markdown('[x](https://www.youtube.com/watch?v=dQw4w9WgXcQ)'),
+        );
+    }
+
+    public function testTheCareerExcerptIsPlainTextWithoutTheImageSource(): void
+    {
+        $excerpt = new MarkdownExtension()->careerMarkdownExcerpt(
+            '![The office](' . self::STORED_URL . ') We are hiring.',
+            200,
+            5,
+        );
+
+        self::assertStringNotContainsString(
+            '/img/',
+            $excerpt,
+        );
+        self::assertStringContainsString(
+            'We are hiring.',
+            $excerpt,
         );
     }
 }

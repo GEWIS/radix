@@ -220,7 +220,7 @@ final class AdminPageControllerTest extends DatabaseTestCase
         $this->write();
         $page = $this->written();
 
-        $url = $this->upload(['page' => strval($page->id)]);
+        $url = $this->upload(['owner' => strval($page->id)]);
 
         self::assertMatchesRegularExpression(
             '#^/img/w1280/pages/images/' . $page->id . '/#',
@@ -302,7 +302,7 @@ final class AdminPageControllerTest extends DatabaseTestCase
         $this->write();
         $page = $this->written();
 
-        $url = $this->upload(['page' => strval($page->id)]);
+        $url = $this->upload(['owner' => strval($page->id)]);
         $thumbnail = str_replace(
             '/w1280/',
             '/w320/',

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Twig\Extensions;
 
+use App\CommonMark\CompanyContentImage\CompanyContentImageExtension;
 use App\CommonMark\NoImage\NoImageExtension;
+use App\CommonMark\VideoIframe\VideoIframeExtension;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
@@ -29,6 +31,9 @@ use function trim;
 /**
  * Renders Markdown to safe HTML: raw HTML is escaped, unsafe links are dropped, external links open safely in a new
  * window, and images are not allowed (see {@link NoImageExtension}).
+ *
+ * Company and vacancy descriptions render through a second converter (see {@see careerMarkdown()}): it embeds videos
+ * and the images the company itself uploaded, and nothing else.
  */
 final class MarkdownExtension extends AbstractExtension
 {
@@ -36,6 +41,15 @@ final class MarkdownExtension extends AbstractExtension
     private const int EXCERPT_SOURCE_LENGTH = 1500;
 
     private ?MarkdownConverter $converter = null;
+
+    /**
+     * One converter per company, because only the company-scoped image renderer varies and a listing page renders
+     * a description per card. The converters have no request state, so a worker may keep them, and the distinct
+     * companies bound how many there are.
+     *
+     * @var array<int, MarkdownConverter>
+     */
+    private array $careerConverters = [];
 
     /**
      * @return TwigFilter[]
@@ -48,6 +62,15 @@ final class MarkdownExtension extends AbstractExtension
                 'markdown',
                 $this->markdown(...),
                 ['is_safe' => ['html']],
+            ),
+            new TwigFilter(
+                'career_markdown',
+                $this->careerMarkdown(...),
+                ['is_safe' => ['html']],
+            ),
+            new TwigFilter(
+                'career_markdown_excerpt',
+                $this->careerMarkdownExcerpt(...),
             ),
             new TwigFilter(
                 'markdown_comment',
@@ -84,6 +107,28 @@ final class MarkdownExtension extends AbstractExtension
                     0,
                     self::EXCERPT_SOURCE_LENGTH,
                 ),
+            ),
+            $length,
+        );
+    }
+
+    /**
+     * The same as {@see markdownExcerpt()} for a company's or vacancy's description: the opening words of the
+     * rendered description, so an image in it does not appear as its source text.
+     */
+    public function careerMarkdownExcerpt(
+        ?string $text,
+        int $length,
+        int $companyId,
+    ): string {
+        return $this->htmlExcerpt(
+            $this->careerMarkdown(
+                mb_substr(
+                    $text ?? '',
+                    0,
+                    self::EXCERPT_SOURCE_LENGTH,
+                ),
+                $companyId,
             ),
             $length,
         );
@@ -174,6 +219,44 @@ final class MarkdownExtension extends AbstractExtension
         ?string $text,
         ?array $allowedTags = null,
     ): string {
+        return $this->render(
+            $text,
+            $this->getConverter(),
+            $allowedTags,
+        );
+    }
+
+    /**
+     * Render a company's or vacancy's description: videos embedded, and the images the company itself uploaded, with
+     * every other image left as its source text (see {@see CompanyContentImageExtension}).
+     *
+     * $allowedTags strips the output to those tags afterwards, as in {@see markdown()}; the career overview cards use
+     * it to keep an excerpt to paragraphs.
+     *
+     * @param string[]|null $allowedTags
+     */
+    public function careerMarkdown(
+        ?string $text,
+        int $companyId,
+        ?array $allowedTags = null,
+    ): string {
+        return $this->render(
+            $text,
+            $this->getCareerConverter(
+                $companyId,
+            ),
+            $allowedTags,
+        );
+    }
+
+    /**
+     * @param string[]|null $allowedTags
+     */
+    private function render(
+        ?string $text,
+        MarkdownConverter $converter,
+        ?array $allowedTags,
+    ): string {
         if (
             null === $text
             || '' === $text
@@ -181,7 +264,7 @@ final class MarkdownExtension extends AbstractExtension
             return '';
         }
 
-        $html = $this->getConverter()->convert($text)->getContent();
+        $html = $converter->convert($text)->getContent();
 
         if (null !== $allowedTags) {
             $html = strip_tags(
@@ -199,6 +282,34 @@ final class MarkdownExtension extends AbstractExtension
             return $this->converter;
         }
 
+        $environment = $this->buildEnvironment();
+        $environment->addExtension(new NoImageExtension());
+
+        return $this->converter = new MarkdownConverter(
+            $environment,
+        );
+    }
+
+    private function getCareerConverter(
+        int $companyId,
+    ): MarkdownConverter {
+        if (!isset($this->careerConverters[$companyId])) {
+            $environment = $this->buildEnvironment();
+            $environment->addExtension(new VideoIframeExtension());
+            $environment->addExtension(new CompanyContentImageExtension(
+                $companyId,
+            ));
+
+            $this->careerConverters[$companyId] = new MarkdownConverter(
+                $environment,
+            );
+        }
+
+        return $this->careerConverters[$companyId];
+    }
+
+    private function buildEnvironment(): Environment
+    {
         $environment = new Environment([
             'html_input' => 'escape',
             'allow_unsafe_links' => false,
@@ -238,8 +349,7 @@ final class MarkdownExtension extends AbstractExtension
         $environment->addExtension(new StrikethroughExtension());
         $environment->addExtension(new TableExtension());
         $environment->addExtension(new DefaultAttributesExtension());
-        $environment->addExtension(new NoImageExtension());
 
-        return $this->converter = new MarkdownConverter($environment);
+        return $environment;
     }
 }

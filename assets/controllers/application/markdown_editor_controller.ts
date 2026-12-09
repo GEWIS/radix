@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { CkEditorInstance, CkEditorModule, createEditor } from '../../js/ckeditor.ts';
+import { CkEditorButtonConstructor, CkEditorInstance, CkEditorModule, createEditor } from '../../js/ckeditor.ts';
 import { flattenFloatingLabel } from '../../js/floating_label.ts';
 
 /**
@@ -9,6 +9,12 @@ import { flattenFloatingLabel } from '../../js/floating_label.ts';
  *
  * `data-markdown-editor-toolbar-value="minimal"` selects the restricted toolbar (the sign-up email) and `"comment"`
  * the four inline marks a poll comment may contain; the default is the full toolbar (activity descriptions).
+ *
+ * `withImages` opts an editor into the image browser behind a toolbar button: the full toolbar gains an images
+ * button that dispatches `markdown-editor:browse`, and `insertImage()` places a picture selected in the browser
+ * (`career/content_images_controller.ts`, which reaches this controller as an outlet). The time of the last focus
+ * is noted (`focusedAt`), because a description is written in two languages side by side and the picture is placed
+ * in the editor that was focused last. Without it the editor is exactly what it was.
  *
  * `clear()` empties the editor, for a form that is not reloaded after it is sent: a live component that keeps its
  * textarea behind `data-live-ignore` cannot empty it through a re-render, so it dispatches a browser event instead
@@ -27,14 +33,19 @@ export default class extends Controller {
     static values = {
         toolbar: { type: String, default: 'full' },
         language: { type: String, default: 'en' },
+        withImages: { type: Boolean, default: false },
+        browseLabel: { type: String, default: 'Images' },
     };
 
     declare readonly toolbarValue: string;
     declare readonly languageValue: string;
+    declare readonly withImagesValue: boolean;
+    declare readonly browseLabelValue: string;
 
     private editor: CkEditorInstance | null = null;
     private observer: MutationObserver | null = null;
     private aborted = false;
+    private lastFocusedAt = 0;
     private readonly readOnlyLock = 'localised-fields-disabled';
 
     connect(): void {
@@ -43,6 +54,10 @@ export default class extends Controller {
         this.observer = new MutationObserver(() => this.applyDisabledState());
         this.observer.observe(this.textarea, { attributes: true, attributeFilter: ['disabled'] });
 
+        if (this.withImagesValue) {
+            this.host.addEventListener('focusin', this.noteFocus);
+        }
+
         void this.createEditor();
     }
 
@@ -50,8 +65,63 @@ export default class extends Controller {
         this.aborted = true;
         this.observer?.disconnect();
         this.observer = null;
+        if (this.withImagesValue) {
+            this.host.removeEventListener('focusin', this.noteFocus);
+        }
         void this.editor?.destroy();
         this.editor = null;
+    }
+
+    /** A description is written in two languages side by side, so a picture must be placed in the editor that was focused last. */
+    get focusedAt(): number {
+        return this.lastFocusedAt;
+    }
+
+    insertImage(url: string): void {
+        if (null === this.editor) {
+            return;
+        }
+
+        this.editor.execute('insertImage', { source: url });
+        this.editor.focus();
+    }
+
+    private readonly noteFocus = (): void => {
+        this.lastFocusedAt = Date.now();
+    };
+
+    /** The press marks this editor as focused last, so the picture is placed here even when the cursor left it. */
+    private browse(): void {
+        this.lastFocusedAt = Date.now();
+        this.dispatch('browse', { prefix: 'markdown-editor', bubbles: true });
+    }
+
+    /** The plainest plugin form CKEditor accepts: a function called with the editor. */
+    private imageBrowser(c: CkEditorModule): (editor: CkEditorInstance) => void {
+        const ButtonView = c.ButtonView as CkEditorButtonConstructor;
+        const icon = c.IconImage;
+        const label = this.browseLabelValue;
+        const open = (): void => this.browse();
+
+        return function ContentImageBrowser(editor: CkEditorInstance): void {
+            editor.ui.componentFactory.add('contentImages', (locale) => {
+                const button = new ButtonView(locale);
+
+                button.set({
+                    label,
+                    icon,
+                    tooltip: true,
+                });
+                button.on('execute', open);
+
+                return button;
+            });
+        };
+    }
+
+    /** The editor is rendered next to the textarea, so events from it are caught on the parent. */
+    private get host(): HTMLElement {
+        return this.element.parentElement ?? this.element;
     }
 
     private get textarea(): HTMLTextAreaElement {
@@ -128,6 +198,8 @@ export default class extends Controller {
             };
         }
 
+        const withImages = this.withImagesValue;
+
         return {
             licenseKey: 'GPL',
             plugins: [
@@ -136,19 +208,26 @@ export default class extends Controller {
                 c.List, c.HorizontalLine,
                 c.Link, c.AutoLink, c.BlockQuote,
                 c.Table, c.TableToolbar,
+                // The picture is placed through the browser behind the button, never dropped into the text: the
+                // file has to be uploaded and rendered into the sizes the website serves first.
+                ...(withImages ? [c.Image, c.ImageToolbar] : []),
                 c.FindAndReplace, c.SourceEditing, c.Autoformat, c.Markdown,
             ],
+            ...(withImages ? { extraPlugins: [this.imageBrowser(c)] } : {}),
             toolbar: [
                 'heading', '|',
                 'bold', 'italic', 'strikethrough', 'removeFormat', '|',
                 'bulletedList', 'numberedList', 'horizontalLine', '|',
-                'link', 'blockQuote', 'insertTable', 'code', '|',
+                'link', 'blockQuote', 'insertTable', ...(withImages ? ['contentImages'] : []), 'code', '|',
                 'findAndReplace', 'undo', 'redo', '|',
                 'sourceEditing',
             ],
             table: {
                 contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'],
             },
+            // A Markdown description has no caption or side placement for a picture, so the image toolbar is alt
+            // text and nothing else.
+            ...(withImages ? { image: { toolbar: ['imageTextAlternative'] } } : {}),
         };
     }
 }

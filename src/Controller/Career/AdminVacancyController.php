@@ -20,6 +20,7 @@ use App\Repository\Career\VacancyRevisionRepository;
 use App\Security\Application\RevisionVoter;
 use App\Service\Application\RevisionReviewService;
 use App\Service\Career\CareerOverviewCountsProvider;
+use App\Service\Career\CompanyContentImageStore;
 use App\Service\Career\VacancyDraftService;
 use App\Service\Career\VacancyFormMapper;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -61,6 +62,7 @@ class AdminVacancyController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly VacancyFormMapper $vacancyFormMapper,
         private readonly VacancyDraftService $vacancyDraftService,
+        private readonly CompanyContentImageStore $contentImageStore,
     ) {
     }
 
@@ -138,7 +140,13 @@ class AdminVacancyController extends AbstractController
 
             return $this->render(
                 'career/admin/vacancies/create.html.twig',
-                ['form' => $form],
+                [
+                    'form' => $form,
+                    'contentImageTopic' => $this->contentImageStore->topicFor(
+                        null,
+                        $run,
+                    ),
+                ],
             );
         }
 
@@ -155,6 +163,7 @@ class AdminVacancyController extends AbstractController
         $this->vacancyDraftService->createDraft(
             $vacancy,
             $revision,
+            $run,
         );
         $flow->reset();
 
@@ -312,6 +321,10 @@ class AdminVacancyController extends AbstractController
                     'form' => $form,
                     'vacancy' => $vacancy,
                     'comments' => $this->commentRepository->findThreadForVacancy($vacancy),
+                    'contentImageTopic' => $this->contentImageStore->topicFor(
+                        $vacancy->getCompany()->id,
+                        null,
+                    ),
                 ],
             );
         }

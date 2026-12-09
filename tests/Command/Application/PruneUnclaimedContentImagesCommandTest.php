@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Command\Frontpage;
+namespace App\Tests\Command\Application;
 
-use App\Command\Frontpage\PruneUnclaimedPageImagesCommand;
+use App\Command\Application\PruneUnclaimedContentImagesCommand;
 use App\Service\Application\FileStorage;
 use App\Service\Application\ImageManagerProvider;
 use App\Service\Application\VariantGenerator;
+use App\Service\Career\CompanyContentImageStore;
 use App\Service\Frontpage\PageImageStore;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
@@ -23,6 +24,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 use function mkdir;
+use function preg_replace;
 use function strtotime;
 use function sys_get_temp_dir;
 use function tempnam;
@@ -31,10 +33,10 @@ use function unlink;
 
 /**
  * An image from a create form that was never finished has no owner and only the directory as a record. Anything
- * older than a day is removed, and the run reports the count.
+ * older than a day is removed, and the command reports the count across both owners of the browser.
  */
-#[CoversClass(PruneUnclaimedPageImagesCommand::class)]
-final class PruneUnclaimedPageImagesCommandTest extends TestCase
+#[CoversClass(PruneUnclaimedContentImagesCommand::class)]
+final class PruneUnclaimedContentImagesCommandTest extends TestCase
 {
     private const string RUN = 'a1b2c3d4e5f60718';
 
@@ -55,30 +57,39 @@ final class PruneUnclaimedPageImagesCommandTest extends TestCase
     {
         $storage = $this->storage();
 
-        $abandoned = 'pages/images/pending/' . self::RUN . '/0.png';
-        $fresh = 'pages/images/pending/' . self::RUN . '/1.png';
-        $storage->write(
-            $abandoned,
-            'png',
-        );
-        $storage->write(
-            $fresh,
-            'png',
-        );
+        $pageAbandoned = 'pages/images/pending/' . self::RUN . '/0.png';
+        $careerAbandoned = 'career/pending/' . self::RUN . '/content/1.png';
+        $fresh = 'career/pending/' . self::RUN . '/content/2.png';
+        foreach (
+            [
+                $pageAbandoned,
+                $careerAbandoned,
+                $fresh,
+            ] as $path
+        ) {
+            $storage->write(
+                $path,
+                'png',
+            );
+        }
 
-        // The sweep reads the adapter's modification time, so the abandoned upload is aged on disk.
+        // The sweep reads the adapter's modification time, so the abandoned uploads are aged on disk.
         $this->age(
-            $abandoned,
+            $pageAbandoned,
+            '-2 days',
+        );
+        $this->age(
+            $careerAbandoned,
             '-2 days',
         );
 
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())
             ->method('info')
-            ->with('Threw away 1 image(s) uploaded for pages that were never written.');
+            ->with('Threw away 2 image(s) uploaded for pages or companies that were never created.');
 
-        $tester = new CommandTester(new PruneUnclaimedPageImagesCommand(
-            $this->store($storage),
+        $tester = new CommandTester($this->command(
+            $storage,
             $logger,
         ));
 
@@ -88,7 +99,11 @@ final class PruneUnclaimedPageImagesCommandTest extends TestCase
         );
 
         self::assertFalse(
-            $storage->exists($abandoned),
+            $storage->exists($pageAbandoned),
+            'An image nobody claimed must not stay in storage for good.',
+        );
+        self::assertFalse(
+            $storage->exists($careerAbandoned),
             'An image nobody claimed must not stay in storage for good.',
         );
         self::assertTrue(
@@ -96,8 +111,13 @@ final class PruneUnclaimedPageImagesCommandTest extends TestCase
             'A form that is still open is within the day the sweep allows.',
         );
         self::assertStringContainsString(
-            'Threw away 1 image(s) uploaded for pages that were never written.',
-            $tester->getDisplay(),
+            'Threw away 2 image(s) uploaded for pages or companies that were never created.',
+            // SymfonyStyle wraps the line to the terminal width, so runs of whitespace are collapsed before matching.
+            (string) preg_replace(
+                '/\s+/',
+                ' ',
+                $tester->getDisplay(),
+            ),
         );
     }
 
@@ -110,10 +130,12 @@ final class PruneUnclaimedPageImagesCommandTest extends TestCase
             'png',
         );
 
-        $tester = new CommandTester(new PruneUnclaimedPageImagesCommand(
-            $this->store($storage),
-            self::createStub(LoggerInterface::class),
-        ));
+        $tester = new CommandTester(
+            $this->command(
+                $storage,
+                self::createStub(LoggerInterface::class),
+            ),
+        );
 
         self::assertSame(
             Command::SUCCESS,
@@ -127,33 +149,46 @@ final class PruneUnclaimedPageImagesCommandTest extends TestCase
         );
     }
 
-    private function store(FileStorage $storage): PageImageStore
-    {
+    private function command(
+        FileStorage $storage,
+        LoggerInterface $logger,
+    ): PruneUnclaimedContentImagesCommand {
         $messageBus = self::createStub(MessageBusInterface::class);
         $messageBus->method('dispatch')->willReturnCallback(
             static fn (object $message): Envelope => new Envelope($message),
         );
 
-        return new PageImageStore(
+        $generator = new VariantGenerator(
             $storage,
-            new VariantGenerator(
+            new ImageManagerProvider(),
+        );
+
+        return new PruneUnclaimedContentImagesCommand(
+            new PageImageStore(
                 $storage,
-                new ImageManagerProvider(),
+                $generator,
+                $messageBus,
+                new ArrayAdapter(),
             ),
-            $messageBus,
-            new ArrayAdapter(),
+            new CompanyContentImageStore(
+                $storage,
+                $generator,
+                $messageBus,
+                new ArrayAdapter(),
+            ),
+            $logger,
         );
     }
 
     /**
      * A storage on the real filesystem, because the sweep ages files by modification time and an in-memory adapter
-     * stamps everything with now.
+     * returns now for every file.
      */
     private function storage(): FileStorage
     {
         $directory = (string) tempnam(
             sys_get_temp_dir(),
-            'radix-page-images-',
+            'radix-content-images-',
         );
         unlink($directory);
         mkdir($directory);

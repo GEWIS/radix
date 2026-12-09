@@ -218,6 +218,12 @@
         "reason": "The closure is passed to wrapInTransaction() and invoked before that call returns; the entity manager does not retain it."
       }
     ],
+    "src/Service/Application/AbstractContentImageStore.php": [
+      {
+        "message": "Mutation detected on an injected dependency ($this->fileStorage). Risk of State Leak in a worker.",
+        "reason": "Igor reads a mutator-shaped method name as a property assignment. This line calls a collaborator (file storage, a repository or another service); it assigns nothing on this service, and the collaborator does not keep request data."
+      }
+    ],
     "src/Service/Application/AbstractImageUploadService.php": [
       {
         "message": "Mutation detected on an injected dependency ($this->fileStorage). Risk of State Leak in a worker.",
@@ -245,6 +251,12 @@
       }
     ],
     "src/Service/Career/CompanyBannerService.php": [
+      {
+        "message": "Mutation detected on an injected dependency ($this->fileStorage). Risk of State Leak in a worker.",
+        "reason": "Igor reads a mutator-shaped method name as a property assignment. This line calls a collaborator (file storage, a repository or another service); it assigns nothing on this service, and the collaborator does not keep request data."
+      }
+    ],
+    "src/Service/Career/CompanyContentImageStore.php": [
       {
         "message": "Mutation detected on an injected dependency ($this->fileStorage). Risk of State Leak in a worker.",
         "reason": "Igor reads a mutator-shaped method name as a property assignment. This line calls a collaborator (file storage, a repository or another service); it assigns nothing on this service, and the collaborator does not keep request data."
@@ -468,6 +480,10 @@
       {
         "message": "Mutation of state 'converter' in MarkdownExtension::getConverter()",
         "reason": "The converter is built from fixed configuration and is immutable after construction; it cannot carry request data."
+      },
+      {
+        "message": "Mutation of state 'careerConverters' in MarkdownExtension::getCareerConverter()",
+        "reason": "One converter per company is cached across calls: it is built from fixed configuration plus the company id, is immutable after construction, cannot carry request data, and the distinct companies bound how many are kept."
       }
     ],
     "src/Validator/Application/NotLikeCategoryValidator.php": [

@@ -20,6 +20,7 @@ use App\Form\Career\VacancyProfile\VacancyFlowType;
 use App\Repository\Career\VacancyRepository;
 use App\Repository\Career\VacancyRevisionCommentRepository;
 use App\Security\Application\RevisionVoter;
+use App\Service\Career\CompanyContentImageStore;
 use App\Service\Career\VacancyDraftService;
 use App\Service\Career\VacancyFormMapper;
 use App\ViewModel\Application\Review\RevisionAudience;
@@ -64,6 +65,7 @@ class CompanyVacancyController extends AbstractRevisionReviewController
         private readonly VacancyRevisionCommentRepository $commentRepository,
         private readonly VacancyDraftService $vacancyDraftService,
         private readonly VacancyFormMapper $vacancyFormMapper,
+        private readonly CompanyContentImageStore $contentImageStore,
     ) {
     }
 
@@ -155,6 +157,10 @@ class CompanyVacancyController extends AbstractRevisionReviewController
                     'form' => $form,
                     'company' => $company,
                     'vacancy' => null,
+                    'contentImageTopic' => $this->contentImageStore->topicFor(
+                        $company->id,
+                        null,
+                    ),
                 ],
             );
         }
@@ -294,6 +300,10 @@ class CompanyVacancyController extends AbstractRevisionReviewController
                     'company' => $company,
                     'vacancy' => $vacancy,
                     'comments' => $this->commentRepository->findThreadForVacancy($vacancy),
+                    'contentImageTopic' => $this->contentImageStore->topicFor(
+                        $company->id,
+                        null,
+                    ),
                 ],
             );
         }

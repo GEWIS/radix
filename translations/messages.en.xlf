@@ -1385,6 +1385,10 @@
         <source>An image of this page</source>
         <target state="translated">An image of this page</target>
       </trans-unit>
+      <trans-unit id="bD_LOud" resname="An image uploaded for this company">
+        <source>An image uploaded for this company</source>
+        <target state="translated">An image uploaded for this company</target>
+      </trans-unit>
       <trans-unit id="3eX.3WJ" resname="Analytics are currently">
         <source>Analytics are currently</source>
         <target state="translated">Analytics are currently</target>
@@ -3769,6 +3773,10 @@
         <source>Everything that hangs off this package goes with it, including any vacancies posted under it.</source>
         <target state="translated">Everything that hangs off this package goes with it, including any vacancies posted under it.</target>
       </trans-unit>
+      <trans-unit id="AIg8phf" resname="Everything uploaded for this company, whether or not a description shows it. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.">
+        <source>Everything uploaded for this company, whether or not a description shows it. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.</source>
+        <target state="translated">Everything uploaded for this company, whether or not a description shows it. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.</target>
+      </trans-unit>
       <trans-unit id="uqEuwiO" resname="Everything uploaded for this page, whether or not it is shown. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.">
         <source>Everything uploaded for this page, whether or not it is shown. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.</source>
         <target state="translated">Everything uploaded for this page, whether or not it is shown. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.</target>
@@ -4920,6 +4928,10 @@
       <trans-unit id="e04dGNe" resname="It is getting closer... but it will never quite get there.">
         <source>It is getting closer... but it will never quite get there.</source>
         <target state="translated">It is getting closer... but it will never quite get there.</target>
+      </trans-unit>
+      <trans-unit id="8_cPC05" resname="It is not clear which company this image belongs to.">
+        <source>It is not clear which company this image belongs to.</source>
+        <target state="translated">It is not clear which company this image belongs to.</target>
       </trans-unit>
       <trans-unit id="8l5qkTe" resname="It is not clear which page this image belongs to.">
         <source>It is not clear which page this image belongs to.</source>
@@ -6548,6 +6560,10 @@
       <trans-unit id="Jz_q_Si" resname="Nothing has been shared for this course yet">
         <source>Nothing has been shared for this course yet</source>
         <target state="translated">Nothing has been shared for this course yet</target>
+      </trans-unit>
+      <trans-unit id="0Co3hT4" resname="Nothing has been uploaded for this company yet.">
+        <source>Nothing has been uploaded for this company yet.</source>
+        <target state="translated">Nothing has been uploaded for this company yet.</target>
       </trans-unit>
       <trans-unit id="ANu96cS" resname="Nothing has been uploaded for this page yet.">
         <source>Nothing has been uploaded for this page yet.</source>
@@ -9405,6 +9421,10 @@
         <source>That device will be signed out immediately.</source>
         <target state="translated">That device will be signed out immediately.</target>
       </trans-unit>
+      <trans-unit id="O_wkdmi" resname="That file cannot be used as an image in a description.">
+        <source>That file cannot be used as an image in a description.</source>
+        <target state="translated">That file cannot be used as an image in a description.</target>
+      </trans-unit>
       <trans-unit id="Dr.q3O." resname="That file cannot be used as an image on a page.">
         <source>That file cannot be used as an image on a page.</source>
         <target state="translated">That file cannot be used as an image on a page.</target>
@@ -9416,6 +9436,10 @@
       <trans-unit id="GfNaQD9" resname="That image could not be uploaded.">
         <source>That image could not be uploaded.</source>
         <target state="translated">That image could not be uploaded.</target>
+      </trans-unit>
+      <trans-unit id="LapEi5q" resname="That image is not one of this company's own and was left alone.">
+        <source>That image is not one of this company's own and was left alone.</source>
+        <target state="translated">That image is not one of this company's own and was left alone.</target>
       </trans-unit>
       <trans-unit id="bXUPhf3" resname="That image is not one of this page's own and was left alone.">
         <source>That image is not one of this page's own and was left alone.</source>
@@ -9760,6 +9784,10 @@
       <trans-unit id="o3N.0Uq" resname="The image to crop">
         <source>The image to crop</source>
         <target state="translated">The image to crop</target>
+      </trans-unit>
+      <trans-unit id="SPYv_6r" resname="The images of this company">
+        <source>The images of this company</source>
+        <target state="translated">The images of this company</target>
       </trans-unit>
       <trans-unit id="dvzOxc0" resname="The images of this page">
         <source>The images of this page</source>
@@ -10385,6 +10413,10 @@
         <source>This folder is empty.</source>
         <target state="translated">This folder is empty.</target>
       </trans-unit>
+      <trans-unit id="6h3NfzX" resname="This image cannot be placed in the description until it is ready">
+        <source>This image cannot be placed in the description until it is ready</source>
+        <target state="translated">This image cannot be placed in the description until it is ready</target>
+      </trans-unit>
       <trans-unit id="g39Xy2k" resname="This image cannot be placed in the page until it is ready">
         <source>This image cannot be placed in the page until it is ready</source>
         <target state="translated">This image cannot be placed in the page until it is ready</target>
@@ -10976,6 +11008,10 @@
       <trans-unit id="dDwI1qW" resname="Upload a new reference document">
         <source>Upload a new reference document</source>
         <target state="translated">Upload a new reference document</target>
+      </trans-unit>
+      <trans-unit id=".vUwFHr" resname="Upload an image for this company">
+        <source>Upload an image for this company</source>
+        <target state="translated">Upload an image for this company</target>
       </trans-unit>
       <trans-unit id="uwn5K8_" resname="Upload an image for this page">
         <source>Upload an image for this page</source>

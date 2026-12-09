@@ -6,7 +6,6 @@ namespace App\Tests\Service\Frontpage;
 
 use App\Entity\Application\Enums\ImageVariant;
 use App\Entity\Frontpage\FrontpageLocalisedText;
-use App\Entity\Frontpage\Page;
 use App\Service\Application\FileStorage;
 use App\Service\Application\ImageManagerProvider;
 use App\Service\Application\VariantGenerator;
@@ -16,7 +15,6 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use Override;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -117,10 +115,6 @@ final class PageImageStoreTest extends TestCase
             null,
             'testing',
         ));
-        self::assertNull($store->scope(
-            new Page(),
-            null,
-        ));
     }
 
     public function testClaimingMovesThePendingUploadsAndPointsTheContentAtThem(): void
@@ -138,7 +132,6 @@ final class PageImageStoreTest extends TestCase
             ),
         )->path;
 
-        $page = $this->page(7);
         $content = new FrontpageLocalisedText();
         $content->updateValues(
             '<p><img src="/img/w1280/' . $pending . '"></p>',
@@ -146,7 +139,7 @@ final class PageImageStoreTest extends TestCase
         );
 
         self::assertTrue($store->claim(
-            $page,
+            7,
             self::RUN,
             $content,
         ));
@@ -174,7 +167,7 @@ final class PageImageStoreTest extends TestCase
         );
 
         self::assertFalse($store->claim(
-            $this->page(7),
+            7,
             self::RUN,
             $content,
         ));
@@ -386,25 +379,9 @@ final class PageImageStoreTest extends TestCase
         int $id,
     ): string {
         return (string) $store->scope(
-            $this->page($id),
+            $id,
             null,
         );
-    }
-
-    private function page(int $id): Page
-    {
-        $page = new Page();
-
-        $property = new ReflectionProperty(
-            Page::class,
-            'id',
-        );
-        $property->setValue(
-            $page,
-            $id,
-        );
-
-        return $page;
     }
 
     private function fileName(string $path): string

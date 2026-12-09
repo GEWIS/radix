@@ -37,6 +37,9 @@ enum ImageProfile: string
     /** Images embedded in custom pages/markdown. */
     case PageImage = 'page-image';
 
+    /** Images embedded in a company's or vacancy's description: the same width-fit ladder a page uses. */
+    case CompanyContentImage = 'company-content-image';
+
     /** The share card drawn for an activity: already at the size it is served at. */
     case ActivityShare = 'activity-share';
 
@@ -86,7 +89,7 @@ enum ImageProfile: string
                 ImageVariant::Billboard,
                 ImageVariant::Billboard2x,
             ],
-            self::PageImage => [
+            self::PageImage, self::CompanyContentImage => [
                 ImageVariant::W320,
                 ImageVariant::W640,
                 ImageVariant::W960,

@@ -3,7 +3,7 @@
 {% set slogan = company.slogan|localise_text %}
 
 {% block page_title %}{{ company.name|page_title }}{{ parent() }}{% endblock %}
-{% block meta_description %}{{ slogan is not empty ? slogan : company.description|localise_text|markdown_excerpt(200) }}{% endblock %}
+{% block meta_description %}{{ slogan is not empty ? slogan : company.description|localise_text|career_markdown_excerpt(200, company.id) }}{% endblock %}
 {% block meta_image %}{{ company.squareLogo is not null ? absolute_url(image_url(company.squareLogo, 'w640')) : parent() }}{% endblock %}
 
 {% block breadcrumbs %}
@@ -111,7 +111,7 @@
                         <h3><span class="fas fa-star" aria-hidden="true"></span> {{ 'Featured this month'|trans }}</h3>
                     </div>
                     <div class="panel-body markdown">
-                        {{ featuredPackage.article|localise_text|markdown }}
+                        {{ featuredPackage.article|localise_text|career_markdown(company.id) }}
                     </div>
                 </div>
             {% endif %}
@@ -121,7 +121,7 @@
                     <h3>{{ 'Description'|trans }}</h3>
                 </div>
                 <div class="panel-body markdown">
-                    {{ company.description|localise_text|markdown }}
+                    {{ company.description|localise_text|career_markdown(company.id) }}
                 </div>
             </div>
         </div>
