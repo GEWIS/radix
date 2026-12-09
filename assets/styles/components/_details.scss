@@ -130,8 +130,10 @@ details {
     details {
         --#{$prefix}details-bg: #{$details-bg-dark};
         --#{$prefix}details-border-color: #{$details-border-color-dark};
+        --#{$prefix}details-summary-color: #{$details-summary-color-dark};
         --#{$prefix}details-summary-hover-bg: #{$details-summary-hover-bg-dark};
         --#{$prefix}details-summary-active-bg: #{$details-summary-active-bg-dark};
         --#{$prefix}details-marker-color: #{$details-marker-color-dark};
+        --#{$prefix}details-body-color: #{$details-body-color-dark};
     }
 }
