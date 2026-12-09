@@ -81,6 +81,10 @@
         <source>%abbr% likes to keep their existence a mystery</source>
         <target state="translated">%abbr% houdt hun bestaan graag een raadsel</target>
       </trans-unit>
+      <trans-unit id="RxeANj7" resname="%actor% added %subject% from an earlier meeting">
+        <source>%actor% added %subject% from an earlier meeting</source>
+        <target state="translated">%actor% heeft %subject% van een eerdere vergadering toegevoegd</target>
+      </trans-unit>
       <trans-unit id="cO1414V" resname="%actor% added %subject% to the library">
         <source>%actor% added %subject% to the library</source>
         <target state="translated">%actor% heeft %subject% aan de bibliotheek toegevoegd</target>
@@ -109,6 +113,14 @@
         <source>%actor% changed the %detail% package</source>
         <target state="translated">%actor% heeft het %detail%-pakket gewijzigd</target>
       </trans-unit>
+      <trans-unit id="5N37X2L" resname="%actor% changed the discussion deadline of %subject%">
+        <source>%actor% changed the discussion deadline of %subject%</source>
+        <target state="translated">%actor% heeft de discussietermijn van %subject% gewijzigd</target>
+      </trans-unit>
+      <trans-unit id="Yi_UF2W" resname="%actor% changed the tags of %subject%">
+        <source>%actor% changed the tags of %subject%</source>
+        <target state="translated">%actor% heeft de labels van %subject% gewijzigd</target>
+      </trans-unit>
       <trans-unit id="3gW..gM" resname="%actor% changed which vacancies are highlighted">
         <source>%actor% changed which vacancies are highlighted</source>
         <target state="translated">%actor% heeft aangepast welke vacatures uitgelicht worden</target>
@@ -128,6 +140,10 @@
       <trans-unit id="sbNNFOH" resname="%actor% let %detail% back into the portal">
         <source>%actor% let %detail% back into the portal</source>
         <target state="translated">%actor% heeft %detail% weer toegang tot het portaal gegeven</target>
+      </trans-unit>
+      <trans-unit id="jcUe2ee" resname="%actor% locked a discussion thread on %subject%">
+        <source>%actor% locked a discussion thread on %subject%</source>
+        <target state="translated">%actor% heeft een discussiethread over %subject% vergrendeld</target>
       </trans-unit>
       <trans-unit id="QjZY5N4" resname="%actor% made %detail% the primary contact">
         <source>%actor% made %detail% the primary contact</source>
@@ -152,6 +168,10 @@
       <trans-unit id="Tzp53it" resname="%actor% removed %subject% from the library">
         <source>%actor% removed %subject% from the library</source>
         <target state="translated">%actor% heeft %subject% uit de bibliotheek verwijderd</target>
+      </trans-unit>
+      <trans-unit id="nbgGlU9" resname="%actor% removed a comment on %subject%">
+        <source>%actor% removed a comment on %subject%</source>
+        <target state="translated">%actor% heeft een reactie op %subject% verwijderd</target>
       </trans-unit>
       <trans-unit id="F7kObkJ" resname="%actor% removed agenda point %subject%">
         <source>%actor% removed agenda point %subject%</source>
@@ -189,6 +209,14 @@
         <source>%actor% reordered the agenda</source>
         <target state="translated">%actor% heeft de agenda herschikt</target>
       </trans-unit>
+      <trans-unit id="NQix_.x" resname="%actor% restored %subject%">
+        <source>%actor% restored %subject%</source>
+        <target state="translated">%actor% heeft %subject% hersteld</target>
+      </trans-unit>
+      <trans-unit id="_ZNALm2" resname="%actor% restored a comment on %subject%">
+        <source>%actor% restored a comment on %subject%</source>
+        <target state="translated">%actor% heeft een reactie op %subject% hersteld</target>
+      </trans-unit>
       <trans-unit id="j40KfCT" resname="%actor% sent the invitation for %detail% again">
         <source>%actor% sent the invitation for %detail% again</source>
         <target state="translated">%actor% heeft de uitnodiging voor %detail% opnieuw verstuurd</target>
@@ -196,6 +224,10 @@
       <trans-unit id="Tl0oiIl" resname="%actor% shut %detail% out of the portal">
         <source>%actor% shut %detail% out of the portal</source>
         <target state="translated">%actor% heeft %detail% de toegang tot het portaal ontzegd</target>
+      </trans-unit>
+      <trans-unit id="toexvtO" resname="%actor% unlocked a discussion thread on %subject%">
+        <source>%actor% unlocked a discussion thread on %subject%</source>
+        <target state="translated">%actor% heeft de vergrendeling van een discussiethread over %subject% opgeheven</target>
       </trans-unit>
       <trans-unit id="8Az6ZRv" resname="%actor% updated agenda point %subject%">
         <source>%actor% updated agenda point %subject%</source>
@@ -220,6 +252,10 @@
       <trans-unit id="JQG0_5_" resname="%actor% uploaded the minutes (%subject%)">
         <source>%actor% uploaded the minutes (%subject%)</source>
         <target state="translated">%actor% heeft de notulen geüpload (%subject%)</target>
+      </trans-unit>
+      <trans-unit id="wP3ryI0" resname="%actor% withdrew a comment on %subject%">
+        <source>%actor% withdrew a comment on %subject%</source>
+        <target state="translated">%actor% heeft een reactie op %subject% ingetrokken</target>
       </trans-unit>
       <trans-unit id="dRpTiou" resname="%actor% withdrew the invitation for %detail%">
         <source>%actor% withdrew the invitation for %detail%</source>
@@ -272,6 +308,10 @@
       <trans-unit id="TF4s6hD" resname="%count% changed">
         <source>%count% changed</source>
         <target state="translated">%count% gewijzigd</target>
+      </trans-unit>
+      <trans-unit id="54M8D5c" resname="%count% comment|%count% comments">
+        <source>%count% comment|%count% comments</source>
+        <target state="translated">%count% reactie|%count% reacties</target>
       </trans-unit>
       <trans-unit id="p5ZiG8E" resname="%count% company profiles have been submitted for review.">
         <source>%count% company profiles have been submitted for review.</source>
@@ -648,6 +688,14 @@
       <trans-unit id="gVglBuS" resname="A dependency on somebody outside the association, how big it is, why this day.">
         <source>A dependency on somebody outside the association, how big it is, why this day.</source>
         <target state="translated">Een afhankelijkheid van iemand buiten de vereniging, hoe groot het is, waarom deze dag.</target>
+      </trans-unit>
+      <trans-unit id="5jeEnAo" resname="A document cannot be open for discussion and marked for decision at the same time.">
+        <source>A document cannot be open for discussion and marked for decision at the same time.</source>
+        <target state="translated">Een document kan niet tegelijk openstaan voor discussie en voor besluitvorming.</target>
+      </trans-unit>
+      <trans-unit id="9hn_rLC" resname="A document keeps its versions and discussion. Tags start empty, so you can choose them again for this meeting.">
+        <source>A document keeps its versions and discussion. Tags start empty, so you can choose them again for this meeting.</source>
+        <target state="translated">Een document behoudt zijn versies en discussie. Labels beginnen leeg, zodat je ze voor deze vergadering opnieuw kiest.</target>
       </trans-unit>
       <trans-unit id="ii1C5FZ" resname="A draft only goes to GEWIS once you submit it for review.">
         <source>A draft only goes to GEWIS once you submit it for review.</source>
@@ -1097,6 +1145,10 @@
         <source>Add option</source>
         <target>Optie toevoegen</target>
       </trans-unit>
+      <trans-unit id=".dScSa3" resname="Add selected">
+        <source>Add selected</source>
+        <target state="translated">Geselecteerde toevoegen</target>
+      </trans-unit>
       <trans-unit id="huHdrWJ" resname="Add sub-album">
         <source>Add sub-album</source>
         <target>Subalbum toevoegen</target>
@@ -1217,6 +1269,10 @@
         <source>Agenda &amp; documents</source>
         <target state="translated"><![CDATA[Agenda & documenten]]></target>
       </trans-unit>
+      <trans-unit id="seyNLY." resname="Agenda point">
+        <source>Agenda point</source>
+        <target state="translated">Agendapunt</target>
+      </trans-unit>
       <trans-unit id="NEF8Jyx" resname="Agenda point number">
         <source>Agenda point number</source>
         <target state="translated">Agendapuntnummer</target>
@@ -1228,6 +1284,10 @@
       <trans-unit id="o.3LIqA" resname="Agenda points and the documents filed under them. Numbers are free-form, so gaps and suffixes like 7a are fine. Drag the handles to reorder.">
         <source>Agenda points and the documents filed under them. Numbers are free-form, so gaps and suffixes like 7a are fine. Drag the handles to reorder.</source>
         <target state="translated">Agendapunten en de documenten die eronder zijn ingediend. Nummers zijn vrije invoer, dus gaten en toevoegingen zoals 7a zijn prima. Sleep de grepen om te herschikken.</target>
+      </trans-unit>
+      <trans-unit id="KzifxUd" resname="Agree">
+        <source>Agree</source>
+        <target state="translated">Eens</target>
       </trans-unit>
       <trans-unit id="W1PSNEv" resname="Agreement">
         <source>Agreement</source>
@@ -1617,6 +1677,10 @@
         <source>Ask again</source>
         <target state="translated">Opnieuw vragen</target>
       </trans-unit>
+      <trans-unit id="b.FtDvO" resname="Ask questions and give feedback before the meeting.">
+        <source>Ask questions and give feedback before the meeting.</source>
+        <target state="translated">Stel vragen en geef feedback vóór de vergadering.</target>
+      </trans-unit>
       <trans-unit id="i6hH4XX" resname="Ask your contact at GEWIS to add somebody or to shut somebody out.">
         <source>Ask your contact at GEWIS to add somebody or to shut somebody out.</source>
         <target state="translated">Vraag je contactpersoon bij GEWIS om iemand toe te voegen of iemand de toegang te ontnemen.</target>
@@ -1776,6 +1840,10 @@
       <trans-unit id="IrwZNR1" resname="Back to the company">
         <source>Back to the company</source>
         <target state="translated">Terug naar het bedrijf</target>
+      </trans-unit>
+      <trans-unit id="QYXuc51" resname="Back to the meeting">
+        <source>Back to the meeting</source>
+        <target state="translated">Terug naar de vergadering</target>
       </trans-unit>
       <trans-unit id="u2nYDaz" resname="Backup code used">
         <source>Backup code used</source>
@@ -2177,6 +2245,10 @@
         <source>Choose a mailing list</source>
         <target state="translated">Kies een maillijst</target>
       </trans-unit>
+      <trans-unit id="ALm3wTU" resname="Choose a reason before removing the comment.">
+        <source>Choose a reason before removing the comment.</source>
+        <target state="translated">Kies een reden voordat je de reactie verwijdert.</target>
+      </trans-unit>
       <trans-unit id="0gvXpmO" resname="Choose an option">
         <source>Choose an option</source>
         <target>Kies een optie</target>
@@ -2312,6 +2384,10 @@
       <trans-unit id="gBHBnXw" resname="Comment">
         <source>Comment</source>
         <target state="translated">Plaatsen</target>
+      </trans-unit>
+      <trans-unit id="RK4vVj0" resname="Comment actions">
+        <source>Comment actions</source>
+        <target state="translated">Reactieacties</target>
       </trans-unit>
       <trans-unit id="OMN6jzm" resname="Commissaris Carrièreontwikkeling en Externe Betrekkingen">
         <source>Commissaris Carrièreontwikkeling en Externe Betrekkingen</source>
@@ -3077,6 +3153,10 @@
         <source>Disabled applications can no longer authenticate.</source>
         <target>Uitgeschakelde applicaties kunnen niet meer authenticeren.</target>
       </trans-unit>
+      <trans-unit id="iwji52I" resname="Disagree">
+        <source>Disagree</source>
+        <target state="translated">Oneens</target>
+      </trans-unit>
       <trans-unit id="9nM2PO8" resname="Disapprove">
         <source>Disapprove</source>
         <target state="translated">Afkeuren</target>
@@ -3145,6 +3225,18 @@
         <source>Discussion</source>
         <target state="translated">Discussie</target>
       </trans-unit>
+      <trans-unit id="SA6oPcW" resname="Discussion closes">
+        <source>Discussion closes</source>
+        <target state="translated">Discussie sluit</target>
+      </trans-unit>
+      <trans-unit id="9yUJIdo" resname="Discussion closes %date%">
+        <source>Discussion closes %date%</source>
+        <target state="translated">Discussie sluit op %date%</target>
+      </trans-unit>
+      <trans-unit id="0Bjs824" resname="Discussion closes at the start of the meeting day.">
+        <source>Discussion closes at the start of the meeting day.</source>
+        <target state="translated">De discussie sluit aan het begin van de vergaderdag.</target>
+      </trans-unit>
       <trans-unit id="l6j.xUk" resname="Dispuut">
         <source>Dispuut</source>
         <target state="translated">Dispuut</target>
@@ -3181,9 +3273,13 @@
         <source>Documents are added as they are published, so check back before the meeting. Decisions appear here afterwards.</source>
         <target state="translated">Documenten worden toegevoegd zodra ze gepubliceerd zijn, kom dus voor de vergadering nog eens terug. Besluiten verschijnen hier achteraf.</target>
       </trans-unit>
-      <trans-unit id="EbIa5wu" resname="Documents not filed under an agenda point, including everything carried over from before agenda points existed.">
-        <source>Documents not filed under an agenda point, including everything carried over from before agenda points existed.</source>
-        <target state="translated">Documenten die niet onder een agendapunt zijn ingediend, inclusief alles van voordat agendapunten bestonden.</target>
+      <trans-unit id="gdPW2eZ" resname="Documents from an earlier meeting">
+        <source>Documents from an earlier meeting</source>
+        <target state="translated">Documenten van een eerdere vergadering</target>
+      </trans-unit>
+      <trans-unit id="gLelHKR" resname="Documents not filed under an agenda point, including everything migrated from before agenda points existed.">
+        <source>Documents not filed under an agenda point, including everything migrated from before agenda points existed.</source>
+        <target state="translated">Documenten die niet onder een agendapunt vallen, inclusief alles van vóór de agendapunten.</target>
       </trans-unit>
       <trans-unit id="MtPVEh0" resname="Documents of the association">
         <source>Documents of the association</source>
@@ -3200,6 +3296,10 @@
       <trans-unit id="mDAbPlf" resname="Documents, minutes, and decisions">
         <source>Documents, minutes, and decisions</source>
         <target state="translated">Documenten, notulen en besluiten</target>
+      </trans-unit>
+      <trans-unit id="IHaU6X7" resname="Does not add to the discussion">
+        <source>Does not add to the discussion</source>
+        <target state="translated">Voegt niets toe aan de discussie</target>
       </trans-unit>
       <trans-unit id="tPVJBmg" resname="Does not want to receive the Supremum.">
         <source>Does not want to receive the Supremum.</source>
@@ -3224,6 +3324,10 @@
       <trans-unit id="3CbC_Rg" resname="Download all documents">
         <source>Download all documents</source>
         <target state="translated">Alle documenten downloaden</target>
+      </trans-unit>
+      <trans-unit id="LOJG514" resname="Download document">
+        <source>Download document</source>
+        <target state="translated">Document downloaden</target>
       </trans-unit>
       <trans-unit id="aLiBVMa" resname="Download minutes">
         <source>Download minutes</source>
@@ -3293,6 +3397,10 @@
         <source>Drop a PDF here or browse</source>
         <target state="translated">Sleep een PDF hierheen of blader</target>
       </trans-unit>
+      <trans-unit id="SBv81XI" resname="Duplicate">
+        <source>Duplicate</source>
+        <target state="translated">Duplicaat</target>
+      </trans-unit>
       <trans-unit id="AdxkL_L" resname="Dutch">
         <source>Dutch</source>
         <target>Nederlands</target>
@@ -3312,6 +3420,10 @@
       <trans-unit id=".QWkpTr" resname="Each shortcut opens the bulk renewal form with these members already filled in. Renew the members who are still studying &lt;strong&gt;first&lt;/strong&gt;.">
         <source>Each shortcut opens the bulk renewal form with these members already filled in. Renew the members who are still studying &lt;strong&gt;first&lt;/strong&gt;.</source>
         <target state="translated"><![CDATA[Elke snelkoppeling opent het bulkverlengingsformulier met deze leden al ingevuld. Verleng <strong>eerst</strong> de leden die nog studeren.]]></target>
+      </trans-unit>
+      <trans-unit id="ZJbWSBt" resname="Earlier meeting">
+        <source>Earlier meeting</source>
+        <target state="translated">Eerdere vergadering</target>
       </trans-unit>
       <trans-unit id="z5_wU48" resname="Earlier polls">
         <source>Earlier polls</source>
@@ -3568,6 +3680,10 @@
       <trans-unit id="t.WZn.q" resname="Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.">
         <source>Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.</source>
         <target state="translated">Voer een 6-cijferige verificatiecode of een 16-tekens lange back-upcode in kleine letters (hexadecimaal) in.</target>
+      </trans-unit>
+      <trans-unit id="rel6pma" resname="Enter a valid discussion deadline.">
+        <source>Enter a valid discussion deadline.</source>
+        <target state="translated">Voer een geldige discussietermijn in.</target>
       </trans-unit>
       <trans-unit id="Hhkop2d" resname="Enter an English message.">
         <source>Enter an English message.</source>
@@ -3877,6 +3993,10 @@
         <source>Explain how you addressed the feedback before resubmitting.</source>
         <target state="translated">Leg uit hoe je de feedback hebt verwerkt voordat je opnieuw indient.</target>
       </trans-unit>
+      <trans-unit id="jfgH.9w" resname="Explanation (required for other)">
+        <source>Explanation (required for other)</source>
+        <target state="translated">Toelichting (verplicht bij overig)</target>
+      </trans-unit>
       <trans-unit id="Jp3BFhF" resname="Export">
         <source>Export</source>
         <target state="translated">Exporteren</target>
@@ -4084,6 +4204,14 @@
       <trans-unit id="V10iMrv" resname="Focus view">
         <source>Focus view</source>
         <target>Focusweergave</target>
+      </trans-unit>
+      <trans-unit id="ZK.ajgf" resname="For decision">
+        <source>For decision</source>
+        <target state="translated">Ter besluitvorming</target>
+      </trans-unit>
+      <trans-unit id="2oOIbRg" resname="For information">
+        <source>For information</source>
+        <target state="translated">Ter informatie</target>
       </trans-unit>
       <trans-unit id="zwnWbzQ" resname="For your protection, sensitive actions require you to re-enter your password and a verification code. The confirmation lasts %minutes% minutes, and working keeps it open.">
         <source>For your protection, sensitive actions require you to re-enter your password and a verification code. The confirmation lasts %minutes% minutes, and working keeps it open.</source>
@@ -4925,6 +5053,10 @@
         <source>It has to be approved before visitors can see your company.</source>
         <target state="translated">Het moet goedgekeurd worden voordat bezoekers je bedrijf kunnen zien.</target>
       </trans-unit>
+      <trans-unit id="qDQXvub" resname="It is attached to %version%.">
+        <source>It is attached to %version%.</source>
+        <target state="translated">Je reactie hoort bij %version%.</target>
+      </trans-unit>
       <trans-unit id="e04dGNe" resname="It is getting closer... but it will never quite get there.">
         <source>It is getting closer... but it will never quite get there.</source>
         <target state="translated">Het komt steeds dichterbij... maar het zal er nooit helemaal komen.</target>
@@ -5141,6 +5273,10 @@
         <source>Leave empty for a token that never expires. It stops working after this day.</source>
         <target>Laat leeg voor een token dat nooit verloopt. Na deze dag werkt het niet meer.</target>
       </trans-unit>
+      <trans-unit id="rXZ8BN4" resname="Leave empty to close at the start of the meeting day (%date%).">
+        <source>Leave empty to close at the start of the meeting day (%date%).</source>
+        <target state="translated">Laat leeg om te sluiten aan het begin van de vergaderdag (%date%).</target>
+      </trans-unit>
       <trans-unit id="YD75Vls" resname="Leave empty to keep it on until you turn it off.">
         <source>Leave empty to keep it on until you turn it off.</source>
         <target state="translated">Laat leeg om het aan te houden tot je het uitzet.</target>
@@ -5213,6 +5349,10 @@
         <source>Link counterpart</source>
         <target state="translated">Tegenhanger koppelen</target>
       </trans-unit>
+      <trans-unit id="6L94i1v" resname="Link to this comment">
+        <source>Link to this comment</source>
+        <target state="translated">Link naar deze reactie</target>
+      </trans-unit>
       <trans-unit id="KcWa0hQ" resname="Link virtual counterpart">
         <source>Link virtual counterpart</source>
         <target state="translated">Virtuele tegenhanger koppelen</target>
@@ -5268,6 +5408,14 @@
       <trans-unit id="nODxdW." resname="Location">
         <source>Location</source>
         <target>Locatie</target>
+      </trans-unit>
+      <trans-unit id="tLJOsV_" resname="Lock thread">
+        <source>Lock thread</source>
+        <target state="translated">Thread vergrendelen</target>
+      </trans-unit>
+      <trans-unit id="eBB4YnW" resname="Locked">
+        <source>Locked</source>
+        <target state="translated">Vergrendeld</target>
       </trans-unit>
       <trans-unit id="RxIIlzy" resname="Log in">
         <source>Log in</source>
@@ -5548,6 +5696,10 @@
       <trans-unit id="9EpNpeD" resname="Meeting number, for example “214” or “GMM 214”">
         <source>Meeting number, for example “214” or “GMM 214”</source>
         <target state="translated">Vergadernummer, bijvoorbeeld “214” of “ALV 214”</target>
+      </trans-unit>
+      <trans-unit id="b48DJAt" resname="Meeting-level">
+        <source>Meeting-level</source>
+        <target state="translated">Op vergaderniveau</target>
       </trans-unit>
       <trans-unit id="ZAeAl4m" resname="Meeting-level documents">
         <source>Meeting-level documents</source>
@@ -6165,6 +6317,10 @@
         <source>No documents have been published for this meeting yet.</source>
         <target state="translated">Er zijn nog geen documenten gepubliceerd voor deze vergadering.</target>
       </trans-unit>
+      <trans-unit id="0Z15JlH" resname="No documents were added.">
+        <source>No documents were added.</source>
+        <target state="translated">Er zijn geen documenten toegevoegd.</target>
+      </trans-unit>
       <trans-unit id="PouBEM9" resname="No documents were uploaded for this meeting.">
         <source>No documents were uploaded for this meeting.</source>
         <target state="translated">Er zijn geen documenten geüpload voor deze vergadering.</target>
@@ -6449,6 +6605,10 @@
         <source>None of these have been abrogated yet.</source>
         <target state="translated">Hiervan is er nog geen gedechargeerd.</target>
       </trans-unit>
+      <trans-unit id="3wBYf3." resname="Not about this document">
+        <source>Not about this document</source>
+        <target state="translated">Gaat niet over dit document</target>
+      </trans-unit>
       <trans-unit id="5oWvzf3" resname="Not activated">
         <source>Not activated</source>
         <target state="translated">Niet geactiveerd</target>
@@ -6697,6 +6857,10 @@
         <source>Off</source>
         <target state="translated">Uit</target>
       </trans-unit>
+      <trans-unit id="kC7Vdi5" resname="Offensive or hurtful">
+        <source>Offensive or hurtful</source>
+        <target state="translated">Aanstootgevend of kwetsend</target>
+      </trans-unit>
       <trans-unit id="z2Dcgex" resname="Official Warning">
         <source>Official Warning</source>
         <target state="translated">Officiële waarschuwing</target>
@@ -6724,6 +6888,10 @@
       <trans-unit id="KtZNzny" resname="Older posts">
         <source>Older posts</source>
         <target state="translated">Oudere berichten</target>
+      </trans-unit>
+      <trans-unit id="lhdLwrK" resname="Older version">
+        <source>Older version</source>
+        <target state="translated">Oudere versie</target>
       </trans-unit>
       <trans-unit id="X51XCNV" resname="Oldest first">
         <source>Oldest first</source>
@@ -6812,6 +6980,10 @@
       <trans-unit id="rQXLfsJ" resname="Open a round">
         <source>Open a round</source>
         <target state="translated">Een ronde openen</target>
+      </trans-unit>
+      <trans-unit id="ix9g1fJ" resname="Open for discussion">
+        <source>Open for discussion</source>
+        <target state="translated">Open voor discussie</target>
       </trans-unit>
       <trans-unit id="yp1.RWw" resname="Open for voting">
         <source>Open for voting</source>
@@ -6988,6 +7160,10 @@
       <trans-unit id="6TQwpIX" resname="Other meetings">
         <source>Other meetings</source>
         <target state="translated">Andere vergaderingen</target>
+      </trans-unit>
+      <trans-unit id="MrOQthd" resname="Other reason">
+        <source>Other reason</source>
+        <target state="translated">Andere reden</target>
       </trans-unit>
       <trans-unit id="CyTuQqd" resname="Others can no longer tag you. Existing tags stay until you remove them below.">
         <source>Others can no longer tag you. Existing tags stay until you remove them below.</source>
@@ -7489,6 +7665,10 @@
         <source>Previous</source>
         <target state="translated">Vorige</target>
       </trans-unit>
+      <trans-unit id="KWnB9F." resname="Previous discussions">
+        <source>Previous discussions</source>
+        <target state="translated">Eerdere discussies</target>
+      </trans-unit>
       <trans-unit id="oiwk.U9" resname="Previous month">
         <source>Previous month</source>
         <target state="translated">Vorige maand</target>
@@ -7504,6 +7684,10 @@
       <trans-unit id="1X7oKCl" resname="Previously a member of">
         <source>Previously a member of</source>
         <target>Eerder lid van</target>
+      </trans-unit>
+      <trans-unit id="cPbG2h1" resname="Previously at">
+        <source>Previously at</source>
+        <target state="translated">Eerder op</target>
       </trans-unit>
       <trans-unit id="PmlIDyq" resname="Previously installed">
         <source>Previously installed</source>
@@ -7721,6 +7905,10 @@
         <source>Read post</source>
         <target state="translated">Bericht lezen</target>
       </trans-unit>
+      <trans-unit id="o84McpW" resname="Read the document; no response is expected.">
+        <source>Read the document; no response is expected.</source>
+        <target state="translated">Lees het document; er wordt geen reactie verwacht.</target>
+      </trans-unit>
       <trans-unit id="KJPSfn5" resname="Read-only">
         <source>Read-only</source>
         <target state="translated">Alleen-lezen</target>
@@ -7764,6 +7952,10 @@
       <trans-unit id="hz7skLG" resname="Reappoint Member">
         <source>Reappoint Member</source>
         <target state="translated">Lid herbenoemen</target>
+      </trans-unit>
+      <trans-unit id="XaRjSMP" resname="Reason">
+        <source>Reason</source>
+        <target state="translated">Reden</target>
       </trans-unit>
       <trans-unit id="g73eJiq" resname="Reason(s)">
         <source>Reason(s)</source>
@@ -7929,6 +8121,10 @@
         <source>Remove candidate</source>
         <target state="translated">Kandidaat verwijderen</target>
       </trans-unit>
+      <trans-unit id="z0QeYAm" resname="Remove comment">
+        <source>Remove comment</source>
+        <target state="translated">Reactie verwijderen</target>
+      </trans-unit>
       <trans-unit id=".6NMI10" resname="Remove course">
         <source>Remove course</source>
         <target state="translated">Vak verwijderen</target>
@@ -8016,6 +8212,10 @@
       <trans-unit id="5yBqYN5" resname="Removed account">
         <source>Removed account</source>
         <target state="translated">Verwijderd account</target>
+      </trans-unit>
+      <trans-unit id="w9l4Ui4" resname="Removed by the board">
+        <source>Removed by the board</source>
+        <target state="translated">Verwijderd door het bestuur</target>
       </trans-unit>
       <trans-unit id="Q9rF..c" resname="Removes the application and everything the applicant entered.">
         <source>Removes the application and everything the applicant entered.</source>
@@ -8789,6 +8989,10 @@
         <source>Show columns</source>
         <target>Toon kolommen</target>
       </trans-unit>
+      <trans-unit id="XfTohUv" resname="Show documents">
+        <source>Show documents</source>
+        <target state="translated">Documenten tonen</target>
+      </trans-unit>
       <trans-unit id="WDBuc7a" resname="Show less">
         <source>Show less</source>
         <target>Toon minder</target>
@@ -9349,6 +9553,14 @@
         <source>Tag</source>
         <target>Taggen</target>
       </trans-unit>
+      <trans-unit id="c3JjHHp" resname="Tags">
+        <source>Tags</source>
+        <target state="translated">Labels</target>
+      </trans-unit>
+      <trans-unit id="m4zgtec" resname="Tags can no longer be changed once the meeting has taken place.">
+        <source>Tags can no longer be changed once the meeting has taken place.</source>
+        <target state="translated">Labels kunnen niet meer worden gewijzigd nadat de vergadering heeft plaatsgevonden.</target>
+      </trans-unit>
       <trans-unit id="6xiB9Va" resname="Take attendance">
         <source>Take attendance</source>
         <target>Aanwezigheid registreren</target>
@@ -9448,6 +9660,14 @@
       <trans-unit id="wXKjgUO" resname="That image is too small. Pick one of at least %width% by %height% pixels.">
         <source>That image is too small. Pick one of at least %width% by %height% pixels.</source>
         <target state="translated">Die afbeelding is te klein. Kies er een van minstens %width% bij %height% pixels.</target>
+      </trans-unit>
+      <trans-unit id="SX0ZnjI" resname="That meeting has no documents to add.">
+        <source>That meeting has no documents to add.</source>
+        <target state="translated">Die vergadering heeft geen documenten om toe te voegen.</target>
+      </trans-unit>
+      <trans-unit id="InfB_6L" resname="That reaction could not be saved.">
+        <source>That reaction could not be saved.</source>
+        <target state="translated">Die reactie kon niet worden opgeslagen.</target>
       </trans-unit>
       <trans-unit id="msHdLBE" resname="That recipient group is not available for this sign-up list.">
         <source>That recipient group is not available for this sign-up list.</source>
@@ -9625,6 +9845,26 @@
         <source>The colours a revision review uses to mark what was added and what was removed.</source>
         <target>De kleuren waarmee een revisiebeoordeling markeert wat is toegevoegd en wat is verwijderd.</target>
       </trans-unit>
+      <trans-unit id="ZO.rTF8" resname="The comment could not be removed.">
+        <source>The comment could not be removed.</source>
+        <target state="translated">De reactie kon niet worden verwijderd.</target>
+      </trans-unit>
+      <trans-unit id="hwsNo2N" resname="The comment stays in the record. Members see that it was removed; the board still sees the text.">
+        <source>The comment stays in the record. Members see that it was removed; the board still sees the text.</source>
+        <target state="translated">De reactie blijft in het verslag staan. Leden zien dat hij is verwijderd; het bestuur ziet de tekst nog.</target>
+      </trans-unit>
+      <trans-unit id="uf39qhE" resname="The comment was removed.">
+        <source>The comment was removed.</source>
+        <target state="translated">De reactie is verwijderd.</target>
+      </trans-unit>
+      <trans-unit id="RNgYbFg" resname="The comment was restored.">
+        <source>The comment was restored.</source>
+        <target state="translated">De reactie is hersteld.</target>
+      </trans-unit>
+      <trans-unit id="O63zJlu" resname="The comment was withdrawn.">
+        <source>The comment was withdrawn.</source>
+        <target state="translated">De reactie is ingetrokken.</target>
+      </trans-unit>
       <trans-unit id="QqMTrxG" resname="The companies GEWIS works with, what they have on offer, and what they pay for.">
         <source>The companies GEWIS works with, what they have on offer, and what they pay for.</source>
         <target state="translated">De bedrijven waar GEWIS mee samenwerkt, wat zij aanbieden en waar zij voor betalen.</target>
@@ -9684,6 +9924,14 @@
       <trans-unit id="FZgEW0R" resname="The decisions below are final; the full minutes follow once they have been written and approved.">
         <source>The decisions below are final; the full minutes follow once they have been written and approved.</source>
         <target state="translated">Onderstaande besluiten zijn definitief; de volledige notulen volgen zodra ze geschreven en goedgekeurd zijn.</target>
+      </trans-unit>
+      <trans-unit id="K9JLibb" resname="The discussion is kept so the record stays complete.">
+        <source>The discussion is kept so the record stays complete.</source>
+        <target state="translated">De discussie blijft bewaard zodat het verslag compleet blijft.</target>
+      </trans-unit>
+      <trans-unit id="Q9MOnp2" resname="The document has a newer version.">
+        <source>The document has a newer version.</source>
+        <target state="translated">Het document heeft een nieuwere versie.</target>
       </trans-unit>
       <trans-unit id="wspoomP" resname="The document name must be between 2 and 128 characters long.">
         <source>The document name must be between 2 and 128 characters long.</source>
@@ -9857,6 +10105,10 @@
         <source>The meeting takes place on %date%; any decisions taken will be listed here afterwards.</source>
         <target state="translated">De vergadering vindt plaats op %date%; eventueel genomen besluiten verschijnen hier achteraf.</target>
       </trans-unit>
+      <trans-unit id="HlEyhN2" resname="The meeting votes on this document.">
+        <source>The meeting votes on this document.</source>
+        <target state="translated">De vergadering stemt over dit document.</target>
+      </trans-unit>
       <trans-unit id="miIqAD3" resname="The minutes of this meeting. Uploading them marks the meeting complete for members, even if no decisions were taken.">
         <source>The minutes of this meeting. Uploading them marks the meeting complete for members, even if no decisions were taken.</source>
         <target state="translated">De notulen van deze vergadering. Door ze te uploaden wordt de vergadering voor leden als afgerond gemarkeerd, ook als er geen besluiten zijn genomen.</target>
@@ -10028,6 +10280,10 @@
       <trans-unit id="CY90hg2" resname="The round is open. Every body may propose without anything being set up for it.">
         <source>The round is open. Every body may propose without anything being set up for it.</source>
         <target state="translated">De ronde is open. Elk orgaan mag voorstellen zonder dat er iets voor is ingesteld.</target>
+      </trans-unit>
+      <trans-unit id="OpBc9u4" resname="The selected documents were added.">
+        <source>The selected documents were added.</source>
+        <target state="translated">De geselecteerde documenten zijn toegevoegd.</target>
       </trans-unit>
       <trans-unit id="0AhMJmQ" resname="The selected photos are already in that album.">
         <source>The selected photos are already in that album.</source>
@@ -10345,6 +10601,10 @@
         <source>This cannot be saved yet: the %step% of %group% is not filled in.</source>
         <target>Dit kan nog niet worden opgeslagen: de %step% van %group% is niet ingevuld.</target>
       </trans-unit>
+      <trans-unit id="I.jbV49" resname="This comment could not be posted.">
+        <source>This comment could not be posted.</source>
+        <target state="translated">Deze reactie kon niet worden geplaatst.</target>
+      </trans-unit>
       <trans-unit id="qITaaEH" resname="This company has no packages.">
         <source>This company has no packages.</source>
         <target state="translated">Dit bedrijf heeft geen pakketten.</target>
@@ -10393,9 +10653,21 @@
         <source>This device</source>
         <target state="translated">Dit apparaat</target>
       </trans-unit>
+      <trans-unit id="0aj3XTS" resname="This discussion is closed.">
+        <source>This discussion is closed.</source>
+        <target state="translated">Deze discussie is gesloten.</target>
+      </trans-unit>
+      <trans-unit id="mXwHX7D" resname="This discussion is closed; the thread remains readable.">
+        <source>This discussion is closed; the thread remains readable.</source>
+        <target state="translated">Deze discussie is gesloten; de thread blijft leesbaar.</target>
+      </trans-unit>
       <trans-unit id="bwRrl65" resname="This document is used by %count% meetings; remove it from their selections first.">
         <source>This document is used by %count% meetings; remove it from their selections first.</source>
         <target state="translated">Dit document wordt door %count% vergaderingen gebruikt; verwijder het eerst uit hun selecties.</target>
+      </trans-unit>
+      <trans-unit id="djVjRRA" resname="This document was removed from the meeting.">
+        <source>This document was removed from the meeting.</source>
+        <target state="translated">Dit document is van de vergadering verwijderd.</target>
       </trans-unit>
       <trans-unit id="MT5lcZ." resname="This draft cannot be discarded.">
         <source>This draft cannot be discarded.</source>
@@ -10609,6 +10881,18 @@
         <source>This prospective member has no payment left to make.</source>
         <target state="translated">Dit toekomstige lid hoeft niets meer te betalen.</target>
       </trans-unit>
+      <trans-unit id="Wr5Fe5T" resname="This removes &quot;%name%&quot; from this meeting. Its discussion is kept.">
+        <source>This removes "%name%" from this meeting. Its discussion is kept.</source>
+        <target state="translated">Hiermee wordt "%name%" van deze vergadering verwijderd. De discussie blijft bewaard.</target>
+      </trans-unit>
+      <trans-unit id="uZ2dYrL" resname="This removes &quot;%name%&quot; with all its versions from the library. It only works when no meeting uses it.">
+        <source>This removes "%name%" with all its versions from the library. It only works when no meeting uses it.</source>
+        <target state="translated">Dit verwijdert "%name%" met al zijn versies uit de bibliotheek. Dit kan alleen als geen enkele vergadering het gebruikt.</target>
+      </trans-unit>
+      <trans-unit id="OFyElJf" resname="This removes &quot;%name%&quot; with all its versions.">
+        <source>This removes "%name%" with all its versions.</source>
+        <target state="translated">Dit verwijdert "%name%" met al zijn versies.</target>
+      </trans-unit>
       <trans-unit id="Ysai6uY" resname="This removes %name% from the stored queries. Nothing the query reads is changed.">
         <source>This removes %name% from the stored queries. Nothing the query reads is changed.</source>
         <target state="translated">Dit verwijdert %name% uit de opgeslagen queries. Er verandert niets aan wat de query uitleest.</target>
@@ -10621,17 +10905,13 @@
         <source>This removes the minutes with all their versions.</source>
         <target state="translated">Dit verwijdert de notulen met al hun versies.</target>
       </trans-unit>
-      <trans-unit id="Y9jTs96" resname="This removes “%name%” with all its versions from the library. It only works when no meeting uses it.">
-        <source>This removes “%name%” with all its versions from the library. It only works when no meeting uses it.</source>
-        <target state="translated">Dit verwijdert “%name%” met al zijn versies uit de bibliotheek. Dit kan alleen als geen enkele vergadering het gebruikt.</target>
-      </trans-unit>
-      <trans-unit id="PP7T0XQ" resname="This removes “%name%” with all its versions.">
-        <source>This removes “%name%” with all its versions.</source>
-        <target state="translated">Dit verwijdert “%name%” met al zijn versies.</target>
-      </trans-unit>
       <trans-unit id="1GVDgFq" resname="This renewal link no longer works">
         <source>This renewal link no longer works</source>
         <target state="translated">Deze verlengingslink werkt niet meer</target>
+      </trans-unit>
+      <trans-unit id="Hnksz0T" resname="This reply could not be posted.">
+        <source>This reply could not be posted.</source>
+        <target state="translated">Dit antwoord kon niet worden geplaatst.</target>
       </trans-unit>
       <trans-unit id="YXcXf9u" resname="This revision was changed elsewhere; reload the page and try again.">
         <source>This revision was changed elsewhere; reload the page and try again.</source>
@@ -10652,6 +10932,14 @@
       <trans-unit id="Npry_kZ" resname="This sign-up list is not open, so you cannot add a subscriber.">
         <source>This sign-up list is not open, so you cannot add a subscriber.</source>
         <target>Deze inschrijflijst is niet open, dus je kunt geen inschrijver toevoegen.</target>
+      </trans-unit>
+      <trans-unit id="ynDfuSW" resname="This thread could not be locked.">
+        <source>This thread could not be locked.</source>
+        <target state="translated">Deze thread kon niet worden vergrendeld.</target>
+      </trans-unit>
+      <trans-unit id="fEOwXqw" resname="This thread is locked.">
+        <source>This thread is locked.</source>
+        <target state="translated">Deze thread is vergrendeld.</target>
       </trans-unit>
       <trans-unit id="UiCI.LN" resname="This vacancy is not a draft right now. Revise it to start a new one.">
         <source>This vacancy is not a draft right now. Revise it to start a new one.</source>
@@ -10877,6 +11165,10 @@
         <source>Undated</source>
         <target>Zonder datum</target>
       </trans-unit>
+      <trans-unit id=".vgcgCc" resname="Undo withdrawal">
+        <source>Undo withdrawal</source>
+        <target state="translated">Intrekking ongedaan maken</target>
+      </trans-unit>
       <trans-unit id="b868abA" resname="Unhide selected">
         <source>Unhide selected</source>
         <target>Geselecteerde tonen</target>
@@ -10912,6 +11204,10 @@
       <trans-unit id="hGeuCbc" resname="Unlink this counterpart?">
         <source>Unlink this counterpart?</source>
         <target state="translated">Deze tegenhanger ontkoppelen?</target>
+      </trans-unit>
+      <trans-unit id="gMs.uyB" resname="Unlock thread">
+        <source>Unlock thread</source>
+        <target state="translated">Vergrendeling opheffen</target>
       </trans-unit>
       <trans-unit id="LU0x91C" resname="Unnamed question">
         <source>Unnamed question</source>
@@ -11040,6 +11336,10 @@
       <trans-unit id="Gnt82Cb" resname="Use %number%">
         <source>Use %number%</source>
         <target state="translated">Gebruik %number%</target>
+      </trans-unit>
+      <trans-unit id="mvvr8mj" resname="Use meeting date">
+        <source>Use meeting date</source>
+        <target state="translated">Gebruik vergaderdatum</target>
       </trans-unit>
       <trans-unit id="dd.2oLj" resname="Use “quotes” for exact phrases, -word to exclude, type:bm to limit to one meeting type, and meeting:1805 to limit to one meeting.">
         <source>Use “quotes” for exact phrases, -word to exclude, type:bm to limit to one meeting type, and meeting:1805 to limit to one meeting.</source>
@@ -11661,6 +11961,10 @@
         <source>Withdrawn</source>
         <target state="translated">Ingetrokken</target>
       </trans-unit>
+      <trans-unit id="AAcU5ex" resname="Withdrawn by the author">
+        <source>Withdrawn by the author</source>
+        <target state="translated">Ingetrokken door de auteur</target>
+      </trans-unit>
       <trans-unit id="i1Pbibt" resname="Without Modifications">
         <source>Without Modifications</source>
         <target state="translated">Zonder wijzigingen</target>
@@ -11680,6 +11984,10 @@
       <trans-unit id="4EUNMUa" resname="Workshop">
         <source>Workshop</source>
         <target>Workshop</target>
+      </trans-unit>
+      <trans-unit id="BO88tQa" resname="Write a comment of at most %limit% characters.">
+        <source>Write a comment of at most %limit% characters.</source>
+        <target state="translated">Schrijf een reactie van maximaal %limit% tekens.</target>
       </trans-unit>
       <trans-unit id="610a7aJ" resname="Write a description, add a logo and a banner, and say where else your body can be followed. The board looks at it before anything appears on the website.">
         <source>Write a description, add a logo and a banner, and say where else your body can be followed. The board looks at it before anything appears on the website.</source>
@@ -11789,6 +12097,10 @@
         <source>You can always read the online Supremum on %link%.</source>
         <target state="translated">Je kunt de online Supremum altijd lezen op %link%.</target>
       </trans-unit>
+      <trans-unit id="fsjqz_1" resname="You can attend this meeting as a listener, but not take part in the discussion.">
+        <source>You can attend this meeting as a listener, but not take part in the discussion.</source>
+        <target state="translated">Je kunt deze vergadering als toehoorder bijwonen, maar niet deelnemen aan de discussie.</target>
+      </trans-unit>
       <trans-unit id="fDRBJ1U" resname="You can change these at any time once you are a member.">
         <source>You can change these at any time once you are a member.</source>
         <target state="translated">Je kunt dit op elk moment wijzigen zodra je lid bent.</target>
@@ -11805,9 +12117,17 @@
         <source>You cannot authorize yourself.</source>
         <target state="translated">Je kunt jezelf niet machtigen.</target>
       </trans-unit>
+      <trans-unit id="Qd6GrdV" resname="You cannot restore this comment.">
+        <source>You cannot restore this comment.</source>
+        <target state="translated">Je kunt deze reactie niet herstellen.</target>
+      </trans-unit>
       <trans-unit id="ewDvGAp" resname="You cannot sign in to this account at this moment. Contact the board for more information.">
         <source>You cannot sign in to this account at this moment. Contact the board for more information.</source>
         <target state="translated">Je kunt je op dit moment niet aanmelden met dit account. Neem contact op met het bestuur voor meer informatie.</target>
+      </trans-unit>
+      <trans-unit id="cqfqny6" resname="You cannot withdraw this comment.">
+        <source>You cannot withdraw this comment.</source>
+        <target state="translated">Je kunt deze reactie niet intrekken.</target>
       </trans-unit>
       <trans-unit id="nV.sPN9" resname="You currently sign in with only a password. Adding MFA significantly reduces the risk of account takeover.">
         <source>You currently sign in with only a password. Adding MFA significantly reduces the risk of account takeover.</source>
@@ -11860,6 +12180,14 @@
       <trans-unit id="tRg6_qx" resname="You have not signed in to any external applications yet.">
         <source>You have not signed in to any external applications yet.</source>
         <target>Je hebt nog niet ingelogd bij externe applicaties.</target>
+      </trans-unit>
+      <trans-unit id="ZNql1fr" resname="You have posted a lot of comments recently; please try again later.">
+        <source>You have posted a lot of comments recently; please try again later.</source>
+        <target state="translated">Je hebt onlangs veel reacties geplaatst; probeer het later opnieuw.</target>
+      </trans-unit>
+      <trans-unit id="la9xsIQ" resname="You have reacted to a lot of comments recently; please try again later.">
+        <source>You have reacted to a lot of comments recently; please try again later.</source>
+        <target state="translated">Je hebt onlangs veel gereageerd; probeer het later opnieuw.</target>
       </trans-unit>
       <trans-unit id="8yGcQq5" resname="You have sent too many requests in a short period of time. Please wait a few minutes before trying again.">
         <source>You have sent too many requests in a short period of time. Please wait a few minutes before trying again.</source>
@@ -12008,6 +12336,10 @@
       <trans-unit id="e9IrVNn" resname="Your member name is never shown to other members.">
         <source>Your member name is never shown to other members.</source>
         <target state="translated">Je lidnaam wordt nooit aan andere leden getoond.</target>
+      </trans-unit>
+      <trans-unit id="aWrx8E3" resname="Your member name is shown with your comment.">
+        <source>Your member name is shown with your comment.</source>
+        <target state="translated">Je ledennaam wordt bij je reactie getoond.</target>
       </trans-unit>
       <trans-unit id="Mnrixx." resname="Your message is being sent to %count% recipient(s).">
         <source>Your message is being sent to %count% recipient(s).</source>
@@ -12284,6 +12616,10 @@
       <trans-unit id="9BZOqKp" resname="first in line">
         <source>first in line</source>
         <target state="translated">eerste in de rij</target>
+      </trans-unit>
+      <trans-unit id="zJ6h2Cb" resname="from %meeting%">
+        <source>from %meeting%</source>
+        <target state="translated">van %meeting%</target>
       </trans-unit>
       <trans-unit id="hU8PAYC" resname="full">
         <source>full</source>

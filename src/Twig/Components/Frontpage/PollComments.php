@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace App\Twig\Components\Frontpage;
 
-use App\Attribute\Application\ReadOnlySafe;
-use App\Entity\Decision\Member;
 use App\Entity\Frontpage\Enums\PollCommentReactionType;
 use App\Entity\Frontpage\Poll;
 use App\Entity\Frontpage\PollComment;
 use App\Entity\User\Enums\UserRoles;
-use App\Entity\User\User;
 use App\Repository\Frontpage\PollCommentRepository;
 use App\Service\Frontpage\PollService;
+use App\Twig\Components\Application\CommentThreadTrait;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -29,7 +26,6 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\ComponentToolsTrait;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
-use function assert;
 use function trim;
 
 /**
@@ -49,6 +45,7 @@ use function trim;
 #[IsGranted(UserRoles::User->value)]
 final class PollComments
 {
+    use CommentThreadTrait;
     use ComponentToolsTrait;
     use DefaultActionTrait;
 
@@ -61,23 +58,6 @@ final class PollComments
 
     #[LiveProp(writable: true)]
     public string $content = '';
-
-    /** The comment the reader is replying to, or null while they are not replying to one. */
-    #[LiveProp(writable: true)]
-    public ?int $replyTo = null;
-
-    #[LiveProp(writable: true)]
-    public string $replyContent = '';
-
-    /**
-     * The comment whose replies are opened by the server rather than by the reader: the one just replied to, so what
-     * was written does not land in a thread that is folded shut.
-     */
-    #[LiveProp]
-    public ?int $expanded = null;
-
-    /** Component-local, transient: what went wrong, shown on the render right after an action. */
-    public ?string $problem = null;
 
     public function __construct(
         private readonly Security $security,
@@ -113,25 +93,7 @@ final class PollComments
         }
 
         $this->content = '';
-        $this->clearEditors();
-    }
-
-    #[LiveAction]
-    #[ReadOnlySafe]
-    public function startReply(
-        #[LiveArg]
-        int $comment,
-    ): void {
-        $this->replyTo = $comment;
-        $this->replyContent = '';
-    }
-
-    #[LiveAction]
-    #[ReadOnlySafe]
-    public function cancelReply(): void
-    {
-        $this->replyTo = null;
-        $this->replyContent = '';
+        $this->clearEditors('poll-comment:posted');
     }
 
     #[LiveAction]
@@ -164,7 +126,7 @@ final class PollComments
         $this->replyTo = null;
         $this->replyContent = '';
         $this->expanded = $comment;
-        $this->clearEditors();
+        $this->clearEditors('poll-comment:posted');
     }
 
     #[LiveAction]
@@ -190,15 +152,7 @@ final class PollComments
                 $reaction,
             );
         } catch (UniqueConstraintViolationException) {
-            // A second tab reacted while this one was deciding and the unique index caught it. The entity manager is
-            // closed now, so this thread cannot be re-rendered: send the reader back to the poll, which reloads the
-            // discussion with the reaction on it from a fresh manager.
-            return new RedirectResponse(
-                $this->urlGenerator->generate(
-                    'poll/view',
-                    ['poll' => $this->poll->id],
-                ),
-            );
+            return $this->redirectAfterReactionRace();
         } catch (RuntimeException) {
             $this->problem = $this->translator->trans('This poll is closed.');
         }
@@ -240,15 +194,6 @@ final class PollComments
         return $this->poll->isActive();
     }
 
-    /**
-     * The comment boxes are editors the re-render leaves alone, so emptying the property behind one does not empty the
-     * box. This dispatches a browser event instead and the editor clears itself.
-     */
-    private function clearEditors(): void
-    {
-        $this->dispatchBrowserEvent('poll-comment:posted');
-    }
-
     private function write(
         string $author,
         string $content,
@@ -283,11 +228,14 @@ final class PollComments
         throw new AccessDeniedException();
     }
 
-    private function currentMember(): Member
+    /**
+     * @return array{0: string, 1: array<array-key, mixed>}
+     */
+    protected function threadRoute(): array
     {
-        $user = $this->security->getUser();
-        assert($user instanceof User);
-
-        return $user->member;
+        return [
+            'poll/view',
+            ['poll' => $this->poll->id],
+        ];
     }
 }

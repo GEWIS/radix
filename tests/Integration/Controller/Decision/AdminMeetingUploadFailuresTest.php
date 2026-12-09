@@ -11,6 +11,7 @@ use App\Entity\Decision\MeetingDocument;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Decision\AuthorizationRepository;
+use App\Repository\Decision\MeetingDocumentRepository;
 use App\Repository\Decision\MeetingPointRepository;
 use App\Repository\Decision\MeetingRepository;
 use App\Service\Decision\MeetingDocumentService;
@@ -145,6 +146,7 @@ final class AdminMeetingUploadFailuresTest extends DatabaseTestCase
         $controller = new AdminMeetingController(
             $repository,
             self::getContainer()->get(AuthorizationRepository::class),
+            self::getContainer()->get(MeetingDocumentRepository::class),
             self::getContainer()->get(MeetingPointRepository::class),
             self::getContainer()->get(MeetingDocumentService::class),
             self::getContainer()->get(MeetingMinutesService::class),

@@ -54,7 +54,9 @@
 
                 {# The component's own IsGranted only guards its actions over HTTP, so the mount is gated here. #}
                 {% if is_granted('ROLE_USER') %}
-                    {{ component('Frontpage:PollComments', {'poll': poll}) }}
+                    <div data-controller="comment-permalink">
+                        {{ component('Frontpage:PollComments', {'poll': poll}) }}
+                    </div>
                 {% else %}
                     <div class="panel">
                         <div class="panel-heading">

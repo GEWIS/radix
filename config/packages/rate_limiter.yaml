@@ -36,6 +36,18 @@ framework:
             policy: 'fixed_window'
             limit: 3
             interval: '1 hour'
+        # Member writes to a meeting-document discussion: posting and replying share one limiter, reacting another.
+        # Keyed by membership number rather than address: every writer is signed in, and many members share a
+        # campus address, so an address-keyed limit would lock all of them out together. Withdraw and restore carry
+        # no limiter of their own: they are author-only and idempotent, so a repeated submission writes nothing.
+        meeting_document_comment:
+            policy: 'fixed_window'
+            limit: 30
+            interval: '1 hour'
+        meeting_document_reaction:
+            policy: 'fixed_window'
+            limit: 120
+            interval: '1 hour'
         # Sliding, so a consumer cannot spend a whole window in the second before it rolls over. Generous by
         # design: it exists to stop one token traversing the member list at 500 a page, not to police normal use.
         api_principal:

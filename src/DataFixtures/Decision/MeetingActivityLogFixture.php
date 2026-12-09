@@ -49,6 +49,16 @@ class MeetingActivityLogFixture extends Fixture implements DependentFixtureInter
                 '7b Budget explanation',
                 '-1 day',
             ],
+            [
+                MeetingActivityVerbs::DiscussionDeadlineUpdated,
+                'Agenda',
+                '-30 hours',
+            ],
+            [
+                MeetingActivityVerbs::CommentThreadLocked,
+                'Committee budgets',
+                '-20 hours',
+            ],
         ];
 
         foreach ($entries as [$verb, $subject, $moment]) {

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Controller\Decision;
 
 use App\Attribute\User\Replayable;
+use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Database\Enums\MeetingTypes;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingDocument;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Decision\AuthorizationRepository;
+use App\Repository\Decision\MeetingDocumentRepository;
 use App\Repository\Decision\MeetingPointRepository;
 use App\Repository\Decision\MeetingRepository;
 use App\Service\Application\FileStorageException;
@@ -19,6 +21,7 @@ use App\Service\Decision\MeetingMinutesService;
 use App\Service\Decision\VersionLabelSuggester;
 use App\ViewModel\Decision\MeetingOverviewRow;
 use App\ViewModel\Decision\MeetingStatus;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -26,10 +29,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use function array_keys;
 use function array_map;
+use function array_values;
 use function assert;
 use function ceil;
 use function in_array;
@@ -71,6 +77,7 @@ class AdminMeetingController extends AbstractController
     public function __construct(
         private readonly MeetingRepository $meetingRepository,
         private readonly AuthorizationRepository $authorizationRepository,
+        private readonly MeetingDocumentRepository $meetingDocumentRepository,
         private readonly MeetingPointRepository $meetingPointRepository,
         private readonly MeetingDocumentService $meetingDocumentService,
         private readonly MeetingMinutesService $meetingMinutesService,
@@ -363,6 +370,138 @@ class AdminMeetingController extends AbstractController
         }
 
         return new JsonResponse(['ok' => true]);
+    }
+
+    #[Route(
+        path: '/{type}/{number}/documents/add-from-earlier',
+        name: 'documents_add_from_earlier',
+        requirements: [
+            'type' => 'ALV|BV|VV|Virt',
+            'number' => '\d+',
+        ],
+        methods: ['POST'],
+    )]
+    #[IsGranted(UserRoles::Board->value)]
+    #[IsCsrfTokenValid(
+        id: 'admin_meeting_add_documents',
+        tokenKey: '_csrf_token',
+    )]
+    public function addDocumentsFromEarlierMeeting(
+        Request $request,
+        MeetingTypes $type,
+        int $number,
+    ): Response {
+        $meeting = $this->resolveMeeting(
+            $type,
+            $number,
+        );
+
+        $documents = $request->request->all('documents');
+        $points = $request->request->all('points');
+
+        $wantedIds = [];
+        foreach ($documents as $id) {
+            $wantedIds[] = (int) $id;
+        }
+
+        $eligible = [];
+        if ([] !== $wantedIds) {
+            foreach ($this->meetingDocumentRepository->findBy(['id' => $wantedIds]) as $source) {
+                if (
+                    $source->meeting->type !== $type
+                    || $source->meeting->number >= $number
+                    || $source->isRemoved()
+                ) {
+                    continue;
+                }
+
+                $eligible[(int) $source->id] = $source;
+            }
+        }
+
+        $existingBySeries = $this->meetingDocumentRepository->findForMeetingAndSeriesIds(
+            $meeting,
+            array_values(
+                array_map(
+                    static fn (MeetingDocument $source): int => (int) $source->series->id,
+                    $eligible,
+                ),
+            ),
+        );
+
+        $pointIds = [];
+        foreach ($eligible as $id => $source) {
+            $pointId = (int) ($points[(string) $id] ?? 0);
+            if ($pointId <= 0) {
+                continue;
+            }
+
+            $pointIds[] = $pointId;
+        }
+
+        $pointsById = [];
+        if ([] !== $pointIds) {
+            foreach ($this->meetingPointRepository->findBy(['id' => $pointIds]) as $point) {
+                if ($point->meeting !== $meeting) {
+                    continue;
+                }
+
+                $pointsById[(int) $point->id] = $point;
+            }
+        }
+
+        $latestVersions = $this->meetingDocumentRepository->findLatestVersionsForDocuments(
+            array_keys($eligible),
+        );
+
+        $added = 0;
+        foreach ($documents as $id) {
+            $source = $eligible[(int) $id] ?? null;
+
+            if (
+                null === $source
+                || isset($existingBySeries[(int) $source->series->id])
+            ) {
+                continue;
+            }
+
+            try {
+                $this->meetingDocumentService->addFromEarlierMeeting(
+                    $source,
+                    $meeting,
+                    $pointsById[(int) ($points[(string) $id] ?? 0)] ?? null,
+                    $this->actor(),
+                    $latestVersions[(int) $source->id] ?? null,
+                );
+                $added++;
+            } catch (UniqueConstraintViolationException) {
+                // Another request added this series between the check above and the insert. The failed insert
+                // stays in the unit of work, so later flushes would fail on it too: stop and keep what was added.
+                break;
+            }
+        }
+
+        if (0 === $added) {
+            $this->addFlash(
+                AlertTypes::Warning->value,
+                $this->translator->trans('No documents were added.'),
+            );
+        } else {
+            $this->addFlash(
+                AlertTypes::Success->value,
+                $this->translator->trans('The selected documents were added.'),
+            );
+        }
+
+        return $this->redirectToRoute(
+            'admin/meetings/view',
+            [
+                'type' => $type->value,
+                'number' => $number,
+                '_fragment' => 'manage-agenda-pane',
+            ],
+            Response::HTTP_SEE_OTHER,
+        );
     }
 
     private function resolveMeeting(

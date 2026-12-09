@@ -17,8 +17,8 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use function array_map;
 
 /**
- * The rest of the discussion: opening and cancelling a reply, refusing an empty one, and what a closed poll does to
- * writing and reacting. The reading side and the reactions themselves are covered next to this file.
+ * The rest of the discussion: opening and cancelling a reply, refusing an empty one, and what happens to writing
+ * and reacting on a closed poll. The reading side and the reactions themselves are covered next to this file.
  */
 final class PollCommentsActionsTest extends DatabaseTestCase
 {
@@ -120,7 +120,7 @@ final class PollCommentsActionsTest extends DatabaseTestCase
         self::assertTrue($this->component(8025, ['ROLE_USER', 'ROLE_BOARD'])->showsMembers());
     }
 
-    public function testAClosedPollIsNotOpenAndTakesNoComment(): void
+    public function testAPostToAClosedPollIsRefused(): void
     {
         $component = $this->componentFor($this->closedPoll());
         $component->author = 'Late Riser';
@@ -136,7 +136,7 @@ final class PollCommentsActionsTest extends DatabaseTestCase
         );
     }
 
-    public function testAClosedPollTakesNoReactionEither(): void
+    public function testAReactionToAClosedPollIsRefused(): void
     {
         $component = $this->componentFor($this->closedPoll());
         $comment = $this->firstComment($component->poll);

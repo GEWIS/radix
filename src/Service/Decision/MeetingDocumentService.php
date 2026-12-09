@@ -6,11 +6,16 @@ namespace App\Service\Decision;
 
 use App\Entity\Application\Enums\StorageNamespace;
 use App\Entity\Decision\Enums\MeetingActivityVerbs;
+use App\Entity\Decision\Enums\MeetingDocumentTag;
 use App\Entity\Decision\Meeting;
 use App\Entity\Decision\MeetingDocument;
+use App\Entity\Decision\MeetingDocumentComment;
+use App\Entity\Decision\MeetingDocumentSeries;
 use App\Entity\Decision\MeetingDocumentVersion;
 use App\Entity\Decision\MeetingPoint;
 use App\Entity\User\User;
+use App\Exception\Decision\DocumentTagConflict;
+use App\Exception\Decision\DocumentTagsLocked;
 use App\Service\Application\FileStorage;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,16 +23,19 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use function array_flip;
+use function array_map;
 use function count;
+use function implode;
+use function max;
 use function sprintf;
-use function usort;
 
 /**
  * The write side of meeting agenda management: agenda points, documents, and their versions. Every mutation is
  * recorded in the activity feed and flushed immediately, so the management page's inline edits persist one by one.
  *
  * Editing stays allowed after the meeting has taken place: renumbering points afterwards is how the board corrects a
- * shifted agenda so the register's decisions match up again.
+ * shifted agenda so the register's decisions match up again. Tags are the exception: they record what members were
+ * asked to do, so they cannot change once the meeting has taken place.
  */
 final readonly class MeetingDocumentService
 {
@@ -171,13 +179,17 @@ final readonly class MeetingDocumentService
         string $versionLabel,
         User $actor,
     ): MeetingDocument {
+        $series = new MeetingDocumentSeries();
+        $this->entityManager->persist($series);
+
         $document = new MeetingDocument();
+        $document->setSeries($series);
         $document->setMeeting($meeting);
         $document->point = $point;
         $document->name = $name;
         $document->displayPosition = null === $point
             ? $this->nextMeetingLevelPosition($meeting)
-            : count($point->getDocuments());
+            : $this->nextPointPosition($point);
 
         $this->entityManager->persist($document);
         $this->entityManager->persist($this->createVersion(
@@ -252,11 +264,34 @@ final readonly class MeetingDocumentService
 
     /**
      * Removes the document with all its versions, unlinking their stored files once the rows are gone.
+     *
+     * When the appearance has a discussion of its own, it is only marked removed: the thread and its original
+     * text must survive, so the member page hides the document and the board can restore it. An appearance
+     * without comments of its own is hard-deleted, even when the series has a discussion at another appearance.
      */
     public function deleteDocument(
         MeetingDocument $document,
         User $actor,
     ): void {
+        $ownComments = $this->entityManager
+            ->getRepository(MeetingDocumentComment::class)
+            ->countForDocumentIds([(int) $document->id])[(int) $document->id] ?? 0;
+
+        if (0 < $ownComments) {
+            $document->remove($actor);
+            $this->activityLogger->log(
+                $actor,
+                $document->meeting,
+                MeetingActivityVerbs::DocumentDeleted,
+                $document->name,
+            );
+            $this->entityManager->flush();
+
+            return;
+        }
+
+        $series = $document->series;
+        $lastInSeries = 1 === $series->getDocuments()->count();
         $paths = [];
         foreach ($document->getVersions() as $version) {
             $paths[] = $version->path;
@@ -272,9 +307,199 @@ final readonly class MeetingDocumentService
         );
         $this->entityManager->flush();
 
+        if ($lastInSeries) {
+            $this->entityManager->remove($series);
+            $this->entityManager->flush();
+        }
+
+        $remaining = [];
+        if ([] !== $paths) {
+            $rows = $this->entityManager
+                ->createQueryBuilder()
+                ->select(
+                    'version.path AS path',
+                    'COUNT(version.id) AS remaining',
+                )
+                ->from(
+                    MeetingDocumentVersion::class,
+                    'version',
+                )
+                ->where(
+                    'version.path IN (:paths)',
+                )
+                ->groupBy(
+                    'version.path',
+                )
+                ->setParameter(
+                    'paths',
+                    $paths,
+                )
+                ->getQuery()
+                ->getResult();
+
+            foreach ($rows as $row) {
+                $remaining[$row['path']] = (int) $row['remaining'];
+            }
+        }
+
         foreach ($paths as $path) {
+            // A version added at a later meeting shares the stored file with the appearance it came from, so the
+            // file is removed only once no row points at it any more.
+            if (0 !== ($remaining[$path] ?? 0)) {
+                continue;
+            }
+
             $this->fileStorage->remove($path);
         }
+    }
+
+    /**
+     * Add an existing document to another meeting. The versions are copied row by row, sharing the stored file, so
+     * the earlier meeting keeps its own version; tags are deliberately not copied, because what the document is for
+     * at the new meeting is a new decision for the board.
+     *
+     * `$latestVersion` is the version row to copy; when null the source's latest version is loaded. Passing
+     * pre-fetched versions saves the lazy load per document when several are added at once.
+     */
+    public function addFromEarlierMeeting(
+        MeetingDocument $source,
+        Meeting $meeting,
+        ?MeetingPoint $point,
+        User $actor,
+        ?MeetingDocumentVersion $latestVersion = null,
+    ): MeetingDocument {
+        $document = new MeetingDocument();
+        $document->setSeries($source->series);
+        $document->setMeeting($meeting);
+        $document->setSourceDocument($source);
+        $document->point = $point;
+        $document->name = $source->name;
+        $document->displayPosition = null === $point
+            ? $this->nextMeetingLevelPosition($meeting)
+            : $this->nextPointPosition($point);
+
+        $this->entityManager->persist($document);
+
+        $latest = $latestVersion ?? $source->getLatestVersion();
+        if (null !== $latest) {
+            $version = new MeetingDocumentVersion();
+            $version->setDocument($document);
+            $version->versionLabel = $latest->versionLabel;
+            $version->path = $latest->path;
+            $version->uploadedBy = $latest->uploadedBy;
+            $version->uploadedAt = $latest->uploadedAt;
+            $this->entityManager->persist($version);
+        }
+
+        $this->activityLogger->log(
+            $actor,
+            $meeting,
+            MeetingActivityVerbs::DocumentAddedFromEarlierMeeting,
+            sprintf(
+                '%s (from %s %d)',
+                $source->name,
+                $source->meeting->type->value,
+                $source->meeting->number,
+            ),
+        );
+        $this->entityManager->flush();
+
+        return $document;
+    }
+
+    public function restoreDocument(
+        MeetingDocument $document,
+        User $actor,
+    ): void {
+        if (!$document->isRemoved()) {
+            return;
+        }
+
+        $document->restore();
+        $this->activityLogger->log(
+            $actor,
+            $document->meeting,
+            MeetingActivityVerbs::DocumentRestored,
+            $document->name,
+        );
+        $this->entityManager->flush();
+    }
+
+    public function toggleTag(
+        MeetingDocument $document,
+        MeetingDocumentTag $tag,
+        User $actor,
+    ): void {
+        if ($document->meeting->date < new DateTimeImmutable('today')) {
+            throw new DocumentTagsLocked();
+        }
+
+        if ($document->hasTag($tag)) {
+            $document->removeTag($tag);
+
+            if (MeetingDocumentTag::Discussion === $tag) {
+                // A leftover deadline would silently reopen the old window when the tag is added again.
+                $document->discussionClosesAt = null;
+            }
+        } else {
+            if (
+                (
+                    MeetingDocumentTag::Decision === $tag
+                    && $document->hasTag(MeetingDocumentTag::Discussion)
+                )
+                || (
+                    MeetingDocumentTag::Discussion === $tag
+                    && $document->hasTag(MeetingDocumentTag::Decision)
+                )
+            ) {
+                throw new DocumentTagConflict();
+            }
+
+            $document->addTag($tag);
+        }
+
+        $this->activityLogger->log(
+            $actor,
+            $document->meeting,
+            MeetingActivityVerbs::DocumentTagsUpdated,
+            sprintf(
+                '%s (%s)',
+                $document->name,
+                implode(
+                    ', ',
+                    array_map(
+                        static fn (MeetingDocumentTag $tag): string => $tag->value,
+                        $document->getTags(),
+                    ),
+                ),
+            ),
+        );
+        $this->entityManager->flush();
+    }
+
+    public function setDiscussionClosesAt(
+        MeetingDocument $document,
+        ?DateTimeImmutable $closesAt,
+        User $actor,
+    ): void {
+        if (
+            (null === $closesAt && null === $document->discussionClosesAt)
+            || (
+                null !== $closesAt
+                && $document->discussionClosesAt?->getTimestamp() === $closesAt->getTimestamp()
+            )
+        ) {
+            return;
+        }
+
+        $document->discussionClosesAt = $closesAt;
+        $this->activityLogger->log(
+            $actor,
+            $document->meeting,
+            MeetingActivityVerbs::DiscussionDeadlineUpdated,
+            $document->name,
+        );
+        $this->entityManager->flush();
     }
 
     /**
@@ -350,15 +575,26 @@ final readonly class MeetingDocumentService
             $positions[] = $document->displayPosition;
         }
 
-        if ([] === $positions) {
-            return 0;
+        return $this->nextPosition($positions);
+    }
+
+    private function nextPointPosition(MeetingPoint $point): int
+    {
+        $positions = [];
+        foreach ($point->getDocuments() as $document) {
+            $positions[] = $document->displayPosition;
         }
 
-        usort(
-            $positions,
-            static fn (int $a, int $b): int => $b <=> $a,
-        );
+        return $this->nextPosition($positions);
+    }
 
-        return $positions[0] + 1;
+    /**
+     * @param list<int> $positions
+     */
+    private function nextPosition(array $positions): int
+    {
+        return [] === $positions
+            ? 0
+            : max($positions) + 1;
     }
 }

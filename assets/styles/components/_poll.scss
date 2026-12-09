@@ -103,36 +103,3 @@
         color: $white;
     }
 }
-
-.poll-comment {
-    padding-top: 0.75rem;
-
-    &__avatar {
-        align-items: center;
-        background-color: rgba($gewis-red, .1);
-        border-radius: var(--#{$prefix}border-radius);
-        color: $gewis-red;
-        display: inline-flex;
-        flex: none;
-        font-size: 0.75rem;
-        font-weight: 700;
-        height: 2.125rem;
-        justify-content: center;
-        width: 2.125rem;
-    }
-
-    // What a comment may contain is four inline marks, so it never needs the spacing a document would.
-    &__body p:last-child {
-        margin-bottom: 0;
-    }
-}
-
-.poll-thread {
-    margin-left: $nav-row-sublist-margin-start;
-    padding-left: $nav-row-sublist-padding-start;
-    border-left: $nav-row-sublist-accent-width solid #{$nav-menu-active-bg};
-
-    &--flat {
-        margin-left: 0;
-    }
-}

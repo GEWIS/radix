@@ -40,7 +40,7 @@ abstract class AbstractDocumentVersion
     public string $path;
 
     /**
-     * The account that uploaded this version. `null` for versions carried over from the legacy flat documents.
+     * The account that uploaded this version. `null` for versions migrated from the legacy flat documents.
      */
     #[ManyToOne(targetEntity: User::class)]
     #[JoinColumn(
@@ -52,7 +52,7 @@ abstract class AbstractDocumentVersion
     public ?User $uploadedBy = null;
 
     /**
-     * When this version was uploaded. `null` when unknown, which is the case for most versions carried over from the
+     * When this version was uploaded. `null` when unknown, which is the case for most versions migrated from the
      * legacy flat documents.
      */
     #[Column(
