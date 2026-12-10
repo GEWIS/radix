@@ -39,7 +39,14 @@ help: ## Outputs this help screen
 # succeed. Listmonk identifies a list by number rather than by name, so the ids are pinned to match the fixtures.
 SEEDED_LISTS := announcements activities vacancies
 
-seed: ## Reset the development databases: drop the schemas, migrate them back up, then load the fixtures and prepare Mailman and Listmonk (run after `make start`)
+seed: ## Reset the development databases and the SCIM source: drop the schemas, migrate them back up, then load the fixtures and prepare Mailman and Listmonk (run after `make start`)
+	@# The source keeps what a previous seed pushed (nothing is ever removed by the sync), so it is
+	@# cleared first and the fixture replay starts from an empty source. The command only runs under
+	@# APP_ENV=dev or APP_ENV=test. Authentik's boot runs migrations and applies the blueprint before
+	@# the source answers, which takes minutes on a fresh volume, so the source is waited for before
+	@# it is cleared; the wait is skipped when the sync is off or names no endpoint.
+	@$(DOCKER_COMP) exec -T app sh -c 'if [ "$$SCIM_ENABLED" != "true" ] || [ -z "$$SCIM_AUTHENTIK_BASE_URL" ]; then exit 0; fi; i=0; while [ $$i -lt 150 ]; do curl --fail --silent --output /dev/null --header "Authorization: Bearer $$SCIM_AUTHENTIK_TOKEN" "$${SCIM_AUTHENTIK_BASE_URL%\}/ServiceProviderConfig" && exit 0; i=$$((i+1)); sleep 2; done; echo "The SCIM source did not become ready within five minutes." >&2; exit 1'
+	@$(SYMFONY) app:scim:clear
 	@# Dropped rather than only purged, so migrations a branch of its own added leave nothing behind.
 	@$(SYMFONY) doctrine:schema:drop --force --full-database
 	@$(SYMFONY) doctrine:schema:drop --force --full-database --em=application
