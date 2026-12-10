@@ -453,9 +453,17 @@
         <source>%name% has been a member of a body, or has budgets or statements to their name, so their name stays on record: we have a legal basis under the GDPR to keep it, and the decisions that mention them have to stay correct.</source>
         <target state="translated">%name% is lid geweest van een orgaan, of heeft begrotingen of afrekeningen op naam staan, dus de naam blijft bewaard: we hebben op grond van de AVG een grondslag om die te bewaren, en de besluiten waarin deze persoon genoemd wordt moeten kloppen.</target>
       </trans-unit>
+      <trans-unit id="olMQsmo" resname="%name% has been added to the group.">
+        <source>%name% has been added to the group.</source>
+        <target state="translated">%name% is aan de groep toegevoegd.</target>
+      </trans-unit>
       <trans-unit id="Fn3xhKO" resname="%name% has been editing %subject% since %time%.">
         <source>%name% has been editing %subject% since %time%.</source>
         <target state="translated">%name% is %subject% aan het bewerken sinds %time%.</target>
+      </trans-unit>
+      <trans-unit id=".ouKMyK" resname="%name% has been removed from the group.">
+        <source>%name% has been removed from the group.</source>
+        <target state="translated">%name% is uit de groep verwijderd.</target>
       </trans-unit>
       <trans-unit id="E9ZBpIE" resname="%name% has hidden their tagged photos.">
         <source>%name% has hidden their tagged photos.</source>
@@ -476,6 +484,10 @@
       <trans-unit id="NLlYcga" resname="%name% has submitted changes to its page for review.">
         <source>%name% has submitted changes to its page for review.</source>
         <target state="translated">%name% heeft wijzigingen aan de pagina ter beoordeling ingediend.</target>
+      </trans-unit>
+      <trans-unit id="AcdNt5F" resname="%name% is already a member of the group.">
+        <source>%name% is already a member of the group.</source>
+        <target state="translated">%name% is al lid van de groep.</target>
       </trans-unit>
       <trans-unit id="roaijuC" resname="%name% will no longer be allowed to vote on your behalf and will be notified by email.">
         <source>%name% will no longer be allowed to vote on your behalf and will be notified by email.</source>
@@ -1281,6 +1293,14 @@
         <source>Allocation method</source>
         <target>Toewijzingsmethode</target>
       </trans-unit>
+      <trans-unit id="L2EFHOn" resname="Allow">
+        <source>Allow</source>
+        <target state="translated">Toestaan</target>
+      </trans-unit>
+      <trans-unit id="l_RS4vr" resname="Allowed">
+        <source>Allowed</source>
+        <target state="translated">Toegestaan</target>
+      </trans-unit>
       <trans-unit id="OwaWu5N" resname="Allowed range">
         <source>Allowed range</source>
         <target state="translated">Toegestaan bereik</target>
@@ -1584,6 +1604,10 @@
       <trans-unit id="5H6RLlk" resname="Association magazine">
         <source>Association magazine</source>
         <target state="translated">Verenigingsblad</target>
+      </trans-unit>
+      <trans-unit id="qRAO3uG" resname="Association-wide group permissions">
+        <source>Association-wide group permissions</source>
+        <target state="translated">Rechten voor verbandsbrede groepen</target>
       </trans-unit>
       <trans-unit id="fS2Q0GL" resname="At least one mutation is required.">
         <source>At least one mutation is required.</source>
@@ -2637,6 +2661,10 @@
         <source>Create external application</source>
         <target>Externe applicatie aanmaken</target>
       </trans-unit>
+      <trans-unit id="jvcQ6Lx" resname="Create group">
+        <source>Create group</source>
+        <target state="translated">Groep aanmaken</target>
+      </trans-unit>
       <trans-unit id="17GpwOR" resname="Create new API principal">
         <source>Create new API principal</source>
         <target state="translated">Nieuwe API-principal aanmaken</target>
@@ -2676,6 +2704,14 @@
       <trans-unit id="ql421nq" resname="Custom">
         <source>Custom</source>
         <target>Aangepast</target>
+      </trans-unit>
+      <trans-unit id="36UPxCa" resname="Custom groups">
+        <source>Custom groups</source>
+        <target state="translated">Aangepaste groepen</target>
+      </trans-unit>
+      <trans-unit id="lj8ntPf" resname="Custom groups store their membership and are pushed as it stands.">
+        <source>Custom groups store their membership and are pushed as it stands.</source>
+        <target state="translated">Aangepaste groepen bewaren hun samenstelling en worden zoals die is gepusht.</target>
       </trans-unit>
       <trans-unit id="845OMMC" resname="DQL documentation">
         <source>DQL documentation</source>
@@ -2865,6 +2901,10 @@
         <source>Delete decision</source>
         <target state="translated">Besluit verwijderen</target>
       </trans-unit>
+      <trans-unit id="8oMTYzd" resname="Delete group">
+        <source>Delete group</source>
+        <target state="translated">Groep verwijderen</target>
+      </trans-unit>
       <trans-unit id="rsTciL1" resname="Delete mailing list">
         <source>Delete mailing list</source>
         <target state="translated">Mailinglijst verwijderen</target>
@@ -2897,6 +2937,10 @@
         <source>Delete this decision?</source>
         <target state="translated">Dit besluit verwijderen?</target>
       </trans-unit>
+      <trans-unit id="SM_lglc" resname="Delete this group?">
+        <source>Delete this group?</source>
+        <target state="translated">Deze groep verwijderen?</target>
+      </trans-unit>
       <trans-unit id="P21LgGI" resname="Delete this news item?">
         <source>Delete this news item?</source>
         <target state="translated">Dit nieuwsbericht verwijderen?</target>
@@ -2913,9 +2957,21 @@
         <source>Deleting a member removes their record and their body history. Letting the membership expire is almost always what you want instead.</source>
         <target state="translated">Een lid verwijderen wist het record en de orgaangeschiedenis. Het lidmaatschap laten verlopen is bijna altijd wat je in plaats daarvan wilt.</target>
       </trans-unit>
+      <trans-unit id="bhFFixM" resname="Deleting the group also deletes its membership. The object on the SCIM source is kept, and the nightly reconciliation reports it as an orphan rather than deleting it.">
+        <source>Deleting the group also deletes its membership. The object on the SCIM source is kept, and the nightly reconciliation reports it as an orphan rather than deleting it.</source>
+        <target state="translated">Bij het verwijderen van de groep wordt ook de samenstelling verwijderd. Het object op de SCIM-bron blijft behouden, en de nachtelijke reconciliatie meldt het als weesobject in plaats van het te verwijderen.</target>
+      </trans-unit>
       <trans-unit id="SEwWJUe" resname="Delivery">
         <source>Delivery</source>
         <target>Bezorging</target>
+      </trans-unit>
+      <trans-unit id="V8quhd." resname="Derived groups">
+        <source>Derived groups</source>
+        <target state="translated">Afgeleide groepen</target>
+      </trans-unit>
+      <trans-unit id="HXX3TKH" resname="Derived groups take their membership from the register on every push and cannot be edited here.">
+        <source>Derived groups take their membership from the register on every push and cannot be edited here.</source>
+        <target state="translated">Afgeleide groepen nemen hun samenstelling bij elke push uit het register over en kunnen hier niet worden bewerkt.</target>
       </trans-unit>
       <trans-unit id="3UyRwGq" resname="Describe the allocation method">
         <source>Describe the allocation method</source>
@@ -4253,6 +4309,14 @@
         <source>Grantee</source>
         <target state="translated">Verkrijger</target>
       </trans-unit>
+      <trans-unit id="ZqmQ97D" resname="Group">
+        <source>Group</source>
+        <target state="translated">Groep</target>
+      </trans-unit>
+      <trans-unit id="tfHGWb6" resname="Groups">
+        <source>Groups</source>
+        <target state="translated">Groepen</target>
+      </trans-unit>
       <trans-unit id="SSsvGvC" resname="Guaranteed roles">
         <source>Guaranteed roles</source>
         <target>Gegarandeerde rollen</target>
@@ -4964,6 +5028,10 @@
       <trans-unit id="7kVSOuO" resname="Last seen %date%">
         <source>Last seen %date%</source>
         <target state="translated">Laatst gezien op %date%</target>
+      </trans-unit>
+      <trans-unit id="uDRr90z" resname="Last synced">
+        <source>Last synced</source>
+        <target>Laatst gesynchroniseerd</target>
       </trans-unit>
       <trans-unit id="evs7yYz" resname="Last type">
         <source>Last type</source>
@@ -5769,6 +5837,10 @@
         <source>Neither</source>
         <target>Geen van beide</target>
       </trans-unit>
+      <trans-unit id="MxCr1XR" resname="Nested groups">
+        <source>Nested groups</source>
+        <target state="translated">Geneste groepen</target>
+      </trans-unit>
       <trans-unit id="pK.xkHw" resname="Never">
         <source>Never</source>
         <target state="translated">Nooit</target>
@@ -5800,6 +5872,10 @@
       <trans-unit id="uYbxb6i" resname="New backup codes were generated for your account from %name%.">
         <source>New backup codes were generated for your account from %name%.</source>
         <target state="translated">Er zijn nieuwe back-upcodes gegenereerd voor je account vanaf %name%.</target>
+      </trans-unit>
+      <trans-unit id="voI5eSQ" resname="New custom group">
+        <source>New custom group</source>
+        <target state="translated">Nieuwe aangepaste groep</target>
       </trans-unit>
       <trans-unit id="59X.YoF" resname="New expiration">
         <source>New expiration</source>
@@ -5924,6 +6000,10 @@
       <trans-unit id="m7_DW7w" resname="No banner.">
         <source>No banner.</source>
         <target state="translated">Geen banner.</target>
+      </trans-unit>
+      <trans-unit id="IBRyU4r" resname="No bodies in the register.">
+        <source>No bodies in the register.</source>
+        <target state="translated">Geen organen in het register.</target>
       </trans-unit>
       <trans-unit id="v8m6kMB" resname="No bodies match the current filters.">
         <source>No bodies match the current filters.</source>
@@ -6081,6 +6161,10 @@
         <source>No members match the current filters.</source>
         <target state="translated">Geen leden voldoen aan de huidige filters.</target>
       </trans-unit>
+      <trans-unit id="HJVfYbO" resname="No members yet.">
+        <source>No members yet.</source>
+        <target state="translated">Nog geen leden.</target>
+      </trans-unit>
       <trans-unit id="X7whl.T" resname="No membership expires soon and nothing is missing.">
         <source>No membership expires soon and nothing is missing.</source>
         <target state="translated">Er verloopt binnenkort geen lidmaatschap en er ontbreekt niets.</target>
@@ -6088,6 +6172,10 @@
       <trans-unit id="ljwd7JS" resname="No more results">
         <source>No more results</source>
         <target state="translated">Geen resultaten meer</target>
+      </trans-unit>
+      <trans-unit id="YnQYuZg" resname="No nested groups yet.">
+        <source>No nested groups yet.</source>
+        <target state="translated">Nog geen geneste groepen.</target>
       </trans-unit>
       <trans-unit id="SDtIcMH" resname="No one is tagged in this photo yet">
         <source>No one is tagged in this photo yet</source>
@@ -8069,6 +8157,10 @@
         <source>RvA</source>
         <target state="translated">RvA</target>
       </trans-unit>
+      <trans-unit id="pgq7KGk" resname="SCIM sync">
+        <source>SCIM sync</source>
+        <target>SCIM-synchronisatie</target>
+      </trans-unit>
       <trans-unit id="hF1gaKj" resname="Sadly, during the month of July we are not able to verify your enrollment at TU/e. Therefore, it is not possible to register for GEWIS at this time. &lt;br/&gt;We would love to welcome you as a member starting on August 1st. If you were already studying at TU/e before the summer break, please reach out to the secretary on the email address below.">
         <source>Sadly, during the month of July we are not able to verify your enrollment at TU/e. Therefore, it is not possible to register for GEWIS at this time. &lt;br/&gt;We would love to welcome you as a member starting on August 1st. If you were already studying at TU/e before the summer break, please reach out to the secretary on the email address below.</source>
         <target state="translated"><![CDATA[Helaas kunnen we in de maand juli niet verifiëren of je studeert aan de TU/e. Daarom is het op dit moment niet mogelijk om je te registreren als lid van GEWIS.<br/>Vanaf 1 augustus verwelkomen we je weer als lid van GEWIS. Mocht je voor de zomer al aan de TU/e gestudeerd hebben, neem dan contact op met de secretaris van GEWIS op het onderstaande e-mailadres.]]></target>
@@ -9497,6 +9589,22 @@
         <source>The first of the two years, so 2026 for the board of 2026 - 2027.</source>
         <target state="translated">Het eerste van de twee jaren, dus 2026 voor het bestuur van 2026 - 2027.</target>
       </trans-unit>
+      <trans-unit id="tlZSVhx" resname="The group has been created.">
+        <source>The group has been created.</source>
+        <target state="translated">De groep is aangemaakt.</target>
+      </trans-unit>
+      <trans-unit id="qgjA6ey" resname="The group has been deleted; the SCIM source keeps its object, and the reconciliation reports it.">
+        <source>The group has been deleted; the SCIM source keeps its object, and the reconciliation reports it.</source>
+        <target state="translated">De groep is verwijderd; de SCIM-bron houdt het object aan, en de reconciliatie meldt het.</target>
+      </trans-unit>
+      <trans-unit id="rDGyiO1" resname="The group has been saved.">
+        <source>The group has been saved.</source>
+        <target state="translated">De groep is opgeslagen.</target>
+      </trans-unit>
+      <trans-unit id="curVJBL" resname="The group is named with the body prefix, in capitals, for example:">
+        <source>The group is named with the body prefix, in capitals, for example:</source>
+        <target state="translated">De naam van de groep krijgt het voorvoegsel van het orgaan en hoofdletters, bijvoorbeeld:</target>
+      </trans-unit>
       <trans-unit id="o3N.0Uq" resname="The image to crop">
         <source>The image to crop</source>
         <target state="translated">De afbeelding om bij te snijden</target>
@@ -9560,6 +9668,10 @@
       <trans-unit id="HlEyhN2" resname="The meeting votes on this document.">
         <source>The meeting votes on this document.</source>
         <target state="translated">De vergadering stemt over dit document.</target>
+      </trans-unit>
+      <trans-unit id="iEh8cr2" resname="The member could not be added.">
+        <source>The member could not be added.</source>
+        <target state="translated">Het lid kon niet worden toegevoegd.</target>
       </trans-unit>
       <trans-unit id="miIqAD3" resname="The minutes of this meeting. Uploading them marks the meeting complete for members, even if no decisions were taken.">
         <source>The minutes of this meeting. Uploading them marks the meeting complete for members, even if no decisions were taken.</source>
@@ -9721,6 +9833,10 @@
         <source>The selected recipients will receive this email immediately. This cannot be undone.</source>
         <target>De geselecteerde ontvangers ontvangen deze e-mail direct. Dit kan niet ongedaan worden gemaakt.</target>
       </trans-unit>
+      <trans-unit id="ZyZy00k" resname="The source contains users only, so it includes the members of nested groups as well.">
+        <source>The source contains users only, so it includes the members of nested groups as well.</source>
+        <target state="translated">De bron bevat alleen gebruikers, dus bevat ze ook de leden van geneste groepen.</target>
+      </trans-unit>
       <trans-unit id="hTU2rmn" resname="The start date of this activity has passed, so it can no longer be published. Move it to a future date before it can be submitted again.">
         <source>The start date of this activity has passed, so it can no longer be published. Move it to a future date before it can be submitted again.</source>
         <target state="translated">De startdatum van deze activiteit is verstreken, dus deze kan niet meer worden gepubliceerd. Verplaats deze naar een datum in de toekomst voordat deze opnieuw kan worden ingediend.</target>
@@ -9869,6 +9985,10 @@
         <source>There is no banner on the website yet.</source>
         <target state="translated">Er staat nog geen banner op de website.</target>
       </trans-unit>
+      <trans-unit id="8PkT.iC" resname="There is no member with that membership number.">
+        <source>There is no member with that membership number.</source>
+        <target state="translated">Er is geen lid met dat lidnummer.</target>
+      </trans-unit>
       <trans-unit id="3EvuDat" resname="There is no news here yet.">
         <source>There is no news here yet.</source>
         <target state="translated">Hier staat nog geen nieuws.</target>
@@ -10004,6 +10124,14 @@
       <trans-unit id="RiHJQBU" resname="This album does not contain any photos.">
         <source>This album does not contain any photos.</source>
         <target>Dit album bevat geen foto's.</target>
+      </trans-unit>
+      <trans-unit id="dDedMuu" resname="This body has no custom groups yet.">
+        <source>This body has no custom groups yet.</source>
+        <target state="translated">Dit orgaan heeft nog geen aangepaste groepen.</target>
+      </trans-unit>
+      <trans-unit id="v.XuYnb" resname="This body has no groups yet.">
+        <source>This body has no groups yet.</source>
+        <target state="translated">Dit orgaan heeft nog geen groepen.</target>
       </trans-unit>
       <trans-unit id="0UBQF58" resname="This body has no introduction. What is below comes from the association archive.">
         <source>This body has no introduction. What is below comes from the association archive.</source>
@@ -11752,6 +11880,10 @@
       <trans-unit id="Wagn40Q" resname="a related decision was annulled after this annulment was made">
         <source>a related decision was annulled after this annulment was made</source>
         <target state="translated">een gerelateerd besluit is vernietigd na deze vernietiging</target>
+      </trans-unit>
+      <trans-unit id="PeLTUaK" resname="abrogated %year%">
+        <source>abrogated %year%</source>
+        <target>opgeheven %year%</target>
       </trans-unit>
       <trans-unit id="dtOd8PK" resname="active">
         <source>active</source>

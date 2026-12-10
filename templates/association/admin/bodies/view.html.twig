@@ -29,6 +29,12 @@
             </p>
         {% endblock %}
         {% block header_actions %}
+            {% if is_granted('SCIM_GROUP_VIEW', body) %}
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/bodies/groups/body', {'body': body.id}) }}">
+                    <span class="fas fa-users" aria-hidden="true"></span>
+                    {{ 'Groups'|trans }}
+                </twig:Application:Button>
+            {% endif %}
             {% if revision is null or revision.status.isEditableByAuthor %}
                 <twig:Application:Button variant="primary" href="{{ path('admin/bodies/edit', {'body': body.id}) }}">
                     {{ revision is null ? 'Start a page'|trans : 'Edit the draft'|trans }}

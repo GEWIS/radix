@@ -1,0 +1,24 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ 'Association-wide group permissions'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ 'Association-wide group permissions'|trans }}
+    </li>
+{% endblock %}
+
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Association-wide group permissions'|trans }}{% endblock %}
+    {% endembed %}
+{% endblock %}
+
+{% block contents %}
+    <div class="row">
+        <div class="col-md-12">
+            <twig:User:Admin:GroupPermissionsOverview />
+        </div>
+    </div>
+{% endblock %}

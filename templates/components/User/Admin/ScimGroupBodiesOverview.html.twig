@@ -1,0 +1,45 @@
+<div {{ attributes }}>
+    <twig:Application:OverviewFilter id="scim-groups-search"
+                                     :placeholder="'Search by name'|trans"
+                                     :value="this.search"
+                                     searchClass="col-md-6"
+                                     class="mb-3" />
+
+    {% set heading %}
+        <h3 class="mb-0">{{ 'Bodies'|trans }}</h3>
+    {% endset %}
+
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>{{ 'Abbreviation'|trans }}</th>
+                    <th>{{ 'Name'|trans }}</th>
+                    <th class="text-end">{{ 'Custom groups'|trans }}</th>
+                    <th class="text-end">{{ 'Groups'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in this.bodies %}
+                    <tr>
+                        <td><code>{{ row.body.abbr }}</code></td>
+                        <td>{{ row.body.name }}</td>
+                        <td class="text-end">{{ row.customGroupCount }}</td>
+                        <td class="text-end">
+                            <twig:Application:Button variant="secondary" outline size="sm"
+                                                     href="{{ path('admin/bodies/groups/body', {body: row.body.id}) }}">
+                                {{ 'View groups'|trans }}
+                            </twig:Application:Button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
+
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :heading="heading" :table="table"
+                                    emptyIcon="fa-sitemap"
+                                    :emptyTitle="'No bodies match the current filters.'|trans" />
+</div>

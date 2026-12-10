@@ -1,0 +1,10 @@
+{{ form_label(form.displayName) }}
+{% if prefix %}
+    <div class="input-group">
+        <span class="input-group-text">{{ prefix }}</span>
+        {{ form_widget(form.displayName) }}
+    </div>
+{% else %}
+    {{ form_widget(form.displayName) }}
+{% endif %}
+{{ form_errors(form.displayName) }}

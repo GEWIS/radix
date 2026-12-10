@@ -1,0 +1,65 @@
+<div {{ attributes }}>
+    <twig:Application:OverviewFilter id="groups-overview-search"
+                                     :placeholder="'Search by name'|trans"
+                                     :value="this.search"
+                                     searchClass="col-md-6"
+                                     class="mb-3" />
+
+    {% set heading %}
+        <div class="d-flex align-items-center justify-content-between gap-2">
+            <h3 class="mb-0">{{ 'Custom groups'|trans }}</h3>
+            {% if this.mayCreate %}
+                <twig:Application:Button data-bs-toggle="modal" data-bs-target="#create-group-modal">
+                    <span class="fas fa-plus" aria-hidden="true"></span> {{ 'Add'|trans }}
+                </twig:Application:Button>
+            {% endif %}
+        </div>
+    {% endset %}
+
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>
+                        {% include 'partials/application/sort-header.html.twig' with {
+                            'label': 'Group'|trans,
+                            'column': 'name',
+                            'currentSort': this.sort,
+                            'currentDirection': this.direction,
+                        } only %}
+                    </th>
+                    <th>
+                        {% include 'partials/application/sort-header.html.twig' with {
+                            'label': 'Last sync'|trans,
+                            'column': 'synced',
+                            'currentSort': this.sort,
+                            'currentDirection': this.direction,
+                        } only %}
+                    </th>
+                    <th>{{ 'SCIM id'|trans }}</th>
+                    <th>{{ 'State'|trans }}</th>
+                    <th class="text-end">{{ 'Actions'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group in this.groups %}
+                    <tr>
+                        {% include 'partials/admin/scim-group-cells.html.twig' with {'group': group} only %}
+                        <td class="text-end">
+                            <twig:Application:Button variant="secondary" outline size="sm"
+                                                     href="{{ path('admin/groups/edit', {group: group.id}) }}">
+                                <span class="fas fa-pen" aria-hidden="true"></span> {{ 'Manage'|trans }}
+                            </twig:Application:Button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
+
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :heading="heading" :table="table"
+                                    emptyIcon="fa-users"
+                                    :emptyTitle="'No groups match the current filters.'|trans" />
+</div>
