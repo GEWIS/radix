@@ -72,7 +72,7 @@ x-app-environment: &app_environment
     # fails loudly rather than signing with an empty key set.
     EXTERNAL_APP_JWKSET: "${EXTERNAL_APP_JWKSET:?EXTERNAL_APP_JWKSET must be set}"
 
-    # Mailing lists (App\Service\Database\MailmanService, App\Service\Database\ListmonkService).
+    # Mailing lists (App\Service\Register\MailmanService, App\Service\Register\ListmonkService).
     MAILMAN_API_ENDPOINT: "${MAILMAN_API_ENDPOINT:?MAILMAN_API_ENDPOINT must be set}"
     MAILMAN_API_VERSION: "${MAILMAN_API_VERSION:-3.1}"
     MAILMAN_API_USERNAME: "${MAILMAN_API_USERNAME:?MAILMAN_API_USERNAME must be set}"
@@ -80,6 +80,14 @@ x-app-environment: &app_environment
     LISTMONK_API_ENDPOINT: "${LISTMONK_API_ENDPOINT:?LISTMONK_API_ENDPOINT must be set}"
     LISTMONK_API_USERNAME: "${LISTMONK_API_USERNAME:?LISTMONK_API_USERNAME must be set}"
     LISTMONK_API_PASSWORD: "${LISTMONK_API_PASSWORD:?LISTMONK_API_PASSWORD must be set}"
+
+    # The SCIM source radix pushes to; unset values push nothing (SCIM_ENABLED defaults to false).
+    SCIM_AUTHENTIK_BASE_URL: "${SCIM_AUTHENTIK_BASE_URL:-}"
+    SCIM_AUTHENTIK_TOKEN: "${SCIM_AUTHENTIK_TOKEN:-}"
+    SCIM_ENABLED: "${SCIM_ENABLED:-false}"
+    # The domain of the pushed member alias (m<lidnr>@…), the SCIM user's primary address. Defaults to the
+    # association's own domain; development points it at the test domain in `.env.local`.
+    SCIM_MEMBER_EMAIL_DOMAIN: "${SCIM_MEMBER_EMAIL_DOMAIN:-gewis.nl}"
 
     # Stripe, which settles the membership fee during sign-up. The secret key must be a restricted key; see
     # .env.local.dist for the permissions it needs. Development ships placeholders rather than leaving these empty, so
