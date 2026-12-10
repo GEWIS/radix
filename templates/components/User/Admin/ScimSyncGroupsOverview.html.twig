@@ -1,0 +1,61 @@
+<div {{ attributes }}>
+    <twig:Application:OverviewFilter id="scim-sync-groups-search"
+                                     :placeholder="'Search by name'|trans"
+                                     :value="this.search"
+                                     searchClass="col-md-6"
+                                     class="mb-3" />
+
+    {% set heading %}
+        <h3 class="mb-0">{{ 'Groups'|trans }}</h3>
+    {% endset %}
+
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>
+                        {% include 'partials/application/sort-header.html.twig' with {
+                            'label': 'Group'|trans,
+                            'column': 'name',
+                            'currentSort': this.sort,
+                            'currentDirection': this.direction,
+                        } only %}
+                    </th>
+                    <th>
+                        {% include 'partials/application/sort-header.html.twig' with {
+                            'label': 'Last sync'|trans,
+                            'column': 'synced',
+                            'currentSort': this.sort,
+                            'currentDirection': this.direction,
+                        } only %}
+                    </th>
+                    <th>{{ 'SCIM id'|trans }}</th>
+                    <th>{{ 'State'|trans }}</th>
+                    <th class="text-end">{{ 'Actions'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for group in this.groups %}
+                    <tr>
+                        {% include 'partials/admin/scim-group-cells.html.twig' with {'group': group} only %}
+                        <td class="text-end">
+                            <form method="post" action="{{ path('admin/integrations/scim/sync-group') }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_sync_group') }}">
+                                <input type="hidden" name="sourceKey" value="{{ group.sourceKey }}">
+                                <twig:Application:Button variant="secondary" outline size="sm" type="submit">
+                                    <span class="fas fa-sync" aria-hidden="true"></span> {{ 'Sync now'|trans }}
+                                </twig:Application:Button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
+
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :heading="heading" :table="table"
+                                    emptyIcon="fa-users"
+                                    :emptyTitle="'No groups match the current filters.'|trans" />
+</div>
