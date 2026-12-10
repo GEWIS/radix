@@ -26,6 +26,14 @@ parameters:
     # The transport a message lands on once every retry is spent. Named here rather than in `messenger.yaml` alone
     # because the administration's queue page reads the same transport back, and the two must not differ.
     app.messenger.failure_transport: 'failed'
+    # The public address of Authentik. The SCIM source URL is derived from it, and the client
+    # refuses plain http outside dev/test. The token is the source's bearer token.
+    env(AUTHENTIK_PUBLIC_URL): 'http://localhost:9000'
+    env(SCIM_AUTHENTIK_TOKEN): ''
+    # The domain the pushed member alias (m<lidnr>@...) uses. The alias is the SCIM user's primary
+    # address, because the legacy systems look members up by it; development points it at the test
+    # domain in `.env.local`, production leaves the association's own domain.
+    env(SCIM_MEMBER_EMAIL_DOMAIN): 'gewis.nl'
     # On the shared `data` volume, so the IP databases `app:user:update-ip-databases` fetches on a worker are the
     # ones the application reads; the entrypoint seeds them from the image until that command has run once.
     app.geoip.directory: '%kernel.project_dir%/data/geoip'
@@ -139,6 +147,7 @@ services:
             $supportedLocales: '%kernel.enabled_locales%' # array
             $enabledLocales: '%kernel.enabled_locales%' # array
             $mfaEnforcementEnabled: '%app.mfa.enforcement_enabled%' # bool
+            $memberEmailDomain: '%env(string:SCIM_MEMBER_EMAIL_DOMAIN)%' # string
             $internalAffairsEmail: '%app.email.internal_affairs%' # string
             $tueRanges: '%app.education.tue_ranges%' # array
             $watermarkTag: '%app.education.watermark_tag%' # string
@@ -201,6 +210,10 @@ services:
             - '../src/Command/Application/LoadFixturesCommand.php'
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # The SCIM client behind its interface: the handlers depend on the contract, and a different
+    # SCIM target is a container change rather than a code change.
+    App\Service\Scim\ScimClientInterface: '@App\Service\Scim\AuthentikScimClient'
 
     # The queue page reads the transports themselves. `messenger.receiver_locator` is not autowirable (it is a
     # generic service locator), and it is the only place that knows every configured transport by name.
@@ -265,6 +278,11 @@ when@test:
 
     services:
         <<: *fixture_services
+        # Kernel and browser tests must never reach an identity provider: the sync talks to an
+        # in-memory stand-in, while the client's own tests construct a client with a mock HTTP
+        # client.
+        App\Tests\MessageHandler\Scim\FakeScimClient: ~
+        App\Service\Scim\ScimClientInterface: '@App\Tests\MessageHandler\Scim\FakeScimClient'
         # A test builds its own schema, which the least-privileged role production drops to may not do. Disabling
         # autoconfiguration also removes the `doctrine.middleware` tag.
         App\Doctrine\Middleware\SetRoleMiddleware:
