@@ -28,6 +28,11 @@ SYMFONY_TEST = $(DOCKER_COMP) exec -T -e APP_ENV=test app bin/console
 LAST_COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo abcabcabc)
 HOST_UID        := $(shell id -u)
 HOST_GID        := $(shell id -g)
+# The dedicated test source the authentik group talks to, read from `.env.local`: empty when the
+# file does not name one, which is when the group skips itself.
+SCIM_TEST_BASE_URL    := $(shell sed -n 's/^SCIM_AUTHENTIK_TEST_BASE_URL=//p' .env.local 2>/dev/null | tail -1 | tr -d '"')
+SCIM_TEST_TOKEN       := $(shell sed -n 's/^SCIM_AUTHENTIK_TEST_TOKEN=//p' .env.local 2>/dev/null | tail -1 | tr -d '"')
+SCIM_TEST_ADMIN_TOKEN := $(shell sed -n 's/^SCIM_AUTHENTIK_ADMIN_TOKEN=//p' .env.local 2>/dev/null | tail -1 | tr -d '"')
 SHELL           := /bin/bash
 
 ## -- radix --------------------------------------------------------------------
@@ -104,7 +109,12 @@ phpstan-pr: ## Regenerate the baseline against main, then analyse this branch ag
 
 test: ## Start tests with phpunit, pass the parameter "c=" to add options to phpunit, example: make test c="--stop-on-failure" (browser tests: make test-browser)
 	@$(eval c ?=)
-	@$(DOCKER_COMP) exec -T -e APP_ENV=test app bin/phpunit $(c)
+	# The authentik group talks to the dedicated test source; the variables name it when `.env.local`
+	# provides one, and the group skips itself when they are missing. The application's own endpoint stays
+	# on the `.env.test` dummies: compose passes `.env.local` into the container and a real environment
+	# variable outranks `.env.test`, so without them a container-built client would push at the
+	# development source.
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test -e SCIM_AUTHENTIK_BASE_URL='https://scim.invalid/v2/' -e SCIM_AUTHENTIK_TOKEN='test-token' -e SCIM_AUTHENTIK_TEST_BASE_URL="$(SCIM_TEST_BASE_URL)" -e SCIM_AUTHENTIK_TEST_TOKEN="$(SCIM_TEST_TOKEN)" -e SCIM_AUTHENTIK_ADMIN_TOKEN="$(SCIM_TEST_ADMIN_TOKEN)" app bin/phpunit $(c)
 
 # The server the browser drives uses a connection of its own, outside the transaction every other test is rolled
 # back with, so signing in leaves security events behind that the rest of the suite counts. The seed is put back when
@@ -119,7 +129,7 @@ test-browser: ## Run the browser tests, which drive Chromium against a server of
 # Only the ordinary suite is measured; browser coverage is not part of the number. Covering all of src needs more than
 # the container's 512M default, so the memory limit is raised rather than letting PHPUnit abort.
 test-coverage: ## Print the coverage of src/, which is the number CI compares against the default branch
-	@$(DOCKER_COMP) exec -T -e APP_ENV=test app sh -c 'mkdir -p var/coverage && php -d memory_limit=-1 bin/phpunit --coverage-clover var/coverage/clover.xml && php tests/Coverage/summary.php'
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test -e SCIM_AUTHENTIK_BASE_URL='https://scim.invalid/v2/' -e SCIM_AUTHENTIK_TOKEN='test-token' -e SCIM_AUTHENTIK_TEST_BASE_URL="$(SCIM_TEST_BASE_URL)" -e SCIM_AUTHENTIK_TEST_TOKEN="$(SCIM_TEST_TOKEN)" -e SCIM_AUTHENTIK_ADMIN_TOKEN="$(SCIM_TEST_ADMIN_TOKEN)" app sh -c 'mkdir -p var/coverage && php -d memory_limit=-1 bin/phpunit --coverage-clover var/coverage/clover.xml && php tests/Coverage/summary.php'
 
 # The schemas are built from the mapping metadata rather than by the migrations: what the tests run against is what
 # the entities say, and the migrations are checked separately by the migration workflow. The projection is filled by

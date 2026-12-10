@@ -1,0 +1,55 @@
+# A throwaway Authentik for the SCIM integration tests, alone on the runner: the tests delete what
+# they create, and this instance holds nothing but their own objects. The worker applies the
+# blueprint that creates both SCIM sources and pins their tokens to the environment below, so the
+# test source exists once the worker has run.
+services:
+    postgresql:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_USER: authentik
+            POSTGRES_PASSWORD: authentik
+            POSTGRES_DB: authentik
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U authentik"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+    authentik:
+        # The image's healthcheck probes its own unix socket, so the built-in HEALTHCHECK is used
+        # as is.
+        image: ghcr.io/goauthentik/server:2026.11.0
+        shm_size: 512mb
+        depends_on:
+            postgresql:
+                condition: service_healthy
+        environment:
+            AUTHENTIK_POSTGRESQL__HOST: postgresql
+            AUTHENTIK_POSTGRESQL__NAME: authentik
+            AUTHENTIK_POSTGRESQL__USER: authentik
+            AUTHENTIK_POSTGRESQL__PASSWORD: authentik
+            # Stable across the run's restarts, or tokens and sessions stop validating.
+            AUTHENTIK_SECRET_KEY: ci-only-secret-key-not-a-real-one
+            AUTHENTIK_BOOTSTRAP_PASSWORD: ci-only-password-not-a-real-one
+        ports:
+            - "127.0.0.1:9000:9000"
+    authentik-worker:
+        image: ghcr.io/goauthentik/server:2026.11.0
+        command: worker
+        shm_size: 512mb
+        # After the server, whose boot migrations run first; the worker applies the blueprints.
+        depends_on:
+            authentik:
+                condition: service_healthy
+        environment:
+            AUTHENTIK_POSTGRESQL__HOST: postgresql
+            AUTHENTIK_POSTGRESQL__NAME: authentik
+            AUTHENTIK_POSTGRESQL__USER: authentik
+            AUTHENTIK_POSTGRESQL__PASSWORD: authentik
+            AUTHENTIK_SECRET_KEY: ci-only-secret-key-not-a-real-one
+            # The blueprint pins the sources' bearer tokens to these variables; the workflow reads
+            # the test one.
+            SCIM_AUTHENTIK_TOKEN: dev-scim-token
+            SCIM_AUTHENTIK_TEST_TOKEN: dev-scim-test-token
+            SCIM_AUTHENTIK_ADMIN_TOKEN: dev-scim-admin-token
+        volumes:
+            - ./docker/authentik/blueprints/radix-source.yaml:/blueprints/radix-source.yaml:ro
