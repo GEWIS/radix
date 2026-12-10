@@ -101,6 +101,29 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
+     * The non-deleted members with a SCIM account whose expiration passed after their last push.
+     * The scheduled expiry sync uses this to push the transition without sweeping every member.
+     * The condition compares the expiration date with the last push rather than selecting a single
+     * day, so a run after downtime catches every expiry missed since the last successful push.
+     *
+     * @return list<Member>
+     */
+    public function findExpiredSinceLastSync(): array
+    {
+        return $this->createQueryBuilder('m')
+            ->where('m.deleted = false')
+            ->andWhere('m.scimId IS NOT NULL')
+            ->andWhere('m.expiration < :now')
+            ->andWhere('m.scimSyncedAt IS NULL OR m.scimSyncedAt < m.expiration')
+            ->setParameter(
+                'now',
+                new DateTimeImmutable(),
+            )
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * The SCIM ids of the given members that have one. A group's membership is only resolvable
      * once every member has an id; the caller dispatches the user syncs of the missing members,
      * and the group is synced again once they have ids.
