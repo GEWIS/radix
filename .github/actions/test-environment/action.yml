@@ -13,13 +13,17 @@ inputs:
         description: The coverage driver to install (pcov for the unit tests, none where coverage is not collected).
         required: false
         default: pcov
+    assets:
+        description: Whether front-end assets are needed (false for console-only jobs).
+        required: false
+        default: 'true'
 
 runs:
     using: composite
     steps:
         # php-vips dlopens libvips at runtime. The course document pipeline shells out to `pdftoppm` and draws its
         # watermark in DejaVu Sans Bold, and the activity share cards are drawn in Inter. The runner image ships none
-        # of these.
+        # of these. Fixture loading encodes images as well, so these are installed even when assets are skipped.
         -   name: Install system dependencies
             shell: bash
             run: |
@@ -101,6 +105,7 @@ runs:
                 bin/console app:decision:generate
 
         -   name: Cache the built front-end assets
+            if: inputs.assets == 'true'
             id: assets-cache
             uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
             with:
@@ -116,7 +121,7 @@ runs:
                 key: assets-${{ hashFiles('assets/**', '.swcrc', 'importmap.php', 'composer.lock') }}
 
         -   name: Build the front-end assets
-            if: steps.assets-cache.outputs.cache-hit != 'true'
+            if: inputs.assets == 'true' && steps.assets-cache.outputs.cache-hit != 'true'
             shell: bash
             env:
                 APP_ENV: test

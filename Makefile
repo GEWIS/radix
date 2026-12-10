@@ -21,13 +21,16 @@ SYMFONY_TEST = $(DOCKER_COMP) exec -T -e APP_ENV=test app bin/console
 # Misc
 .DEFAULT_GOAL   = help
 .PHONY          : help seed translations igor openapi lint lint-fix lint-twig phpstan phpstan-pr typecheck \
-                  test test-browser test-coverage test-prepare build builddev buildapp buildappdev \
-                  buildpgadmin setuplocalenv up start stop logs bash exec composer \
+                  test test-browser test-coverage test-prepare build builddev \
+                  buildapp buildappdev buildpgadmin setuplocalenv up start stop logs bash exec composer \
                   sf cc migrate migrate-to migration-up \
-                  migration-down migration-diff preparelistmonk stripewebhooksecret
+                  migration-down migration-diff preparelistmonk stripewebhooksecret clear-scim-test-source
 LAST_COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo abcabcabc)
 HOST_UID        := $(shell id -u)
 HOST_GID        := $(shell id -g)
+# The bearer token of the dedicated `radix-test` source in the development Authentik, read from
+# `.env.local`; the local test targets run the SCIM integration tests against that source.
+SCIM_AUTHENTIK_TEST_TOKEN := $(shell sed -n 's/^SCIM_AUTHENTIK_TEST_TOKEN=//p' .env.local 2>/dev/null | tail -1 | tr -d '"')
 SHELL           := /bin/bash
 # Each worker gets its own cloned test databases and cache directory; see scripts/test-databases.php.
 TEST_PROCESSES    ?= $(shell n=$$(nproc 2>/dev/null || echo 4); if [ "$$n" -gt 8 ]; then n=8; fi; echo "$$n")
@@ -37,13 +40,11 @@ BROWSER_PROCESSES ?= 4
 help: ## Outputs this help screen
 	@grep -E '(^[a-zA-Z0-9\./_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
 
-seed: ## Reset the development databases and the SCIM source: drop the schemas, migrate them back up, then load the fixtures and prepare Listmonk (run after `make start`)
-	@# The source keeps what a previous seed pushed (nothing is ever removed by the sync), so it is
-	@# cleared first and the fixture replay starts from an empty source. The command only runs under
-	@# APP_ENV=dev or APP_ENV=test. Authentik's boot runs migrations and applies the blueprint before
-	@# the source answers, which takes minutes on a fresh volume, so the source is waited for before
-	@# it is cleared; the wait is skipped when the sync is off or names no endpoint.
-	@$(DOCKER_COMP) exec -T app sh -c 'if [ "$$SCIM_ENABLED" != "true" ] || [ -z "$$SCIM_AUTHENTIK_BASE_URL" ]; then exit 0; fi; i=0; while [ $$i -lt 150 ]; do curl --fail --silent --output /dev/null --header "Authorization: Bearer $$SCIM_AUTHENTIK_TOKEN" "$${SCIM_AUTHENTIK_BASE_URL%\}/ServiceProviderConfig" && exit 0; i=$$((i+1)); sleep 2; done; echo "The SCIM source did not become ready within five minutes." >&2; exit 1'
+seed: ## Reset the development databases and the SCIM source: clear the source, reload the fixtures and sync everything (run after `make start`)
+	@# The stack's app waits for the Authentik worker blueprint, so the source is normally ready already; still
+	@# wait here for a stack that was started another way, and for the worker to finish applying the blueprint.
+	@$(DOCKER_COMP) exec -T app sh -c 'i=0; while [ $$i -lt 150 ]; do curl --fail --silent --output /dev/null --header "Authorization: Bearer $$SCIM_AUTHENTIK_TOKEN" "$${AUTHENTIK_PUBLIC_URL%/}/source/scim/radix/v2/ServiceProviderConfig" && exit 0; i=$$((i+1)); sleep 2; done; echo "The SCIM source did not become ready within five minutes." >&2; exit 1'
+	@echo "Clearing the Authentik SCIM source..."
 	@$(SYMFONY) app:scim:clear
 	@# Dropped rather than only purged, so migrations a branch of its own added leave nothing behind.
 	@$(SYMFONY) doctrine:schema:drop --force --full-database
@@ -54,6 +55,8 @@ seed: ## Reset the development databases and the SCIM source: drop the schemas, 
 	@$(SYMFONY) app:fixtures:load --no-interaction
 	@$(MAKE) preparelistmonk
 	@$(SYMFONY) database:mailinglist:fetch
+	@# Synchronous, so the fixture state is on the source when this returns.
+	@$(SYMFONY) app:scim:sync --no-interaction
 
 # --no-fill leaves new entries with an empty <target/> in BOTH locales, and an empty target is used AS the
 # translation, so the interface renders blank until every one is filled. Fill them before committing.
@@ -100,10 +103,17 @@ phpstan-pr: ## Regenerate the baseline against main, then analyse this branch ag
 	@git checkout -
 	@$(PHP) ./vendor/bin/phpstan analyse -c phpstan.dist.neon --memory-limit 1G --no-progress
 
-test: ## Run tests in parallel with ParaTest, pass the parameter "c=" to add options to phpunit, example: make test c="--stop-on-failure" (browser tests: make test-browser)
+# The SCIM integration tests run against the dedicated `radix-test` source of the development Authentik.
+# Clearing it removes leftovers from an interrupted run and matches the reset `test-prepare` gives the test
+# databases. CI builds the lightweight server instead; see docker/scim-server/Dockerfile.
+clear-scim-test-source:
+	@if [ -z "$(SCIM_AUTHENTIK_TEST_TOKEN)" ]; then echo "SCIM_AUTHENTIK_TEST_TOKEN is not set in .env.local." >&2; exit 1; fi
+	@$(DOCKER_COMP) exec -T -e SCIM_AUTHENTIK_TEST_TOKEN="$(SCIM_AUTHENTIK_TEST_TOKEN)" app php scripts/clear-scim-test-source.php
+
+test: clear-scim-test-source ## Run tests in parallel with ParaTest, pass the parameter "c=" to add options to phpunit, example: make test c="--stop-on-failure" (browser tests: make test-browser)
 	@$(eval c ?=)
 	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d opcache.enable_cli=1 -d pcov.enabled=0 scripts/test-databases.php $(TEST_PROCESSES)
-	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d opcache.enable_cli=1 -d pcov.enabled=0 vendor/bin/paratest --processes=$(TEST_PROCESSES) $(c)
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test -e SCIM_AUTHENTIK_TEST_TOKEN="$(SCIM_AUTHENTIK_TEST_TOKEN)" app php -d opcache.enable_cli=1 -d pcov.enabled=0 vendor/bin/paratest --processes=$(TEST_PROCESSES) $(c)
 
 # The server the browser drives uses a connection of its own, outside the transaction every other test is rolled
 # back with, so signing in leaves security events behind that the rest of the suite counts. The seed is put back when
@@ -118,16 +128,16 @@ test-browser: ## Run the browser tests, which drive Chromium against a server of
 
 # Only the ordinary suite is measured; browser coverage is not part of the number. Covering all of src needs more than
 # the container's 512M default, so the memory limit is raised rather than letting PHPUnit abort.
-test-coverage: ## Print the coverage of src/, which is the number CI compares against the default branch
+test-coverage: clear-scim-test-source ## Print the coverage of src/, which is the number CI compares against the default branch
 	@$(DOCKER_COMP) exec -T -e APP_ENV=test app mkdir -p var/coverage
 	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d opcache.enable_cli=1 -d pcov.enabled=0 scripts/test-databases.php $(TEST_PROCESSES)
-	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d memory_limit=-1 -d opcache.enable_cli=1 -d pcov.enabled=1 vendor/bin/paratest --processes=$(TEST_PROCESSES) --coverage-clover var/coverage/clover.xml --passthru-php="'-d' 'pcov.enabled=1' '-d' 'memory_limit=-1' '-d' 'opcache.enable_cli=1'"
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test -e SCIM_AUTHENTIK_TEST_TOKEN="$(SCIM_AUTHENTIK_TEST_TOKEN)" app php -d memory_limit=-1 -d opcache.enable_cli=1 -d pcov.enabled=1 vendor/bin/paratest --processes=$(TEST_PROCESSES) --coverage-clover var/coverage/clover.xml --passthru-php="'-d' 'pcov.enabled=1' '-d' 'memory_limit=-1' '-d' 'opcache.enable_cli=1'"
 	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d memory_limit=-1 tests/Coverage/summary.php
 
 # The schemas are built from the mapping metadata rather than by the migrations: what the tests run against is what
 # the entities say, and the migrations are checked separately by the migration workflow. The projection is filled by
 # replaying the register, exactly as `seed` does, because its listeners stand down while fixtures load.
-test-prepare: ## Prepare the isolated test databases: (re)build both schemas and load the seed. Run once, and again after a schema or fixture change (the tests roll back their own writes, so the seed survives a run)
+test-prepare: clear-scim-test-source ## Prepare the isolated test databases and clear the SCIM test source: (re)build both schemas and load the seed. Run once, and again after a schema or fixture change (the tests roll back their own writes, so the seed survives a run)
 	@$(SYMFONY_TEST) doctrine:database:create --if-not-exists
 	@$(SYMFONY_TEST) doctrine:database:create --if-not-exists --connection=application
 	@$(SYMFONY_TEST) doctrine:schema:drop --force --full-database
