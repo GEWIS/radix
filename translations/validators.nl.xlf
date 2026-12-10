@@ -65,6 +65,10 @@
         <source>Another company already uses this slug.</source>
         <target state="translated">Een ander bedrijf gebruikt deze slug al.</target>
       </trans-unit>
+      <trans-unit id="KDXt.dU" resname="Another group already carries this name.">
+        <source>Another group already carries this name.</source>
+        <target state="translated">Een andere groep draagt deze naam al.</target>
+      </trans-unit>
       <trans-unit id="IiV6tg8" resname="Another page already answers to this address.">
         <source>Another page already answers to this address.</source>
         <target state="translated">Een andere pagina staat al op dit adres.</target>
@@ -512,6 +516,10 @@
       <trans-unit id="2l0C8FY" resname="This is not a valid username.">
         <source>This is not a valid username.</source>
         <target state="translated">Dit is geen geldige gebruikersnaam.</target>
+      </trans-unit>
+      <trans-unit id="j81g9gf" resname="This name belongs to a group the sync derives from the register; choose another.">
+        <source>This name belongs to a group the sync derives from the register; choose another.</source>
+        <target state="translated">Deze naam hoort bij een groep die de synchronisatie uit het register afleidt; kies een andere.</target>
       </trans-unit>
       <trans-unit id="8hBQEk2" resname="This name is too similar to the category &quot;%category%&quot;. A label must not be a category.">
         <source>This name is too similar to the category "%category%". A label must not be a category.</source>

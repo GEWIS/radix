@@ -1,0 +1,196 @@
+{% extends 'layout-admin.html.twig' %}
+{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
+
+{% block page_title %}{{ group.displayName|page_title }}{{ 'Groups'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{{ group.body ? path('admin/scim-sync/groups') : path('admin/groups') }}">{{ 'Groups'|trans }}</a>
+    </li>
+    {% if group.body %}
+        <li class="breadcrumb-item">
+            <a href="{{ path('admin/scim-sync/groups/body', {body: group.body.id}) }}">{{ group.body.abbr }}</a>
+        </li>
+    {% endif %}
+    <li class="breadcrumb-item active" aria-current="page">{{ group.displayName }}</li>
+{% endblock %}
+
+{% block contents %}
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="panel h-100">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'Name'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    {{ form_start(form) }}
+                        {{ form_row(form.displayName) }}
+                        <button type="submit" class="btn btn-gewis-primary">
+                            <span class="fas fa-save" aria-hidden="true"></span>
+                            {{ 'Save'|trans }}
+                        </button>
+                    {{ form_end(form) }}
+
+                    <hr>
+
+                    <button type="button" class="btn btn-outline-gewis-primary"
+                            data-bs-toggle="modal" data-bs-target="#scim-group-delete-{{ group.id }}">
+                        <span class="fas fa-trash" aria-hidden="true"></span>
+                        {{ 'Delete group'|trans }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="panel mb-3">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'Members'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'Member'|trans }}</th>
+                                    <th class="text-end">#</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for membership in memberMemberships %}
+                                    <tr>
+                                        <td>{{ membership.member.fullName }}</td>
+                                        <td class="text-end"><code>{{ membership.member.lidnr }}</code></td>
+                                        <td class="text-end">
+                                            <form method="post" action="{{ path('admin/scim-sync/groups/member-remove', {group: group.id, lidnr: membership.member.lidnr}) }}">
+                                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_group_member_remove-' ~ group.id ~ '-' ~ membership.member.lidnr) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                    {{ 'Remove'|trans }}
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-4">{{ 'No members yet.'|trans }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% include 'partials/application/pagination.html.twig' with {
+                        'page': memberPage,
+                        'totalPages': memberTotalPages,
+                        'totalCount': memberTotalCount,
+                        'pageSize': memberPageSize,
+                        'route': 'admin/scim-sync/groups/edit',
+                        'routeParams': {'group': group.id},
+                        'pageParam': 'memberPage',
+                        'pageSizeParam': 'memberPageSize',
+                    } only %}
+
+                    <hr>
+
+                    {{ form_start(memberForm, {'action': path('admin/scim-sync/groups/member-add', {group: group.id})}) }}
+                        {# The register search requires sudo and the register roles a group manager
+                           does not have; the directory search requires only membership. #}
+                        {% include 'register/partials/decision/member-lookup.html.twig' with {
+                            'field': memberForm,
+                            'label': 'Member'|trans,
+                            'searchUrl': path('members/find/results'),
+                        } only %}
+                        <button type="submit" class="btn btn-gewis-primary">
+                            <span class="fas fa-user-plus" aria-hidden="true"></span>
+                            {{ 'Add member'|trans }}
+                        </button>
+                    {{ form_end(memberForm) }}
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'Contained groups'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <p class="text-muted">
+                        {{ 'The source contains users only, so it includes the members of the groups a group contains as well.'|trans }}
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'Group'|trans }}</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for membership in containedGroups %}
+                                    <tr>
+                                        <td><code>{{ membership.childGroup.displayName }}</code></td>
+                                        <td class="text-end">
+                                            <form method="post" action="{{ path('admin/scim-sync/groups/nested-remove', {group: group.id, child: membership.childGroup.id}) }}">
+                                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_group_nested_remove-' ~ group.id ~ '-' ~ membership.childGroup.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                    {{ 'Remove'|trans }}
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted py-4">{{ 'No groups contained yet.'|trans }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% include 'partials/application/pagination.html.twig' with {
+                        'page': nestedPage,
+                        'totalPages': containedTotalPages,
+                        'totalCount': containedTotalCount,
+                        'pageSize': nestedPageSize,
+                        'route': 'admin/scim-sync/groups/edit',
+                        'routeParams': {'group': group.id},
+                        'pageParam': 'nestedPage',
+                        'pageSizeParam': 'nestedPageSize',
+                    } only %}
+
+                    <hr>
+
+                    <form method="post" action="{{ path('admin/scim-sync/groups/nested-add', {group: group.id}) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_group_nested_add-' ~ group.id) }}">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-auto">
+                                <label for="scim-group-nested" class="form-label mb-0">{{ 'Group'|trans }}</label>
+                                <select id="scim-group-nested" name="child" class="form-select" required>
+                                    <option value="" selected disabled>{{ 'Choose a group…'|trans }}</option>
+                                    {% for candidate in candidates %}
+                                        <option value="{{ candidate.sourceKey }}">{{ candidate.displayName }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-gewis-primary">
+                                    <span class="fas fa-plus" aria-hidden="true"></span> {{ 'Add group'|trans }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{ modals.confirm_modal(
+        'scim-group-delete-' ~ group.id,
+        path('admin/scim-sync/groups/delete', {group: group.id}),
+        csrf_token('scim_group_delete-' ~ group.id),
+        'Delete this group?'|trans,
+        'Deleting the group also deletes its membership. The object on the SCIM source is kept, and the nightly reconciliation reports it as an orphan rather than deleting it.'|trans,
+        'Delete'|trans,
+        'danger',
+    ) }}
+{% endblock %}

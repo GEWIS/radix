@@ -117,7 +117,7 @@
                         ]|filter(child => child is not null)) }}
                     {% endif %}
 
-                    {% set bodiesRoute = route starts with 'admin/bodies' or route starts with 'decision_body' %}
+                    {% set bodiesRoute = route starts with 'admin/bodies' or route starts with 'decision_body' or route starts with 'admin/scim-sync/groups' %}
                     {% if is_granted('ROLE_BOARD') %}
                         {{ sidebar.section('bodies', 'fa-sitemap', 'Bodies'|trans, bodiesRoute, [
                             {
@@ -135,6 +135,11 @@
                                 'href': path('admin/bodies/labels/index'),
                                 'label': 'Labels'|trans,
                                 'active': route starts with 'admin/bodies/labels',
+                            },
+                            {
+                                'href': path('admin/scim-sync/groups'),
+                                'label': 'Groups'|trans,
+                                'active': route starts with 'admin/scim-sync/groups',
                             },
                         ]) }}
                     {% else %}
@@ -255,10 +260,25 @@
             </div>
         {% endif %}
 
-        {% if is_granted('ROLE_ADMIN') %}
+        {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_GROUP_ADMIN') %}
             <div>
                 {{ sidebar.group('System'|trans) }}
                 <ul class="sidebar-list">
+                    {% set customGroups = route starts with 'admin/groups' and not route starts with 'admin/groups/permissions' %}
+                    {% set allowedBodies = route starts with 'admin/groups/permissions' %}
+                    {{ sidebar.section('groups', 'fa-users', 'Groups'|trans, customGroups or allowedBodies, [
+                        {
+                            'href': path('admin/groups'),
+                            'label': 'Custom groups'|trans,
+                            'active': customGroups,
+                        },
+                        is_granted('ROLE_ADMIN') ? {
+                            'href': path('admin/groups/permissions'),
+                            'label': 'Allowed bodies'|trans,
+                            'active': allowedBodies,
+                        } : null,
+                    ]|filter(child => child is not null)) }}
+                    {% if is_granted('ROLE_ADMIN') %}
                     {# Every row here matches the action it belongs to. Matching the controller alone and then excluding
                        the other rows lit the wrong one as soon as a page was added. #}
                     {% set memberAccounts = is_module_active(['user', 'admin', 'index'])
@@ -316,6 +336,7 @@
                             'active': maintenance,
                         },
                     ]) }}
+                    {% endif %}
                 </ul>
             </div>
         {% endif %}

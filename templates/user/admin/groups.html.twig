@@ -1,0 +1,53 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ 'Custom groups'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ 'Custom groups'|trans }}
+    </li>
+{% endblock %}
+
+{% block contents %}
+    {% if form is not null and form.vars.submitted and not form.vars.valid %}
+        <div class="alert alert-danger" role="alert">
+            {{ form_errors(form) }}
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-12">
+            {{ component('User:Admin:GroupsOverview', {mayCreate: form is not null}) }}
+        </div>
+    </div>
+
+    {% if form is not null %}
+        {# The modal is rendered once per page, outside the live component, so a component re-render cannot orphan it. #}
+        <div class="modal fade" id="create-group-modal" tabindex="-1"
+             aria-labelledby="create-group-modal-label" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="create-group-modal-label">{{ 'Create a group'|trans }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="{{ 'Close'|trans }}"></button>
+                    </div>
+                    {{ form_start(form, {'action': path('admin/groups/create')}) }}
+                        <div class="modal-body">
+                            <p class="text-muted">
+                                {{ 'The group is linked to no body: it is the replacement for the directories\' groups. The source contains its members and those of the groups it contains.'|trans }}
+                            </p>
+                            {{ form_row(form.displayName) }}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                            <button type="submit" class="btn btn-gewis-primary">
+                                <span class="fas fa-plus" aria-hidden="true"></span> {{ 'Create'|trans }}
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

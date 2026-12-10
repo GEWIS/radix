@@ -109,13 +109,34 @@ class Foundation extends SubDecision
      */
     public function getHash(): string
     {
-        return sprintf(
-            '%s-%d.%d.%d.%d',
+        return self::hashFor(
             $this->getMeetingType()->value,
             $this->getMeetingNumber(),
             $this->getDecisionPoint(),
             $this->getDecisionNumber(),
             $this->sequence,
+        );
+    }
+
+    /**
+     * The identifier for parts held outside this entity. The register's own subdecision renders the
+     * same composite key with a space instead of the hyphen, so code holding register values and
+     * needing the projection's form renders it here and nowhere else.
+     */
+    public static function hashFor(
+        string $meetingType,
+        int $meetingNumber,
+        int $decisionPoint,
+        int $decisionNumber,
+        int $sequence,
+    ): string {
+        return sprintf(
+            '%s-%d.%d.%d.%d',
+            $meetingType,
+            $meetingNumber,
+            $decisionPoint,
+            $decisionNumber,
+            $sequence,
         );
     }
 

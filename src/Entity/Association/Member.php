@@ -49,6 +49,8 @@ use function array_reduce;
  *     supremum: ?string,
  *     hidden: bool,
  *     deleted: bool,
+ *     scimId: ?string,
+ *     scimSyncedAt: ?string,
  * }
  */
 #[Entity(repositoryClass: MemberRepository::class)]
@@ -276,6 +278,27 @@ class Member
         options: ['default' => false],
     )]
     public bool $deleted = false;
+
+    /**
+     * The identifier the SCIM source gave the member's account, null until the first successful
+     * push. Written by the SCIM sync through the application manager: the projection rebuild never
+     * assigns it, so it survives every `app:decision:generate` and every listener-driven rewrite.
+     */
+    #[Column(
+        type: Types::STRING,
+        nullable: true,
+    )]
+    public ?string $scimId = null;
+
+    /**
+     * The last successful SCIM push of this member's account. Only the SCIM sync writes it, and
+     * only sensible when a push just succeeded.
+     */
+    #[Column(
+        type: Types::DATETIME_IMMUTABLE,
+        nullable: true,
+    )]
+    public ?DateTimeImmutable $scimSyncedAt = null;
 
     /**
      * Member tags (photos this member appears in).
@@ -592,6 +615,8 @@ class Member
             'supremum' => $this->supremum,
             'hidden' => $this->hidden,
             'deleted' => $this->deleted,
+            'scimId' => $this->scimId,
+            'scimSyncedAt' => $this->scimSyncedAt?->format(DateTimeInterface::ATOM),
         ];
     }
 

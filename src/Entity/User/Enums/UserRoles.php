@@ -27,6 +27,14 @@ enum UserRoles: string implements TranslatableInterface
     case Admin = 'ROLE_ADMIN';
 
     /**
+     * The right to manage the association-wide groups of a body the administration allowed to have
+     * them, granted for as long as a member is the chair or the secretary of that body rather than
+     * written down against an account, like {@see self::RegisterAdmin}. {@see
+     * \App\Security\User\ScimGroupVoter} votes on it; it is not an assignable role.
+     */
+    case GroupAdmin = 'ROLE_GROUP_ADMIN';
+
+    /**
      * The register's own administrator, which is not the website's.
      *
      * Granted for as long as a member is the serving secretary rather than written down against an account, and taken
@@ -58,6 +66,7 @@ enum UserRoles: string implements TranslatableInterface
             self::CompanyAdmin => new TranslatableMessage('Company Admin'),
             self::Board => new TranslatableMessage('Board'),
             self::Admin => new TranslatableMessage('Admin'),
+            self::GroupAdmin => new TranslatableMessage('Group Admin'),
             self::RegisterAdmin => new TranslatableMessage('Register Admin'),
             self::RegisterReadOnly => new TranslatableMessage('Register Read-only'),
             self::RegisterMemberReadOnly => new TranslatableMessage('Register Members Read-only'),

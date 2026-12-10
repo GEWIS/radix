@@ -1,0 +1,70 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ 'Bodies allowed to have association-wide groups'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ 'Bodies allowed to have association-wide groups'|trans }}
+    </li>
+{% endblock %}
+
+{% block contents %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'Bodies'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <p class="text-muted">
+                        {{ 'The chair and the secretary of a body allowed here manage the association-wide groups; the keyholders of every other body manage only that body\'s groups.'|trans }}
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'Abbreviation'|trans }}</th>
+                                    <th>{{ 'Name'|trans }}</th>
+                                    <th>{{ 'Status'|trans }}</th>
+                                    <th class="text-end">{{ 'Allowed'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for body in bodies %}
+                                    <tr>
+                                        <td><code>{{ body.abbr }}</code></td>
+                                        <td>{{ body.name }}</td>
+                                        <td>
+                                            {% include 'partials/admin/body-status.html.twig' with {'body': body} only %}
+                                        </td>
+                                        <td class="text-end">
+                                            <form method="post" action="{{ path('admin/groups/permission', {body: body.id}) }}">
+                                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_group_permission-' ~ body.id) }}">
+                                                <button type="submit"
+                                                        class="btn btn-sm {{ body.id in allowedBodyIds ? 'btn-outline-gewis-primary' : 'btn-outline-secondary' }}">
+                                                    {{ body.id in allowedBodyIds ? 'Revoke'|trans : 'Allow'|trans }}
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">{{ 'No bodies in the register.'|trans }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% include 'partials/application/pagination.html.twig' with {
+                        'page': currentPage,
+                        'totalPages': totalPages,
+                        'totalCount': totalCount,
+                        'pageSize': pageSize,
+                        'route': 'admin/groups/permissions',
+                    } only %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
