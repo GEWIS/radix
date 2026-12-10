@@ -23,6 +23,12 @@ x-app-development: &app_development
             GIT_COMMIT: "${GIT_COMMIT:-abcabcabc}"
     environment:
         APP_ENV: "dev"
+        # The browser and Authentik's public base use localhost; inside a container localhost is
+        # the container itself, so the application reaches the host-published port through the
+        # host gateway name. Xdebug connects back through the same name.
+        AUTHENTIK_PUBLIC_URL: "http://host.docker.internal:${AUTHENTIK_PORT:-9000}"
+    extra_hosts:
+        - "host.docker.internal:host-gateway"
     depends_on:
         postgresql:
             condition: service_healthy
@@ -44,20 +50,29 @@ x-worker-dev-deploy: &worker_dev_deploy
 # The bootstrap password is read on the first start only; a password changed later in the admin UI survives.
 x-authentik-environment: &authentik_environment
     AUTHENTIK_POSTGRESQL__HOST: postgresql
-    AUTHENTIK_POSTGRESQL__NAME: "${SCIM_AUTHENTIK_DATABASE:-radixdev_authentik}"
+    AUTHENTIK_POSTGRESQL__NAME: "${AUTHENTIK_DATABASE:-radixdev_authentik}"
     AUTHENTIK_POSTGRESQL__USER: "${POSTGRES_USER}"
     AUTHENTIK_POSTGRESQL__PASSWORD: "${POSTGRES_PASSWORD}"
     # Stable across restarts, or tokens and sessions stop validating.
-    AUTHENTIK_SECRET_KEY: "${SCIM_AUTHENTIK_SECRET_KEY:-radix-development-only-secret-key}"
-    AUTHENTIK_BOOTSTRAP_PASSWORD: "${SCIM_AUTHENTIK_ADMIN_PASSWORD:-gewisauthentik}"
-    # Authentik 2026.11 refuses to boot its workers without it; the development instance is reached
-    # through the published port only.
-    AUTHENTIK_WEB__BASE_URL: "http://localhost:${SCIM_PORT:-9000}/"
+    AUTHENTIK_SECRET_KEY: "${AUTHENTIK_SECRET_KEY:-radix-development-only-secret-key}"
+    AUTHENTIK_BOOTSTRAP_PASSWORD: "${AUTHENTIK_ADMIN_PASSWORD:-gewisauthentik}"
+    AUTHENTIK_PUBLIC_URL: "${AUTHENTIK_PUBLIC_URL:-http://localhost:9000}"
+    # Authentik 2026.11 refuses to boot its workers without it.
+    AUTHENTIK_WEB__BASE_URL: "${AUTHENTIK_PUBLIC_URL:-http://localhost:9000}"
+    # Listen on the port the host publishes, so a changed AUTHENTIK_PORT also works through the host gateway.
+    AUTHENTIK_LISTEN__HTTP: "[::]:${AUTHENTIK_PORT:-9000}"
 
 services:
     app:
         <<: *app_development
         restart: always
+        depends_on:
+            postgresql:
+                condition: service_healthy
+            # The worker applies the blueprint that creates the SCIM source; the application waits
+            # until it has, so a started stack can be seeded immediately.
+            authentik-worker:
+                condition: service_healthy
         # Production's `cpus` would exceed a smaller host's core count and refuse to start.
         deploy:
             resources:
@@ -71,6 +86,7 @@ services:
             - ./docker/app/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
             - ./docker/app/frankenphp/conf.d/20-radix.dev.ini:/usr/local/etc/php/app.conf.d/20-radix.dev.ini:ro
         environment:
+            AUTHENTIK_PUBLIC_URL: "http://host.docker.internal:${AUTHENTIK_PORT:-9000}"
             # `watch` restarts the workers when a watched file changes; without it the kernel stays in memory and a
             # code change does nothing until the container is restarted. `hot_reload` then tells the browser to
             # reload over the Mercure hub in the Caddyfile; `anonymous` is what lets the page subscribe without a
@@ -103,8 +119,6 @@ services:
             - target: 80
               published: "${APP_PORT:-80}"
               protocol: tcp
-        extra_hosts:
-            - "host.docker.internal:host-gateway"
         tty: true
     # Drops the opcache file cache production's workers run with: `var/` is bound from the checkout here, so the
     # directory the image creates for it is not there, and a cache of compiled code is the wrong thing next to hot
@@ -126,6 +140,7 @@ services:
                     cpus: "${IMAGE_WORKER_CPU_LIMIT:-0}"
                     memory: "${IMAGE_WORKER_MEMORY_LIMIT:-0}"
     scheduler-default: *worker_dev
+    scim-sync-worker: *worker_dev
     # One of each: a second consumer only makes the logs harder to follow. Production's counts are in compose.yaml.
     cron-worker:
         <<: *worker_dev
@@ -299,9 +314,8 @@ services:
         networks:
             - radix_network
         ports:
-            - target: 9000
-              published: "${SCIM_PORT:-9000}"
-              host_ip: "127.0.0.1"
+            - target: "${AUTHENTIK_PORT:-9000}"
+              published: "${AUTHENTIK_PORT:-9000}"
               protocol: tcp
     authentik-worker:
         image: ghcr.io/goauthentik/server:2026.11.1
@@ -320,12 +334,19 @@ services:
             # The test source's bearer token, pinned by the blueprint; the Authentik integration tests push
             # to it instead of the source the application syncs.
             SCIM_AUTHENTIK_TEST_TOKEN: "${SCIM_AUTHENTIK_TEST_TOKEN:-dev-scim-test-token}"
-            # The admin credential the integration tests read the safety baseline with.
-            SCIM_AUTHENTIK_ADMIN_TOKEN: "${SCIM_AUTHENTIK_ADMIN_TOKEN:-dev-scim-admin-token}"
+            WORKER_HEALTH_URL: "http://authentik:${AUTHENTIK_PORT:-9000}"
+        # A healthy worker process alone does not prove the blueprint has run and created the source.
+        healthcheck:
+            test: ["CMD-SHELL", "ak healthcheck >/dev/null 2>&1 && /ak-root/.venv/bin/python /healthcheck.py"]
+            interval: 10s
+            timeout: 10s
+            retries: 30
+            start_period: 120s
         volumes:
             - authentik_data:/data:rw
             - ./docker/authentik/blueprints/radix-source.yaml:/blueprints/radix-source.yaml:ro
             - ./docker/authentik/blueprints/radix-password-recovery.yaml:/blueprints/radix-password-recovery.yaml:ro
+            - ./docker/authentik/worker-healthcheck.py:/healthcheck.py:ro
         networks:
             - radix_network
 

@@ -58,6 +58,12 @@ abstract class DatabaseTestCase extends KernelTestCase
         );
 
         $this->entityManager = $entityManager;
+
+        // The second-level cache is not transactional: the rollback takes back what a test wrote
+        // to the database, but not the cache entry that write left, and the next run reads what
+        // no longer exists. Evicted before every test, so the seed, not the cache, is what tests
+        // start from.
+        $entityManager->getCache()?->evictEntityRegions();
     }
 
     /**

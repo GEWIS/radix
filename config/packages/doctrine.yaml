@@ -65,6 +65,10 @@ doctrine:
                 # briefly see the version from before a write, which is not worth a lock for data that is rebuilt
                 # from the register anyway.
                 #
+                # The one exception to "written only when the projection follows the register": the SCIM sync
+                # writes `scimId`, `scimSyncedAt` and `scimHash` through the ORM after a successful push, and the
+                # projection rebuild never assigns them, so they survive every rebuild.
+                #
                 # Do NOT add `User` or `UserRole`: MFA toggles and admin role grants must take effect immediately.
                 second_level_cache:
                     enabled: true

@@ -174,6 +174,25 @@ class GroupRepository extends ServiceEntityRepository
     }
 
     /**
+     * The source keys of every derived group row, so a sweep can remove rows whose source key
+     * no longer resolves.
+     *
+     * @return list<string>
+     */
+    public function findDerivedSourceKeys(): array
+    {
+        return array_values(array_map(
+            static fn (array $row): string => (string) $row['sourceKey'],
+            $this->createQueryBuilder('g')
+                ->select('g.sourceKey AS sourceKey')
+                ->where('g.derived = true')
+                ->andWhere('g.sourceKey IS NOT NULL')
+                ->getQuery()
+                ->getScalarResult(),
+        ));
+    }
+
+    /**
      * The association-wide custom groups, the ones linked to no body, for the administration's
      * groups page to paginate: by display name or by the newest push, with a name search.
      *
