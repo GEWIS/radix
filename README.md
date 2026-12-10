@@ -102,7 +102,9 @@ During development, several other services are accessible on your local machine:
 - **RabbitMQ** - Message broker management at [`http://localhost:15672/`](http://localhost:15672/).
 
 ### Deployment
-Production runs the image `registry.gewis.nl/radix/app` through Docker, deployed with Portainer.
+Production runs the image `registry.net.gewis.nl/radix/app` through Docker, deployed with Portainer. That name serves
+pulls on the GEWIS LAN without credentials, so the Docker host needs no registry login; CI publishes the same images
+through `registry.gewis.nl`.
 `compose.yaml` *is* the production stack; `compose.override.yaml` is the development part of it, and
 `docker compose up` in a checkout merges the two. Portainer names `compose.yaml` on its own, which is also what stops
 compose merging the development override. Every variable is guarded with `${VAR:?...}`, so one that Portainer's stack
