@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Creates the SCIM sources radix pushes to; the worker applies the file on start, idempotently. The second
+# source is the test source the Authentik integration tests push to, so they never touch the source the
+# development application syncs.
+#
+# Saving the source triggers a post-save signal that creates the source's service account and a bearer
+# token. The token entry pins that token's key to SCIM_AUTHENTIK_TOKEN (!KeyOf + !Env), so the
+# application has it before the instance exists. The entry must reference the signal's user: the token
+# serializer forbids changing a token's user, and the signal is what set it.
+version: 1
+metadata:
+    name: radix-scim-source
+    description: SCIM source (radix) that radix pushes members and groups to
+entries:
+    # The member's private email travels as the `home` address of the pushed payload; the primary
+    # address is the association alias (m<lidnr>@...) that the legacy systems expect, and whose inbox
+    # only exists for active members. This mapping stores the private address on the user, so the
+    # password-recovery flow can send the reset to an address every member can receive. The entry
+    # must precede the source: the source looks the mapping up with !Find.
+    - model: authentik_sources_scim.scimsourcepropertymapping
+      id: radix-private-email
+      identifiers:
+          name: radix-private-email
+      attrs:
+          expression: |
+              private_email = None
+              for email in data.get("emails") or []:
+                  if email.get("type") == "home":
+                      private_email = email.get("value")
+                      break
+
+              return {
+                  "attributes": {
+                      "private_email": private_email,
+                  },
+              }
+    - model: authentik_sources_scim.scimsource
+      id: radix-scim-source
+      identifiers:
+          slug: radix
+      attrs:
+          name: Radix (SCIM)
+          enabled: true
+          # This version has no managed-objects-only attribute on the SCIM source: a SCIM delete always
+          # removes the object. The sync deactivates lapsed members and deletes removed members and
+          # custom groups.
+          # The mapping stores the member's private email on the user for the recovery flow.
+          user_property_mappings:
+              - !Find [authentik_sources_scim.scimsourcepropertymapping, [name, radix-private-email]]
+    - model: authentik_core.token
+      identifiers:
+          identifier: !Format ["ak-source-scim-%s", !KeyOf radix-scim-source]
+      attrs:
+          # No default: an instance whose environment does not name the token fails the blueprint
+          # instead of using a credential from the repository.
+          user: !Find [authentik_core.user, [username, !Format ["ak-source-scim-%s", !KeyOf radix-scim-source]]]
+          key: !Env SCIM_AUTHENTIK_TOKEN
+          intent: api
+          expiring: false
+    - model: authentik_sources_scim.scimsource
+      id: radix-test-scim-source
+      identifiers:
+          slug: radix-test
+      attrs:
+          name: Radix (SCIM, test)
+          enabled: true
+    - model: authentik_core.token
+      identifiers:
+          identifier: !Format ["ak-source-scim-%s", !KeyOf radix-test-scim-source]
+      attrs:
+          user: !Find [authentik_core.user, [username, !Format ["ak-source-scim-%s", !KeyOf radix-test-scim-source]]]
+          key: !Env SCIM_AUTHENTIK_TEST_TOKEN
+          intent: api
+          expiring: false
