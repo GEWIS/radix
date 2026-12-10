@@ -14,12 +14,15 @@ use App\Service\Association\MeetingService;
 use App\Service\Association\MemberService;
 use App\Service\Association\MiscService;
 use App\Service\Association\ProjectionState;
+use App\Service\Scim\ScimSyncDispatcher;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Events;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Messenger\Exception\TransportException;
 
 /**
  * Removes from the projection what is removed from the register.
@@ -40,6 +43,8 @@ final class RegisterDeletionListener
         private readonly MiscService $miscService,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private readonly EntityManagerInterface $emWeb,
+        private readonly ScimSyncDispatcher $scimSync,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -50,6 +55,7 @@ final class RegisterDeletionListener
         }
 
         $entity = $args->getObject();
+        $scimGroupRefs = [];
 
         switch (true) {
             case $entity instanceof Address:
@@ -59,7 +65,8 @@ final class RegisterDeletionListener
             case $entity instanceof Member:
                 // A member any decision still names is stripped of their data rather than deleted, so what arrives
                 // here is a member the projection is free to drop; the rest of what the site stores about them is
-                // removed with the row.
+                // removed with the row. The SCIM groups are read while the projection still contains the member.
+                $scimGroupRefs = $this->scimSync->refsForMember($entity->lidnr);
                 $this->memberService->deleteMember($entity);
                 break;
 
@@ -85,5 +92,23 @@ final class RegisterDeletionListener
         }
 
         $this->emWeb->flush();
+
+        // After the removal is committed, so a message a worker consumes reads the member as gone.
+        if (!($entity instanceof Member)) {
+            return;
+        }
+
+        // A broker that is down must not fail the register write: the messages are lost, and the
+        // nightly reconciliation is the recovery path.
+        try {
+            $this->scimSync->memberRemoved(
+                $scimGroupRefs,
+            );
+        } catch (TransportException $exception) {
+            $this->logger->warning(
+                'SCIM dispatch failed; the nightly reconciliation recovers: {reason}',
+                ['reason' => $exception->getMessage()],
+            );
+        }
     }
 }

@@ -68,7 +68,23 @@ framework:
                         images_queue: ~
                     delay:
                         durable: true
-
+            # Pushes to the SCIM source. A dedicated queue, so a stopped source stalls only its own
+            # messages. The retry schedule lives in ScimRetryStrategy: it retries what the client
+            # marked retryable, honours a 429's Retry-After, and lets permanent failures go to the
+            # failed transport at once; the nightly reconciliation is the recovery path for what
+            # the retries do not cover.
+            scim:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                retry_strategy:
+                    service: App\Service\Scim\ScimRetryStrategy
+                options:
+                    exchange:
+                        name: scim
+                        type: direct
+                    queues:
+                        scim_queue: ~
+                    delay:
+                        durable: true
             # The queues the schedule dispatches to. Only one worker ever advances a schedule (see scheduler.yaml), so
             # anything run there runs serially. `#[AsCronTask(transports: ...)]` redispatches here instead, where
             # consumers scale.
@@ -163,6 +179,10 @@ framework:
             'App\Message\User\RevokeSessionsRealtimeMessage': high_priority
             # A security notice is worth little late, and it must not delay whatever raised it.
             'App\Message\User\SecurityNotificationMessage': high_priority
+            # SCIM pushes, off the request thread: a slow or stopped source must not block the
+            # user, body or board page that caused them.
+            'App\Message\Scim\SyncUserMessage': scim
+            'App\Message\Scim\SyncGroupMessage': scim
 
 when@test:
     framework:
@@ -183,4 +203,6 @@ when@test:
                 gdpr:
                     dsn: 'in-memory://'
                 maintenance:
+                    dsn: 'in-memory://'
+                scim:
                     dsn: 'in-memory://'
