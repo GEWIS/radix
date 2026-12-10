@@ -1,0 +1,60 @@
+<div {{ attributes }}>
+    {% include 'partials/admin/groups-search.html.twig' with {
+        'inputId': 'scim-sync-groups-search',
+        'value': this.search,
+    } only %}
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h3 class="mb-0">{{ 'Groups'|trans }}</h3>
+        </div>
+        <div class="panel-body">
+            <p class="text-muted">
+                {{ 'The board and status groups are derived from the register and read-only; their membership follows the projection.'|trans }}
+            </p>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>
+                                {% include 'partials/application/sort-header.html.twig' with {
+                                    'label': 'Group'|trans,
+                                    'column': 'name',
+                                    'currentSort': this.sort,
+                                    'currentDirection': this.direction,
+                                } only %}
+                            </th>
+                            <th>
+                                {% include 'partials/application/sort-header.html.twig' with {
+                                    'label': 'Last synced'|trans,
+                                    'column': 'synced',
+                                    'currentSort': this.sort,
+                                    'currentDirection': this.direction,
+                                } only %}
+                            </th>
+                            <th>{{ 'Remote id'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for group in this.groups %}
+                            <tr>
+                                {% include 'partials/admin/scim-group-cells.html.twig' with {'group': group} only %}
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">{{ 'No groups match the current filters.'|trans }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': this.page,
+                'totalPages': this.totalPages,
+                'totalCount': this.totalCount,
+                'pageSize': this.pageSize,
+            } only %}
+        </div>
+    </div>
+</div>
