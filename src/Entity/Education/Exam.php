@@ -11,9 +11,6 @@ use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;
 use Override;
 
-/**
- * Exam.
- */
 #[Entity]
 class Exam extends CourseDocument
 {

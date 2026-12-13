@@ -57,7 +57,7 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
     abstract protected function reviewResponse(RevisionInterface $revision): Response;
 
     /**
-     * Who this domain's review screen is written for. An admin surface is read by a reviewer deciding; the company
+     * Who this domain's review screen is written for. An admin surface is opened by a reviewer deciding; the company
      * portal shows the same revision to the author who wrote it, and is told apart here rather than in the template.
      */
     protected function reviewAudience(): RevisionAudience
@@ -295,7 +295,7 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
 
     /**
      * Add whatever was typed in the discussion box. Posted as a plain field rather than a form, so an empty box is
-     * simply ignored.
+     * ignored.
      */
     protected function handleCommentPost(
         Request $request,

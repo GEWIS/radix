@@ -9,7 +9,7 @@ use App\Form\Activity\ActivityFlow\ActivityData;
 use DateTimeImmutable;
 
 /**
- * The activity form with every question its general and details steps ask answered, on the given step.
+ * An activity form on the given step, with every question its general and details steps ask answered.
  */
 trait AnswersActivityForm
 {

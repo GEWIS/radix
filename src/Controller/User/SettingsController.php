@@ -126,7 +126,8 @@ class SettingsController extends AbstractController
             [
                 'form' => $form,
                 // Removing tags requires sudo. The template opens the confirmation modal when sudo is active, and
-                // otherwise routes through re-authentication (returning here) so the user is never dumped elsewhere.
+                // otherwise the request goes through re-authentication (returning here), so the user is never left
+                // on the wrong page.
                 'sudoActive' => $sudoMode->isActive(),
                 'hasDataExport' => $hasDataExport,
                 'dataExportPending' => $dataExportPending,
@@ -410,8 +411,8 @@ class SettingsController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        // Everything the association records about a member, in one file: worth a line of its own, and the one thing in
-        // this table they would want to see if it happened without them.
+        // Everything the association records about a member, in one file: the download gets its own security log
+        // entry.
         $this->securityEvents->record(
             SecurityEventType::DataExportDownloaded,
             $user->getUserIdentifier(),

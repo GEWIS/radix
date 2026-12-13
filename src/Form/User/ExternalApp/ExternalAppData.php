@@ -13,7 +13,7 @@ use DateTimeImmutable;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * What the admin form asks about an external application. The record is written once the last step is accepted.
+ * The admin form's fields for an external application. The record is written once the last step is accepted.
  */
 final class ExternalAppData
 {

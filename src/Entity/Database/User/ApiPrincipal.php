@@ -141,7 +141,7 @@ class ApiPrincipal
     }
 
     /**
-     * To allow for hydrator, we convert possible strings
+     * The hydrator may pass plain strings, so they are converted here.
      *
      * @param ApiPermissions[]|string[] $permissions
      */

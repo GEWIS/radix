@@ -25,7 +25,7 @@ class Granting extends SubDecision
     use MemberAwareTrait;
 
     /**
-     * Till when the keycode is granted.
+     * Date until which the keycode is granted.
      */
     #[Column(type: Types::DATE_IMMUTABLE)]
     public DateTimeImmutable $until;
@@ -68,7 +68,7 @@ class Granting extends SubDecision
     }
 
     /**
-     * Forget what was derived from this subdecision, because it no longer exists.
+     * Clears what was derived from this subdecision, because it no longer exists.
      *
      * Leaves the property uninitialised again, which is how the rest of the code recognises that there is nothing.
      */

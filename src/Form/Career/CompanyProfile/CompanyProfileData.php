@@ -15,8 +15,8 @@ use function Symfony\Component\Translation\t;
 use function trim;
 
 /**
- * A company profile as the form collects it. How a company is identified and whether it appears at all is the board's
- * call, so the step that collects those is only built for the board and their rules only run there.
+ * A company profile as entered through the form. How a company is identified and whether it appears at all is decided
+ * by the board, so the step for those is only built for the board and their rules only apply there.
  *
  * The two logos are files, which only the controller can store, and are collected on the last step so they are never
  * passed through the session.

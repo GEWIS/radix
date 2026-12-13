@@ -15,8 +15,8 @@ use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
 
 /**
- * Saving a draft and letting go of the edit lock are one operation: a save that commits but keeps the lock blocks the
- * author out of their own draft until it lapses, which is the bug this service exists to make impossible.
+ * Saving a draft and releasing the edit lock are one operation: a save that commits but keeps the lock blocks the
+ * author out of their own draft until it lapses.
  */
 final class VacancyDraftServiceTest extends DatabaseTestCase
 {

@@ -38,8 +38,9 @@ final class MeetingScheduleFixture extends Fixture implements FixtureGroupInterf
     /**
      * Where the calendar's own general members' and chairs' meetings are numbered from.
      *
-     * Above the meetings that a board's or a body's history was written at, which reach much further back. What counts
-     * as "the last meeting held" is a question about the calendar, so the two series have to be tellable apart.
+     * Above the meetings that a board's or a body's history was written at, which reach much further back. What
+     * counts as "the last meeting that has taken place" is a question about the calendar, so the two series have
+     * to be tellable apart.
      */
     public const int FIRST_GMM_NUMBER = 205;
     public const int FIRST_CM_NUMBER = 45;

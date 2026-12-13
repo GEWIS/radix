@@ -25,7 +25,7 @@ class OrganService
 
     public function generateFoundation(DecisionFoundation $foundation): DecisionOrgan
     {
-        // see if there already is an organ (with a slight hack)
+        // Check whether the foundation already has an organ.
         $rp = new ReflectionProperty(
             DecisionFoundation::class,
             'organ',
@@ -47,7 +47,6 @@ class OrganService
         $decisionOrgan->type = $foundation->organType;
         $decisionOrgan->foundationDate = $foundation->decision->meeting->date;
 
-        // To ensure that the subdecision is correctly linked to the organ.
         $decisionOrgan->addSubdecision($foundation);
 
         $this->emWeb->persist($decisionOrgan);
@@ -68,7 +67,7 @@ class OrganService
         }
 
         if (null === $decisionOrgan) {
-            // Grabbing the organ from the foundation doesn't work when it has not been saved yet
+            // The organ is not set on a foundation that has not been saved yet.
             $repo = $this->emWeb->getRepository(DecisionOrgan::class);
             $decisionOrgan = $repo->findOneBy([
                 'foundation' => $ref->foundation,
@@ -92,7 +91,6 @@ class OrganService
             $this->emWeb->persist($organMember);
         }
 
-        // To ensure that the subdecision is correctly linked to the organ.
         $decisionOrgan->addSubdecision($ref);
 
         $this->emWeb->persist($decisionOrgan);
@@ -101,7 +99,6 @@ class OrganService
     public function generateInstallation(DecisionInstallation $ref): void
     {
         $repo = $this->emWeb->getRepository(DecisionOrgan::class);
-        // get full reference
         $rp = new ReflectionProperty(
             DecisionInstallation::class,
             'organMember',
@@ -123,7 +120,7 @@ class OrganService
         }
 
         if (null === $decisionOrgan) {
-            // Grabbing the organ from the foundation doesn't work when it has not been saved yet
+            // The organ is not set on a foundation that has not been saved yet.
             $decisionOrgan = $repo->findOneBy([
                 'foundation' => $ref->foundation,
             ]);
@@ -135,7 +132,6 @@ class OrganService
 
         if (null === $organMember) {
             $organMember = new DecisionOrganMember();
-            // set the ID stuff
             $organMember->organ = $decisionOrgan;
             $organMember->member = $ref->getMember();
             $function = $ref->function;
@@ -152,7 +148,6 @@ class OrganService
         if (null !== $discharge) {
             $organMember->dischargeDate = $discharge->decision->meeting->date;
 
-            // also add discharge as related
             $decisionOrgan->addSubdecision($discharge);
         }
 
@@ -163,7 +158,6 @@ class OrganService
             $organMember->dischargeDate = $decisionOrgan->abrogationDate;
         }
 
-        // To ensure that the subdecision is correctly linked to the organ.
         $decisionOrgan->addSubdecision($ref);
 
         $this->emWeb->persist($organMember);
@@ -202,7 +196,7 @@ class OrganService
         }
 
         if (null === $decisionOrgan) {
-            // Grabbing the organ from the foundation doesn't work when it has not been saved yet
+            // The organ is not set on a foundation that has not been saved yet.
             $decisionOrgan = $this->emWeb->getRepository(DecisionOrgan::class)->findOneBy([
                 'foundation' => $organMember->installation->foundation,
             ]);
@@ -214,7 +208,6 @@ class OrganService
 
         $organMember->dischargeDate = $ref->decision->meeting->date;
 
-        // To ensure that the subdecision is correctly linked to the organ.
         $decisionOrgan->addSubdecision($ref);
 
         $this->emWeb->persist($organMember);

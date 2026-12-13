@@ -261,9 +261,9 @@
         <source>%actor% withdrew the invitation for %detail%</source>
         <target state="translated">%actor% heeft de uitnodiging voor %detail% ingetrokken</target>
       </trans-unit>
-      <trans-unit id="mAOga75" resname="%admitted% admitted · %waiting% waiting · capacity %capacity%">
-        <source>%admitted% admitted · %waiting% waiting · capacity %capacity%</source>
-        <target>%admitted% toegelaten · %waiting% wachtend · capaciteit %capacity%</target>
+      <trans-unit id="KuqZYjY" resname="%admitted% admitted, %waiting% waiting, capacity %capacity%">
+        <source>%admitted% admitted, %waiting% waiting, capacity %capacity%</source>
+        <target>%admitted% toegelaten, %waiting% wachtend, capaciteit %capacity%</target>
       </trans-unit>
       <trans-unit id="3UU4Fuo" resname="%at% of %of%">
         <source>%at% of %of%</source>
@@ -377,13 +377,13 @@
         <source>%count% new photo albums are online.</source>
         <target state="translated">Er staan %count% nieuwe fotoalbums online.</target>
       </trans-unit>
-      <trans-unit id="iWUpoA7" resname="%count% of the days you are holding are at risk.">
-        <source>%count% of the days you are holding are at risk.</source>
-        <target state="translated">%count% van de dagen die je vasthoudt lopen gevaar.</target>
+      <trans-unit id="n8dC2Bk" resname="%count% of the days you have reserved are at risk.">
+        <source>%count% of the days you have reserved are at risk.</source>
+        <target>%count% van de dagen die je hebt gereserveerd lopen gevaar.</target>
       </trans-unit>
-      <trans-unit id="NwGDYOi" resname="%count% of the days you were holding have been released.">
-        <source>%count% of the days you were holding have been released.</source>
-        <target state="translated">%count% van de dagen die je vasthield zijn vrijgegeven.</target>
+      <trans-unit id="httD4zk" resname="%count% of the days you reserved have been released.">
+        <source>%count% of the days you reserved have been released.</source>
+        <target>%count% van de dagen die je hebt gereserveerd zijn vrijgegeven.</target>
       </trans-unit>
       <trans-unit id="fjgw1sP" resname="%count% of them">
         <source>%count% of them</source>
@@ -453,9 +453,9 @@
         <source>%count% sign-ups you are on are closing soon.</source>
         <target state="translated">Er sluiten binnenkort %count% inschrijvingen waarop je staat.</target>
       </trans-unit>
-      <trans-unit id="LQ9fTI9" resname="%count% sign-ups · no capacity limit">
-        <source>%count% sign-ups · no capacity limit</source>
-        <target>%count% inschrijvingen · geen capaciteitslimiet</target>
+      <trans-unit id="Xemh19F" resname="%count% sign-ups, no capacity limit">
+        <source>%count% sign-ups, no capacity limit</source>
+        <target>%count% inschrijvingen, geen capaciteitslimiet</target>
       </trans-unit>
       <trans-unit id="trAQw1q" resname="%count% summary|%count% summaries">
         <source>%count% summary|%count% summaries</source>
@@ -561,9 +561,9 @@
         <source>%name% will no longer be allowed to vote on your behalf and will be notified by email.</source>
         <target state="translated">%name% mag niet langer namens jou stemmen en wordt per e-mail op de hoogte gebracht.</target>
       </trans-unit>
-      <trans-unit id="5BPxLf0" resname="%number% lines · DQL">
-        <source>%number% lines · DQL</source>
-        <target state="translated">%number% regels · DQL</target>
+      <trans-unit id="VfBL1Ir" resname="%number% lines of DQL">
+        <source>%number% lines of DQL</source>
+        <target>%number% regels DQL</target>
       </trans-unit>
       <trans-unit id="rAsDUSj" resname="%number% prospective members have paid">
         <source>%number% prospective members have paid</source>
@@ -581,9 +581,9 @@
         <source>%package% runs out on %date%</source>
         <target state="translated">%package% verloopt op %date%</target>
       </trans-unit>
-      <trans-unit id="Qdw9b05" resname="%people% people · %signups% sign-ups · %multi% in more than one list">
-        <source>%people% people · %signups% sign-ups · %multi% in more than one list</source>
-        <target>%people% personen · %signups% inschrijvingen · %multi% op meer dan één lijst</target>
+      <trans-unit id="Svp1vNf" resname="%people% people, %signups% sign-ups, %multi% in more than one list">
+        <source>%people% people, %signups% sign-ups, %multi% in more than one list</source>
+        <target>%people% personen, %signups% inschrijvingen, %multi% op meer dan één lijst</target>
       </trans-unit>
       <trans-unit id="xm2aR.9" resname="%places% places left, %waiting% waiting">
         <source>%places% places left, %waiting% waiting</source>
@@ -657,17 +657,17 @@
         <source>A banner runs between the news items on the GEWIS home page, so the whole association sees it and not only the students browsing vacancies. Ask your contact at GEWIS what a banner package would cost you.</source>
         <target state="translated">Een banner staat tussen de nieuwsberichten op de homepagina van GEWIS, zodat de hele vereniging hem ziet en niet alleen de studenten die vacatures bekijken. Vraag je contactpersoon bij GEWIS wat een bannerpakket je zou kosten.</target>
       </trans-unit>
-      <trans-unit id="5pfQYrV" resname="A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually looking. Ask your supervisor, or the education committee, what is going on in your own group.">
-        <source>A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually looking. Ask your supervisor, or the education committee, what is going on in your own group.</source>
-        <target state="translated">Een carrière hoeft niet te betekenen dat je weggaat. De TU/e neemt elk jaar promovendi en PDEng-trainees aan, en de afdelingen waar onze leden afstuderen zoeken meestal mensen. Vraag je begeleider of de onderwijscommissie wat er in jouw eigen groep speelt.</target>
+      <trans-unit id="g.K7xEf" resname="A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually hiring. Ask your supervisor, or the education committee, about opportunities in your own group.">
+        <source>A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually hiring. Ask your supervisor, or the education committee, about opportunities in your own group.</source>
+        <target>Een carrière hoeft niet te betekenen dat je weggaat. De TU/e neemt elk jaar promovendi en PDEng-trainees aan, en de afdelingen waar onze leden afstuderen zoeken meestal mensen. Vraag je begeleider of de onderwijscommissie naar mogelijkheden binnen je eigen groep.</target>
       </trans-unit>
       <trans-unit id="PRWqurt" resname="A change date other than %start% splits the membership in two on that date.">
         <source>A change date other than %start% splits the membership in two on that date.</source>
         <target state="translated">Een wijzigingsdatum anders dan %start% splitst het lidmaatschap op die datum in tweeën.</target>
       </trans-unit>
-      <trans-unit id="9KB3Qb4" resname="A company cannot change one while it sits with you.">
-        <source>A company cannot change one while it sits with you.</source>
-        <target state="translated">Een bedrijf kan er niets aan veranderen zolang die bij jou ligt.</target>
+      <trans-unit id="4en9Fb0" resname="A company cannot change one while it is in your review queue.">
+        <source>A company cannot change one while it is in your review queue.</source>
+        <target>Een bedrijf kan er niets aan veranderen zolang die in beoordeling is.</target>
       </trans-unit>
       <trans-unit id="JTXPpqj" resname="A contact point for education quality">
         <source>A contact point for education quality</source>
@@ -793,9 +793,9 @@
         <source>A test of your message is on its way to you.</source>
         <target>Een test van je bericht is naar je onderweg.</target>
       </trans-unit>
-      <trans-unit id="9NmRvbs" resname="A vacancy that closes, or that you take down, drops off the career page on its own.">
-        <source>A vacancy that closes, or that you take down, drops off the career page on its own.</source>
-        <target state="translated">Een vacature die sluit, of die je offline haalt, verdwijnt vanzelf van de carrièrepagina.</target>
+      <trans-unit id="dfASo9T" resname="A vacancy that closes, or that you take down, is removed from the career page automatically.">
+        <source>A vacancy that closes, or that you take down, is removed from the career page automatically.</source>
+        <target>Een vacature die sluit, of die je offline haalt, verdwijnt vanzelf van de carrièrepagina.</target>
       </trans-unit>
       <trans-unit id="KD6UD0B" resname="A virtual meeting puts on the record what this meeting decided. Naming that decision keeps the two from being read as two, and hides it from the decision search in favour of this one.">
         <source>A virtual meeting puts on the record what this meeting decided. Naming that decision keeps the two from being read as two, and hides it from the decision search in favour of this one.</source>
@@ -1681,9 +1681,9 @@
         <source>Ask questions and give feedback before the meeting.</source>
         <target state="translated">Stel vragen en geef feedback vóór de vergadering.</target>
       </trans-unit>
-      <trans-unit id="i6hH4XX" resname="Ask your contact at GEWIS to add somebody or to shut somebody out.">
-        <source>Ask your contact at GEWIS to add somebody or to shut somebody out.</source>
-        <target state="translated">Vraag je contactpersoon bij GEWIS om iemand toe te voegen of iemand de toegang te ontnemen.</target>
+      <trans-unit id="6lT9ySs" resname="Ask your contact at GEWIS to add or remove somebody.">
+        <source>Ask your contact at GEWIS to add or remove somebody.</source>
+        <target>Vraag je contactpersoon bij GEWIS om iemand toe te voegen of te verwijderen.</target>
       </trans-unit>
       <trans-unit id="4bcq6sL" resname="Assign">
         <source>Assign</source>
@@ -2033,9 +2033,9 @@
         <source>Borrel Policy</source>
         <target state="translated">Borrelbeleid</target>
       </trans-unit>
-      <trans-unit id="E.zb501" resname="Both decisions stay on the record, and %type% %number%.%point%.%decision% is answered with in the decision search again.">
-        <source>Both decisions stay on the record, and %type% %number%.%point%.%decision% is answered with in the decision search again.</source>
-        <target state="translated">Beide besluiten blijven vastgelegd, en %type% %number%.%point%.%decision% komt weer terug in de besluitenzoeker.</target>
+      <trans-unit id="NUhzAY8" resname="Both decisions stay on the record, and %type% %number%.%point%.%decision% appears in the decision search again.">
+        <source>Both decisions stay on the record, and %type% %number%.%point%.%decision% appears in the decision search again.</source>
+        <target>Beide besluiten blijven vastgelegd, en %type% %number%.%point%.%decision% komt weer terug in de besluitenzoeker.</target>
       </trans-unit>
       <trans-unit id="pg8.RVR" resname="Brand Manager">
         <source>Brand Manager</source>
@@ -2285,9 +2285,9 @@
         <source>Claim a day</source>
         <target state="translated">Een dag claimen</target>
       </trans-unit>
-      <trans-unit id="XTl6UvI" resname="Claim a day before you plan an activity on it. Whoever asks first has first dibs, and the board decides.">
-        <source>Claim a day before you plan an activity on it. Whoever asks first has first dibs, and the board decides.</source>
-        <target state="translated">Claim een dag voordat je er een activiteit op plant. Wie het eerst vraagt heeft voorrang, en het bestuur beslist.</target>
+      <trans-unit id="msTRCsk" resname="Claim a day before you plan an activity on it. Whoever asks first has priority, and the board decides.">
+        <source>Claim a day before you plan an activity on it. Whoever asks first has priority, and the board decides.</source>
+        <target>Claim een dag voordat je er een activiteit op plant. Wie het eerst vraagt heeft voorrang, en het bestuur beslist.</target>
       </trans-unit>
       <trans-unit id="4WGve3T" resname="Claims">
         <source>Claims</source>
@@ -3305,9 +3305,9 @@
         <source>Does not want to receive the Supremum.</source>
         <target state="translated">Wil de Supremum niet ontvangen.</target>
       </trans-unit>
-      <trans-unit id="SZTDzg8" resname="Doing nothing is also an answer: your graduate status simply expires on the date shown below.">
-        <source>Doing nothing is also an answer: your graduate status simply expires on the date shown below.</source>
-        <target state="translated">Niets doen is ook een antwoord: je afgestudeerdenstatus verloopt gewoon op de hieronder getoonde datum.</target>
+      <trans-unit id="yPJPJDF" resname="Doing nothing is also an answer: your graduate status expires on the date shown below.">
+        <source>Doing nothing is also an answer: your graduate status expires on the date shown below.</source>
+        <target>Niets doen is ook een antwoord: je afgestudeerdenstatus verloopt op de hieronder getoonde datum.</target>
       </trans-unit>
       <trans-unit id="fZqz0Um" resname="Done">
         <source>Done</source>
@@ -3741,17 +3741,17 @@
         <source>Every body</source>
         <target state="translated">Elk orgaan</target>
       </trans-unit>
-      <trans-unit id="VWsORXp" resname="Every body may propose %count% activities a round unless it is listed here. An exception holds for every round until you change it, so a body that always needs a different number only has to be entered once.">
-        <source>Every body may propose %count% activities a round unless it is listed here. An exception holds for every round until you change it, so a body that always needs a different number only has to be entered once.</source>
-        <target state="translated">Elk orgaan mag %count% activiteiten per ronde voorstellen, tenzij het hier staat. Een uitzondering geldt voor elke ronde totdat je hem aanpast, dus een orgaan dat altijd een ander aantal nodig heeft hoef je maar één keer in te voeren.</target>
+      <trans-unit id="ldsWchK" resname="Every body may propose %count% activities a round unless it is listed here. An exception applies to every round until you change it, so a body that always needs a different number only has to be entered once.">
+        <source>Every body may propose %count% activities a round unless it is listed here. An exception applies to every round until you change it, so a body that always needs a different number only has to be entered once.</source>
+        <target>Elk orgaan mag %count% activiteiten per ronde voorstellen, tenzij het hier staat. Een uitzondering geldt voor elke ronde totdat je hem aanpast, dus een orgaan dat altijd een ander aantal nodig heeft hoef je maar één keer in te voeren.</target>
       </trans-unit>
-      <trans-unit id="2xiYuF8" resname="Every day it asked for is freed for whoever is next in line. The body can be put back in the running afterwards.">
-        <source>Every day it asked for is freed for whoever is next in line. The body can be put back in the running afterwards.</source>
-        <target state="translated">Elke aangevraagde dag komt vrij voor wie er als volgende in de rij staat. Het orgaan kan daarna weer meedoen.</target>
+      <trans-unit id="F_k0eh0" resname="Every day it asked for is freed for whoever is next in line. The body can propose again afterwards.">
+        <source>Every day it asked for is freed for whoever is next in line. The body can propose again afterwards.</source>
+        <target>Elke aangevraagde dag komt vrij voor wie er als volgende in de rij staat. Het orgaan kan daarna opnieuw voorstellen.</target>
       </trans-unit>
-      <trans-unit id="NAg5eVK" resname="Every day it is standing on is freed for whoever is next in line. You can propose it again while the round is open.">
-        <source>Every day it is standing on is freed for whoever is next in line. You can propose it again while the round is open.</source>
-        <target state="translated">Elke dag waarop het staat komt vrij voor wie er als volgende in de rij staat. Je kunt het opnieuw indienen zolang de ronde open is.</target>
+      <trans-unit id="U.4Lbny" resname="Every day it asked for is freed for whoever is next in line. You can propose it again while the round is open.">
+        <source>Every day it asked for is freed for whoever is next in line. You can propose it again while the round is open.</source>
+        <target>Elke aangevraagde dag komt vrij voor wie er als volgende in de rij staat. Je kunt het opnieuw indienen zolang de ronde open is.</target>
       </trans-unit>
       <trans-unit id="kUxm48F" resname="Every decision of the selected meetings, ordered by meeting, point and decision number, as a LaTeX document ready to be typeset.">
         <source>Every decision of the selected meetings, ordered by meeting, point and decision number, as a LaTeX document ready to be typeset.</source>
@@ -3869,10 +3869,6 @@
         <source>Everything happening around the association: news, activities and photos.</source>
         <target state="translated">Alles wat er rond de vereniging gebeurt: nieuws, activiteiten en foto's.</target>
       </trans-unit>
-      <trans-unit id="KCACVqf" resname="Everything holding a day has been settled.">
-        <source>Everything holding a day has been settled.</source>
-        <target state="translated">Alles wat een dag vasthoudt is geregeld.</target>
-      </trans-unit>
       <trans-unit id="c50s_gO" resname="Everything is clear">
         <source>Everything is clear</source>
         <target state="translated">Alles is afgehandeld</target>
@@ -3880,6 +3876,10 @@
       <trans-unit id="A4I0oqr" resname="Everything kept">
         <source>Everything kept</source>
         <target state="translated">Alles wat bewaard is</target>
+      </trans-unit>
+      <trans-unit id="sZnmwXA" resname="Everything reserving a day has been settled.">
+        <source>Everything reserving a day has been settled.</source>
+        <target>Alles wat een dag reserveren heeft is geregeld.</target>
       </trans-unit>
       <trans-unit id="09wa3mW" resname="Everything shows up on the website. Pick which topics you also want by email, and how often they should reach you. Notices about your own account and your privacy are always sent and cannot be turned off.">
         <source>Everything shows up on the website. Pick which topics you also want by email, and how often they should reach you. Notices about your own account and your privacy are always sent and cannot be turned off.</source>
@@ -4321,6 +4321,10 @@
         <source>GEWIS has many different committees, learn more about them below!</source>
         <target state="translated">GEWIS heeft veel verschillende commissies, lees hieronder meer over ze!</target>
       </trans-unit>
+      <trans-unit id="ZGQ.bmS" resname="GEWIS is reviewing your proposed banner">
+        <source>GEWIS is reviewing your proposed banner</source>
+        <target>GEWIS beoordeelt je voorgestelde banner</target>
+      </trans-unit>
       <trans-unit id="M5kUte1" resname="GEWIS is the study association of the department of Mathematics and Computer Science at Eindhoven University of Technology.">
         <source>GEWIS is the study association of the department of Mathematics and Computer Science at Eindhoven University of Technology.</source>
         <target state="translated">GEWIS is de studievereniging van de faculteit Wiskunde en Informatica aan de Technische Universiteit Eindhoven.</target>
@@ -4657,10 +4661,6 @@
         <source>History</source>
         <target state="translated">Geschiedenis</target>
       </trans-unit>
-      <trans-unit id="HKFF6oH" resname="Holding a day, nothing settled yet">
-        <source>Holding a day, nothing settled yet</source>
-        <target state="translated">Houdt een dag vast, nog niets geregeld</target>
-      </trans-unit>
       <trans-unit id="ExFLJqx" resname="Home">
         <source>Home</source>
         <target state="translated">Home</target>
@@ -4692,6 +4692,10 @@
       <trans-unit id="DGNp8kI" resname="Housing">
         <source>Housing</source>
         <target state="translated">Huisvesting</target>
+      </trans-unit>
+      <trans-unit id="IhICnYE" resname="How many messages each transport has waiting. A count that keeps climbing means the consumers of that transport are not keeping up.">
+        <source>How many messages each transport has waiting. A count that keeps climbing means the consumers of that transport are not keeping up.</source>
+        <target>Hoeveel berichten er bij elk transport wachten. Een aantal dat blijft oplopen betekent dat de consumers van dat transport het niet bijhouden.</target>
       </trans-unit>
       <trans-unit id="nKq.QYe" resname="How the change date works">
         <source>How the change date works</source>
@@ -4881,9 +4885,9 @@
         <source>In several lists</source>
         <target>Op meerdere lijsten</target>
       </trans-unit>
-      <trans-unit id="81oq4ve" resname="In the order they asked. Whoever asked first has first dibs, but you decide, and you may always make an exception.">
-        <source>In the order they asked. Whoever asked first has first dibs, but you decide, and you may always make an exception.</source>
-        <target state="translated">In de volgorde waarin ze het vroegen. Wie het eerst vroeg heeft voorrang, maar jij beslist en je mag altijd een uitzondering maken.</target>
+      <trans-unit id="ZiSGvJl" resname="In the order they asked. Whoever asked first has priority, but you decide, and you may always make an exception.">
+        <source>In the order they asked. Whoever asked first has priority, but you decide, and you may always make an exception.</source>
+        <target>In de volgorde waarin ze het vroegen. Wie het eerst vroeg heeft voorrang, maar jij beslist en je mag altijd een uitzondering maken.</target>
       </trans-unit>
       <trans-unit id="IkjXe_y" resname="In this photo">
         <source>In this photo</source>
@@ -5165,9 +5169,9 @@
         <source>Keys - List keyholders</source>
         <target>Sleutels - Sleutelhouders tonen</target>
       </trans-unit>
-      <trans-unit id="XQH2Eam" resname="Keyword or meeting reference, for example “budget” or “GMM 214.12.1”">
-        <source>Keyword or meeting reference, for example “budget” or “GMM 214.12.1”</source>
-        <target state="translated">Zoekterm of vergaderreferentie, bijvoorbeeld “begroting” of “ALV 214.12.1”</target>
+      <trans-unit id="hKSxCNs" resname="Keyword or meeting reference, for example &quot;budget&quot; or &quot;GMM 214.12.1&quot;">
+        <source>Keyword or meeting reference, for example "budget" or "GMM 214.12.1"</source>
+        <target>Zoekterm of vergaderreferentie, bijvoorbeeld "begroting" of "ALV 214.12.1"</target>
       </trans-unit>
       <trans-unit id="TtHkErw" resname="Kind">
         <source>Kind</source>
@@ -5401,9 +5405,9 @@
         <source>Loading more results...</source>
         <target state="translated">Meer resultaten laden...</target>
       </trans-unit>
-      <trans-unit id="l7vSiQN" resname="Loading tags…">
-        <source>Loading tags…</source>
-        <target>Tags laden…</target>
+      <trans-unit id="9N1YJqs" resname="Loading tags...">
+        <source>Loading tags...</source>
+        <target>Tags laden...</target>
       </trans-unit>
       <trans-unit id="nODxdW." resname="Location">
         <source>Location</source>
@@ -5693,9 +5697,9 @@
         <source>Meeting Type</source>
         <target state="translated">Type vergadering</target>
       </trans-unit>
-      <trans-unit id="9EpNpeD" resname="Meeting number, for example “214” or “GMM 214”">
-        <source>Meeting number, for example “214” or “GMM 214”</source>
-        <target state="translated">Vergadernummer, bijvoorbeeld “214” of “ALV 214”</target>
+      <trans-unit id="z8lWHNL" resname="Meeting number, for example &quot;214&quot; or &quot;GMM 214&quot;">
+        <source>Meeting number, for example "214" or "GMM 214"</source>
+        <target>Vergadernummer, bijvoorbeeld "214" of "ALV 214"</target>
       </trans-unit>
       <trans-unit id="b48DJAt" resname="Meeting-level">
         <source>Meeting-level</source>
@@ -5713,9 +5717,9 @@
         <source>Member</source>
         <target state="translated">Lid</target>
       </trans-unit>
-      <trans-unit id="cBoaNoc" resname="Member %number% · Generation %generation% · Expires %expiration%">
-        <source>Member %number% · Generation %generation% · Expires %expiration%</source>
-        <target state="translated">Lid %number% · Generatie %generation% · Verloopt %expiration%</target>
+      <trans-unit id="z4ebxZe" resname="Member %number%, Generation %generation%, Expires %expiration%">
+        <source>Member %number%, Generation %generation%, Expires %expiration%</source>
+        <target>Lid %number%, Generatie %generation%, Verloopt %expiration%</target>
       </trans-unit>
       <trans-unit id="Hk7eHA6" resname="Member - Authenticated member">
         <source>Member - Authenticated member</source>
@@ -5969,9 +5973,9 @@
         <source>Move</source>
         <target state="translated">Verplaatsen</target>
       </trans-unit>
-      <trans-unit id="0CacV54" resname="Move selected to…">
-        <source>Move selected to…</source>
-        <target state="translated">Selectie verplaatsen naar…</target>
+      <trans-unit id="aka0Zu1" resname="Move selected to...">
+        <source>Move selected to...</source>
+        <target>Selectie verplaatsen naar...</target>
       </trans-unit>
       <trans-unit id="f6_I9TD" resname="Moved">
         <source>Moved</source>
@@ -6297,9 +6301,9 @@
         <source>No course matches your search</source>
         <target state="translated">Geen enkel vak voldoet aan je zoekopdracht</target>
       </trans-unit>
-      <trans-unit id="aOdgmpu" resname="No decisions have been published for this meeting. They may still be processed from the minutes, or this meeting simply took none.">
-        <source>No decisions have been published for this meeting. They may still be processed from the minutes, or this meeting simply took none.</source>
-        <target state="translated">Er zijn geen besluiten gepubliceerd voor deze vergadering. Mogelijk worden ze nog verwerkt uit de notulen, of heeft deze vergadering er simpelweg geen genomen.</target>
+      <trans-unit id="F.rZ69Q" resname="No decisions have been published for this meeting. They may still be processed from the minutes, or no decisions were taken.">
+        <source>No decisions have been published for this meeting. They may still be processed from the minutes, or no decisions were taken.</source>
+        <target>Er zijn geen besluiten gepubliceerd voor deze vergadering. Mogelijk worden ze nog verwerkt uit de notulen, of zijn er geen besluiten genomen.</target>
       </trans-unit>
       <trans-unit id="TXnDSAq" resname="No decisions have been recorded for this virtual meeting yet.">
         <source>No decisions have been recorded for this virtual meeting yet.</source>
@@ -6793,13 +6797,13 @@
         <source>Nothing of this page is on the website yet.</source>
         <target state="translated">Er staat nog niets van deze pagina op de website.</target>
       </trans-unit>
-      <trans-unit id="_v3krlb" resname="Nothing right now: this vacancy is with your contact at GEWIS.">
-        <source>Nothing right now: this vacancy is with your contact at GEWIS.</source>
-        <target state="translated">Op dit moment niets: deze vacature ligt bij je contactpersoon bij GEWIS.</target>
+      <trans-unit id="XRJflr8" resname="Nothing right now: your contact at GEWIS is reviewing this vacancy.">
+        <source>Nothing right now: your contact at GEWIS is reviewing this vacancy.</source>
+        <target>Op dit moment niets: je contactpersoon bij GEWIS beoordeelt deze vacature.</target>
       </trans-unit>
-      <trans-unit id="28SOp4U" resname="Nothing right now: your profile is with your contact at GEWIS.">
-        <source>Nothing right now: your profile is with your contact at GEWIS.</source>
-        <target state="translated">Op dit moment niets: je profiel ligt bij je contactpersoon bij GEWIS.</target>
+      <trans-unit id="5lCyl3s" resname="Nothing right now: your contact at GEWIS is reviewing your profile.">
+        <source>Nothing right now: your contact at GEWIS is reviewing your profile.</source>
+        <target>Op dit moment niets: je contactpersoon bij GEWIS beoordeelt je profiel.</target>
       </trans-unit>
       <trans-unit id="w72vTMl" resname="Nothing run yet">
         <source>Nothing run yet</source>
@@ -6933,9 +6937,9 @@
         <source>Only a hash of the token is stored, so only its last characters can be shown. It cannot be read back or changed; revoke this principal and create another to replace it.</source>
         <target>Van het token wordt alleen een hash bewaard, dus alleen de laatste tekens kunnen worden getoond. Het kan niet worden teruggelezen of gewijzigd; trek deze API-principal in en maak een nieuwe aan om het te vervangen.</target>
       </trans-unit>
-      <trans-unit id="zPrdSvC" resname="Only bodies that should get a different number in this round. Anything set here beats that body's standing exception and the number set for the round. Every other body is answered without a row.">
-        <source>Only bodies that should get a different number in this round. Anything set here beats that body's standing exception and the number set for the round. Every other body is answered without a row.</source>
-        <target state="translated">Alleen organen die in deze ronde een ander aantal moeten krijgen. Wat hier staat gaat voor de vaste uitzondering van dat orgaan en voor het aantal van de ronde. Elk ander orgaan krijgt antwoord zonder dat er iets is vastgelegd.</target>
+      <trans-unit id="okXKZyZ" resname="Only bodies that should get a different number in this round. Anything set here takes precedence over that body's standing exception and the number set for the round. Every other body needs no row here.">
+        <source>Only bodies that should get a different number in this round. Anything set here takes precedence over that body's standing exception and the number set for the round. Every other body needs no row here.</source>
+        <target>Alleen organen die in deze ronde een ander aantal moeten krijgen. Wat hier staat gaat voor de vaste uitzondering van dat orgaan en voor het aantal van de ronde. Elk ander orgaan heeft hier geen regel nodig.</target>
       </trans-unit>
       <trans-unit id="kdHSiMt" resname="Only the first %inspected% of %total% failed messages can be paged through here; read the rest with %command%.">
         <source>Only the first %inspected% of %total% failed messages can be paged through here; read the rest with %command%.</source>
@@ -7321,9 +7325,9 @@
         <source>People in more than one part of the activity: the group that needs a combined timetable.</source>
         <target>Mensen die aan meer dan één onderdeel van de activiteit meedoen: de groep die een gecombineerd tijdschema nodig heeft.</target>
       </trans-unit>
-      <trans-unit id="hsPgdUT" resname="People will simply see the activity in the calendar. Add a list if you need registrations.">
-        <source>People will simply see the activity in the calendar. Add a list if you need registrations.</source>
-        <target>Mensen zien de activiteit gewoon in de agenda. Voeg een lijst toe als je inschrijvingen nodig hebt.</target>
+      <trans-unit id="6EqQNPL" resname="People will see the activity in the calendar. Add a list if you need registrations.">
+        <source>People will see the activity in the calendar. Add a list if you need registrations.</source>
+        <target>Mensen zien de activiteit in de agenda. Voeg een lijst toe als je inschrijvingen nodig hebt.</target>
       </trans-unit>
       <trans-unit id="hPqPyLn" resname="Per page">
         <source>Per page</source>
@@ -7501,16 +7505,16 @@
         <source>Places guaranteed</source>
         <target>Gegarandeerde plaatsen</target>
       </trans-unit>
-      <trans-unit id="2eycBq6" resname="Places held for %tier%">
-        <source>Places held for %tier%</source>
+      <trans-unit id="fsv5sXC" resname="Places reserved for %tier%">
+        <source>Places reserved for %tier%</source>
         <target>Plaatsen gereserveerd voor %tier%</target>
       </trans-unit>
-      <trans-unit id="ALbSfsn" resname="Places held for the organising body">
-        <source>Places held for the organising body</source>
+      <trans-unit id="hZbdY4x" resname="Places reserved for the organising body">
+        <source>Places reserved for the organising body</source>
         <target>Plaatsen gereserveerd voor het organiserende orgaan</target>
       </trans-unit>
-      <trans-unit id="GvcPheV" resname="Places held for this rank">
-        <source>Places held for this rank</source>
+      <trans-unit id="imFjI9W" resname="Places reserved for this rank">
+        <source>Places reserved for this rank</source>
         <target>Plaatsen gereserveerd voor deze groep</target>
       </trans-unit>
       <trans-unit id="5RiIxVb" resname="Places taken out of the draw before anything else is allocated.">
@@ -8293,8 +8297,8 @@
         <source>Representatives</source>
         <target state="translated">Vertegenwoordigers</target>
       </trans-unit>
-      <trans-unit id="JEm9qMr" resname="Request a copy of the data the GEWIS website holds about you. We will email you a link to download it once it is ready; it stays available for 3 days.">
-        <source>Request a copy of the data the GEWIS website holds about you. We will email you a link to download it once it is ready; it stays available for 3 days.</source>
+      <trans-unit id="vhDnbVe" resname="Request a copy of the data the GEWIS website contains about you. We will email you a link to download it once it is ready; it stays available for 3 days.">
+        <source>Request a copy of the data the GEWIS website contains about you. We will email you a link to download it once it is ready; it stays available for 3 days.</source>
         <target>Vraag een kopie op van de gegevens die de GEWIS-website over je bewaart. We e-mailen je een downloadlink zodra deze klaarstaat; deze blijft 3 dagen beschikbaar.</target>
       </trans-unit>
       <trans-unit id="J_Mpb87" resname="Request a poll">
@@ -8348,6 +8352,10 @@
       <trans-unit id="3rhD7Xj" resname="Reserved places">
         <source>Reserved places</source>
         <target>Gereserveerde plaatsen</target>
+      </trans-unit>
+      <trans-unit id="3_cJ2z6" resname="Reserving a day, nothing settled yet">
+        <source>Reserving a day, nothing settled yet</source>
+        <target>Reserveert een dag, nog niets geregeld</target>
       </trans-unit>
       <trans-unit id="gHvOyV9" resname="Reset MFA">
         <source>Reset MFA</source>
@@ -8737,9 +8745,9 @@
         <source>Search vacancies</source>
         <target state="translated">Zoek vacatures</target>
       </trans-unit>
-      <trans-unit id="bFxclwx" resname="Searches the decision texts and understands meeting references such as “GMM 214” or “BM 1805.3.1”.">
-        <source>Searches the decision texts and understands meeting references such as “GMM 214” or “BM 1805.3.1”.</source>
-        <target state="translated">Doorzoekt de besluitteksten en begrijpt vergaderreferenties zoals “ALV 214” of “BV 1805.3.1”.</target>
+      <trans-unit id="lk_A4be" resname="Searches the decision texts and understands meeting references such as &quot;GMM 214&quot; or &quot;BM 1805.3.1&quot;.">
+        <source>Searches the decision texts and understands meeting references such as "GMM 214" or "BM 1805.3.1".</source>
+        <target>Doorzoekt de besluitteksten en begrijpt vergaderreferenties zoals "ALV 214" of "BV 1805.3.1".</target>
       </trans-unit>
       <trans-unit id="J2xyH_G" resname="Second factor accepted">
         <source>Second factor accepted</source>
@@ -9025,8 +9033,8 @@
         <source>Shown</source>
         <target state="translated">Getoond</target>
       </trans-unit>
-      <trans-unit id="A064eYn" resname="Shown on a course that holds nothing of its own.">
-        <source>Shown on a course that holds nothing of its own.</source>
+      <trans-unit id="E_sIvmg" resname="Shown on a course that has nothing of its own.">
+        <source>Shown on a course that has nothing of its own.</source>
         <target>Wordt getoond bij een vak dat zelf niets bevat.</target>
       </trans-unit>
       <trans-unit id="AXTLVUD" resname="Shown on the committee page, where the body is grouped by what it offers.">
@@ -9561,17 +9569,9 @@
         <source>Take attendance</source>
         <target>Aanwezigheid registreren</target>
       </trans-unit>
-      <trans-unit id="U2l9yjC" resname="Take it back">
-        <source>Take it back</source>
-        <target state="translated">Intrekken</target>
-      </trans-unit>
       <trans-unit id="yUWhscL" resname="Take over editing">
         <source>Take over editing</source>
         <target state="translated">Bewerken overnemen</target>
-      </trans-unit>
-      <trans-unit id="qnKTB6P" resname="Take this proposal back?">
-        <source>Take this proposal back?</source>
-        <target state="translated">Dit voorstel intrekken?</target>
       </trans-unit>
       <trans-unit id="Ry.qvo0" resname="Taken back. The day can be chased and released again.">
         <source>Taken back. The day can be chased and released again.</source>
@@ -9897,13 +9897,13 @@
         <source>The day is reserved and the activity has been started for them.</source>
         <target state="translated">De dag is gereserveerd en de activiteit is voor ze aangemaakt.</target>
       </trans-unit>
-      <trans-unit id="2ldBXbe" resname="The day you are holding for &quot;%name%&quot; is at risk: the board has not recorded a budget for it, or that it needs none.">
-        <source>The day you are holding for "%name%" is at risk: the board has not recorded a budget for it, or that it needs none.</source>
-        <target state="translated">De dag die je vasthoudt voor "%name%" loopt gevaar: het bestuur heeft geen begroting vastgelegd, en ook niet dat die niet nodig is.</target>
+      <trans-unit id="dJwl2hn" resname="The day you have reserved for &quot;%name%&quot; is at risk: the board has not recorded a budget for it, or that it needs none.">
+        <source>The day you have reserved for "%name%" is at risk: the board has not recorded a budget for it, or that it needs none.</source>
+        <target>De dag die je hebt gereserveerd voor "%name%" loopt gevaar: het bestuur heeft geen begroting vastgelegd, en ook niet dat die niet nodig is.</target>
       </trans-unit>
-      <trans-unit id="Aoc1R1f" resname="The day you were holding for &quot;%name%&quot; has been released, because nothing was settled about its budget in time.">
-        <source>The day you were holding for "%name%" has been released, because nothing was settled about its budget in time.</source>
-        <target state="translated">De dag die je vasthield voor "%name%" is vrijgegeven, omdat er niet op tijd iets over de begroting is vastgelegd.</target>
+      <trans-unit id="laEL9Pn" resname="The day you reserved for &quot;%name%&quot; has been released, because nothing was settled about its budget in time.">
+        <source>The day you reserved for "%name%" has been released, because nothing was settled about its budget in time.</source>
+        <target>De dag die je hebt gereserveerd voor "%name%" is vrijgegeven, omdat er niet op tijd iets over de begroting is vastgelegd.</target>
       </trans-unit>
       <trans-unit id="yBXZbod" resname="The days this round covers">
         <source>The days this round covers</source>
@@ -9981,9 +9981,9 @@
         <source>The end must be after the start.</source>
         <target state="translated">Het einde moet na het begin liggen.</target>
       </trans-unit>
-      <trans-unit id="SGvdhp5" resname="The exception has been recorded and holds until you change it.">
-        <source>The exception has been recorded and holds until you change it.</source>
-        <target state="translated">De uitzondering is vastgelegd en geldt totdat je hem aanpast.</target>
+      <trans-unit id="QuFk4.s" resname="The exception has been recorded and remains in effect until you change it.">
+        <source>The exception has been recorded and remains in effect until you change it.</source>
+        <target>De uitzondering is vastgelegd en geldt totdat je hem aanpast.</target>
       </trans-unit>
       <trans-unit id="Wwc8Kol" resname="The exception has been recorded.">
         <source>The exception has been recorded.</source>
@@ -10037,8 +10037,8 @@
         <source>The images of this page</source>
         <target state="translated">De afbeeldingen van deze pagina</target>
       </trans-unit>
-      <trans-unit id="zMSM59q" resname="The information the token carries about the member.">
-        <source>The information the token carries about the member.</source>
+      <trans-unit id="83v1Eay" resname="The information the token contains about the member.">
+        <source>The information the token contains about the member.</source>
         <target>De informatie die het token over het lid bevat.</target>
       </trans-unit>
       <trans-unit id="C6JP7aV" resname="The invitation has been sent again.">
@@ -10477,9 +10477,9 @@
         <source>These decisions do not line up with an agenda point above.</source>
         <target state="translated">Deze besluiten passen niet bij een agendapunt hierboven.</target>
       </trans-unit>
-      <trans-unit id="vrGBK83" resname="These lose their day if the financial side is not settled in time. Record an approved budget, or that there is no budget to approve.">
-        <source>These lose their day if the financial side is not settled in time. Record an approved budget, or that there is no budget to approve.</source>
-        <target state="translated">Deze verliezen hun dag als het financiële deel niet op tijd geregeld is. Leg een goedgekeurde begroting vast, of dat er geen begroting goed te keuren is.</target>
+      <trans-unit id="EcGBPwR" resname="These lose their day if the budget is not settled in time. Record an approved budget, or that there is no budget to approve.">
+        <source>These lose their day if the budget is not settled in time. Record an approved budget, or that there is no budget to approve.</source>
+        <target>Deze verliezen hun dag als het budget niet op tijd geregeld is. Leg een goedgekeurde begroting vast, of dat er geen begroting goed te keuren is.</target>
       </trans-unit>
       <trans-unit id="EoPLYae" resname="These two decisions cannot be one another's counterpart.">
         <source>These two decisions cannot be one another's counterpart.</source>
@@ -10577,13 +10577,13 @@
         <source>This album does not contain any photos.</source>
         <target>Dit album bevat geen foto's.</target>
       </trans-unit>
+      <trans-unit id="0UBQF58" resname="This body has no introduction. What is below comes from the association archive.">
+        <source>This body has no introduction. What is below comes from the association archive.</source>
+        <target>Dit orgaan heeft geen introductie. Wat hieronder staat komt uit het verenigingsarchief.</target>
+      </trans-unit>
       <trans-unit id="FwBHIYr" resname="This body has no page yet.">
         <source>This body has no page yet.</source>
         <target state="translated">Dit orgaan heeft nog geen pagina.</target>
-      </trans-unit>
-      <trans-unit id="lbSUh09" resname="This body has not written an introduction. What is below is what the association archive knows about it.">
-        <source>This body has not written an introduction. What is below is what the association archive knows about it.</source>
-        <target state="translated">Dit orgaan heeft geen introductie geschreven. Wat hieronder staat is wat het verenigingsarchief erover weet.</target>
       </trans-unit>
       <trans-unit id="iqd9dpA" resname="This body no longer organises activities.">
         <source>This body no longer organises activities.</source>
@@ -10669,8 +10669,8 @@
         <source>This draft cannot be discarded.</source>
         <target state="translated">Dit concept kan niet worden weggegooid.</target>
       </trans-unit>
-      <trans-unit id="2sJ6LMc" resname="This export covers the GEWIS website only. For any other personal data GEWIS holds, contact the privacy officers.">
-        <source>This export covers the GEWIS website only. For any other personal data GEWIS holds, contact the privacy officers.</source>
+      <trans-unit id="dQUYt5X" resname="This export covers the GEWIS website only. For any other personal data GEWIS stores, contact the privacy officers.">
+        <source>This export covers the GEWIS website only. For any other personal data GEWIS stores, contact the privacy officers.</source>
         <target>Deze export bevat alleen gegevens van de GEWIS-website. Neem voor andere persoonsgegevens die GEWIS bewaart contact op met de privacyverantwoordelijken.</target>
       </trans-unit>
       <trans-unit id="FK_w4_M" resname="This extends the membership of %name% to %to%. It currently runs to %from%.">
@@ -10809,9 +10809,9 @@
         <source>This page is undefined</source>
         <target state="translated">Deze pagina is niet gedefinieerd</target>
       </trans-unit>
-      <trans-unit id="mBORSa4" resname="This page is with the board. Wait for their decision before revising it again.">
-        <source>This page is with the board. Wait for their decision before revising it again.</source>
-        <target state="translated">Deze pagina ligt bij het bestuur. Wacht op hun beslissing voordat je haar opnieuw herziet.</target>
+      <trans-unit id="Jhy2mV8" resname="This page is under review by the board. Wait for their decision before revising it again.">
+        <source>This page is under review by the board. Wait for their decision before revising it again.</source>
+        <target>Deze pagina wordt beoordeeld door het bestuur. Wacht op hun beslissing voordat je haar opnieuw herziet.</target>
       </trans-unit>
       <trans-unit id="GKLKGDL" resname="This page might be imaginary">
         <source>This page might be imaginary</source>
@@ -10841,9 +10841,9 @@
         <source>This profile is not a draft. Revise it to start a new one.</source>
         <target state="translated">Dit profiel is geen concept. Stel wijzigingen voor om een nieuw concept te beginnen.</target>
       </trans-unit>
-      <trans-unit id="Ezhwnu2" resname="This profile is with the committee and cannot be revised until they have decided.">
-        <source>This profile is with the committee and cannot be revised until they have decided.</source>
-        <target>Dit profiel ligt bij de commissie en kan pas worden herzien nadat zij een besluit hebben genomen.</target>
+      <trans-unit id="6lN11DB" resname="This profile is under review by the committee and cannot be revised until they have decided.">
+        <source>This profile is under review by the committee and cannot be revised until they have decided.</source>
+        <target>Dit profiel wordt beoordeeld door de commissie en kan pas worden herzien nadat zij een besluit hebben genomen.</target>
       </trans-unit>
       <trans-unit id="2WMhoCE" resname="This profile was closed by the board and can no longer be revised.">
         <source>This profile was closed by the board and can no longer be revised.</source>
@@ -10945,13 +10945,13 @@
         <source>This vacancy is not a draft. Revise it to start a new one.</source>
         <target state="translated">Deze vacature is geen concept. Stel wijzigingen voor om een nieuw concept te beginnen.</target>
       </trans-unit>
-      <trans-unit id="03izKQt" resname="This vacancy is with the committee and cannot be revised until they have decided.">
-        <source>This vacancy is with the committee and cannot be revised until they have decided.</source>
-        <target>Deze vacature ligt bij de commissie en kan pas worden herzien nadat zij een besluit hebben genomen.</target>
+      <trans-unit id="f_RtwZl" resname="This vacancy is under review by the committee and cannot be revised until they have decided.">
+        <source>This vacancy is under review by the committee and cannot be revised until they have decided.</source>
+        <target>Deze vacature wordt beoordeeld door de commissie en kan pas worden herzien nadat zij een besluit hebben genomen.</target>
       </trans-unit>
-      <trans-unit id="LVRsOZJ" resname="This vacancy is with the committee. Wait for their decision before revising it again.">
-        <source>This vacancy is with the committee. Wait for their decision before revising it again.</source>
-        <target>Deze vacature ligt bij de commissie. Wacht op hun besluit voordat je hem opnieuw herziet.</target>
+      <trans-unit id="vNU2xcY" resname="This vacancy is under review by the committee. Wait for their decision before revising it again.">
+        <source>This vacancy is under review by the committee. Wait for their decision before revising it again.</source>
+        <target>Deze vacature wordt beoordeeld door de commissie. Wacht op hun besluit voordat je het opnieuw herziet.</target>
       </trans-unit>
       <trans-unit id="qGHY2Z_" resname="This vacancy was closed by the board and can no longer be revised.">
         <source>This vacancy was closed by the board and can no longer be revised.</source>
@@ -11329,6 +11329,10 @@
         <source>Uploads appear here with their details guessed, ready to be checked.</source>
         <target state="translated">Uploads verschijnen hier met geraden gegevens, klaar om te worden gecontroleerd.</target>
       </trans-unit>
+      <trans-unit id="rP.equl" resname="Use &quot;quotes&quot; for exact phrases, -word to exclude, type:bm to limit to one meeting type, and meeting:1805 to limit to one meeting.">
+        <source>Use "quotes" for exact phrases, -word to exclude, type:bm to limit to one meeting type, and meeting:1805 to limit to one meeting.</source>
+        <target>Gebruik "aanhalingstekens" voor exacte zinnen, -woord om uit te sluiten, type:bm om te beperken tot een vergadertype en meeting:1805 om te beperken tot een vergadering.</target>
+      </trans-unit>
       <trans-unit id="Gnt82Cb" resname="Use %number%">
         <source>Use %number%</source>
         <target state="translated">Gebruik %number%</target>
@@ -11336,10 +11340,6 @@
       <trans-unit id="mvvr8mj" resname="Use meeting date">
         <source>Use meeting date</source>
         <target state="translated">Gebruik vergaderdatum</target>
-      </trans-unit>
-      <trans-unit id="dd.2oLj" resname="Use “quotes” for exact phrases, -word to exclude, type:bm to limit to one meeting type, and meeting:1805 to limit to one meeting.">
-        <source>Use “quotes” for exact phrases, -word to exclude, type:bm to limit to one meeting type, and meeting:1805 to limit to one meeting.</source>
-        <target state="translated">Gebruik “aanhalingstekens” voor exacte zinnen, -woord om uit te sluiten, type:bm om te beperken tot een vergadertype en meeting:1805 om te beperken tot een vergadering.</target>
       </trans-unit>
       <trans-unit id="iZjhacb" resname="Used by %count% meeting|Used by %count% meetings">
         <source>Used by %count% meeting|Used by %count% meetings</source>
@@ -11717,10 +11717,6 @@
         <source>What each one is gets guessed from its filename. Nothing is visible to a member until you publish it below.</source>
         <target>Wat elk bestand is wordt geraden op basis van de bestandsnaam. Niets is zichtbaar voor een lid totdat je het hieronder publiceert.</target>
       </trans-unit>
-      <trans-unit id="4OMmRsn" resname="What each transport is holding right now. A count that keeps climbing means the consumers of that transport are not keeping up.">
-        <source>What each transport is holding right now. A count that keeps climbing means the consumers of that transport are not keeping up.</source>
-        <target state="translated">Wat elk transport op dit moment vasthoudt. Een aantal dat blijft oplopen betekent dat de consumers van dat transport het niet bijhouden.</target>
-      </trans-unit>
       <trans-unit id="OQoAQUB" resname="What happened to accounts: who signed in, who could not, whose session was ended and why. Kept for half a year, after which entries are removed. The application's own log files keep the same events for a little longer.">
         <source>What happened to accounts: who signed in, who could not, whose session was ended and why. Kept for half a year, after which entries are removed. The application's own log files keep the same events for a little longer.</source>
         <target state="translated">Wat er met accounts is gebeurd: wie zich heeft aangemeld, bij wie dat niet lukte, wiens sessie is beëindigd en waarom. Een half jaar bewaard, daarna worden vermeldingen verwijderd. De logbestanden van de applicatie bewaren dezelfde gebeurtenissen iets langer.</target>
@@ -11952,6 +11948,10 @@
       <trans-unit id="_gCbiBG" resname="Withdraw this invitation?">
         <source>Withdraw this invitation?</source>
         <target state="translated">Deze uitnodiging intrekken?</target>
+      </trans-unit>
+      <trans-unit id="VOOo4SS" resname="Withdraw this proposal?">
+        <source>Withdraw this proposal?</source>
+        <target>Dit voorstel intrekken?</target>
       </trans-unit>
       <trans-unit id="nQbJDC6" resname="Withdrawn">
         <source>Withdrawn</source>
@@ -12373,9 +12373,9 @@
         <source>Your profile is not on the website yet</source>
         <target state="translated">Je profiel staat nog niet op de website</target>
       </trans-unit>
-      <trans-unit id="yyroP1d" resname="Your profile is with the committee. Wait for their decision before revising it again.">
-        <source>Your profile is with the committee. Wait for their decision before revising it again.</source>
-        <target>Je profiel ligt bij de commissie. Wacht op hun besluit voordat je het opnieuw herziet.</target>
+      <trans-unit id="usZnXRe" resname="Your profile is under review by the committee. Wait for their decision before revising it again.">
+        <source>Your profile is under review by the committee. Wait for their decision before revising it again.</source>
+        <target>Je profiel wordt beoordeeld door de commissie. Wacht op hun besluit voordat je het opnieuw herziet.</target>
       </trans-unit>
       <trans-unit id="OYTj_EO" resname="Your profile was closed. Get in touch with the committee to reopen it.">
         <source>Your profile was closed. Get in touch with the committee to reopen it.</source>
@@ -12396,10 +12396,6 @@
       <trans-unit id="HD1tPVJ" resname="Your proposal is in. The board decides which day you get.">
         <source>Your proposal is in. The board decides which day you get.</source>
         <target state="translated">Je voorstel staat erin. Het bestuur beslist welke dag je krijgt.</target>
-      </trans-unit>
-      <trans-unit id="8grGFhb" resname="Your proposed banner is with GEWIS">
-        <source>Your proposed banner is with GEWIS</source>
-        <target state="translated">Je voorgestelde banner ligt bij GEWIS</target>
       </trans-unit>
       <trans-unit id="Mphe_VO" resname="Your proposed profile">
         <source>Your proposed profile</source>

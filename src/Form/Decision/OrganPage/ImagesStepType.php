@@ -133,7 +133,7 @@ class ImagesStepType extends AbstractType
         //
         // These start out empty, and only the picker ever fills them. The crop that is in force reaches the picker
         // beside the frame instead of through here: a rectangle that is put in by hand is submitted again even when
-        // nothing drew a frame, and would then be cut out of an image it was never chosen on.
+        // nothing drew a frame, and would then be applied to an image it was never chosen on.
         foreach (
             [
                 'bannerCropData',

@@ -61,7 +61,7 @@ class ProfilePhoto
     public DateTimeImmutable $dateTime;
 
     /**
-     * Date and time when the photo was taken.
+     * Whether the photo is explicit.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $explicit;

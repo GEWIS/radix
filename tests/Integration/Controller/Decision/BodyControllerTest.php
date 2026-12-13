@@ -26,9 +26,8 @@ use function str_contains;
  * Who is shown a body's roll call. The page itself is public, so the members panel is what the account decides: a
  * member sees it and everybody else is offered the login instead.
  *
- * The page used to require `IS_AUTHENTICATED_FULLY`, which a remember-me session does not have, so a member who had
- * not entered their password this session was shown the login while already signed in (GH-125). Requiring the role
- * instead is also what keeps a company representative out, which full authentication never did.
+ * The panel requires the member role rather than IS_AUTHENTICATED_FULLY, because a remember-me session does not have
+ * that role. The member role also keeps out a company representative, which full authentication did not.
  */
 final class BodyControllerTest extends DatabaseTestCase
 {
@@ -80,8 +79,8 @@ final class BodyControllerTest extends DatabaseTestCase
     }
 
     /**
-     * A representative signs in on their own firewall and is a fully authenticated user like any other, so the old
-     * check let them read the roll call. The names of a body's members are not theirs to read.
+     * A representative signs in on their own firewall and is a fully authenticated user, but is not a member. The
+     * names of a body's members are not theirs to read.
      */
     public function testACompanyRepresentativeIsNotShownTheMembers(): void
     {
@@ -119,8 +118,6 @@ final class BodyControllerTest extends DatabaseTestCase
      */
     public function testABodyWithoutALiveRevisionRendersWithoutACrash(): void
     {
-        // Create an organ with an organInformation entity but no approved revision.
-        // This triggers the crash if the template doesn't check for null shortDescription/description.
         $organ = $this->entityManager->getRepository(Organ::class)->findOneBy([
             'abbr' => 'NOINFO',
         ]);
@@ -132,7 +129,6 @@ final class BodyControllerTest extends DatabaseTestCase
             $organ->foundationDate = new DateTimeImmutable('2025-01-15');
             $organ->name = 'No Info Committee';
 
-            // Create an organInformation entity with no approved revision.
             $info = new OrganInformation();
             $info->organ = $organ;
             $organ->organInformation = $info;

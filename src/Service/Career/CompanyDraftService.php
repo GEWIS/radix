@@ -18,9 +18,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  * Writing a company's draft, from either surface: the committee's admin screens and the company's own portal both
  * reach this, because what is saved and in what order does not depend on who is looking at it.
  *
- * Storing the logos, recording who edited, committing and releasing the edit lock are one operation. They only look
- * like four because they used to be sequenced by a controller: a save that commits but does not release the lock blocks
- * the author out of their own draft until the lock's TTL lapses.
+ * Storing the logos, recording who edited, committing and releasing the edit lock are one operation: a save that
+ * commits but does not release the lock blocks the author out of their own draft until the lock's TTL lapses.
  *
  * A logo that could not be stored does not cost the author their text. The rest of the edit is saved and the previous
  * logo stays in use, which is what these methods return so the author can be notified.

@@ -23,10 +23,9 @@ interface RevisionInterface
     public function getStatus(): RevisionStatus;
 
     /**
-     * Set the lifecycle state. Intended ONLY for the Symfony Workflow marking store
-     * ({@see \App\Workflow\RevisionStatusMarkingStore}) and for seeding fixtures.
-     *
-     * NOTE: application code transitions a revision through `$workflow->apply()`, never by calling this directly.
+     * Intended only for the Symfony Workflow marking store
+     * ({@see \App\Workflow\RevisionStatusMarkingStore}) and for seeding fixtures; application code transitions a
+     * revision through `$workflow->apply()`, never by calling this directly.
      */
     public function setStatus(RevisionStatus $status): void;
 

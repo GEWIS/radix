@@ -82,15 +82,15 @@ use App\State\Api\ApiVersion;
                     new Parameter(
                         name: 'organ',
                         in: 'query',
-                        description: 'Narrow the list to the body organising the activity, by the id `/bodies/{id}` '
-                            . 'answers to. A value that is not a whole number is ignored rather than refused.',
+                        description: 'Narrow the list to the body organising the activity, by the id used in '
+                            . '`/bodies/{id}`. A value that is not a whole number is ignored rather than refused.',
                         schema: ['type' => 'integer'],
                     ),
                 ],
             ),
             security: "is_granted('" . ApiPermissions::ActivitiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::ActivitiesR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -100,12 +100,12 @@ use App\State\Api\ApiVersion;
             openapi: new OpenApiOperation(
                 summary: 'Get an activity',
                 description: 'A single activity by identifier. An activity that has never been approved, and one the '
-                    . 'board has unpublished, are both not public and answer 404 — the same as an identifier that '
+                    . 'board has unpublished, are both not public and return 404, the same as an identifier that '
                     . 'names nothing.',
             ),
             security: "is_granted('" . ApiPermissions::ActivitiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::ActivitiesR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_ITEM,
         ),

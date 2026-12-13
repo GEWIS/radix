@@ -20,7 +20,7 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
 /**
  * keyholder entity.
  *
- * Note that this entity is derived from the decisions themselves.
+ * This entity is derived from the decisions themselves.
  *
  * ORM 2 emitted a `<field>_uniq` unique index for the join columns of a one-to-one owning side; ORM 3 emits a plain
  * foreign-key index instead. Declared here so the relation stays one-to-one in the database, under the name the
@@ -102,7 +102,7 @@ class Keyholder
     public ?DateTimeImmutable $withdrawnDate = null;
 
     /**
-     * Get whether the key decision is still valid
+     * Get whether the key decision is still valid.
      */
     public function isCurrent(): bool
     {

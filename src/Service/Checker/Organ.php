@@ -52,7 +52,7 @@ class Organ implements ResetInterface
      * Get the organs that exist after $meeting, by hash.
      *
      * Where {@see self::getAllOrgans()} returns the hashes on their own, this keeps the foundations themselves, so
-     * that what a decision says about an organ can still be read.
+     * that the organ a decision refers to can still be identified.
      *
      * @return array<string, FoundationModel>
      */

@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
 /**
  * Organ member entity.
  *
- * Note that this entity is derived from the decisions themselves.
+ * This entity is derived from the decisions themselves.
  *
  * ORM 2 emitted a `<field>_uniq` unique index for the join columns of a one-to-one owning side; ORM 3 emits a plain
  * foreign-key index instead. Declared here so the relation stays one-to-one in the database, under the name the
@@ -121,7 +121,7 @@ class OrganMember
     public ?DateTimeImmutable $dischargeDate = null;
 
     /**
-     * Get whether the organ membership has ended or was annulled
+     * Get whether the organ membership has ended or was annulled.
      */
     public function isCurrent(): bool
     {
@@ -135,7 +135,7 @@ class OrganMember
     }
 
     /**
-     * Convert the organ member to an array
+     * Convert the organ member to an array.
      *
      * @return array{
      *     organ: array{

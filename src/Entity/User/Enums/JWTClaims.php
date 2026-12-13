@@ -11,7 +11,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Enum for keeping track of the claims that can be present in the JWT for ExternalApps.
+ * The claims that can be present in the JWT for ExternalApps.
  */
 enum JWTClaims: string implements TranslatableInterface
 {

@@ -49,7 +49,7 @@ final class MaintenanceNotifyCommandTest extends TestCase
         );
         self::assertFalse(
             $update->isPrivate(),
-            'A visitor who is not signed in is in the way just as much as a member is.',
+            'A visitor who is not signed in is affected just as much as a member is.',
         );
         self::assertSame(
             ['type' => 'force_reload'],

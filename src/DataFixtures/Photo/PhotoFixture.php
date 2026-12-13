@@ -123,12 +123,11 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
     /**
      * How many distinct placeholders the demo albums draw between them.
      *
-     * Drawing one image per photo is what the seed used to spend nearly all of its time on: close to a thousand demo
-     * photos, at some seventy milliseconds each to rasterise and encode, and none of it interesting: they are flat
-     * colour, a band and a caption. So the demo albums cycle through a fixed set instead, drawn once and reused,
-     * which is a few seconds of the minute and a half `make seed` took. A multiple of the number of {@see SHAPES},
-     * so every shape comes round as often as it did when each photo was drawn for itself, and enough of them that
-     * the whole of {@see PALETTE} is reached and an album is not visibly the same picture twice over.
+     * Drawing one image per photo would spend nearly all of `make seed`'s time: close to a thousand demo photos, at
+     * some seventy milliseconds each to rasterise and encode. So the demo albums cycle through a fixed set instead,
+     * drawn once and reused, which brings it down to a few seconds. A multiple of the number of {@see SHAPES}, so
+     * every shape comes round as often as it did when each photo was drawn for itself, and enough of them that the
+     * whole of {@see PALETTE} is reached and an album is not visibly the same picture twice over.
      *
      * Photos outside the demo albums (the tree the integration tests assert against, and all there is under `test`)
      * keep an image of their own, so what the tests see is unchanged.

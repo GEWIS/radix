@@ -133,7 +133,7 @@ final class OptionCalendar
     }
 
     /**
-     * The month on screen, falling back to this one. The prop is writable and in the address, so anything at all can
+     * The month on screen, falling back to this one. The prop is writable and in the address, so any value can
      * arrive in it.
      */
     private function currentMonth(): DateTimeImmutable

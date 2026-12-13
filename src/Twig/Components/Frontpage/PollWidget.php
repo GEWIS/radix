@@ -46,7 +46,7 @@ use function intval;
  * results are on both, because how a poll is going is the point of reading one.
  *
  * Deliberately not gated as a whole, because an anonymous visitor should still see what the association is being asked;
- * they simply get no controls, and {@see self::vote()} checks for itself rather than trusting that.
+ * they get no controls, and {@see self::vote()} checks for itself rather than trusting that.
  *
  * Answering and paging are live actions and nothing else, so a reader without JavaScript sees the first question and
  * the results but cannot answer or move on.

@@ -36,8 +36,8 @@ use function sprintf;
  * at point X may be annulled at point Z, but any decision that builds on X must lie strictly between X and Z. An
  * annulment cannot be applied retroactively or out of sequence: if something was decided about the same organ, board
  * member, or key code in the meantime, taking X back has no well-defined outcome and would leave the database in an
- * inconsistent and potentially irrecoverable state. The same holds in reverse when an annulment is deleted, because
- * that restores exactly what it took away.
+ * inconsistent and potentially irrecoverable state. The same is true in reverse when an annulment is deleted,
+ * because that restores exactly what it took away.
  *
  * Decisions that were themselves annulled do not count: they never happened. Neither do the sibling subdecisions of
  * the decision under consideration, as those are annulled or restored along with it.
@@ -164,11 +164,12 @@ class Annulment
      * easily as making a new one can, which would leave the register describing an organ with a composition that is
      * not allowed.
      *
-     * Only requirements that hold right now and would stop holding are reported. An organ that already has a
-     * composition the regulations do not allow (an organ is founded before anyone is installed in it, for one) is not
-     * the responsibility of this annulment, and refusing it would only make that state harder to correct.
+     * Only requirements that are currently satisfied and that the change would break are reported. An organ that
+     * already has a composition the regulations do not allow (an organ is founded before anyone is installed in it,
+     * for one) is not the responsibility of this annulment, and refusing it would only make that state harder to
+     * correct.
      *
-     * @throws AnnulmentNotPossible when the change would break a requirement that currently holds.
+     * @throws AnnulmentNotPossible when the change would break a requirement that is currently satisfied.
      */
     private function assertOrgansRemainValid(
         DecisionModel $decision,

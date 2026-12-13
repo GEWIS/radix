@@ -93,7 +93,7 @@ final class SignupListTest extends DatabaseTestCase
         );
         $signup = $this->signupOf(self::ABSENT_MEMBER);
         self::assertNotNull($signup);
-        // The list is limited and already drawn, so everybody who joins now joins the waiting list.
+        // The list is limited and already drawn, so everybody who joins lands on the waiting list.
         self::assertFalse($signup->drawn);
         self::assertSame(
             'No nuts',

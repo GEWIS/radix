@@ -16,15 +16,13 @@ class Meeting
     }
 
     /**
-     * Fetch all the existing organs after the meeting.
-     *
      * @return MeetingModel[]
      */
     public function getAllMeetings(): array
     {
         $meetings = $this->meetingRepository->findAllWithDecisionCount();
 
-        // Filters out unneeded information
+        // The repository returns each meeting together with its decision count; keep only the meeting.
         return array_map(
             static function ($object) {
                 return $object[0];

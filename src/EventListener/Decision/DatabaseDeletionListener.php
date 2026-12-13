@@ -22,7 +22,7 @@ use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Takes out of the projection what is taken out of the ledger.
+ * Removes from the projection what is removed from the ledger.
  *
  * Before the removal rather than after it, because what has to be removed from the projection is determined from the
  * entity while its relations are still readable.

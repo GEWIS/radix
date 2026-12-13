@@ -265,8 +265,7 @@
             {{ sidebar.group('System'|trans) }}
             <ul class="sidebar-list">
                 {# Every row here matches the action it belongs to. Matching the controller alone and then excluding
-                   the other rows lit the wrong one as soon as a page was added, which is how a company account's
-                   sessions used to highlight the members' accounts. #}
+                   the other rows lit the wrong one as soon as a page was added. #}
                 {% set memberAccounts = is_module_active(['user', 'admin', 'index'])
                     or is_module_active(['user', 'admin', 'usersessions']) %}
                 {% set companyAccounts = is_module_active(['user', 'admin', 'companyusersindex'])
@@ -285,7 +284,7 @@
                     },
                 ]) }}
 
-                {# What signs in against us without being a person. #}
+                {# Accounts that sign in without being a person. #}
                 {% set apiPrincipals = route starts with 'user_api_principal' %}
                 {% set externalApps = is_module_active(['user', 'adminexternalapp']) %}
                 {{ sidebar.section('integrations', 'fa-plug', 'Integrations'|trans,
@@ -304,7 +303,7 @@
 
                 {# What the application is doing, as opposed to what it is set to do. Both are read rather than
                    changed, and both are read when something has gone wrong: what happened to accounts, and whether
-                   the workers are keeping up. Anything else that answers those questions belongs here too. #}
+                   the workers are keeping up. Anything else that bears on those questions belongs here too. #}
                 {% set securityLog = is_module_active(['user', 'admin', 'securitylog']) %}
                 {% set queues = is_module_active(['application', 'queue']) %}
                 {{ sidebar.section('monitoring', 'fa-heart-pulse', 'Monitoring'|trans,

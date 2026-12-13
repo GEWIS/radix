@@ -130,8 +130,8 @@ class RenewalLinkTest extends TestCase
     }
 
     /**
-     * A renewal link outlives the membership by 30 days, so someone whose account has just locked can still use the
-     * link they were sent.
+     * A renewal link outlives the membership by 30 days, so someone whose account has just been locked can still use
+     * the link they were sent.
      */
     #[DataProvider('expirationsAndWhetherTheLinkStillWorks')]
     public function testKeepsWorkingForThirtyDaysAfterTheMembershipRanOut(

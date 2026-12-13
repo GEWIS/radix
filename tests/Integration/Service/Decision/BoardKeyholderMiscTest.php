@@ -34,7 +34,7 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
- * The three smaller derivations: who sits on the board, who holds a key, and the mailing lists with their
+ * The three smaller derivations: who sits on the board, who is a keyholder, and the mailing lists with their
  * subscriptions. Each is a table of its own that the site reads, and each is written only from the ledger.
  */
 #[CoversClass(BoardService::class)]

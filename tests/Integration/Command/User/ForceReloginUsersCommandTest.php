@@ -139,8 +139,8 @@ final class ForceReloginUsersCommandTest extends DatabaseTestCase
     }
 
     /**
-     * An argument that is not a date is refused; "yesterday" parses as a date and would sign everybody out at a
-     * moment nobody chose.
+     * An argument that is not a date is refused. "yesterday" parses as a date, so a relative date would sign
+     * everybody out at a moment nobody chose.
      */
     public function testAnUnparseableDateUpdatesNothing(): void
     {

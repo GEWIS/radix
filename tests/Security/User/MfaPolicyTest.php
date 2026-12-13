@@ -13,7 +13,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Who is in scope for enforced second-factor authentication: the board, and an account holding an active admin role.
+ * Who is in scope for enforced second-factor authentication: the board, and an account with an active admin role.
  */
 final class MfaPolicyTest extends TestCase
 {

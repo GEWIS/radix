@@ -400,7 +400,7 @@ class AdminBodyController extends AbstractRevisionController
 
         $refusal = $current->getStatus()->reviseRefusal();
 
-        // A draft that is already there is what the body wants to work on, which is not worth a warning.
+        // The edit page opens the existing draft, which is what the body wants to work on, so no warning is needed.
         if (ReviseRefusal::AlreadyADraft === $refusal) {
             return $this->redirectToRoute(
                 'admin/bodies/edit',
@@ -412,7 +412,7 @@ class AdminBodyController extends AbstractRevisionController
             $this->addFlash(
                 AlertTypes::Warning->value,
                 $this->translator->trans(
-                    'This page is with the board. Wait for their decision before revising it again.',
+                    'This page is under review by the board. Wait for their decision before revising it again.',
                 ),
             );
 

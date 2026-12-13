@@ -305,10 +305,6 @@
         <source>Give this round a name.</source>
         <target state="translated">Geef deze ronde een naam.</target>
       </trans-unit>
-      <trans-unit id="8MskUlR" resname="Hold at least one place for the organising body, or hold none at all.">
-        <source>Hold at least one place for the organising body, or hold none at all.</source>
-        <target>Reserveer minstens één plaats voor het organiserende orgaan, of reserveer er geen.</target>
-      </trans-unit>
       <trans-unit id="WLxP5.7" resname="Key code cannot be granted in the past.">
         <source>Key code cannot be granted in the past.</source>
         <target state="translated">Een sleutelcode kan niet in het verleden worden uitgegeven.</target>
@@ -325,8 +321,8 @@
         <source>Mailman and Listmonk mailing lists cannot both be set at the same time</source>
         <target state="translated">Een Mailman- en een Listmonk-mailinglijst kunnen niet allebei tegelijk worden ingesteld</target>
       </trans-unit>
-      <trans-unit id="oVoJQRc" resname="More places are held than the list has to give out.">
-        <source>More places are held than the list has to give out.</source>
+      <trans-unit id="ctWZwxa" resname="More places are reserved than the list has to give out.">
+        <source>More places are reserved than the list has to give out.</source>
         <target>Er zijn meer plaatsen gereserveerd dan de lijst te vergeven heeft.</target>
       </trans-unit>
       <trans-unit id="tFTqrSR" resname="Multiple days can only be selected with the &quot;Multiple days&quot; part of the day.">
@@ -396,6 +392,10 @@
       <trans-unit id="WRQYWSD" resname="Put forward at most {{ limit }} days for one activity.">
         <source>Put forward at most {{ limit }} days for one activity.</source>
         <target state="translated">Dien hoogstens {{ limit }} dagen in voor één activiteit.</target>
+      </trans-unit>
+      <trans-unit id="hf8rfy8" resname="Reserve at least one place for the organising body, or reserve none at all.">
+        <source>Reserve at least one place for the organising body, or reserve none at all.</source>
+        <target>Reserveer minstens één plaats voor het organiserende orgaan, of reserveer er geen.</target>
       </trans-unit>
       <trans-unit id="w7xSVwj" resname="Say which part of the day this would take.">
         <source>Say which part of the day this would take.</source>

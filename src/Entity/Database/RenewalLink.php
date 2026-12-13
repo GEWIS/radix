@@ -42,8 +42,8 @@ class RenewalLink extends ActionLink
 
     /**
      * New expiration
-     * This is not neccessarily a year from the previous as in principle this
-     * will be until the end of next association year.
+     * This is not necessarily a year from the previous, as in principle this
+     * will be until the end of the next association year.
      */
     #[Column(type: Types::DATE_IMMUTABLE)]
     public private(set) DateTimeImmutable $newExpiration;

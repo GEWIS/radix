@@ -15,7 +15,7 @@ enum ReviseRefusal
     /** There is already a draft to work on, so the edit screen is shown rather than a second draft started. */
     case AlreadyADraft;
 
-    /** It is with the reviewers, and a new draft now would move the head away from what they are deciding on. */
+    /** It is under review, and a new draft now would move the head away from what the reviewers are deciding on. */
     case UnderReview;
 
     /** The chain was closed for good, which only the reviewers can undo. */

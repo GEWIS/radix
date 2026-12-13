@@ -28,7 +28,7 @@ class Minutes extends SubDecision
     use MemberAwareTrait;
 
     /**
-     * Reference to the meetings
+     * Reference to the meeting.
      */
     #[OneToOne(
         targetEntity: Meeting::class,

@@ -40,7 +40,7 @@ class ExportType extends AbstractType
             ChoiceType::class,
             [
                 'label' => t('Meetings'),
-                // A meeting is identified by its type and number, which is how the export service takes it apart again.
+                // A meeting is identified by its type and number, which is how the export service parses it back.
                 'choices' => $this->getChoices(),
                 'choice_translation_domain' => false,
                 'multiple' => true,

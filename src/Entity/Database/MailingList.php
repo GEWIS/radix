@@ -114,7 +114,7 @@ class MailingList
     }
 
     /**
-     * Get the english description.
+     * Get the English description.
      */
     public function getEnDescription(): string
     {
@@ -122,7 +122,7 @@ class MailingList
     }
 
     /**
-     * Set the english description.
+     * Set the English description.
      */
     public function setEnDescription(string $description): void
     {
@@ -130,7 +130,7 @@ class MailingList
     }
 
     /**
-     * Get the dutch description.
+     * Get the Dutch description.
      */
     public function getNlDescription(): string
     {
@@ -138,7 +138,7 @@ class MailingList
     }
 
     /**
-     * Set the dutch description.
+     * Set the Dutch description.
      */
     public function setNlDescription(string $description): void
     {

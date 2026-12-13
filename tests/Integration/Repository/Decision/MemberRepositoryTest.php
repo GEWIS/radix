@@ -221,7 +221,7 @@ final class MemberRepositoryTest extends DatabaseTestCase
         $today = new DateTimeImmutable('today');
 
         // A leap-year birth date after February has a day of the year one higher than the same month and day in a
-        // non-leap year, which used to put this member on the following day.
+        // non-leap year, and comparing by day of the year would put this member on the following day.
         $birthday = $this->build->member();
         $birthday->setBirth(new DateTimeImmutable('2000-' . $today->format('m-d')));
         $yesterday = $this->build->member();

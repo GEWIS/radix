@@ -35,13 +35,10 @@ final class PhotoAlbumNavigationTest extends BrowserTestCase
             '/en/photos/member/8030',
         );
 
-        // Wait for the grid to load.
         $client->waitFor('[data-gallery-target="grid"] a');
 
-        // Open the first photo in the viewer.
         $client->executeScript('document.querySelector(\'[data-view-label] a\').click();');
 
-        // Wait for the PhotoSwipe viewer to open.
         $client->waitFor('.pswp');
 
         // Wait for the album button to become visible (the change event must fire first).
@@ -52,10 +49,8 @@ final class PhotoAlbumNavigationTest extends BrowserTestCase
             ),
         );
 
-        // Click the "Go to the original album" button.
         $client->executeScript('document.querySelector(".pswp__button--album-button").click();');
 
-        // Wait for the navigation to complete. The URL should now be the album page.
         $client->waitFor('body');
         $albumPath = $this->path($client);
         self::assertStringContainsString(
@@ -63,17 +58,13 @@ final class PhotoAlbumNavigationTest extends BrowserTestCase
             $albumPath,
         );
 
-        // Verify the viewer is closed (no PhotoSwipe overlay).
         self::assertSelectorNotExists('.pswp__container');
 
-        // Go back in history.
         $client->navigate()->back();
 
-        // Wait for the navigation to complete.
         $client->waitFor('body');
         $memberPath = $this->path($client);
 
-        // Should be back on the member's photos page, not the album page.
         self::assertSame(
             '/en/photos/member/8030',
             $memberPath,

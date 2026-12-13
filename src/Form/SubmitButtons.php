@@ -10,7 +10,7 @@ use Symfony\Component\Form\FormInterface;
 /**
  * Which of a form's submit buttons was pressed.
  *
- * A form with more than one submit button decides different things depending on which one was used: confirming a
+ * A form with more than one submit button does different things depending on which one was used: confirming a
  * deletion, saving instead of previewing. `FormInterface` declares nothing about being clickable and
  * `getClickedButton()` is on the concrete `Form`, so the narrowing happens here rather than in every controller.
  */

@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 /**
- * What a review screen actually does to a revision: starting a draft off it, deciding on it, discarding that draft,
+ * What a review screen does to a revision: starting a draft off it, deciding on it, discarding that draft,
  * and adding to its thread. Every domain that reviews something drives these, so they are defined here rather than
  * being re-sequenced by each controller.
  *

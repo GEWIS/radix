@@ -46,7 +46,7 @@ final class ApiContractTest extends ApiTestCase
     {
         $response = $this->get(
             '/api/health',
-            'not-a-token-anybody-holds',
+            'not-a-token-anybody-has',
         );
 
         self::assertSame(
@@ -96,7 +96,7 @@ final class ApiContractTest extends ApiTestCase
                 'status' => 'forbidden',
                 'error' => [
                     'type' => 'User\\Model\\Exception\\NotAllowed',
-                    'exception' => 'Permission `health_read` is needed but is not currently held.',
+                    'exception' => 'Permission `health_read` is needed but is not currently granted.',
                 ],
             ],
             $this->json($response),
@@ -247,7 +247,7 @@ final class ApiContractTest extends ApiTestCase
         self::assertSame(
             Response::HTTP_FORBIDDEN,
             $response->getStatusCode(),
-            'the hand-written endpoints answer in that order, and these have to agree with them',
+            'the hand-written endpoints respond in that order, and these have to agree with them',
         );
     }
 

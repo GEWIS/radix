@@ -150,7 +150,7 @@ final class BoardFixture extends Fixture implements DependentFixtureInterface, F
             || $seats > count(self::SEATS)
         ) {
             throw new LogicException(sprintf(
-                'A board holds between 3 and %d members; one of %d was asked for.',
+                'A board has between 3 and %d members; one of %d was asked for.',
                 count(self::SEATS),
                 $seats,
             ));
@@ -311,7 +311,7 @@ final class BoardFixture extends Fixture implements DependentFixtureInterface, F
         $meeting = new Meeting();
         $meeting->type = MeetingTypes::ALV;
         // Narrowed for the setter, which takes a meeting number rather than any integer. The series starts
-        // above zero and only climbs, so this holds by construction.
+        // above zero and only climbs, so this is guaranteed by construction.
         $number = $this->meetingNumber++;
         assert($number >= self::FIRST_MEETING_NUMBER);
         $meeting->setNumber($number);

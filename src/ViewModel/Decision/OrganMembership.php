@@ -8,8 +8,8 @@ use App\Entity\Decision\Member;
 use NoDiscard;
 
 /**
- * One member of a body, with whatever they were installed as beyond simply being a member. The functions are already
- * named in the reader's language, the way {@see \App\Service\Decision\MemberInfoService} returns them too.
+ * One member of a body, with whatever they were installed as beyond being a member. The functions are already named
+ * in the reader's language, the way {@see \App\Service\Decision\MemberInfoService} returns them too.
  */
 final readonly class OrganMembership
 {

@@ -42,7 +42,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::BoardsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::BoardsR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -61,8 +61,8 @@ final readonly class BoardMember
         public string $fullName,
         #[SerializedName('function')]
         #[ApiProperty(
-            description: 'The function held. It is in Dutch because that is the language the decision was made in; '
-                . '`/boardFunctions` lists every value there is with its translations.',
+            description: 'The function the member has. It is in Dutch because that is the language the decision was '
+                . 'made in; `/boardFunctions` lists every value and its translations.',
         )]
         public string $function,
         #[SerializedName('installDate')]

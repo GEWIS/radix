@@ -111,7 +111,7 @@ final class UsersOverview extends AbstractDoctrinePaginatedOverview
         $members = $this->getRows();
 
         // Hydrate the matching `User` per row in one extra query. Doctrine's LEFT JOIN above does not produce a
-        // straightforward `Member -> ?User` mapping for unmanaged entities, so we look the users up explicitly.
+        // straightforward `Member -> ?User` mapping for unmanaged entities, so the users are looked up explicitly.
         $lidnrs = array_map(
             static fn (Member $m): int => $m->lidnr,
             $members,

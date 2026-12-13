@@ -16,8 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Discharge from board position.
  *
- * This decision references to an installation. The given installation is
- * 'undone' by this discharge.
+ * This decision references an installation, which this discharge undoes.
  */
 #[Entity(repositoryClass: DischargeRepository::class)]
 class Discharge extends SubDecision

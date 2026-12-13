@@ -269,8 +269,7 @@ class MeetingRepository extends ServiceEntityRepository
     /**
      * Returns the latest upcoming ALV or null if there is none.
      *
-     * Note that if multiple ALVs are planned, the one that is planned furthest
-     * away is returned.
+     * If multiple ALVs are planned, the one that is planned furthest away is returned.
      *
      * @throws NonUniqueResultException
      */

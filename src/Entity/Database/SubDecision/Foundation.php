@@ -25,19 +25,19 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class Foundation extends SubDecision
 {
     /**
-     * Abbreviation (only for when organs are created)
+     * Abbreviation (only set when an organ is founded)
      */
     #[Column(type: Types::STRING)]
     public string $abbr;
 
     /**
-     * Name (only for when organs are created)
+     * Name (only set when an organ is founded)
      */
     #[Column(type: Types::STRING)]
     public string $name;
 
     /**
-     * Purpose (only for when organs are created)
+     * Purpose (only set when an organ is founded)
      */
     #[Column(
         type: Types::STRING,

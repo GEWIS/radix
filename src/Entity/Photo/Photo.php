@@ -18,8 +18,6 @@ use Doctrine\ORM\Mapping\OneToMany;
 use Doctrine\ORM\Mapping\OneToOne;
 
 /**
- * Photo.
- *
  * @phpstan-type PhotoGdprArrayType = array{
  *     id: ?int,
  *     dateTime: string,
@@ -113,7 +111,7 @@ class Photo
     public ?string $aperture = null;
 
     /**
-     * Indicates the ISO Speed and ISO Latitude of the camera.
+     * The ISO speed of the camera.
      */
     #[Column(
         type: Types::SMALLINT,
@@ -136,7 +134,7 @@ class Photo
     public Album $album;
 
     /**
-     * The path where the photo is located relative to the storage directory.
+     * The path of the photo, relative to the storage directory.
      */
     #[Column(type: Types::STRING)]
     public string $path;
@@ -235,7 +233,7 @@ class Photo
     public private(set) ?WeeklyPhoto $weeklyPhoto = null;
 
     /**
-     * The aspect ratio of the photo width/height.
+     * The aspect ratio of the photo (width over height).
      */
     #[Column(
         type: Types::FLOAT,
@@ -259,9 +257,6 @@ class Photo
         return $this->tags;
     }
 
-    /**
-     * Add a tag to a photo.
-     */
     public function addTag(Tag $tag): void
     {
         $tag->photo = $this;

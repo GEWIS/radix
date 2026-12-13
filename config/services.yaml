@@ -121,7 +121,7 @@ parameters:
     # The faces the activity share cards are drawn in. Shipped by `fonts-inter`, which the Dockerfile installs.
     app.share_card_font_dir: '/usr/share/fonts/opentype/inter'
     # The association's own agenda, which the option calendar draws behind the days bodies request. Defaulted
-    # so a machine without a key runs perfectly well with that layer simply absent; production requires both
+    # so a machine without a key runs perfectly well with that layer absent; production requires both
     # for real (see compose.yaml).
     env(GOOGLE_API_KEY): 'unknown'
     env(GOOGLE_CALENDAR_KEY): 'unknown'

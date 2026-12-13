@@ -127,7 +127,7 @@ class Member
     public private(set) DateTimeImmutable $birth;
 
     /**
-     * If the member receives a 'supremum'
+     * Whether the member receives a 'supremum'.
      */
     #[Column(
         type: Types::STRING,
@@ -285,9 +285,8 @@ class Member
             );
         }
 
-        // For each mailing list memberships, schedule deletion of the old email and
-        // registration using the new email address
-        // Will be persisted with the member
+        // For each mailing list membership, schedule deletion of the old email address and registration with
+        // the new one; these are persisted with the member.
         foreach ($this->mailingListMemberships as $mailingListMembership) {
             if ($mailingListMembership->toBeDeleted) {
                 continue;

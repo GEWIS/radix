@@ -77,7 +77,7 @@ final class BodyApiTest extends ApiTestCase
                 'status' => 'forbidden',
                 'error' => [
                     'type' => 'User\\Model\\Exception\\NotAllowed',
-                    'exception' => 'Permission `' . $permission->value . '` is needed but is not currently held.',
+                    'exception' => 'Permission `' . $permission->value . '` is needed but is not currently granted.',
                 ],
             ],
             $this->json($response),

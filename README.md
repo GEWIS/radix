@@ -72,7 +72,7 @@ You will need at least:
 
 PHP, Composer, and all other runtime tooling are in the Docker image, no need to install them yourself.
 
-It is possible to use [rootless docker](https://docs.docker.com/engine/security/rootless/) on many Linux systems. For this, install `uidmap`, ensure IP forwarding is enabled, run `dockerd-rootless-setuptool.sh install` and set the `DOCKER_HOST` variable in your profile (e.g. `.bashrc`). Note that a rootless daemon cannot bind a port below 1024, which is where the application (80) is published by default. Move it in your `.env.local`:
+It is possible to use [rootless docker](https://docs.docker.com/engine/security/rootless/) on many Linux systems. For this, install `uidmap`, ensure IP forwarding is enabled, run `dockerd-rootless-setuptool.sh install` and set the `DOCKER_HOST` variable in your profile (e.g. `.bashrc`). A rootless daemon cannot bind a port below 1024, which is where the application (80) is published by default. Move it in your `.env.local`:
 
 ```
 APP_PORT=8000
@@ -90,7 +90,7 @@ To set up radix locally, follow these steps:
 4. Run `make seed` to get some test data (migrations will run automatically).
 5. Go to [`http://localhost/`](http://localhost/) in your browser to see the GEWIS website.
 6. Log in with membership number `8000` and the password `gewiswebgewis`.
-7. The register is part of the administration, under [`http://localhost/en/admin/`](http://localhost/en/admin/); the same sign-in works there, and member `8000` holds both the website's and the register's administrator roles.
+7. The register is part of the administration, under [`http://localhost/en/admin/`](http://localhost/en/admin/); the same sign-in works there, and member `8000` has both the website's and the register's administrator roles.
 
 #### Other Accessible Services
 During development, several other services are accessible on your local machine:
@@ -211,7 +211,7 @@ from the application by `make openapi` and is never edited by hand; a running de
 A running deployment also serves Swagger UI at [`/api-docs`](http://localhost/api-docs), where you can paste a token
 and try the endpoints.
 
-Every endpoint is read with the token of an API principal, created under **Users → API principals** in the
+Every endpoint is read with the token of an API principal, created under **Users**, then **API principals**, in the
 administration, and is limited to the permissions that principal was given. Collections are paged: `?page=` and
 `?itemsPerPage=` (100 by default, 500 at most), with the totals in the response's `meta`.
 

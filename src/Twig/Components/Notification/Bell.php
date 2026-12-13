@@ -102,8 +102,8 @@ class Bell
      * What the register needs done, for a member who administers it.
      *
      * These are not notification records and have no read state: each one is a check on the register computed fresh,
-     * and it stops being reported by dealing with it rather than by looking at it. The register used to have an account
-     * and a bell of its own; it is administered from a membership now, so this is where they belong.
+     * and it stops being reported by dealing with it rather than by looking at it. The register is administered from
+     * a membership, so this is where they belong.
      *
      * @return RegisterNotification[]
      */
@@ -449,8 +449,8 @@ class Bell
     }
 
     /**
-     * Every role the viewer has, hierarchy included. Security provides these as names, and the hierarchy contains a
-     * couple that are not roles anything can be addressed to, which drop out here.
+     * Every role the viewer has, hierarchy included. Security provides these as names, and the hierarchy contains
+     * some that are not roles anything can be addressed to, which drop out here.
      *
      * @return list<UserRoles>
      */

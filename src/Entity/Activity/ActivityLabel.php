@@ -18,8 +18,6 @@ use Doctrine\ORM\Mapping\OneToOne;
 use Override;
 
 /**
- * Activity Label model.
- *
  * @phpstan-type ActivityLabelArrayType = array{
  *     id: ?int,
  *     name: ?string,

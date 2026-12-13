@@ -22,10 +22,10 @@ use Stripe\Event;
 use Stripe\PaymentIntent;
 
 /**
- * What the checkout decides before it talks to Stripe.
+ * What the checkout decides before it calls Stripe.
  *
- * Everything that reaches the API is left alone here: the client is built inside the service, so those paths cannot be
- * exercised without a network. The decisions in front of them can, and they are the ones that decide whether a
+ * The paths that reach the API are not covered here: the client is built inside the service, so those paths cannot be
+ * exercised without a network. The decisions before them can, and they are the ones that decide whether a
  * prospective member is sent back to a checkout, kept away from one, or charged twice.
  */
 #[CoversClass(StripeService::class)]
@@ -74,7 +74,7 @@ class StripeServiceTest extends TestCase
     }
 
     /**
-     * Once the recovery URL is dead the payment link that leads to it is burned as well, so a second attempt does
+     * Once the recovery URL is dead the payment link that leads to it is marked used as well, so a second attempt does
      * not arrive at a page that cannot work.
      */
     public function testBurnsThePaymentLinkOfACheckoutThatIsPastRecovery(): void

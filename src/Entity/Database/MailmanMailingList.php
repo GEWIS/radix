@@ -32,7 +32,7 @@ class MailmanMailingList
     public string $mailmanId;
 
     /**
-     * Name of this list in the mailman side
+     * Name of this list on the mailman side
      */
     #[Column(type: Types::STRING)]
     public string $name;

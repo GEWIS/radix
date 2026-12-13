@@ -20,8 +20,8 @@ use function is_file;
 use function sprintf;
 
 /**
- * A web worker never encodes an image. It used to, synchronously on a miss, and a page of uncached thumbnails was
- * enough to saturate the host; a miss now queues one message and returns 503.
+ * A web worker never encodes an image: encoding synchronously on a miss saturated the host when pages of uncached
+ * thumbnails arrived. A miss queues one message and returns 503.
  */
 final readonly class ImageVariantResponder
 {

@@ -19,7 +19,7 @@ use function strtolower;
 use function trim;
 
 /**
- * Thin wrapper around Matomo's `DeviceDetector` that returns the three pieces we persist on
+ * Thin wrapper around Matomo's `DeviceDetector` that returns the three pieces persisted on
  * {@see \App\Entity\User\Session}: the semantic device type, the browser name + major version (joined), and the OS name
  * + major version (joined).
  *
@@ -31,7 +31,7 @@ use function trim;
 final readonly class UserAgentParser
 {
     /**
-     * Whether the browser actually sent this hint, as opposed to it being absent or empty.
+     * Whether the browser sent this hint, as opposed to it being absent or empty.
      *
      * @param array<string, string> $clientHints
      */

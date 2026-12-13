@@ -29,8 +29,7 @@ use function Symfony\Component\Translation\t;
  * bodies may submit proposals, and which days the activities they propose have to fall on.
  *
  * There is no list of bodies here on purpose. The board sets exceptions on the limits screen, one row per exception,
- * and every other body gets the default. The calendar this replaces asked for a number per body every time a round was
- * opened, pre-filled every one of them with zero, and shut out any body founded afterwards.
+ * and every other body gets the default.
  *
  * @extends AbstractType<OptionPeriod>
  */

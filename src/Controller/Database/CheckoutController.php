@@ -21,9 +21,9 @@ use function is_string;
  * Where a prospective member comes back from the payment provider: the pages they return to after the checkout, the
  * link that sends them back to it, and the webhook that reports what actually happened.
  *
- * The webhook keeps both of its plain addresses because Stripe calls it from what is configured in their dashboard.
- * The pages have a language like every page a user reads; the addresses they used to be served at are declared in
- * config/routes.yaml and redirect here.
+ * The webhook keeps both of its plain addresses because Stripe calls whatever address is configured in its
+ * dashboard. The pages have a language like every page a user reads; the addresses they used to be served at are
+ * declared in config/routes.yaml and redirect here.
  */
 final class CheckoutController extends AbstractController
 {
@@ -132,7 +132,7 @@ final class CheckoutController extends AbstractController
             );
         }
 
-        // Cleared before the checkout reopens, so the same hash cannot be used twice.
+        // Cleared before the checkout restarts, so the same hash cannot be used twice.
         $this->actionLinkService->consumeTempHash($paymentLink);
 
         $restart = $this->registrationService->restartCheckout($paymentLink);
@@ -154,7 +154,7 @@ final class CheckoutController extends AbstractController
 
     /**
      * Stripe calls this server-to-server, without a session and without a token: the signature over the body is the
-     * only thing that says the call is theirs, so nothing else happens until it has been verified.
+     * only thing that identifies the caller, so nothing else happens until it has been verified.
      */
     #[Route(
         path: '/checkout/webhook',
@@ -177,8 +177,8 @@ final class CheckoutController extends AbstractController
     }
 
     /**
-     * The prospective member is identified by the Checkout Session that Stripe puts in the return URL; it is not
-     * known when they arrive here by hand or when the session has since gone.
+     * The prospective member is identified by the Checkout Session that Stripe puts in the return URL; the member
+     * cannot be identified when the page is opened by hand or when the session has since gone.
      */
     private function renderStatus(
         string $status,

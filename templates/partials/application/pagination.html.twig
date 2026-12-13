@@ -71,7 +71,7 @@
                     {% if windowStart > 1 %}
                         {{ _self.control(1, 1, false, false, route, routeParams, pageSize, table) }}
                         {% if windowStart > 2 %}
-                            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
                         {% endif %}
                     {% endif %}
 
@@ -81,7 +81,7 @@
 
                     {% if windowEnd < totalPages %}
                         {% if windowEnd < totalPages - 1 %}
-                            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
                         {% endif %}
                         {{ _self.control(totalPages, totalPages, false, false, route, routeParams, pageSize, table) }}
                     {% endif %}

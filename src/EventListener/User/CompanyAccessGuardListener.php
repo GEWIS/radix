@@ -25,9 +25,9 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Ends a portal session the moment the representative behind it may no longer be there: the board shut them out, or the
- * company's contract lapsed while they were signed in. Nothing marks either event on the session itself, so it is
- * checked per request rather than waiting for the next sign-in.
+ * Ends a portal session the moment the representative behind it may no longer be there: the board has shut them out,
+ * or the company's contract has run out while they were signed in. Nothing marks either event on the session itself,
+ * so it is checked per request rather than at the next sign-in.
  */
 #[AsEventListener(event: RequestEvent::class)]
 final readonly class CompanyAccessGuardListener
@@ -79,7 +79,7 @@ final readonly class CompanyAccessGuardListener
         );
 
         // Clear the token before invalidating the session, so the context listener cannot write it back on
-        // kernel.response and re-authenticate the next request into the same dead end.
+        // kernel.response and re-authenticate the next request.
         $this->tokenStorage->setToken(null);
 
         // Before the invalidation, which replaces the session ID the grant is keyed by.

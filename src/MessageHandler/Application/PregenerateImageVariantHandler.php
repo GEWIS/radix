@@ -32,7 +32,7 @@ class PregenerateImageVariantHandler
         )?->webpQuality() ?? self::FALLBACK_QUALITY;
 
         // Skipping upscales, unlike {@see GenerateImageVariantHandler}: no request is waiting on this variant, so a
-        // narrower original is left without one rather than stored larger than it can fill.
+        // narrower original is left without one rather than stored at a size larger than its source.
         $this->variantGenerator->generateVariant(
             $message->getSourcePath(),
             $message->getVariant(),

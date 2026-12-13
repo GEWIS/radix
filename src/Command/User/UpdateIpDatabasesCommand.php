@@ -216,7 +216,7 @@ final class UpdateIpDatabasesCommand extends Command
                 || [] === $databases
             ) {
                 throw new RuntimeException(sprintf(
-                    'The %s archive holds no database.',
+                    'The %s archive contains no database.',
                     $edition,
                 ));
             }
@@ -288,7 +288,7 @@ final class UpdateIpDatabasesCommand extends Command
         try {
             if (null === $reader->get(self::PROOF_ADDRESS)) {
                 throw new RuntimeException(sprintf(
-                    'The download does not answer for %s.',
+                    'The download contains no entry for %s.',
                     self::PROOF_ADDRESS,
                 ));
             }

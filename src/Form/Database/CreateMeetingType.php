@@ -23,7 +23,7 @@ use function Symfony\Component\Translation\t;
 /**
  * Creating the meeting decisions are then recorded against.
  *
- * Build this without form data: a meeting only takes shape once the form is submitted, and reading its fields off a
+ * Build this without form data: a meeting only takes shape once the form is submitted, and reading the fields of a
  * blank one would touch identifiers that are not set yet.
  */
 class CreateMeetingType extends AbstractType

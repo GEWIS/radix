@@ -36,8 +36,8 @@ final class DecisionRepositoryTest extends DatabaseTestCase
     }
 
     /**
-     * A meeting-reference query binds the meeting type; binding it with the enum class as the DBAL type used to
-     * explode with "Unknown column type" once the search page actually ran this query.
+     * A meeting-reference query binds the meeting type; binding it with the enum class as the DBAL type fails with
+     * "Unknown column type".
      */
     public function testSearchByMeetingReferenceFindsTheMeetingsDecisions(): void
     {
@@ -81,7 +81,7 @@ final class DecisionRepositoryTest extends DatabaseTestCase
         foreach ($results as $decision) {
             self::assertNull(
                 $decision->counterpart,
-                'A decision that repeats another should not answer a search the one it repeats answers.',
+                'A decision that repeats another must not be returned by a search for the one it repeats.',
             );
         }
     }
@@ -181,9 +181,8 @@ final class DecisionRepositoryTest extends DatabaseTestCase
     }
 
     /**
-     * A reference is written by hand, and it used to be read only when it was typed the way the register writes it:
-     * `bv 1800` fell through to the text search, which finds every decision mentioning the meeting but not one of
-     * the decisions the meeting took.
+     * A reference is written by hand, so the query reads it however it is typed instead of passing it to the text
+     * search, which finds every decision mentioning the meeting but not one of the decisions the meeting took.
      */
     public function testAMeetingReferenceIsReadHoweverItWasTyped(): void
     {
@@ -203,7 +202,7 @@ final class DecisionRepositoryTest extends DatabaseTestCase
                 $expected,
                 $this->references($this->search($prompt)),
                 sprintf(
-                    'Searching for "%s" should answer with the decisions of that meeting.',
+                    'Searching for "%s" should return the decisions of that meeting.',
                     $prompt,
                 ),
             );
@@ -242,8 +241,8 @@ final class DecisionRepositoryTest extends DatabaseTestCase
     }
 
     /**
-     * A number without a type addresses every meeting that has it, until `type:` says which one is meant. Without
-     * that, "type:bm 1" returned the first agenda point of the first GMM as readily as board meeting 1.
+     * A number without a type addresses every meeting that has it, until `type:` says which one is meant: without
+     * that, "type:bm 1" would still return the first agenda point of the first GMM as readily as board meeting 1.
      */
     public function testTheTypeFilterNarrowsABareNumber(): void
     {

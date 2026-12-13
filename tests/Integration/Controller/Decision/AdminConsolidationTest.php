@@ -23,10 +23,8 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 /**
  * The meeting and body pages after the register and the administration were folded into one section.
  *
- * Both used to exist twice: the register described a meeting by its decisions behind /database while the board
- * administered the same meeting's documents behind /admin, and a body's composition and its page were likewise two
- * pages about one thing. They are one page each now, and what a reader is shown of them follows their roles rather
- * than which of the two addresses they arrived at.
+ * A meeting and a body were described by two pages each, one in the register and one in the administration. They are
+ * one page each, and what a reader is shown follows their roles rather than which address they arrived at.
  *
  * Invoked directly, which is this codebase's pattern for controller tests; the class-level guards are enforced at the
  * HTTP layer, so what these exercise is the action body and its template.
@@ -59,7 +57,7 @@ final class AdminConsolidationTest extends DatabaseTestCase
             ],
         );
         $this->pushRequest();
-        // The documents panel is behind sudo, as it has always been.
+        // The documents panel is behind sudo.
         self::getContainer()->get(SudoMode::class)->grant();
 
         $content = $this->render(

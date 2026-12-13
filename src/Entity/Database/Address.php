@@ -41,7 +41,7 @@ class Address
      *
      * - home (Parent's home)
      * - student (Student's home)
-     * - mail (Where GEWIS mail should go to)
+     * - mail (where GEWIS mail is sent)
      */
     #[Id]
     #[Column(

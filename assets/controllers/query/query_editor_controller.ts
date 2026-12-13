@@ -54,7 +54,7 @@ export default class extends Controller<HTMLElement> {
         }
 
         if (this.hasMetaTarget) {
-            const label = this.metaTarget.dataset.label ?? '%number% lines · DQL';
+            const label = this.metaTarget.dataset.label ?? '%number% lines of DQL';
             this.metaTarget.textContent = label.replace('%number%', String(lines));
         }
     }
@@ -169,7 +169,7 @@ export default class extends Controller<HTMLElement> {
     }
 
     /**
-     * Leaves the rewritten lines selected, so the same key can be held to indent further.
+     * Leaves the rewritten lines selected, so repeating the key indents further.
      */
     private mapSelectedLines(map: (line: string) => string): void {
         const editor = this.editorTarget;

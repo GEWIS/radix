@@ -49,7 +49,7 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * See if we can find a member with the same email.
+     * Check if a member with this email exists.
      */
     public function hasMemberWith(string $email): bool
     {
@@ -76,12 +76,11 @@ class MemberRepository extends ServiceEntityRepository
     /**
      * Search for a member, for the name lookup the decision forms type into.
      *
-     * Capped rather than paginated on purpose: this serves a typeahead, which wants the first handful of matches
-     * while a user is still typing and never wants a second page. Narrowing the query is what finds a member who
+     * Capped rather than paginated on purpose: this serves a typeahead, which shows the first handful of matches
+     * while a user is still typing and never needs a second page. Narrowing the query is what finds a member who
      * is not in the first thirty-two, not requesting more of them.
      *
-     * Uses PostgreSQL's unaccent() function to make name search accent-insensitive, as the site's collation used to
-     * be.
+     * Uses PostgreSQL's unaccent() function to make name search accent-insensitive.
      *
      * @return Member[]
      */
@@ -117,7 +116,7 @@ class MemberRepository extends ServiceEntityRepository
             ) . '%',
         );
 
-        // also allow searching for membership number
+        // Also allow searching by membership number
         if (is_numeric($query)) {
             $qb->orWhere('m.lidnr = :nr');
             $qb->setParameter(
@@ -216,7 +215,6 @@ class MemberRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('m');
         $qb->where('m.deleted = False');
 
-        // Find all members who have a membership that was active at some point after a specific date
         $nemqb = $this->getEntityManager()->createQueryBuilder();
         $nemqb->select('IDENTITY(nem.member)')
             ->distinct()
@@ -226,7 +224,6 @@ class MemberRepository extends ServiceEntityRepository
             )
             ->where('nem.endDate > :expiration');
 
-        // Exclude those members from the result
         $qb->andWhere(
             $qb->expr()->notIn(
                 'm.lidnr',
@@ -364,9 +361,8 @@ class MemberRepository extends ServiceEntityRepository
             !$includeActive
             || !$includeNonActive
         ) {
-            // We use todays date to check if the member is active
-            // It would be more accurate to check on the membership end date, but that would require more complex
-            // queries and we don't expect any future decisions to be in the database.
+            // Check membership against today's date: the membership end date would be more accurate, but it would
+            // require more complex queries and no future decisions are expected in the database.
             $sqA = FoundationRepository::getIsActiveWithinSubQuery(
                 qb: $qb,
                 activeBefore: $today,
@@ -395,12 +391,12 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Check if we can fully remove a member.
+     * Check whether a member can be fully removed.
      *
-     * A member named by a sub-decision can only be stripped of their data, never removed: the decision stands and it
-     * stands about them. Every sub-decision that names one is listed here, because the projection of the register
-     * refuses the removal outright for the same reason and would do so with an integrity-constraint violation halfway
-     * through the deletion rather than with a fallback to {@see \App\Service\Database\Member::clear()}.
+     * A member named by a sub-decision can only be stripped of their data, never removed: the decision stands and
+     * names them. Every sub-decision that names one is listed here, because the projection of the register refuses
+     * the removal outright for the same reason, and would fail with an integrity-constraint violation halfway
+     * through the deletion rather than fall back to {@see \App\Service\Database\Member::clear()}.
      */
     public function canRemove(Member $member): bool
     {
@@ -464,8 +460,8 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Count the members who still have an active membership (and graduate status if `includeGraduates`), this means
-     * that are not deleted and their `expiration` is later than now.
+     * Count the members who still have an active membership (and graduate status if `includeGraduates`): not
+     * deleted, with an `expiration` later than now.
      *
      * If `isExpired`, this only counts expired members (and graduate status if `includeGraduates`).
      */
@@ -541,15 +537,16 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Returns a subquery containing IDENTIY(m) of all members that have a membership (with optional constraints).
+     * Returns a subquery containing IDENTITY(m) of all members that have a membership (with optional constraints).
      *
-     * Builds a subquery, set parameters to the inputted QueryBuilder $qb, and returns the subquery.
+     * Builds a subquery, sets its parameters on the given QueryBuilder $qb, and returns it.
      *
-     * It is also possible to copy these parameters with getParameters() if there is more than 1 nesting going on.
-     * However, you should foreach in that case (because setParameters() replaces all parameters, not adds them).
-     * > foreach ($sq->getParameters() as $parameter) {
-     * >     $qb->setParameter($parameter->getName(), $parameter->getValue());
-     * > }
+     * If subqueries are nested more than one level deep, copy the parameters with getParameters(): setParameters()
+     * replaces all parameters rather than adding them.
+     *
+     * foreach ($sq->getParameters() as $parameter) {
+     *     $qb->setParameter($parameter->getName(), $parameter->getValue());
+     * }
      */
     public static function getMembershipSubquery(
         QueryBuilder $qb,
@@ -604,12 +601,11 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Returns a subquery of all members that have a membership meeting
-     * certain date or type conditions.
+     * Returns a subquery of all members that have a membership meeting certain date or type conditions.
      *
-     * Typically should not be used for a negative check (i.e. whose memberships are expired)
-     * Better is to check whose memberships have not expired using this subquery and then
-     * filter those in the main query. That will cover members without membership etc.
+     * Not suitable for a negative check (members whose memberships are expired): use this subquery to find members
+     * whose memberships have not expired and filter those in the main query, which also covers members without a
+     * membership.
      */
     private static function getDatedMembershipSubquery(
         QueryBuilder $qb,
@@ -622,7 +618,6 @@ class MemberRepository extends ServiceEntityRepository
     ): QueryBuilder {
         $sq = $qb->getEntityManager()->createQueryBuilder();
 
-        // We take all unique memberships
         $sq->select('IDENTITY(' . $membershipAlias . '.member)')
             ->distinct()
             ->from(
@@ -630,7 +625,6 @@ class MemberRepository extends ServiceEntityRepository
                 $membershipAlias,
             );
 
-        // Of a given type, if specified
         if (null !== $specificType) {
             $sq->andWhere($membershipAlias . '.type = :' . $parameterPrefix . 'SpecificType');
             $qb->setParameter(
@@ -639,7 +633,6 @@ class MemberRepository extends ServiceEntityRepository
             );
         }
 
-        // Which expire before a specific date, if specified
         if (null !== $endsBefore) {
             $sq->andWhere($membershipAlias . '.endDate <= :' . $parameterPrefix . 'EndsBefore');
             $qb->setParameter(
@@ -648,7 +641,6 @@ class MemberRepository extends ServiceEntityRepository
             );
         }
 
-        // Which expire after a specific date, if specified
         if (null !== $endsAfter) {
             $sq->andWhere($membershipAlias . '.endDate > :' . $parameterPrefix . 'EndsAfter');
             $qb->setParameter(
@@ -660,7 +652,7 @@ class MemberRepository extends ServiceEntityRepository
         // And for which there does not exist a later membership (of any type, as long as it is after the current one)
         if ($onlyLastMembership) {
             $ssq = $qb->getEntityManager()->createQueryBuilder();
-            $ssq->select('1') // we don't actually need to select any data, just check for existence
+            $ssq->select('1') // any value will do; only existence is checked
                 ->from(
                     Membership::class,
                     $membershipAlias . 'Later',

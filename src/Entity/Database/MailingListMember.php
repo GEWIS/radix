@@ -18,16 +18,12 @@ use LogicException;
 /**
  * Mailing List Member model.
  *
- * To allow having additional properties in the many-to-many association between {@see MailingList}s and {@see Member}s
- * we use this class as a connector.
+ * Connector for the many-to-many association between {@see MailingList}s and {@see Member}s, carrying the
+ * additional properties the synchronization needs.
  *
- * Mailing list <-> member associations are never directly propagated to Mailman. When synchronizing the state directly,
- * the chances of something going wrong are too high. For example, we do not want someone to be registered in Mailman
- * for a list, but this is not directly visible in the database. What we do want is to always know in the database the
- * state of a member who is a member of a mailing list, as such persisting this entity is our highest priority.
- *
- * The actual synchronization should take place through cron jobs. To keep track of what is supposed to happen, the
- * additional properties in this entity are used for this.
+ * Associations are never propagated to Mailman directly: the database must always show the state of a member's
+ * mailing list subscriptions, so persisting this entity takes priority and synchronization runs through cron
+ * jobs driven by the properties below.
  */
 #[Entity(repositoryClass: MailingListMemberRepository::class)]
 #[UniqueConstraint(
@@ -69,9 +65,8 @@ class MailingListMember
     public private(set) ?Member $member = null;
 
     /**
-     * In case of email address changes, we need to know the email address that is on the list
-     *
-     * For the old email address, we have an entry toBeDeleted=True, for the new address, we have a toBeCreated=True
+     * The email address this entry applies to, so an address change is recorded as two entries: toBeDeleted for
+     * the old address, toBeCreated for the new one.
      */
     #[Id]
     #[Column(
@@ -100,8 +95,6 @@ class MailingListMember
 
     /**
      * Whether this entry still needs to be created in Mailman.
-     *
-     * It indicates that a new registration on a mailing list should be performed
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $toBeCreated = true;
@@ -120,7 +113,7 @@ class MailingListMember
 
     /**
      * Set the member.
-     * By default, this also sets the email address, but can be overriden with setEmail()
+     * By default, this also sets the email address, but can be overridden with setEmail().
      */
     public function setMember(Member $member): void
     {

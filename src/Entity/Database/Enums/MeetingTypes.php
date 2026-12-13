@@ -16,7 +16,7 @@ use function array_merge;
 use function strtoupper;
 
 /**
- * Enum for the different address types.
+ * Enum for the different meeting types.
  */
 enum MeetingTypes: string implements TranslatableInterface
 {

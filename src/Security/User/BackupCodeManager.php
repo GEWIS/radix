@@ -21,10 +21,10 @@ use function random_bytes;
  *
  * Backup codes are stored plaintext inside an array payload that is itself encrypted at rest by DoctrineEncryptBundle
  * (same primitive used for {@see \App\Entity\User\User::$totpSecret}). The `code` value can therefore be compared
- * directly with `hash_equals()`. However, input format/length MUST be enforced upstream. Such as by the `Regex`
+ * directly with `hash_equals()`. However, input format/length MUST be enforced upstream: by the `Regex`
  * constraint on {@see \App\Form\User\SudoConfirmFormType} for the sudo flow, and by the HTML5 `pattern` attribute on
  * the MFA challenge template for the login flow. The manager therefore only ever sees well-shaped input under normal
- * use; a length mismatch from a bypassed validator simply causes `hash_equals` to return false for every slot.
+ * use; a length mismatch from a bypassed validator makes `hash_equals` return false for every slot.
  *
  * Each slot has a `used` flag. Consuming a code flips the flag but keeps the slot in place, so the verification
  * path always performs the same number of comparisons. As such, the wall-clock time of {@see isBackupCode()} does not
@@ -55,7 +55,7 @@ final class BackupCodeManager implements BackupCodeManagerInterface
 
         foreach ($user->getBackupCodeSlots() ?? [] as $entry) {
             // `hash_equals` runs first and unconditionally; the `&& !used` then makes spent codes count as a miss
-            // without affecting timing. Same shape as the previous argon2-based implementation.
+            // without affecting timing.
             $matched = (hash_equals(
                 $entry['code'],
                 $code,
@@ -76,7 +76,7 @@ final class BackupCodeManager implements BackupCodeManagerInterface
         $matchedIndex = null;
 
         foreach ($entries as $i => $entry) {
-            // Security is not so important at this stage, so skip directly over any used slots to save time.
+            // Timing safety is not needed here, so skip used slots to save time.
             if ($entry['used']) {
                 continue;
             }

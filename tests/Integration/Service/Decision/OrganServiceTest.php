@@ -279,7 +279,7 @@ final class OrganServiceTest extends DatabaseTestCase
             $organMember->dischargeDate?->format('Y-m-d'),
         );
 
-        // Abolishing it again cannot move a discharge that was already there.
+        // Abolishing it again cannot move an existing discharge.
         $this->service->generateAbrogation($this->projected($abrogation, DecisionAbrogation::class));
         $this->projection->flush();
 
@@ -497,7 +497,7 @@ final class OrganServiceTest extends DatabaseTestCase
 
         $this->projection->clear();
 
-        // A second pass over the discharge finds the same nothing, and says nothing about it.
+        // A second pass over the discharge finds the same nothing, and raises no error.
         $this->service->generateDischarge($this->projected($discharge, DecisionDischarge::class));
         $this->projection->flush();
 

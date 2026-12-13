@@ -179,7 +179,7 @@ class Activity implements RevisableInterface
 
     /**
      * The share cards drawn when a revision was approved, one per language, keyed by the language parameter. Drawn
-     * from the revision rather than reviewed with it, so they are on the activity like an album's cover.
+     * from the revision rather than reviewed with it, so they live on the activity itself.
      *
      * @var ?array<string, string>
      */
@@ -301,9 +301,9 @@ class Activity implements RevisableInterface
     }
 
     /**
-     * The next sign-up list whose deadline is relevant to surface on overviews (see GH-2082): among the live revision's
-     * lists that have not yet closed, the currently-open one closing soonest, otherwise the one opening soonest. Null
-     * when all closed or nothing is live.
+     * The next sign-up list whose deadline is relevant to surface on overviews: among the live revision's lists that
+     * have not yet closed, the currently-open one closing soonest, otherwise the one opening soonest. Null when all
+     * closed or nothing is live.
      */
     public function getRelevantSignupList(): ?SignupList
     {
@@ -334,7 +334,7 @@ class Activity implements RevisableInterface
     }
 
     /**
-     * Display proxy: the labels of the display revision (organ/company/labels are now on the revision so their
+     * Display proxy: the labels of the display revision (organ, company and labels are on the revision so their
      * changes are reviewed; the public view shows the approved set).
      *
      * @return Collection<array-key, ActivityLabel>
@@ -491,9 +491,6 @@ class Activity implements RevisableInterface
         return $this->getDisplayRevision()->requireZettle;
     }
 
-    /**
-     * Returns the string identifier of the Resource.
-     */
     #[Override]
     public function getResourceId(): string
     {
@@ -526,7 +523,7 @@ class Activity implements RevisableInterface
     }
 
     /**
-     * Activities are owned by their creator/organ, not by a company: the organising company (now a reviewable field on
+     * Activities are owned by their creator/organ, not by a company: the organising company (a reviewable field on
      * the revision) is display/metadata only and never grants company-scoped edit rights, so this stays null.
      */
     #[Override]
@@ -535,9 +532,6 @@ class Activity implements RevisableInterface
         return null;
     }
 
-    /**
-     * Get the creator of this resource.
-     */
     #[Override]
     public function getResourceCreator(): ?MemberModel
     {
@@ -545,8 +539,6 @@ class Activity implements RevisableInterface
     }
 
     /**
-     * Returns an associative array representation of this object.
-     *
      * @return ActivityArrayType
      */
     public function toArray(): array

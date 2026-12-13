@@ -14,8 +14,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 /**
  * Reference to organ foundation.
  *
- * Note that this should not be directly used. It is in the inheritance map,
- * but that is only to make it usable as mappable entity.
+ * Not for direct use; it is in the inheritance map only so it can be used as a mappable entity.
  */
 #[Entity(repositoryClass: FoundationReferenceRepository::class)]
 #[Queryable]

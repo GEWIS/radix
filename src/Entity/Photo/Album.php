@@ -22,9 +22,6 @@ use Doctrine\ORM\Mapping\OneToMany;
 use Doctrine\ORM\Mapping\OrderBy;
 use SortDirection;
 
-/**
- * Album.
- */
 #[Entity]
 #[HasLifecycleCallbacks]
 class Album
@@ -70,9 +67,8 @@ class Album
     private ?Album $parent = null;
 
     /**
-     * all the subalbums
-     * Note: These are fetched extra lazy so we can efficiently retrieve an
-     * album count.
+     * The subalbums, fetched extra lazy so an album count can be retrieved
+     * efficiently.
      *
      * @var Collection<array-key, Album>&Selectable<array-key, Album>
      */
@@ -89,9 +85,8 @@ class Album
     private Collection $children;
 
     /**
-     * all the photo's in this album.
-     * Note: These are fetched extra lazy so we can efficiently retrieve an
-     * photo count.
+     * The photos in this album, fetched extra lazy so a photo count can be
+     * retrieved efficiently.
      *
      * @var Collection<array-key, Photo>
      */
@@ -142,8 +137,6 @@ class Album
     }
 
     /**
-     * Gets an array of all child albums.
-     *
      * @return Collection<array-key, Album>
      */
     public function getChildren(): Collection
@@ -152,8 +145,6 @@ class Album
     }
 
     /**
-     * Gets an array of all the photos in this album.
-     *
      * @return Collection<array-key, Photo>
      */
     public function getPhotos(): Collection
@@ -161,9 +152,6 @@ class Album
         return $this->photos;
     }
 
-    /**
-     * Add a sub album to an album.
-     */
     public function addAlbum(Album $album): void
     {
         $album->setParent($this);
@@ -171,8 +159,6 @@ class Album
     }
 
     /**
-     * Get the parent album.
-     *
      * @return Album|null $parent
      */
     public function getParent(): ?Album
@@ -180,9 +166,6 @@ class Album
         return $this->parent;
     }
 
-    /**
-     * Set the parent of the album.
-     */
     public function setParent(?Album $parent): void
     {
         $this->parent = $parent;
@@ -206,9 +189,6 @@ class Album
         return null;
     }
 
-    /**
-     * Get the amount of photos in the album.
-     */
     public function getPhotoCount(bool $includeSubAlbums = true): int
     {
         $count = $this->photos->count();
@@ -222,9 +202,6 @@ class Album
         return $count;
     }
 
-    /**
-     * Get the amount of subalbums in the album.
-     */
     public function getAlbumCount(): int
     {
         return $this->children->count();

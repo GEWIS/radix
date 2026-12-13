@@ -17,7 +17,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 use function Symfony\Component\Translation\t;
 
 /**
- * One of the answers a poll can be given, in both languages.
+ * One of the possible answers to a poll, in both languages.
  *
  * Rendered through the `poll_option` theme block, which lays the two languages out in the columns the panel around it
  * already heads with a flag, so an answer does not repeat them.

@@ -38,7 +38,7 @@ class UserSettingsRepository extends ServiceEntityRepository
     }
 
     /**
-     * Load the settings rows for a set of members, keyed by `lidnr`. Members without a row are simply absent from the
+     * Load the settings rows for a set of members, keyed by `lidnr`. Members without a row are absent from the
      * result (they take all-default settings). Used to evaluate the birthday panel without an N+1.
      *
      * @param int[] $lidnrs

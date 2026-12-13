@@ -19,7 +19,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The sweep runs unattended. It deletes members outright, so the guards in front of it (the shape of the date, and a
- * confirmation that defaults to no) are the whole safety of the thing.
+ * confirmation that defaults to no) are the only safeguard.
  */
 #[CoversClass(DeleteExpiredMembersCommand::class)]
 #[CoversClass(DeleteExpiredProspectiveMembersCommand::class)]

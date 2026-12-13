@@ -130,7 +130,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Changed the review of a revision to compare against the live revision rather than against the one it was created from, which after a round of changes is a draft that was never published. The revision it was created from is offered alongside, for checking whether the author did what was asked.
 * Changed the development ports of the application and Matomo to be configurable, as a rootless Docker daemon cannot bind the ports below 1024 that both used. The addresses pointing at the stack are derived from `APP_URL`.
 * Changed the development Mailman to run on MariaDB, which is what it uses in production and the only one of the two databases it supports.
-* Removed the legacy storage migrators now that the migration is complete: `app:storage:migrate` and `app:page:migrate-images`, the journal that made them resumable, the `/data/{path}` route that caught old bookmarks, and the two tables holding the flat meeting documents and minutes from GEWISWEB.
+* Removed the legacy storage migrators now that the migration is complete: `app:storage:migrate` and `app:page:migrate-images`, the journal that made them resumable, the `/data/{path}` route that caught old bookmarks, and the two tables containing the flat meeting documents and minutes from GEWISWEB.
 * Fixed an issue where the sign-up lists of an activity were emptied by leaving their step and returning, as they were edited on the revision, which is rebuilt on every request, instead of on the data object that is carried between the steps.
 * Fixed an issue where the sign-up lists showed the Dutch and English fields side by side regardless of the language the activity was written in, and where a language that is switched off had its text cleared instead of kept.
 * Fixed an issue where the settings required by an allocation method were validated on the server but not marked as required, and where a number question was not validated against its bounds at all.
@@ -158,13 +158,13 @@ The releases of the merged application. Tags and links point at this repository.
 * Added the rainbow navigation bar back for the board, in colours of its own in the dark theme so that it is not a wall of neon.
 * Added a mark on the photo of the week in the album grids: a gold ring, a star in the corner and a sheen that sweeps over the thumbnail every few seconds, where the old website gave it a bigger thumbnail.
 * Improved sudo mode by asking for it once for everything under `/{_locale}/admin` rather than per controller and per method, and by granting it for a while on signing in, as GitHub does.
-* Improved the realtime notifications by holding one connection per browser instead of one per tab. Whichever tab wins a Web Lock opens the connection and passes what arrives to the rest over a `BroadcastChannel`, so a notification is drawn once and dismissing it dismisses it everywhere. Closing that tab hands the connection to the next one without either of them arranging anything, and a tab on its way into the back/forward cache stands down.
+* Improved the realtime notifications by keeping one connection per browser instead of one per tab. Whichever tab wins a Web Lock opens the connection and passes what arrives to the rest over a `BroadcastChannel`, so a notification is drawn once and dismissing it dismisses it everywhere. Closing that tab hands the connection to the next one without either of them arranging anything, and a tab on its way into the back/forward cache stands down.
 * Improved seeding, which drops and rebuilds both schemas so that it returns a clean state rather than whatever was left of the previous one.
 * Improved the image handling in CI, which tested against GD while every other environment runs libvips.
 * Improved the caching of the migration check in CI, which cached one of the two things it was asked to.
 * Changed the Mercure authorization to be granted per URI template instead of being written fresh on every render, so a second tab on another page no longer replaces the topics the first one is listening to. It can also be refreshed without reloading the page.
 * Fixed an issue where the topic a device listened on to be signed out remotely was the remember-me series itself, which is not something to publish.
-* Fixed an issue where a device with more than one tab open read as a replayed remember-me cookie and was signed out of every device the account was signed in on. The token a rotation replaces is now accepted for another minute, and a rotation only writes when the row still holds the token that was read.
+* Fixed an issue where a device with more than one tab open read as a replayed remember-me cookie and was signed out of every device the account was signed in on. The token a rotation replaces is now accepted for another minute, and a rotation only writes when the row still contains the token that was read.
 * Fixed an issue where the sudo grants of both firewalls were kept in one place with nothing to tell them apart.
 * Fixed an issue where the other sessions of an account were left open when the way into that account changed.
 * Fixed an issue where resetting a password over email left every device recognised, although that is the way in somebody takes when they think their account has been reached. Changing the password from the security page and turning a second factor on or off already forgot them.
@@ -173,7 +173,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Fixed an issue where the front page and the poll archive showed the poll closing furthest away and dropped the rest, although approving a poll is also scheduling it and nothing stops the board from agreeing to a second question while the first one is open. Both now show every poll that is still running, the one closing first at the front.
 * Fixed an issue where the poll panel on the front page rendered nothing at all when no poll was running, which left the page without a way through to the archive. It falls back to the question that closed most recently and how it went.
 * Fixed an issue where the board could not keep its own meetings. The agenda, the documents filed under a meeting and its minutes are the board's; what was decided in it stays with the register.
-* Fixed an issue where the checker refused a Sports Council founded in a General Members Meeting, and where it held a key code granted before 2020 to a term of at most a year.
+* Fixed an issue where the checker refused a Sports Council founded in a General Members Meeting, and where it confined a key code granted before 2020 to a term of at most a year.
 * Fixed an issue where a house number of more than two parts was refused.
 * Fixed an issue where the board functions of a member were not shown on their profile, which was missed in the move to Symfony.
 * Fixed an issue where a birthday photo linked to the album it came from rather than to the album of the member it is of, and where the photos were shown in the same order every time.
@@ -181,7 +181,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Fixed an issue where user-visible messages were written where the extractor cannot see them, which left them untranslated.
 * Fixed an issue where the Mercure hub kept a history of what it had sent.
 * Fixed an issue where the development environment named the Mercure hub at an address it does not answer on.
-* Fixed a number of styling issues on the dashboard, the navigation bar, the profile and the photo pages, among them elements fighting over what sits on top and a few that did not hold up in the dark theme.
+* Fixed a number of styling issues on the dashboard, the navigation bar, the profile and the photo pages, among them elements that overlapped in the wrong order and a few that did not render correctly in the dark theme.
 
 ### [v5.2.1](https://github.com/GEWIS/radix/tree/v5.2.1) (2026-08-27)
 
@@ -190,13 +190,13 @@ The releases of the merged application. Tags and links point at this repository.
 * Improved the workers, which no longer end their process when the broker goes away: a receive that throws yields nothing, so the worker sleeps and asks again in the process it already has. Only receiving is caught, as a failing acknowledgement has to stay an error or a message the broker will hand out again is reported as handled.
 * Improved the entrypoint, which no longer exits on an unreachable database, so a container restarted during an outage comes up to serve the maintenance page instead of crash-looping. It records that it did not migrate and leaves a retry behind, and the healthcheck stays red until both databases answer with nothing left to migrate.
 * Improved the restart of a worker by keeping an opcache file cache, so it no longer costs a full recompile.
-* Changed `/health` to answer the container's own probe over the loopback and nothing else, as it opens both connections on every request and during an outage that is two connect timeouts holding one of the eight FrankenPHP worker threads.
+* Changed `/health` to answer the container's own probe over the loopback and nothing else, as it opens both connections on every request and during an outage that is two connect timeouts occupying one of the eight FrankenPHP worker threads.
 * Changed the production log to the shared `data` volume, with a copy on stderr, because `var/` belongs to a single container and is orphaned with it.
 * Fixed an issue where a scheduled command whose retries were spent took the website and the host under it down. The failure was written to `failed`, which is the database that was unreachable, the exception left the worker loop, `messenger:consume` exited before the message was rejected, and RabbitMQ handed it straight back to the container Docker had just restarted.
 
 ### [v5.2.0](https://github.com/GEWIS/radix/tree/v5.2.0) (2026-08-26)
 
-* Added a queue overview to the administration, which reports what each transport holds and lists the messages that failed, without acknowledging, retrying or removing any of them.
+* Added a queue overview to the administration, which reports what each transport contains and lists the messages that failed, without acknowledging, retrying or removing any of them.
 * Added an official warning and a suspension as decisions about a member of their own, each naming the member it is about, rather than being written as free text.
 * Added a decision putting candidates forward for a coming board, with one sub-decision per candidate and the constitutional order carried by the order of those sub-decisions.
 * Added a decision telling a body that it may continue to exist, which refers to the foundation the body already has instead of founding it a second time.
@@ -299,13 +299,13 @@ the merge. It is long because two applications' worth of rewriting arrives at on
 * Merged GEWISWEB and GEWISDB into a single Symfony application, radix: one `src/`, one `config/`, one `templates/`,
   one `composer.json`.
 * Replaced the twice-hourly synchronisation between the two applications with two entity managers in one kernel: the
-  ledger on PostgreSQL, and everything else — the website's own data and the projection of the ledger it renders — on
+  ledger on PostgreSQL, and everything else (the website's own data and the projection of the ledger it renders) on
   MariaDB.
 * Retired the separate report database. The projection lives alongside the rest of the website's data and is
   regenerated from the ledger.
 * Moved the register into the administration, answering under `/{_locale}/admin` with the rest of it, and grouped the
-  sidebar by subject rather than by application. A meeting used to be described twice — by its decisions in one place
-  and by its documents in the other — and a body likewise had its composition in one and its page in the other. Each
+  sidebar by subject rather than by application. A meeting used to be described twice, by its decisions in one place
+  and by its documents in the other, and a body likewise had its composition in one and its page in the other. Each
   is one record now, with one owner. The website's own URLs are unchanged.
 * Gave the register two roles of its own, worked out from the board's own decisions rather than written down against
   an account: `ROLE_DATABASE_ADMIN` for whoever is secretary right now, and `ROLE_DATABASE_READ_ONLY` for one who has
@@ -326,7 +326,7 @@ the merge. It is long because two applications' worth of rewriting arrives at on
 * Rebuilt the frontend on Bootstrap 5 with Symfony UX, Stimulus and Live Components. jQuery is gone, SCSS is compiled
   with `dart-sass` and TypeScript with `swc`, and the website finally has a dark theme.
 * Serve the application from FrankenPHP rather than NGINX with PHP-FPM, alongside Mercure, RabbitMQ for messages and
-  scheduled tasks — `high_priority`, `normal_priority` and `bulk` workers, plus `default` and `gdpr` schedulers — and
+  scheduled tasks (`high_priority`, `normal_priority` and `bulk` workers, plus `default` and `gdpr` schedulers) and
   Valkey for caching.
 * Upgraded to Doctrine ORM 3, and wrote seeders and fixtures that produce a register the checker passes.
 * Moved the translations to XLIFF.
@@ -340,14 +340,14 @@ the merge. It is long because two applications' worth of rewriting arrives at on
 * Replaced the legacy "unapproved" copies of activities, companies and vacancies with one immutable revision lifecycle
   on `symfony/workflow`: draft, submitted, in review, changes requested, rejected, approved, closed. An approved
   revision is live and is never edited; editing writes the next one.
-* Put a body's own page through the same workflow, and polls with it. A poll is never edited — a question members have
-  started answering cannot be rewritten underneath them — so asking again after a rejection writes a new revision that
+* Put a body's own page through the same workflow, and polls with it. A poll is never edited: a question members have
+  started answering cannot be rewritten underneath them, so asking again after a rejection writes a new revision that
   carries the previous wording over, for the board to read side by side. Approving a question is also scheduling it,
   so the closing date is filled in on the decision screen; taking a poll down early moves that date to today, and
   nothing that was asked is thrown away.
-* Write to the office that reviews a revision when it is handed in: internal affairs for an activity, a poll or a
+* Write to the reviewer of a revision when it is handed in: internal affairs for an activity, a poll or a
   body's page, external affairs and C4 together for a company profile or a vacancy. Nothing is sent when the person
-  who handed it in holds the role that reviews it, which is what made the old website's version easy to ignore.
+  who handed it in has the role that reviews it, which is what made the old website's version easy to ignore.
 
 #### Activities
 
@@ -362,8 +362,8 @@ the merge. It is long because two applications' worth of rewriting arrives at on
   one option as the default.
 * Rebuilt the option calendar so that nothing is written down per body. How many activities a body may propose is
   worked out when it is asked for, so a body founded after a period was opened is no longer shut out of it by a row
-  nobody wrote. A period keeps its two windows apart — when proposals may be handed in, and which days they may fall
-  on — and limits are exceptions, either standing for a body or for one period.
+  nobody wrote. A period keeps its two windows apart (when proposals may be handed in, and which days they may fall
+  on), and limits are exceptions, either standing for a body or for one period.
 * Ask GEFLITST and the treasurer for a facility as soon as the box is ticked on a draft rather than when the activity
   is submitted, because both have people and equipment to arrange and the board may take days to decide.
 * Let an activity abandoned with the board or already decided against lapse after three months, the way a draft lapses
@@ -375,16 +375,16 @@ the merge. It is long because two applications' worth of rewriting arrives at on
   asynchronously over Messenger and served with day-signed URLs and `X-Sendfile`. Glide is gone; the application
   authorises every image itself.
 * Read EXIF metadata from uploads, and derive the album's date range from it.
-* Let a member hide the photos they are tagged in from their own photo page — none of them, the ones they pick, or all
-  of them — alongside their other privacy preferences.
+* Let a member hide the photos they are tagged in from their own photo page (none of them, the ones they pick, or all
+  of them), alongside their other privacy preferences.
 * Gave the album manage view a masonry grid, and album search a pass across every association year.
 
 #### Career
 
 * Rebuilt the public career pages: a companies overview with a featured spotlight, a company page with its open
   positions and its upcoming activities in a sidebar, and a vacancies overview whose filters sync to the query string.
-* Replaced the free-form vacancy categories with a fixed set — jobs, internships, traineeships, student jobs and
-  thesis projects — each carrying its own labels and badge colour.
+* Replaced the free-form vacancy categories with a fixed set (jobs, internships, traineeships, student jobs and
+  thesis projects), each carrying its own labels and badge colour.
 * Gave the Career menu its own Companies entry, so a company stays reachable when it has no active vacancies.
 * Ask a company for two logos, one square-ish and one rectangular-ish, and fit each whole into the box where it
   belongs, with a monogram fallback that lands in exactly the same box so lists line up either way.
@@ -451,7 +451,7 @@ the merge. It is long because two applications' worth of rewriting arrives at on
   consecutive notification of one kind. Two sign-ins from different devices are two lines, and a line reaches back at
   most a day from its newest notification.
 * Restored submenus on dropdowns, lost in the move from Bootstrap 3 to 5.
-* Paginated the overviews that listed everything they could find — polls, news, education and pending activities — and
+* Paginated the overviews that listed everything they could find (polls, news, education and pending activities), and
   gave the course and album overviews the infinite scroll the career, activity, body and news overviews already use.
 
 #### The API

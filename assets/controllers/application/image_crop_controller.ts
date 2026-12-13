@@ -73,7 +73,7 @@ export default class extends Controller<HTMLElement> {
     private correcting = false;
 
     connect(): void {
-        // Only an image that is already there is framed on connect; a file the user picks is handled by choose().
+        // Only an existing image is framed on connect; a file the user picks is handled by choose().
         // An image with nothing to show has no src at all, so getAttribute returns null rather than an empty string.
         if (!this.hasImageTarget || !this.imageTarget.getAttribute('src')) {
             return;

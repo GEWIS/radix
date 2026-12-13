@@ -116,7 +116,7 @@ abstract class SubDecision
     /**
      * Meeting type.
      *
-     * NOTE: This is a hack to make the decision a primary key here.
+     * Part of the primary key identifying the decision.
      */
     #[Id]
     #[Column(type: Types::ENUM)]
@@ -125,7 +125,7 @@ abstract class SubDecision
     /**
      * Meeting number.
      *
-     * NOTE: This is a hack to make the decision a primary key here.
+     * Part of the primary key identifying the decision.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]
@@ -134,7 +134,7 @@ abstract class SubDecision
     /**
      * Decision point.
      *
-     * NOTE: This is a hack to make the decision a primary key here.
+     * Part of the primary key identifying the decision.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]
@@ -143,7 +143,7 @@ abstract class SubDecision
     /**
      * Decision number.
      *
-     * NOTE: This is a hack to make the decision a primary key here.
+     * Part of the primary key identifying the decision.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]

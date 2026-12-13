@@ -26,7 +26,6 @@ class AssociationYear
      */
     final private function __construct()
     {
-        // never used
     }
 
     /**

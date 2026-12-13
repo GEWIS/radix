@@ -16,8 +16,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 /**
  * The bearer tokens the API is read with, and who has them.
  *
- * Their pages were lost when the two applications were merged: the controller survived and its templates did not, so
- * every one of its actions rendered a template that was not there. These render them.
+ * Their templates were lost when the two applications were merged; these render every action's page.
  */
 final class ApiPrincipalControllerTest extends DatabaseTestCase
 {

@@ -98,17 +98,17 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         );
         $ids = $this->ids($pending);
 
-        // Their own (in-review) activity is visible ...
+        // Their own (in-review) activity is visible.
         self::assertContains(
             $this->nonApprovedActivityIdByCreator(8013),
             $ids,
         );
-        // ... another member's (rejected) activity is not.
+        // Another member's (rejected) activity is not.
         self::assertNotContains(
             $this->nonApprovedActivityIdByCreator(8012),
             $ids,
         );
-        // ... and nothing approved slipped in.
+        // Nothing approved slipped in.
         self::assertEmpty(array_diff(
             $ids,
             $this->activityIds(false),
@@ -155,7 +155,7 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
             100,
         ));
 
-        // Each organ's member sees their own organ's drafts ...
+        // Each organ's member sees their own organ's drafts.
         self::assertEqualsCanonicalizing(
             $this->nonApprovedActivityIdsForOrgan($getest),
             $viaGetest,
@@ -164,7 +164,7 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
             $this->nonApprovedActivityIdsForOrgan($keur),
             $viaKeur,
         );
-        // ... and never the other organ's (organ scope is not "any organ I am in sees everything").
+        // Never the other organ's (organ scope is not "any organ I am in sees everything").
         self::assertEmpty(array_intersect(
             $viaGetest,
             $this->nonApprovedActivityIdsForOrgan($keur),

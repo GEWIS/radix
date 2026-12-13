@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Application\Enums;
 
 /**
- * Enum for the different statuses an API response can have
+ * The statuses an API response can have.
  */
 enum ApiResponseStatuses: string
 {

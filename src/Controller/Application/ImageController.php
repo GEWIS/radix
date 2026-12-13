@@ -114,7 +114,7 @@ final class ImageController extends AbstractController
         string $path,
         StorageNamespace $namespace,
     ): bool {
-        // Checkers are iterated in descending priority; the first that governs this namespace decides.
+        // Checkers are iterated in descending priority; the first that governs this namespace is applied.
         foreach ($this->accessCheckers as $checker) {
             if ($checker->supports($namespace)) {
                 return $checker->isGranted(

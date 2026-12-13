@@ -78,7 +78,8 @@ final readonly class RegisterNetworkAccessDeniedListener
             return;
         }
 
-        // The roles before the restriction removes them: a user who never had one gets the ordinary 403.
+        // The account's own roles, not the token's: the network restriction strips the register roles from the
+        // token, and a user who never had one gets the ordinary 403.
         if (
             [] === array_intersect(
                 self::REGISTER_ATTRIBUTES,

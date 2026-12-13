@@ -374,7 +374,7 @@ class RegistrationServiceTest extends TestCase
     }
 
     /**
-     * What "cannot be deleted" means is the prospective member's own business; this is only about respecting it.
+     * What "cannot be deleted" means is the prospective member's decision; the service only respects the flag.
      */
     public function testLeavesAProspectiveMemberThatSaysItCannotBeRemoved(): void
     {

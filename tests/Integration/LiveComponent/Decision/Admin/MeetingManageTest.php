@@ -230,7 +230,7 @@ final class MeetingManageTest extends DatabaseTestCase
             $deadline > new DateTimeImmutable('-1 minute'),
         );
 
-        // The edit cache carries the deadline the service just wrote, so syncEdits() leaves it alone.
+        // The edit cache contains the deadline the service just wrote, so syncEdits() leaves it alone.
         $formatted = $deadline->format('Y-m-d\TH:i');
         self::assertSame(
             $formatted,
@@ -571,8 +571,8 @@ final class MeetingManageTest extends DatabaseTestCase
     /**
      * The inline inputs bind to a path inside one of the pending-edit arrays, and the client rejects a model path
      * whose every level does not already exist among the props. They are dehydrated before the template runs, so
-     * this renders the component rather than reading the arrays from it: seeding them during the render is what
-     * "Invalid model name" was.
+     * this renders the component rather than reading the arrays from it: the arrays must be seeded during the
+     * render, or the client rejects their model paths.
      */
     public function testEveryInlineInputHasAModelPathAmongTheProps(): void
     {

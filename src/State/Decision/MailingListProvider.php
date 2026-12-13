@@ -92,8 +92,8 @@ final readonly class MailingListProvider implements ProviderInterface
 
         $list = $this->mailingListRepository->find($name);
 
-        // The lookup runs against a case-insensitive collation, but the name is the identifier and the document says
-        // it is case-sensitive: one resource under an unbounded number of addresses is not that.
+        // The lookup runs against a case-insensitive collation, but the name is the identifier and must match
+        // exactly; otherwise one resource would be reachable under every case variant of its name.
         if (
             null === $list
             || $list->name !== $name

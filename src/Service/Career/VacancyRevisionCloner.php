@@ -60,7 +60,7 @@ final readonly class VacancyRevisionCloner extends AbstractRevisionCloner
         $draft->category = $source->category;
         $draft->startDate = $source->startDate;
         $draft->endDate = $source->endDate;
-        // Labels (reference entities) are carried over to the draft; without this, editing would blank them.
+        // Labels (reference entities) are re-assigned to the draft; without this, editing would blank them.
         $draft->addLabels($source->getLabels()->toArray());
     }
 }

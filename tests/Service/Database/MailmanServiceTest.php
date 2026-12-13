@@ -316,7 +316,7 @@ class MailmanServiceTest extends TestCase
         );
         $this->markCheckedRecently($list->mailmanList);
 
-        // acquire asks twice, then reads it back once; the per-list renewal then finds it unlocked.
+        // acquire calls getConfig twice and reads the expiry once; the per-list renewal then finds it unlocked.
         $reads = 0;
         $config = self::createStub(Config::class);
         $config->method('getConfig')->willReturnCallback(
@@ -740,7 +740,8 @@ class MailmanServiceTest extends TestCase
     }
 
     /**
-     * A member that is on the list is verified without a second lookup, because the known members already answered.
+     * A member that is on the list is verified without a second lookup, because the first lookup already returned
+     * them.
      */
     public function testAStaleMemberThatIsStillKnownIsOnlyMarkedAsSynced(): void
     {

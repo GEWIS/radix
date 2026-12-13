@@ -10,8 +10,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Mime\Address;
 
 /**
- * Notifies the secretary that a refund needs looking at. They ask the ApplicatieBeheerCommissie and/or the treasurer to
- * work out what happened and what has to be done to settle it.
+ * Notifies the secretary that a refund needs attention: the ApplicatieBeheerCommissie and/or the treasurer must
+ * establish what happened and what has to be done to settle it.
  */
 #[AsMessageHandler]
 class RefundProblemEmailHandler

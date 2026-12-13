@@ -31,7 +31,7 @@ use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Drops the cached values the layout renders on every page when what they are about is written.
+ * Drops the cached values the layout renders on every page when the data behind them is written.
  *
  * Both ways those values are cached account for time passing on their own: the queries returning rows are cached by
  * the day and narrowed to the instant by their caller, and the career badges expire when their count changes. Neither

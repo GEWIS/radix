@@ -18,7 +18,7 @@
         {% block header_title %}{{ member.fullName }}{% endblock %}
         {% block header_subtitle %}
             <p class="page-header-meta mb-0">
-                {{ 'Member %number% · Generation %generation% · Expires %expiration%'|trans({
+                {{ 'Member %number%, Generation %generation%, Expires %expiration%'|trans({
                     '%number%': member.lidnr,
                     '%generation%': member.generation,
                     '%expiration%': member.expiration|format_date(pattern: 'd MMMM y'),
@@ -268,7 +268,7 @@
                                into the entry's own format string, which is what contains the markup. #}
                             <p class="mb-1">{{ note.body|raw }}</p>
                             <p class="small text-secondary mb-0">
-                                {{ note.user ? note.user : '-' }} · {{ note.updatedAt|date('j M Y H:i') }}
+                                {{ note.user ? note.user : '-' }}, {{ note.updatedAt|date('j M Y H:i') }}
                             </p>
                         </div>
                     {% else %}

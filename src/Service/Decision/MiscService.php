@@ -59,7 +59,7 @@ class MiscService
     }
 
     /**
-     * Delete a mailing list if it exists
+     * Delete a mailing list if it exists.
      */
     public function deleteList(DatabaseMailingList $list): void
     {
@@ -111,7 +111,7 @@ class MiscService
     }
 
     /**
-     * Delete list membership if it exists (both when deleting a row and when setting toBeDeleted=true)
+     * Delete list membership if it exists (both when deleting a row and when setting toBeDeleted=true).
      */
     public function deleteListMembership(DatabaseMailingListMember $mailingListMember): void
     {

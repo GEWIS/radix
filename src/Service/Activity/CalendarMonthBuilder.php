@@ -23,9 +23,8 @@ use DateTimeImmutable;
  * bodies have requested.
  *
  * Two queries and a cached agenda, whatever the month contains. Everything that touches the visible stretch is read
- * once and then spread across the days it covers, so something running from a Friday to a Sunday really is drawn on all
- * three days rather than only on the day it starts. That is what makes a week worth looking at: a body deciding whether
- * to request the Saturday needs to see the thing that started on the Friday.
+ * once and then spread across the days it covers, so a request running from Friday to Sunday is drawn on all three
+ * days, not only on the day it starts: the Friday start is visible when the Saturday is considered.
  *
  * Rank is the order the bodies requested in, which is what first dibs means. It is computed per day rather than stored,
  * because it changes the moment a body withdraws, and it is never enforced anywhere: the board decides.
@@ -51,8 +50,7 @@ final readonly class CalendarMonthBuilder
         );
         $gridStart = $firstDay->modify('monday this week');
 
-        // A month never needs more than six weeks, and always drawing six keeps the grid from jumping about as the
-        // months change.
+        // A month never needs more than six weeks, and always drawing six keeps the grid stable as the months change.
         $gridEnd = $gridStart->modify('+' . (self::WEEKS * 7 - 1) . ' days');
 
         $optionsByDay = $this->optionsByDay(
@@ -65,8 +63,8 @@ final readonly class CalendarMonthBuilder
             $gridEnd,
             $organ,
         );
-        // Filtering by body hides this layer: an exam week belongs to nobody, and showing it under one body's name
-        // would be a lie.
+        // Filtering by body hides this layer: an exam week belongs to no body, and showing it under one body's name
+        // would misattribute it.
         $agendaByDay = null === $organ
             ? $this->agendaByDay(
                 $gridStart,

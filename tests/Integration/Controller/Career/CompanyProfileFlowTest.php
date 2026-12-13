@@ -25,7 +25,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use function json_decode;
 
 /**
- * A representative writing their company's profile through the stepper, and everything the profile screen offers once a
+ * A representative writing their company's profile through the stepper, and everything the profile screen has once a
  * draft exists: submit, discard, discuss, and recover from a profile that has gone stale.
  */
 final class CompanyProfileFlowTest extends DatabaseTestCase

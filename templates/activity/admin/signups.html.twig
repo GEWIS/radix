@@ -27,13 +27,11 @@
             <div>
                 <h3 class="mb-1">{{ 'Sign-ups'|trans }}</h3>
                 <p class="text-muted mb-0">
-                    {{ activity_title(activity) }}
-                    &middot;
-                    {{ activity.beginTime|format_datetime(pattern: 'EEE d MMM. yyyy HH:mm', locale: app.request.locale) }}
+                    {{ activity_title(activity) }},
+                    {{ activity.beginTime|format_datetime(pattern: 'EEE d MMM. yyyy HH:mm', locale: app.request.locale) }},
                     {% if activity.organ is not null %}
-                        &middot; {{ activity.organ.abbr }}
+                        {{ activity.organ.abbr }},
                     {% endif %}
-                    &middot;
                     {{ '%count% sign-up list|%count% sign-up lists'|trans({'%count%': activity.getLiveSignupLists|length}) }}
                 </p>
             </div>

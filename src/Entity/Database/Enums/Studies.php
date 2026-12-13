@@ -20,11 +20,11 @@ use function in_array;
  * representation.
  * If a study is no longer offered, it should be removed from this enum, and any members should be migrated
  * to the new program. Removal of a variant should be done only when the study is no longer offered, even to
- * existing students: joining GEWIS is not exclusive to freshmen, so you may encounter students who follow a
- * study that is no longer offered to new students.
+ * existing students: joining GEWIS is not exclusive to freshmen, so students may follow a study that is no
+ * longer offered to new students.
  *
- * "Opleidingscode" in Centraal Register Opleidingen Hoger Onderwijs (CROHO) added. This is also the source
- * of the translation in the language files.
+ * The "opleidingscode" of the Centraal Register Opleidingen Hoger Onderwijs (CROHO) is included next to the
+ * program name; it is also the source of the translation in the language files.
  */
 enum Studies: string implements TranslatableInterface
 {

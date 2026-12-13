@@ -18,7 +18,7 @@ use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\InheritanceType;
 
 /**
- * Class for links that can be clicked.
+ * One-off action links.
  *
  * Only the selector and a hash of the verifier are stored, so a link cannot be reconstructed from the register.
  * {@see self::$plainToken} is set in the request that generates the token and nowhere else, and
@@ -63,7 +63,7 @@ abstract class ActionLink
     public private(set) ?int $id = null;
 
     /**
-     * If the URL was clicked
+     * Whether the link has been used.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $used = false;

@@ -14,8 +14,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\UniqueConstraint;
 
 /**
- * Poll response
- * Represents a vote on a poll option.
+ * A vote on a poll option.
  *
  * @phpstan-import-type LocalisedTextGdprArrayType from LocalisedTextModel as ImportedLocalisedTextGdprArrayType
  * @phpstan-type PollVoteGdprArrayType = array{

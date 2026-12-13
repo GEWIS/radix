@@ -12,7 +12,7 @@
 # Stripe and Mailman API versions, the watermark tag and the TU/e subnets are variables like the rest, because rarely
 # is not never. Those carry a default here rather than a `${VAR:?...}` guard, since a deployment that says nothing
 # about them should still come up. `config/services.yaml` defaults them again, which is what a run outside this stack
-# falls back to — a test, or a container compiled for static analysis — so the two are kept in step.
+# falls back to (a test, or a container compiled for static analysis), so the two are kept in step.
 x-app-environment: &app_environment
     # Overridden to `dev` by compose.override.yaml. A Portainer stack has no `.env` to read, so this resolves to
     # `prod` there.
@@ -37,10 +37,10 @@ x-app-environment: &app_environment
     # Names this container's log file under data/logs (see monolog.yaml). Each worker below states its own, so they
     # do not rotate one another's file; replicas of one worker do share theirs.
     LOG_NAME: "${LOG_NAME:-app}"
-    # The domain the mailing lists are created under on Mailman, which is what it reports back when asked for a list.
+    # The domain the mailing lists are created under on Mailman, which is what it reports when asked for a list.
 
-    # The ledger, on PostgreSQL: the `database` connection. `role` is not a driver parameter —
-    # App\Doctrine\Middleware\SetRoleDriver reads it off the parsed DSN and issues `SET ROLE` with it, so the
+    # The ledger, on PostgreSQL: the `database` connection. `role` is not a driver parameter:
+    # App\Doctrine\Middleware\SetRoleDriver reads it from the parsed DSN and issues `SET ROLE` with it, so the
     # application runs as a least-privileged role rather than as the owner of the schema it reads.
     DATABASE_DSN: "postgresql://${POSTGRESQL_USER:?POSTGRESQL_USER must be set}:${POSTGRESQL_PASSWORD:?POSTGRESQL_PASSWORD must be set}@${POSTGRESQL_HOST:?POSTGRESQL_HOST must be set}:${POSTGRESQL_PORT:?POSTGRESQL_PORT must be set}/${POSTGRESQL_DATABASE:?POSTGRESQL_DATABASE must be set}?serverVersion=${POSTGRES_VERSION:?POSTGRES_VERSION must be set}&charset=utf8&sslmode=${POSTGRESQL_SSLMODE:?POSTGRESQL_SSLMODE must be set}&role=${POSTGRESQL_ROLE:?POSTGRESQL_ROLE must be set}"
     # The website's own database, on PostgreSQL: the `application` connection. Shares the ledger's credentials and
@@ -102,7 +102,7 @@ x-app-environment: &app_environment
 
     MATOMO_DOMAIN: "${MATOMO_DOMAIN:?MATOMO_DOMAIN must be set}"
     # The association's own agenda, drawn behind the days bodies ask for in the option calendar. Both fall back to
-    # `unknown`, which runs with that layer simply absent.
+    # `unknown`, which runs with that layer absent.
     GOOGLE_API_KEY: "${GOOGLE_API_KEY:-unknown}"
     GOOGLE_CALENDAR_KEY: "${GOOGLE_CALENDAR_KEY:-unknown}"
     # The Supremum's API, which the infimum is drawn from. Without a key the request is refused and the panel keeps
@@ -110,8 +110,8 @@ x-app-environment: &app_environment
     SUPREMUM_API_HOST: "${SUPREMUM_API_HOST:-https://supremum.gewis.nl}"
     SUPREMUM_API_KEY: "${SUPREMUM_API_KEY:-}"
 
-    # Course material. The subnets are the arrangement under which the department shares its exams — on campus, or
-    # signed in as a member — and the tag is written into every watermarked download so a copy found elsewhere can be
+    # Course material. The subnets are the arrangement under which the department shares its exams (on campus, or
+    # signed in as a member), and the tag is written into every watermarked download so a copy found elsewhere can be
     # recognised as ours. Deliberately not a secret: it is meant to be found.
     TUE_IP_RANGES: "${TUE_IP_RANGES:-131.155.0.0/16,100.64.0.0/10}"
     WATERMARK_TAG: "${WATERMARK_TAG:-GEWIS-EDU}"
@@ -152,7 +152,7 @@ x-app-environment: &app_environment
 
     # Unset, each of these sizes itself to the host's core count, which on a shared machine means the whole machine:
     # threads, workers and a libvips pool per encode all multiply. Sized for a four-core share. Threads and GOMAXPROCS
-    # move with the CPU limit, workers with the memory one, since every worker holds a booted kernel.
+    # move with the CPU limit, workers with the memory one, since every worker runs a booted kernel.
     FRANKENPHP_CONFIG: |
         num_threads ${FRANKENPHP_NUM_THREADS:-12}
         max_threads ${FRANKENPHP_MAX_THREADS:-24}
@@ -199,7 +199,7 @@ x-worker-volumes: &worker_volumes
 # The limit is per container, so total host usage is replicas times limit. Raising MAINTENANCE_WORKER_REPLICAS
 # costs the same as raising WORKER_MEMORY_LIMIT by the same factor. Ten containers at the defaults.
 #
-# 512m suffices because these run with `opcache.enable_cli` unset, so unlike the application container they hold no
+# 512m suffices because these run with `opcache.enable_cli` unset, so unlike the application container they have no
 # opcode cache, only their own `--memory-limit` plus a baseline. The container limit catches a run that overshoots
 # before PHP stops it.
 x-worker-deploy: &worker_deploy
@@ -216,7 +216,7 @@ x-worker-deploy: &worker_deploy
 x-worker: &worker
     <<: *app
     # Replaces the image entrypoint and supplies the interpreter each `command:` below continues. These containers
-    # hold no opcode cache, so a restart recompiles the codebase; the file cache survives a restart of the same
+    # have no opcode cache, so a restart recompiles the codebase; the file cache survives a restart of the same
     # container, and `file_cache_only` keeps it out of shared memory and so out of the memory limit.
     entrypoint: [ "php", "-d", "opcache.enable_cli=1", "-d", "opcache.file_cache=/app/var/opcache", "-d", "opcache.file_cache_only=1" ]
     volumes: *worker_volumes
@@ -388,8 +388,8 @@ services:
               protocol: tcp
     # The application always talks SMTP to this name. Here it is a Postfix that accepts the message into a local
     # queue and relays it on to the real SMTP server; development replaces this with a Mailpit that catches
-    # everything instead. The queue is what a relay outage costs us: Postfix holds the mail and retries rather than
-    # handing the failure back to whoever sent it.
+    # everything instead. A relay outage lands on the queue: Postfix keeps the mail and retries rather than
+    # returning the failure to the sender.
     mailer:
         image: juanluisbaptiste/postfix
         restart: unless-stopped
@@ -402,8 +402,8 @@ services:
             # with, so a message is attributable to the deployment that sent it rather than to a container id.
             SERVER_HOSTNAME: "${SERVER_HOSTNAME:?SERVER_HOSTNAME must be set}"
             TZ: "${TZ:-Europe/Amsterdam}"
-            # The image asks for opportunistic TLS, which a relay that answers without `STARTTLS` silently gets away
-            # with. The credentials above are sent on this connection, so require it instead. `POSTFIX_`-prefixed
+            # The image asks for opportunistic TLS; a relay that responds without `STARTTLS` silently drops the
+            # encryption. The credentials above are sent on this connection, so require it instead. `POSTFIX_`-prefixed
             # variables are written to `main.cf` under the name that follows.
             POSTFIX_smtp_tls_security_level: "encrypt"
         ports:

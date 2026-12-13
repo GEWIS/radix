@@ -118,9 +118,8 @@
                                         }) }}">{{ vacancy.name|localise_text }}</a>
                                     </h5>
                                     <span class="d-block small text-body-secondary">
-                                        {{ company.name }}
                                         {% set location = vacancy.location|localise_text %}
-                                        {% if location is not empty %}&middot; {{ location }}{% endif %}
+                                        {{ company.name }}{% if location is not empty %}, {{ location }}{% endif %}
                                     </span>
                                     <div class="d-flex flex-wrap gap-1 mt-2">
                                         <span class="badge {{ vacancy.category.badgeClass }}">{{ vacancy.category.label|trans }}</span>
@@ -246,7 +245,7 @@
                 </div>
                 <div class="panel-body">
                     <p class="text-body-secondary mb-0">
-                        {{ 'A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually looking. Ask your supervisor, or the education committee, what is going on in your own group.'|trans }}
+                        {{ 'A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually hiring. Ask your supervisor, or the education committee, about opportunities in your own group.'|trans }}
                     </p>
                 </div>
             </div>

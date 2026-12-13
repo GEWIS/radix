@@ -16,9 +16,9 @@ use function array_filter;
 use function array_values;
 
 /**
- * When a body's page has been abandoned. A page says nothing about when it stops being true and contains nothing that
- * would be lost with it, so a first draft that was never returned to is simply deleted; the body starts a new page
- * whenever it wants one, and the organ itself is the decisions' business rather than this page's.
+ * When a body's page has been abandoned. A page says nothing about when it stops being true and contains nothing
+ * that would be lost when it is deleted, so a first draft that was never returned to is deleted; the body starts a
+ * new page whenever it wants one, and the organ itself is governed by decisions rather than by this page.
  *
  * All four image columns are reported: an upload and the cut made from it are separate files, and a cloned revision
  * shares both with the one it came from, so all of them have to be offered back to storage for the reference check to

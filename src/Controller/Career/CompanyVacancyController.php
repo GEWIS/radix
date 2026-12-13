@@ -247,7 +247,7 @@ class CompanyVacancyController extends AbstractRevisionReviewController
         }
 
         // The slug and the package take effect the moment they are saved rather than when the committee agrees, so a
-        // company may only still set them while nothing of the vacancy is public yet.
+        // company can set them only while nothing of the vacancy is public yet.
         $identityEditable = null === $vacancy->getLiveRevision();
 
         $run = $this->flowRun($request);
@@ -413,7 +413,7 @@ class CompanyVacancyController extends AbstractRevisionReviewController
 
         $refusal = $current->getStatus()->reviseRefusal();
 
-        // A draft that is already there is what the representative wants to work on, which is not worth a warning.
+        // The edit page opens the existing draft, so no warning is needed.
         if (ReviseRefusal::AlreadyADraft === $refusal) {
             return $this->redirectToRoute(
                 'company/vacancies/edit',
@@ -425,7 +425,7 @@ class CompanyVacancyController extends AbstractRevisionReviewController
             $this->addFlash(
                 AlertTypes::Warning->value,
                 $this->translator->trans(
-                    'This vacancy is with the committee. Wait for their decision before revising it again.',
+                    'This vacancy is under review by the committee. Wait for their decision before revising it again.',
                 ),
             );
 

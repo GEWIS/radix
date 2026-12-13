@@ -24,8 +24,6 @@ use function implode;
 use function ksort;
 
 /**
- * Course.
- *
  * @phpstan-type CourseGdprArrayType = array{
  *     code: string,
  *     name: string,
@@ -51,8 +49,8 @@ class Course
     public string $name;
 
     /**
-     * Exams (and summaries) in this course.
-     * Ordered by date, from old to recent since documents are not necessarily uploaded in chronological order
+     * Exams (and summaries) in this course, ordered by date from oldest to most recent, since documents are not
+     * necessarily uploaded in chronological order.
      *
      * @var Collection<array-key, CourseDocument>
      */
@@ -64,7 +62,7 @@ class Course
     private Collection $documents;
 
     /**
-     * Courses that list this course as similar
+     * Courses that list this course as similar.
      *
      * @var Collection<array-key, Course>
      */
@@ -75,7 +73,7 @@ class Course
     private Collection $similarCoursesFrom;
 
     /**
-     * Courses similar to this course
+     * Courses similar to this course.
      *
      * @var Collection<array-key, Course>
      */
@@ -102,8 +100,6 @@ class Course
     }
 
     /**
-     * Get all exams belonging to this study.
-     *
      * @return Collection<array-key, CourseDocument>
      */
     public function getDocuments(): Collection
@@ -127,9 +123,6 @@ class Course
         ];
     }
 
-    /**
-     * Get the similar courses to this course as a comma separated string.
-     */
     public function getSimilarCoursesAsString(): string
     {
         return implode(
@@ -141,8 +134,6 @@ class Course
     }
 
     /**
-     * Get the similar courses to this course.
-     *
      * @return Collection<array-key, Course>
      */
     public function getSimilarCoursesTo(): Collection
@@ -154,7 +145,7 @@ class Course
      * Every course linked as similar to this one, from either side of the link.
      *
      * A link is entered from one course but means the same thing from both, so both directions are read. Rendering only
-     * the outgoing side, as the old site did, made a link invisible from the course it was entered against.
+     * the outgoing side made a link invisible from the course it was entered against.
      *
      * @return Course[]
      */
@@ -171,9 +162,6 @@ class Course
         return array_values($similar);
     }
 
-    /**
-     * Adds a course to the similar courses to list if it does not yet exist.
-     */
     public function addSimilarCourseTo(self $course): void
     {
         if ($this->similarCoursesTo->contains($course)) {
@@ -183,9 +171,6 @@ class Course
         $this->similarCoursesTo->add($course);
     }
 
-    /**
-     * Removes all references to similar courses to this course.
-     */
     public function clearSimilarCoursesTo(): void
     {
         $this->similarCoursesTo->clear();

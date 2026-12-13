@@ -13,10 +13,9 @@ use Symfony\Contracts\Service\Attribute\Required;
 /**
  * Holds a lock for the length of a scheduled command's run, so two runs of it never overlap.
  *
- * Until the schedules became dispatchers this was implicit: one worker consumed one schedule, so its jobs ran one
- * after another. The work now goes onto transports with several consumers, where two runs of the same command can
- * overlap (an hourly mailing list sync that takes over an hour would push membership diffs at Mailman twice over),
- * so the exclusion has to be stated rather than inherited from the worker topology.
+ * Work goes onto transports with several consumers, so two runs of the same command can overlap (an hourly mailing
+ * list sync that takes over an hour would push membership diffs at Mailman twice over); the exclusion has to be
+ * stated rather than inherited from a one-worker-per-schedule topology.
  *
  * A run that finds the lock taken reports success. Every command here recomputes what the previous run would have
  * done, so the running one also covers this due time, and failing would add a message to `failed` for a schedule

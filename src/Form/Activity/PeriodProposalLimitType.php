@@ -19,7 +19,7 @@ use Symfony\Component\Validator\Constraints\NotNull;
 use function Symfony\Component\Translation\t;
 
 /**
- * An exception for one body in one round, which beats that body's standing exception and the round's own number.
+ * An exception for one body in one round, which overrides that body's standing exception and the round's own number.
  *
  * The round itself is not a field: this form is only ever reached from the round it belongs to.
  *

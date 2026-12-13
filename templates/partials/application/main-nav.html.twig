@@ -479,7 +479,7 @@
     </div>
 {% endif %}
 {% if is_granted('ROLE_ADMIN') or is_granted('IS_IMPERSONATOR') %}
-    {# Always show impersonator notice first, to show that other notices are the effect of the impersonation. #}
+    {# Always show the impersonator notice first: the other notices are effects of the impersonation. #}
     {% if is_granted('IS_IMPERSONATOR') %}
         <div class="special-notice impersonator-notice sticky-top">
             <div class="text-center">

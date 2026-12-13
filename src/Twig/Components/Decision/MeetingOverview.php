@@ -209,7 +209,7 @@ final class MeetingOverview extends AbstractPaginatedOverview
                 try {
                     $parsed['type'] = MeetingTypes::tryFromSearch(strtoupper($matches[1]));
                 } catch (InvalidArgumentException) {
-                    // An unknown type keyword simply does not narrow the list.
+                    // An unknown type keyword does not narrow the list.
                 }
             }
 

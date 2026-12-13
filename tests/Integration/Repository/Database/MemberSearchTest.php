@@ -74,9 +74,7 @@ final class MemberSearchTest extends DatabaseTestCase
 
     public function testSearchHandlesDiacritics(): void
     {
-        // The unaccent extension is enabled in setUp; verify it works by
-        // searching for a common name fragment. This test primarily ensures
-        // the query using unaccent() executes without error.
+        // The unaccent extension is enabled in setUp; the query using unaccent() must execute without error.
         $results = $this->repository->search('a');
         self::assertNotEmpty(
             $results,
@@ -87,7 +85,6 @@ final class MemberSearchTest extends DatabaseTestCase
     public function testSearchFindsAccentedNamesWithoutDiacritics(): void
     {
         // Seed data contains external members with firstname 'EXTÉRNAL' (lidnr 8100-8114).
-        // Searching without the accent should find them.
         $results = $this->repository->search('external');
         $lidnrs = array_column(
             $results,
@@ -98,7 +95,6 @@ final class MemberSearchTest extends DatabaseTestCase
             $lidnrs,
             'Searching for unaccented "external" should find members with firstname EXTÉRNAL',
         );
-        // At least one of the external block members (8100-8114) should appear
         $foundExternal = false;
 
         foreach ($lidnrs as $lidnr) {
@@ -119,9 +115,7 @@ final class MemberSearchTest extends DatabaseTestCase
 
     public function testOverviewSearchFindsAccentedNamesWithoutDiacritics(): void
     {
-        // The member overview filter should also be accent-insensitive.
         // Seed data contains members with 'BÖDY-EXTERNAL' lastname (lidnr 8015-8019).
-        // Searching for "body" (without the ö) should find them.
         $results = $this->repository->paginateForOverview(
             'body',
             MemberFilter::Everyone,
@@ -135,7 +129,6 @@ final class MemberSearchTest extends DatabaseTestCase
             'lidnr',
         );
 
-        // At least one of the BÖDY-EXTERNAL block members (8015-8019) should appear
         $foundBody = false;
 
         foreach ($lidnrs as $lidnr) {

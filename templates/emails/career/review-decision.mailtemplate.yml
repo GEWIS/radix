@@ -16,7 +16,7 @@ messageblocks:
     # Each mailing must have a header. It contains the title and the date.
     - type: "header"
       title: "{{SUBJECT_NAME}}"
-      date: 2026-08-02 # Note that this date needs to be updated
+      date: 2026-08-02 # This date needs to be updated
 
     # This is the first block which is shown on top of the message. Recommended for most messages
     - type: topblock

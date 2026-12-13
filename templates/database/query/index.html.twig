@@ -39,7 +39,7 @@
                         {# The line count is written by the controller; the label is translated here so it
                            does not have to be. #}
                         <span class="panel-heading-meta" data-query-editor-target="meta"
-                              data-label="{{ '%number% lines · DQL'|trans({'%number%': '%number%'}) }}"></span>
+                              data-label="{{ '%number% lines of DQL'|trans({'%number%': '%number%'}) }}"></span>
                         <span class="ms-auto d-flex gap-2">
                             {% if null is not same as(current_query) %}
                                 {# The modal has a form of its own, so it is at the end of the page. #}

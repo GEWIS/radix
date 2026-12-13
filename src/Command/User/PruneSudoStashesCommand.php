@@ -23,8 +23,7 @@ use function sprintf;
  * Throws away the uploads of a write that was refused for want of a sudo grant and never re-run.
  *
  * The record of the write expires in Valkey on its own, and the uploads do not: they are in storage, where nothing
- * expires. A user who is refused, decides against confirming and closes the tab leaves them behind, and so does one
- * whose action is not re-run at all.
+ * expires. Uploads whose write was never re-run are left behind.
  *
  * The cutoff is twice the lifetime of the record, so a stash is only ever thrown away well after the record that
  * points at it has gone.

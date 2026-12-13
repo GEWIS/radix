@@ -184,7 +184,7 @@ class OrganInformationRevision extends AbstractRevision
         $this->socialLinks = new ArrayCollection();
         $this->labels = new ArrayCollection();
 
-        // Which localised texts a revision has is its own business, and a form cannot bind to one that has none.
+        // A form cannot bind to a revision that has no localised texts, so they are initialised here.
         // Doctrine does not run this when it hydrates a stored revision, so nothing is thrown away.
         $this->shortDescription = new DecisionLocalisedText(
             null,

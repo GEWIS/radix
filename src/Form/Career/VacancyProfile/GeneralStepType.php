@@ -126,8 +126,8 @@ class GeneralStepType extends AbstractType
 
     /**
      * A package that has already run out is not on offer any more, but the one a vacancy was sold under has to stay
-     * choosable: without it the select comes up empty on edit and the only way to save is to move the vacancy to
-     * another company's contract.
+     * choosable: without it the select is empty on edit, and saving would require moving the vacancy to another
+     * company's contract.
      *
      * @return array<string, int>
      */

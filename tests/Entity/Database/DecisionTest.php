@@ -82,7 +82,7 @@ class DecisionTest extends TestCase
     }
 
     /**
-     * Attaching goes both ways, and doing both is how the content used to end up printed twice.
+     * Attaching goes both ways; doing both must not print the content twice.
      */
     public function testDoesNotCountASubdecisionTwiceWhenItIsAlsoAddedByHand(): void
     {

@@ -271,7 +271,7 @@ final class MfaEnforcementListenerTest extends TestCase
         return $denial;
     }
 
-    /** A board member, which the policy puts in scope whether or not they hold an explicit role. */
+    /** A board member, which the policy puts in scope whether or not they have an explicit role. */
     private function inScopeUser(): User
     {
         $member = self::createStub(Member::class);

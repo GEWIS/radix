@@ -13,7 +13,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * Four things share the grid and must not be mistaken for one another: an activity the website itself stores, an item
  * from the association's own agenda that it does not, a day a body has been given, and a day a body is still
- * requesting. The paper calendar made much the same distinction with two colours of pen.
+ * requesting.
  */
 enum CalendarEntryKind: string implements TranslatableInterface
 {

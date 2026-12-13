@@ -214,7 +214,7 @@ final class SignupListTypeTest extends TypeTestCase
             3,
             $options[1]->position,
         );
-        // An unchecked "default" checkbox is simply absent from the submission and maps to false.
+        // An unchecked "default" checkbox is absent from the submission and maps to false.
         self::assertFalse($options[1]->isDefault);
     }
 
@@ -285,7 +285,7 @@ final class SignupListTypeTest extends TypeTestCase
     }
 
     /**
-     * A method asks only for its own settings: an unlimited list requires none of them.
+     * A method requires only its own settings: an unlimited list requires none of them.
      */
     public function testAnUnlimitedListIsAskedForNoAllocationSettings(): void
     {
@@ -485,7 +485,7 @@ final class SignupListTypeTest extends TypeTestCase
             $list,
         );
 
-        self::assertNull($list->getHeldMembershipPlaces());
+        self::assertNull($list->getReservedMembershipPlaces());
         self::assertSame(
             [],
             $list->getMembershipPlaces(),
@@ -660,10 +660,10 @@ final class SignupListTypeTest extends TypeTestCase
             $list,
         );
 
-        // The list is members-only, so the rank the non-members were on is gone and the places held for it with it.
+        // The list is members-only, so the rank the non-members were on is gone and the places reserved for it with it.
         self::assertSame(
             [MembershipTier::Ordinary->value => 4],
-            $list->getHeldMembershipPlaces(),
+            $list->getReservedMembershipPlaces(),
         );
         // The tiers the order left out are appended as the one rank the association would rank them on, and that
         // rank has no places until some are assigned.

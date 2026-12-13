@@ -61,9 +61,9 @@
 
         {% block header_subtitle %}
             <p class="page-header-meta mb-0">
-                {{ organ.abbr }} &middot;
+                {{ organ.abbr }},
                 {% if organ.isAbrogated %}
-                    {{ organ.foundationDate|date('Y') }}&ndash;{{ organ.abrogationDate|date('Y') }}
+                    {{ organ.foundationDate|date('Y') }}-{{ organ.abrogationDate|date('Y') }}
                 {% else %}
                     {{ 'Active since %year%'|trans({'%year%': organ.foundationDate|date('Y')}) }}
                 {% endif %}
@@ -91,7 +91,7 @@
     {% set isMember = is_granted('ROLE_USER') %}
 
     {% if iterations is not empty %}
-        {# The same letters have belonged to more than one body, so say which one this is and offer the others. #}
+        {# The same letters have belonged to more than one body, so state which one this is and list the others. #}
         <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
             <span class="text-muted small">{{ 'Other bodies by this name:'|trans }}</span>
             {% for iteration in iterations %}
@@ -122,7 +122,7 @@
                         {{ information.description|localise_text|markdown }}
                     {% else %}
                         <p class="text-muted mb-0">
-                            {{ 'This body has not written an introduction. What is below is what the association archive knows about it.'|trans }}
+                            {{ 'This body has no introduction. What is below comes from the association archive.'|trans }}
                         </p>
                     {% endif %}
                 </div>

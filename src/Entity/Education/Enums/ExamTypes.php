@@ -13,7 +13,7 @@ use function array_map;
 use function array_merge;
 
 /**
- * Enum for the different exam types.
+ * The different exam types.
  */
 enum ExamTypes: string implements TranslatableInterface
 {

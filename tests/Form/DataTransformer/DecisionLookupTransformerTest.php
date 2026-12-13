@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 
 /**
- * A decision form asks for the four parts of a decision's identity rather than for the decision itself, so the four
+ * A decision form takes the four parts of a decision's identity rather than the decision itself, so the four
  * parts have to be written out from one and read back into the one they name, and refused when they name nothing.
  */
 #[CoversClass(DecisionLookupTransformer::class)]

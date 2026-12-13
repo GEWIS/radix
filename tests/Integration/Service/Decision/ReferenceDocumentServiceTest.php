@@ -29,8 +29,8 @@ use function tempnam;
 use function unlink;
 
 /**
- * The association-wide reference library, and the selections through which each meeting pins the version it was held
- * against. A selection never follows a newer library version on its own.
+ * The association-wide reference library, and the selections through which each meeting pins the version in force
+ * when it takes place. A selection never follows a newer library version on its own.
  */
 final class ReferenceDocumentServiceTest extends DatabaseTestCase
 {
@@ -142,7 +142,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
     }
 
     /**
-     * Removing a document a meeting still selects would change what that meeting was held against.
+     * Removing a document a meeting still selects would change the version in force for that meeting.
      */
     public function testADocumentThatAMeetingSelectsCannotBeDeleted(): void
     {
@@ -519,7 +519,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
     }
 
     /**
-     * The seeded GMM the fixtures call complete: the one held before the latest.
+     * The seeded GMM the fixtures call complete: the one before the latest.
      */
     private function completeMeeting(): Meeting
     {
@@ -530,7 +530,7 @@ final class ReferenceDocumentServiceTest extends DatabaseTestCase
         self::assertCount(
             2,
             $meetings,
-            'The seed is expected to have at least two held GMMs.',
+            'The seed is expected to have at least two past GMMs.',
         );
 
         return $meetings[1];

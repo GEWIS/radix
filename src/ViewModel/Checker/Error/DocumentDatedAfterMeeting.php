@@ -57,7 +57,8 @@ class DocumentDatedAfterMeeting extends Error
     }
 
     /**
-     * What the document is called: a budget has a name of its own, a body regulation is known by the body it is of.
+     * What the document is called: a budget has a name of its own, a body regulation is known by the abbreviation
+     * of its body.
      */
     private function name(): string
     {

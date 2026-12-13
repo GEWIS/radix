@@ -103,8 +103,8 @@ class CourseDocumentRepository extends ServiceEntityRepository
      */
     public function countNotReady(): int
     {
-        // The shared builder orders by status for the table's benefit. On a count that sorts nothing, and it is a
-        // non-aggregated column that a strict `ONLY_FULL_GROUP_BY` would reject outright, so it goes first.
+        // The shared builder orders by status for the table's benefit. The count resets that order: it sorts
+        // nothing, and a non-aggregated status column would be rejected by a strict `ONLY_FULL_GROUP_BY`.
         return (int) $this->notReadyQueryBuilder()
             ->select('COUNT(d.id)')
             ->resetDQLPart('orderBy')

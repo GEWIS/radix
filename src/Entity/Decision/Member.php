@@ -107,8 +107,7 @@ class Member
     /**
      * Generation.
      *
-     * This is the year that this member became a GEWIS member. This is not
-     * a academic year, but rather a calendar year.
+     * The year the member became a GEWIS member: a calendar year, not an academic year.
      */
     #[Column(type: Types::INTEGER)]
     public int $generation;
@@ -123,7 +122,7 @@ class Member
      * - graduate
      * - honorary
      *
-     * You can find the GEWIS statuten here: https://gewis.nl/association/regulations/articles-of-association.
+     * The GEWIS statuten: https://gewis.nl/association/regulations/articles-of-association.
      *
      * See artikel 7.
      */
@@ -185,7 +184,7 @@ class Member
     public ?string $supremum = null;
 
     /**
-     * Stores whether a member should be 'hidden'.
+     * Whether the member should be 'hidden'.
      *
      * Hidden is honoured by the website to lock logins and hide the birthday on the landing page. It can be used
      * for deleted members and members that are deceased but whose profile should be kept.
@@ -520,14 +519,12 @@ class Member
             return new ArrayCollection();
         }
 
-        // Filter out past installations
         $today = new DateTimeImmutable();
 
         return $this->getOrganInstallations()->filter(
             static function (OrganMember $organMember) use ($today, $includeInactive) {
                 $dischargeDate = $organMember->dischargeDate;
 
-                // Keep installation iff installation is in the past, not discharged or discharged in the future.
                 $isCurrentlyInstalled = $organMember->installDate <= $today
                     && (
                         null === $dischargeDate
@@ -538,7 +535,6 @@ class Member
                     return false;
                 }
 
-                // Keep installation iff when inactive should be included or when not inactive.
                 return $includeInactive
                     || InstallationFunctions::InactiveMember !== $organMember->function;
             },
@@ -610,7 +606,7 @@ class Member
     }
 
     /**
-     * Returns true the member is currently installed as a board member and false otherwise.
+     * Returns true if the member is currently installed as a board member, false otherwise.
      */
     public function isBoardMember(): bool
     {
@@ -706,17 +702,14 @@ class Member
         $dischargeDate = $boardMember->dischargeDate;
 
         if ($installDate <= $now) {
-            // Installation was (before) today.
             if (
                 null === $releaseDate
                 || $releaseDate > $now
             ) {
-                // Not yet released or the release is the in the future.
                 if (
                     null === $dischargeDate
                     || $dischargeDate > $now
                 ) {
-                    // Not yet discharged or the discharge is in the future.
                     return true;
                 }
             }

@@ -15,9 +15,9 @@ use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
 
 /**
- * The mapper writes what the flow collected onto the vacancy and its working revision. A field the flow did not offer
- * could not have been filled in, so writing it back would blank what is already there, which is the point of the two
- * flags it takes.
+ * The mapper writes the vacancy form's fields onto the vacancy and its working revision. A field the form does not
+ * include could not have been filled in, so writing it back would blank the existing value; that is what the two
+ * flags are for.
  */
 final class VacancyFormMapperTest extends DatabaseTestCase
 {
@@ -136,7 +136,7 @@ final class VacancyFormMapperTest extends DatabaseTestCase
 
     /**
      * Identifiers that point at nothing are dropped rather than turning into a null label, and labels that were not
-     * selected go.
+     * selected are removed.
      */
     public function testTheLabelSelectionReplacesWhatWasThere(): void
     {

@@ -30,7 +30,7 @@ use function sprintf;
  */
 #[AsCommand(
     name: 'app:messenger:recover-failures',
-    description: 'Move failures held on the fallback transport into the failure transport.',
+    description: 'Move failures kept on the fallback transport into the failure transport.',
 )]
 #[AsCronTask(
     expression: '*/10 * * * *',
@@ -88,7 +88,7 @@ final class RecoverFailedMessagesCommand extends Command
                     $this->failed->send($envelope->withoutAll(TransportMessageIdStamp::class));
                 } catch (Throwable $e) {
                     $io->warning(sprintf(
-                        'The failure transport is still unreachable after %d, leaving the rest held: %s',
+                        'The failure transport is still unreachable after %d, leaving the rest on the fallback: %s',
                         $recovered,
                         $e->getMessage(),
                     ));

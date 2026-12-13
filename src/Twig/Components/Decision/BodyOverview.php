@@ -32,8 +32,8 @@ use function strval;
  * One overview of the bodies of a kind: the active ones, or the ones that have been abrogated. Every overview is the
  * same list with different arguments, so all of them are this component with the type and the scope passed in.
  *
- * A search narrows by abbreviation and name, and the labels narrow to the bodies whose live page carries one. Labels
- * are the committees' own, so only the committee overviews offer the label filter. Both mirror themselves into the
+ * A search narrows by abbreviation and name, and the labels narrow to the bodies whose live page has one. Labels
+ * are the committees' own, so only the committee overviews have the label filter. Both mirror themselves into the
  * query string, so a filtered list is a shareable link. Infinite scroll grows `limit` through the loadMore action, as
  * on the career overviews.
  *

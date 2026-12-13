@@ -12,7 +12,7 @@ use App\Entity\Career\CompanyPackage;
 use Symfony\Component\Translation\TranslatableMessage;
 
 /**
- * Enum for the different types of company packages that exist.
+ * The different types of company packages.
  */
 enum CompanyPackageTypes: string
 {

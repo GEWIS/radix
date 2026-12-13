@@ -299,7 +299,7 @@ final class ActivityRevisionClonerTest extends TestCase
         );
         self::assertSame(
             [MembershipTier::Ordinary->value => 3],
-            $draftList->getHeldMembershipPlaces(),
+            $draftList->getReservedMembershipPlaces(),
         );
         self::assertSame(
             2,
@@ -437,7 +437,7 @@ final class ActivityRevisionClonerTest extends TestCase
         ]);
         $list->onlyGEWIS = false;
         $list->membershipPriorityMode = MembershipPriorityMode::ReservedPlaces;
-        $list->setHeldMembershipPlaces([MembershipTier::Ordinary->value => 3]);
+        $list->setReservedMembershipPlaces([MembershipTier::Ordinary->value => 3]);
         $list->organisingCommitteePlaces = 2;
 
         $signup = new ExternalSignup();

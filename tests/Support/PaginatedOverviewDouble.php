@@ -21,7 +21,7 @@ final class PaginatedOverviewDouble extends AbstractDoctrinePaginatedOverview
 {
     public const string SECOND = 'second';
 
-    /** How often the query was built, which is what says whether a page was reused. */
+    /** How often the query was built, which shows whether a page was reused. */
     public int $queries = 0;
 
     /** @var array{int, int}|null The page and page size the last query was built for. */

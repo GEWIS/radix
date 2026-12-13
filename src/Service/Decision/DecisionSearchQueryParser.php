@@ -29,7 +29,7 @@ final class DecisionSearchQueryParser
     private const string TYPE_FILTER = '/^type:(\S+)$/iu';
 
     /**
-     * A bare number addresses a meeting by itself, the way the reference under it does with a type in front.
+     * A bare number addresses a meeting by itself, the way a reference with a type in front of it does.
      */
     private const string BARE_REFERENCE = '/^([0-9]+)(?:\.([0-9]+))?(?:\.([0-9]+))?$/u';
 
@@ -149,12 +149,12 @@ final class DecisionSearchQueryParser
     /**
      * The meeting a prompt spells out among its words, null when it spells none out.
      *
-     * Start by matching meeting type and meeting number, then we also match additional meeting points and decision
-     * numbers. Both the Dutch and English abbreviation for the meeting types can be used, in whichever case they were
-     * typed: a reference is written by hand, and "bv 1749" is the same meeting as "BV 1749".
+     * The meeting type and number are matched first, then any additional meeting point and decision numbers. Both
+     * the Dutch and the English abbreviation for a meeting type can be used, in whichever case they were typed: a
+     * reference is written by hand, and "bv 1749" is the same meeting as "BV 1749".
      *
-     * To make it usable, we also split the meeting type and meeting number match into two separate capture groups.
-     * In total there are four capture groups.
+     * The meeting type and meeting number are split into two separate capture groups; there are four capture groups
+     * in total.
      *
      * Example:
      * BV 123.456.789

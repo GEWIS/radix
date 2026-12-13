@@ -17,8 +17,7 @@ use Doctrine\ORM\Mapping\OneToOne;
 /**
  * Release from board duties.
  *
- * This decision references to an installation. The duties of this installation
- * are released by this release.
+ * This decision references an installation; the duties of that installation are released.
  */
 #[Entity(repositoryClass: ReleaseRepository::class)]
 #[Queryable]

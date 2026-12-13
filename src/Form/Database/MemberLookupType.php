@@ -17,8 +17,8 @@ use function Symfony\Component\Translation\t;
 /**
  * Picks a single member, by membership number.
  *
- * The data of this type is the member itself. Decision forms that embed it therefore no longer have to look the
- * member up after the fact, which is what {@see \App\Form\DataTransformer\MemberLookupTransformer} now does.
+ * The data of this type is the member itself, resolved by {@see \App\Form\DataTransformer\MemberLookupTransformer},
+ * so embedding forms do not look the member up themselves.
  */
 class MemberLookupType extends AbstractType
 {

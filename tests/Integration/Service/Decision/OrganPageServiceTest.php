@@ -29,7 +29,7 @@ use function tempnam;
 
 /**
  * Writing a body's page: the page and its first draft are created together, and images are put on the draft in the
- * state the crop picker left them. A refused upload leaves the image that was already there.
+ * state the crop picker left them. A refused upload leaves the existing image.
  */
 final class OrganPageServiceTest extends DatabaseTestCase
 {

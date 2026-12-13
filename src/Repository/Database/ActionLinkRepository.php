@@ -112,8 +112,8 @@ class ActionLinkRepository extends ServiceEntityRepository
     /**
      * Create a renewal link for a member.
      *
-     * If no expiration date is given, we renew until the first July 1st after the current expiration date +
-     * at most an extra 31 days to prevent two renewals within one month.
+     * If no expiration date is given, renewal runs until the first July 1st after the current expiration date +
+     * at most an extra 31 days, to prevent two renewals within one month.
      */
     public function createRenewalByMember(
         Member $member,

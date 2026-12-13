@@ -13,8 +13,6 @@ use Exception;
 use Override;
 
 /**
- * CompanyFeaturedPackage model.
- *
  * @phpstan-type CompanyFeaturedPackageArrayType = array{
  *     contractNumber: ?string,
  *     startDate: string,

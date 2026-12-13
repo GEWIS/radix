@@ -21,10 +21,9 @@ use function assert;
  * Spawns the next Draft {@see ActivityRevision} from an existing one (for "changes requested", reopening, or editing
  * an approved activity). The localised texts are deep-copied into fresh rows so orphan-removal can never delete the
  * source revision's content; the schedule, category and flags are copied by value, and the organ, company and labels
- * (reference entities) are carried over by reference. The sign-up lists (with their fields and options) are
- * deep-cloned too, carrying their lineage id forward but never their sign-ups; on approval the sign-ups are migrated
- * from the outgoing live revision's lists onto these clones. The shared workflow wiring is defined in
- * {@see AbstractRevisionCloner}.
+ * (reference entities) are shared by reference. The sign-up lists (with their fields and options) are deep-cloned
+ * too, copying their lineage id but never their sign-ups; on approval the sign-ups are migrated from the outgoing
+ * live revision's lists onto these clones. The shared workflow wiring is defined in {@see AbstractRevisionCloner}.
  */
 final readonly class ActivityRevisionCloner extends AbstractRevisionCloner
 {
@@ -105,7 +104,7 @@ final readonly class ActivityRevisionCloner extends AbstractRevisionCloner
         // happened while the draft was open.
         $list->drawnAt = $source->drawnAt;
         $list->drawnBy = $source->drawnBy;
-        // Allocation method + its per-method settings are list config, carried forward like the other settings.
+        // Allocation method and its per-method settings are list config, copied like the other settings.
         $list->allocationMethod = $source->allocationMethod;
         $list->drawCutoffRule = $source->drawCutoffRule;
         $list->drawCutoffAt = $source->drawCutoffAt;
@@ -116,13 +115,13 @@ final readonly class ActivityRevisionCloner extends AbstractRevisionCloner
         $list->customMethodDescription = $source->customMethodDescription;
         $list->setMembershipTierOrder($source->getMembershipTierOrder());
         $list->membershipPriorityMode = $source->membershipPriorityMode;
-        $list->setHeldMembershipPlaces($source->getHeldMembershipPlaces());
+        $list->setReservedMembershipPlaces($source->getReservedMembershipPlaces());
         $list->setCohortTierOrder($source->getCohortTierOrder());
         $list->setProgramTypeOrder($source->getProgramTypeOrder());
         $list->organisingCommitteePlaces = $source->organisingCommitteePlaces;
         $list->presenceTaken = $source->presenceTaken;
         $list->promoted = $source->promoted;
-        // Carry the lineage forward so approval can migrate the live sign-ups onto this clone.
+        // Copy the lineage so approval can migrate the live sign-ups onto this clone.
         $list->lineageId = $source->lineageId;
 
         foreach ($source->getFields() as $field) {
@@ -154,7 +153,7 @@ final readonly class ActivityRevisionCloner extends AbstractRevisionCloner
         $field->isSensitive = $source->isSensitive;
         $field->minimumValue = $source->minimumValue;
         $field->maximumValue = $source->maximumValue;
-        // Carry the display order forward, otherwise a reordered list would revert to id order on the next draft.
+        // Copy the display order, otherwise a reordered list would revert to id order on the next draft.
         $field->position = $source->position;
 
         foreach ($source->getOptions() as $option) {
@@ -168,7 +167,7 @@ final readonly class ActivityRevisionCloner extends AbstractRevisionCloner
     {
         $option = new SignupOption();
         $option->value = $source->value->copy();
-        // Carry the display order and the default marker forward, like the field's own position.
+        // Copy the display order and the default marker, like the field's own position.
         $option->position = $source->position;
         $option->isDefault = $source->isDefault;
 

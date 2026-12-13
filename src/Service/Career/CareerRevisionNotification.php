@@ -18,8 +18,8 @@ use RuntimeException;
 use function sprintf;
 
 /**
- * What a company puts forward is C4's to look at, and the board sees it too because its own role includes C4's. Both
- * career aggregates are handled here, so a profile and a vacancy stay distinguishable in the notification centre.
+ * C4 reviews what a company puts forward, and the board sees it too because its own role includes C4's. Both career
+ * aggregates are handled here, so a profile and a vacancy stay distinguishable in the notification centre.
  */
 final readonly class CareerRevisionNotification implements RevisionNotificationInterface
 {

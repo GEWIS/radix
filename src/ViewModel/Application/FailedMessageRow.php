@@ -19,8 +19,8 @@ final readonly class FailedMessageRow
         public ?string $id,
         public string $class,
         /**
-         * The command line, when the message runs one. Every scheduled job arrives here as the same
-         * `RunCommandMessage`, so the class alone does not say which of them failed.
+         * The command line, when the message includes one. Every scheduled job is dispatched as the same
+         * `RunCommandMessage`, so the class alone does not identify which of them failed.
          */
         public ?string $command,
         public ?string $originalTransport,

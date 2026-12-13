@@ -53,7 +53,8 @@ abstract class AbstractDecisionMapper implements DataMapperInterface
         $meeting = $children['meeting']->getData();
 
         if (!$meeting instanceof Meeting) {
-            // Without a meeting there is nothing to attach the decision to; the meeting field reports that itself.
+            // Without a meeting there is nothing to attach the decision to; the meeting field produces that
+            // violation itself.
             return;
         }
 

@@ -116,8 +116,8 @@ class AdminBodyApprovalController extends AbstractRevisionReviewController
     }
 
     /**
-     * Discard a draft and point the page back at what is on the website, which is how a body abandons a change it
-     * thought better of.
+     * Discard a draft and point the page back at what is on the website, so a body can abandon a change the board
+     * has not decided on yet.
      */
     #[Route(
         path: '/{revision}/discard',

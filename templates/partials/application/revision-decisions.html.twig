@@ -1,14 +1,14 @@
 {#
-    Which buttons exist at all is the decision form's business, since only the transitions the reader is
-    allowed are on it, so the same block serves the committee and the company alike.
+    Which buttons exist is up to the decision form, since it only carries the transitions the reader is
+    allowed, so the same block serves the committee and the company alike.
 
-    `emptyNote` is for a screen where nothing being possible is worth saying out loud rather than leaving
-    blank, which is how the company portal reads while a proposal is with the committee.
+    `emptyNote` is for screens where no action is possible and that should say so rather than stay
+    blank, which is how the company portal reads while the committee is reviewing a proposal.
 
     {% include 'partials/application/revision-decisions.html.twig' with {
         'decisionForm': decisionForm,
         'action': path('company/profile/decide'),
-        'emptyNote': 'Nothing right now: your profile is with your contact at GEWIS.'|trans,
+        'emptyNote': 'Nothing right now: your contact at GEWIS is reviewing your profile.'|trans,
     } only %}
 #}
 {{ form_start(decisionForm, {'action': action}) }}

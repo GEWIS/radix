@@ -68,7 +68,7 @@ final readonly class HomePageService
         $activePolls = $this->pollRepository->findActivePolls();
 
         // Who has a birthday today is only shown to members, and finding out costs a date calculation over every member
-        // plus a photo lookup for each of them, so an anonymous visitor does not pay for a panel they never see.
+        // plus a photo lookup for each of them, so the panel is not computed for an anonymous visitor.
         $birthdayMembers = $this->security->isGranted(UserRoles::User->value)
             ? $this->memberRepository->findBirthdayMembers()
             : [];

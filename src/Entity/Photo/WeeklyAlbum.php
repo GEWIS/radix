@@ -7,7 +7,7 @@ namespace App\Entity\Photo;
 use DateTimeImmutable;
 
 /**
- * Contains all photos of the week in a certain year. This is a VirtualAlbum, meaning that it is not persisted.
+ * All photos of the week in a certain year. This is a VirtualAlbum, meaning that it is not persisted.
  */
 class WeeklyAlbum extends VirtualAlbum
 {

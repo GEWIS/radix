@@ -41,7 +41,7 @@ final class MembershipController extends AbstractMemberController
         }
 
         // The last membership rather than the current one: a change is entered against the period that runs latest,
-        // and it is that period the change date has to fall inside.
+        // and the change date has to fall inside that period.
         $membership = $member->getLastMembership();
         $form = $this->createForm(
             MembershipTypeType::class,

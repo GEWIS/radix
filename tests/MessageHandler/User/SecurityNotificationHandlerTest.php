@@ -184,8 +184,8 @@ final class SecurityNotificationHandlerTest extends TestCase
 
     /**
      * A reset is the remedy whatever was changed, and the same remedy every time. It is the only thing that still
-     * works once a password has been changed (every session is gone and the security page asks for the password
-     * again), and it doubles as signing everyone else out, since changing a password invalidates every session.
+     * works once a password has been changed (every session is gone and the security page requires the password
+     * again), and it signs everyone else out as well, since changing a password invalidates every session.
      */
     public function testEveryNoticePointsAtAPasswordReset(): void
     {

@@ -38,12 +38,12 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
                 description: 'Everyone currently subscribed to the named mailing list, paged and ordered by '
                     . 'membership number. A name no list is stored under is a missing resource (404) rather than an '
                     . 'empty page, so a consumer can tell a list nobody is on from a list that does not exist. '
-                    . 'A subscription belonging to a deleted member is part of the page only for a principal holding '
-                    . '`' . ApiPermissions::MembersDeleted->value . '`.',
+                    . 'A subscription belonging to a deleted member is part of the page only for a principal who '
+                    . 'has `' . ApiPermissions::MembersDeleted->value . '`.',
             ),
             security: "is_granted('" . ApiPermissions::MailingListMembersR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MailingListMembersR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -63,7 +63,7 @@ final readonly class MailingListMember
         #[SerializedName('email')]
         #[ApiProperty(
             description: 'The address that is subscribed. A distribution group is not one without it, so `'
-                . ApiPermissions::MailingListMembersR->value . '` hands it out on its own; in practice the register '
+                . ApiPermissions::MailingListMembersR->value . '` exposes it on its own; in practice the register '
                 . 'projects the address the membership carries, so granting this permission grants sight of it.',
         )]
         public string $email,

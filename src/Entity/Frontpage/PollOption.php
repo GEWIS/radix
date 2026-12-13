@@ -105,9 +105,6 @@ class PollOption
         return $this->votes;
     }
 
-    /**
-     * Get the number of votes for this poll option.
-     */
     public function getVotesCount(): int
     {
         return ($this->countedVotes ?? $this->votes->count()) + $this->anonymousVotes;

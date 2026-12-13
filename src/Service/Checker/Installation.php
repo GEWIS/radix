@@ -38,8 +38,6 @@ class Installation implements ResetInterface
     }
 
     /**
-     * Fetch all the existing organs after $meeting
-     *
      * @return array<string, InstallationModel>
      */
     public function getAllInstallations(MeetingModel $meeting): array

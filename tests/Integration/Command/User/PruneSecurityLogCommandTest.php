@@ -12,12 +12,12 @@ use DateTimeImmutable;
 use function intval;
 
 /**
- * The table serves questions a member or the board may ask months later, so it is kept for half a year. Older rows
- * are personal data nobody can be asked about, and the sweep removes them.
+ * The table is kept for half a year, because a member or the board may ask questions about events months later.
+ * Older rows are personal data that can no longer be asked about, and the sweep removes them.
  */
 final class PruneSecurityLogCommandTest extends DatabaseTestCase
 {
-    public function testEventsOlderThanTheRetentionAreForgotten(): void
+    public function testEventsOlderThanTheRetentionAreDeleted(): void
     {
         $stale = $this->log('-200 days');
         $recent = $this->log('-10 days');
@@ -28,13 +28,13 @@ final class PruneSecurityLogCommandTest extends DatabaseTestCase
         $this->entityManager->clear();
         self::assertNull(
             $this->entityManager->getRepository(SecurityLog::class)->find($stale->id),
-            'Half a year is as long as an event stays answerable for.',
+            'An event stays answerable for half a year.',
         );
         self::assertNotNull(
             $this->entityManager->getRepository(SecurityLog::class)->find($recent->id),
         );
         self::assertMatchesRegularExpression(
-            '/Forgot \d+ security event/',
+            '/Deleted \d+ security event/',
             $result->getDisplay(),
         );
     }

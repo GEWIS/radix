@@ -255,8 +255,8 @@ final class DecisionController extends AbstractController
                     ],
                 );
             } catch (AnnulmentNotPossible $e) {
-                // The decision that is annulled is picked through the lookup on the `name` field, so that is where
-                // the reason it cannot be annulled belongs.
+                // The decision that is annulled is picked through the lookup on the `name` field, so the reason it
+                // cannot be annulled is reported there.
                 $decisionForm->get('name')->addError(new FormError($e->getMessage()));
             }
         }

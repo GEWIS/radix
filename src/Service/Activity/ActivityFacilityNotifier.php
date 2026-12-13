@@ -16,7 +16,7 @@ use function is_array;
 use function sprintf;
 
 /**
- * Notifies GEFLITST and the treasurer that an activity is going to need them.
+ * Notifies GEFLITST and the treasurer when an activity needs them.
  *
  * Sent the moment the box is ticked on a draft rather than when the activity is submitted for review, because both
  * have to arrange people or equipment and the board may take days to decide. An activity that is never approved
@@ -26,9 +26,9 @@ use function sprintf;
  * new request, and neither is saving the same draft again.
  *
  * The GEFLITST message is addressed to their task board's mailbox (Kaneo, read by kaneo-mailer) as well as to
- * themselves, with the project id in an `X-Kaneo-Project-Id` header, which is what files it as a task. kaneo-mailer
- * takes the due date from the `dd-mm-yyyy hh:mm` stamp in the subject and the description from the plain-text body.
- * The subject format and the reply-to are kept exactly as the old website sent them, the board keying on both.
+ * themselves, with the project id in an `X-Kaneo-Project-Id` header, which files it as a task. kaneo-mailer takes
+ * the due date from the `dd-mm-yyyy hh:mm` stamp in the subject and the description from the plain-text body. The
+ * subject format and the reply-to are kept exactly as the old website sent them, the board keying on both.
  */
 final readonly class ActivityFacilityNotifier
 {

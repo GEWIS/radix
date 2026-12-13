@@ -82,7 +82,7 @@ final class ProspectiveMemberController extends AbstractController
     }
 
     /**
-     * The public sign-up form, filled in by a visitor who is not (yet) known to us.
+     * The public sign-up form, filled in by a visitor who is not (yet) known to the association.
      *
      * `join_index` is declared in config/routes.yaml; the sign-up host allowlists the address it is served at.
      */
@@ -108,8 +108,8 @@ final class ProspectiveMemberController extends AbstractController
             $result = $this->registrationService->register($data);
 
             if (RegistrationFailure::EmailTaken === $result) {
-                // Taken while the rest of the form was being filled in. Nothing was stored, so the flow keeps what
-                // was entered and reopens at the step that has to be corrected.
+                // Taken while the rest of the form was being filled in. Nothing was stored, so the entered data is
+                // kept and the flow moves back to the step that has to be corrected.
                 $flow->movePrevious(RegistrationData::STEP_PERSONAL);
                 $this->addFlash(
                     'error',
@@ -462,7 +462,8 @@ final class ProspectiveMemberController extends AbstractController
             );
         }
 
-        // The membership fee is still with us, so the prospective member stays on file until the refund is settled.
+        // The membership fee has not been refunded yet, so the prospective member stays on file until the refund is
+        // settled.
         return $this->render(
             'database/join/prospective-member/delete.html.twig',
             ['reason' => $removal],

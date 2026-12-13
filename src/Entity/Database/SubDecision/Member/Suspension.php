@@ -21,7 +21,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function assert;
 
 /**
- * The suspension of a member, for a period that both ends are part of.
+ * The suspension of a member.
  */
 #[Entity(repositoryClass: SuspensionRepository::class)]
 class Suspension extends SubDecision implements NamesMember

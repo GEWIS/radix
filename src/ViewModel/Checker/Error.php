@@ -8,7 +8,7 @@ use App\Entity\Database\Meeting as MeetingModel;
 use App\Entity\Database\SubDecision as SubDecisionModel;
 
 /**
- * Denotes an error that was occurred while checking a database
+ * Denotes an error that occurred while checking a database
  * i.e. the database is left in a wrong state
  *
  * @template T of SubDecisionModel
@@ -19,7 +19,7 @@ abstract class Error
      * Create a new description.
      *
      * @param MeetingModel $meeting     Meeting for which the error is detected.
-     * @param T            $subDecision Note that this does not necessarily have to be made during `$meeting`.
+     * @param T            $subDecision The subdecision; it need not have been made during `$meeting`.
      */
     public function __construct(
         protected readonly MeetingModel $meeting,

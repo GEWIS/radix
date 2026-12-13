@@ -26,7 +26,7 @@ make seed       # load fixtures into both databases, rebuild the projection, pre
 - Outbound mail lands in MailPit.
 - Hot reload covers almost everything: FrankenPHP reloads workers on source changes and the dev entrypoint watches `assets/`. Reach for `make cc` or a restart only if something genuinely will not budge.
 
-Everyday commands: `make bash` (shell in the `app` container), `make exec cmd="…"`, `make sf c=…`, `make composer c='…'`, `make cc` (clear cache, restart worker), `make logs`, `make stop`. Most targets shell into the `app` container; run tools there, not on the host.
+Everyday commands: `make bash` (shell in the `app` container), `make exec cmd="..."`, `make sf c=...`, `make composer c='...'`, `make cc` (clear cache, restart worker), `make logs`, `make stop`. Most targets shell into the `app` container; run tools there, not on the host.
 
 ## Definition of done
 
@@ -63,7 +63,7 @@ Rules that apply everywhere:
 
 - A change to a ledger entity MUST come with the matching change on the projection side (`src/Entity/Decision`, `src/Service/Decision`). Change one without the other and the website quietly renders an association that no longer exists.
 - A query MUST NOT span both connections. DQL, joins and associations stay inside one entity manager; ask the other for what you need and match up in PHP.
-- The `database` manager is the ledger's, usually the wrong one. Inject the manager or repository you want; do not let `ManagerRegistry` hand you the default manager. The `application` manager is the website's — it maps the site's classes, so repository services bound to them resolve to it.
+- The `database` manager is the ledger's, usually the wrong one. Inject the manager or repository you want; do not let `ManagerRegistry` hand you the default manager. The `application` manager is the website's: it maps the site's classes, so repository services bound to them resolve to it.
 - Both the website and the API read the projection, never the ledger directly.
 - After a bulk change to the ledger, run `app:decision:generate` to rebuild the projection.
 
@@ -132,7 +132,7 @@ Twig: `templates/components/<Namespace>/` holds Live component templates paired 
 
 ## Configuration variables
 
-`.env` is committed and holds almost nothing (only `APP_ENV`): Docker compose reads it too, so a value there would silently satisfy the `${VAR:?…}` guards in `compose.yaml`, and `composer dump-env prod` would bake it into the production image. So:
+`.env` is committed and holds almost nothing (only `APP_ENV`): Docker compose reads it too, so a value there would silently satisfy the `${VAR:?...}` guards in `compose.yaml`, and `composer dump-env prod` would bake it into the production image. So:
 
 - **`config/services.yaml`** as `env(NAME): default`, for a constant with a sane fallback that a deployment does not set.
 - **`.env.local`** for the whole of development (Symfony and compose both read it).
@@ -156,6 +156,7 @@ These rules apply to prose the agent writes: code comments and docblocks, user-f
 - State behaviour, not a story about a person. Not "somebody who had just typed their password was sent back to the prompt" but "forcing a user who just authenticated to re-enter their password".
 - Use the vocabulary already in the codebase. If the method is `terminateSession()`, the word is "terminated", not "when the session it belongs to ends".
 - Do not name a code shape with community jargon. Not "withers" for `withX()` methods; name the methods, or say "the methods that return a modified copy".
+- Keep prose punctuation ASCII: no middle dots, em or en dashes, curly quotes, Unicode arrows or emoji in comments, docblocks, templates, docs or user-facing strings. Use commas, colons, parentheses or periods instead, and straight quotes. Write `...` rather than the Unicode ellipsis; ASCII `->` is fine in code notation such as state machines.
 
 ## AI contribution
 
@@ -167,4 +168,4 @@ This project follows [AI_POLICY.md](./AI_POLICY.md). For an agent working here:
 
 ## Commits
 
-Conventional-commit prefixes (`feat:`, `fix:`, `chore:`, …), with scopes (often a `<namespace>` or component).
+Conventional-commit prefixes (`feat:`, `fix:`, `chore:`, ...), with scopes (often a `<namespace>` or component).

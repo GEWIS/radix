@@ -109,7 +109,7 @@ abstract class SubDecision
     /**
      * Meeting type.
      *
-     * NOTE: This is a hack to make the decision a primary key here.
+     * Part of the primary key identifying the decision.
      */
     #[Id]
     // Length spelled out: ORM 3 only copies an explicit length onto the join columns that reference this one,
@@ -123,7 +123,7 @@ abstract class SubDecision
     /**
      * Meeting number
      *
-     * NOTE: This is a hack to make the decision a primary key here.
+     * Part of the primary key identifying the decision.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]
@@ -132,7 +132,7 @@ abstract class SubDecision
     /**
      * Decision point.
      *
-     * NOTE: This is a hack to make the decision a primary key here.
+     * Part of the primary key identifying the decision.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]
@@ -141,7 +141,7 @@ abstract class SubDecision
     /**
      * Decision number.
      *
-     * NOTE: This is a hack to make the decision a primary key here.
+     * Part of the primary key identifying the decision.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]
@@ -219,8 +219,8 @@ abstract class SubDecision
 
     /**
      * Get the template string for the alternative content of the subdecision in a specified language.
-     * A decision was made to let the statutory content be the translation template.
-     * Hence, if no translation to English is available, the Dutch text will be shown.
+     * The statutory content is used as the translation template, so if no English translation is available,
+     * the Dutch text is shown.
      *
      * The placeholders an implementation puts in the template are what {@see SubDecision::getTranslatedContent()}
      * fills in, so the two have to be changed together.

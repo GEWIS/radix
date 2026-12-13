@@ -26,7 +26,7 @@ use function iterator_to_array;
  * past, backwards, outside the round, or beyond the limit of three.
  *
  * The seed is built for this: GETÉST is limited to two in the round that is open and has used both, KEUR has one left,
- * and a round whose days have passed is not taking proposals.
+ * and a round whose days have passed accepts no proposals.
  */
 #[CoversClass(ActivityProposalType::class)]
 final class ActivityProposalTypeTest extends DatabaseTestCase
@@ -154,7 +154,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
     }
 
     /**
-     * A proposal may hold three dates. The fourth is mapped onto the proposal and then refused by the collection's
+     * A proposal may reserve three dates. The fourth is mapped onto the proposal and then refused by the collection's
      * constraint, so the form reports it on the field the body added the day to.
      */
     public function testNoMoreThanThreeDaysMayBePutForward(): void
@@ -219,7 +219,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
             $this->organ('KEUR'),
         );
 
-        // GETÉST is the only body this member is in, so KEUR is not one of the choices the form offers.
+        // GETÉST is the only body this member is in, so KEUR is not one of the form's choices.
         self::assertFalse($form->isValid());
         self::assertNotCount(
             0,

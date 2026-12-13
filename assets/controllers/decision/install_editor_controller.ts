@@ -258,7 +258,7 @@ export default class extends Controller<HTMLElement> {
     private createInstallation(lidnr: string, value: string, name: string): void {
         const rows = this.rowsFor(lidnr);
 
-        // A member can have a function in an organ only once, so an installation that is already there is not repeated.
+        // A member can have a function in an organ only once, so an existing installation is not repeated.
         if (rows.some((row) => row.dataset.function === value)) {
             return;
         }

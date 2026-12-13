@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 interface FileReferenceProviderInterface
 {
     /**
-     * Whether any entity this provider knows about still references the given stored path.
+     * Whether any entity known to this provider still references the given stored path.
      */
     public function references(string $path): bool;
 }

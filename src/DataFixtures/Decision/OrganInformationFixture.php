@@ -25,8 +25,9 @@ use function strtolower;
  * Gives the seeded bodies a page the website can show, so the overviews, the body pages and the cards have real text
  * and real images rather than an empty state everywhere.
  *
- * Statuses are set directly rather than driven through the state machine: the guards want an authenticated reviewer,
- * which a fixture has no business creating, and what this seeds is the resulting state rather than the route to it.
+ * Statuses are set directly rather than driven through the state machine: the guards require an authenticated
+ * reviewer, which a fixture has no business creating, and what this seeds is the resulting state rather than the
+ * route to it.
  */
 class OrganInformationFixture extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
@@ -85,8 +86,8 @@ class OrganInformationFixture extends Fixture implements DependentFixtureInterfa
             social: [SocialPlatform::Discord->value => 'keurKEUR1'],
         );
 
-        // The party committee: its page carries the Fun label, so the committee page has a label to show. The other
-        // pages carry none, which is what a committee that has not picked labels looks like.
+        // The party committee: its page has the Fun label, so the committee page has a label to show. The other
+        // pages have none, which is what a committee that has not picked labels looks like.
         $this->createPage(
             $manager,
             $this->getReference(

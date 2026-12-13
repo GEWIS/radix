@@ -148,7 +148,7 @@ final readonly class AlbumPhotoProvider implements ProviderInterface
         bool $includeDeleted,
     ): ?array {
         if ($tag instanceof MemberTag) {
-            // Naming a deleted member is what `members_deleted` gates everywhere else the API names one.
+            // Deleted members are omitted unless the `members_deleted` filter is set, matching the rest of the API.
             if (
                 !$includeDeleted
                 && $tag->member->deleted

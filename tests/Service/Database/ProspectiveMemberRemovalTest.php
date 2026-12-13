@@ -61,7 +61,7 @@ class ProspectiveMemberRemovalTest extends TestCase
         self::assertSame(
             $removed->getName()->getMessage(),
             $notRemovable->getName()->getMessage(),
-            'Removed and NotRemovable answer the same question in the same words.',
+            'Removed and NotRemovable share the same name.',
         );
 
         self::assertNotSame(

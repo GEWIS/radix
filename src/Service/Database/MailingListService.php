@@ -141,8 +141,7 @@ class MailingListService
     }
 
     /**
-     * Perform maintenance to abnormal mailing list situations
-     * This does not directly operate on mailman
+     * Perform maintenance for abnormal mailing list situations. This does not operate on Mailman directly.
      */
     public function performMaintenance(
         OutputInterface $output = new NullOutput(),
@@ -154,7 +153,7 @@ class MailingListService
         foreach ($expiredMemberships as $expiredMembership) {
             $member = $expiredMembership->member;
 
-            // If the member still is able to renew, do not delete memberships yet
+            // If the member is still able to renew, do not delete memberships yet
             if (
                 !$member->hidden
                 && $member->hasActiveRenewalLink()
@@ -175,7 +174,6 @@ class MailingListService
                 continue;
             }
 
-            // Else, schedule deletion
             $expiredMembership->toBeDeleted = true;
             $this->mailingListMemberRepository->persist($expiredMembership);
         }
@@ -258,7 +256,7 @@ class MailingListService
     }
 
     /**
-     * Checks whether any of the mailing list syncs are locked
+     * Check whether any of the mailing list syncs are locked.
      *
      * @return bool sync locked
      */

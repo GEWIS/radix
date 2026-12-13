@@ -222,7 +222,7 @@ final class RouteSmokeTest extends DatabaseTestCase
             200,
             $statuses[self::ADMIN_PAGE] ?? null,
             'The administration did not render, so this sweep covers the public pages only. The member is signed in '
-            . 'for every page, and a page they may not open answers 302, so this is what a sweep that is signed out '
+            . 'for every page, and a page they may not open returns 302, so this is what a sweep that is signed out '
             . 'looks like.',
         );
         self::assertGreaterThan(

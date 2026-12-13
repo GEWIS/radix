@@ -13,7 +13,7 @@ final readonly class SignupAdminRow
      *                                                             field order
      * @param list<string>                             $priority   why this subscriber ranks where they do, one label
      *                                                             per thing the list ranks on, in the order the draw
-     *                                                             weighs them
+     *                                                             applies them
      * @param list<array{name: string, waiting: bool}> $otherLists the activity's other lists this person is in too,
      *                                                             and whether they are still waiting there
      */

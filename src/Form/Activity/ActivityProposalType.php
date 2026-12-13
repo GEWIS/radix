@@ -269,7 +269,7 @@ class ActivityProposalType extends AbstractType
                 return;
             }
 
-            // NotNull already reported it; saying it twice helps nobody.
+            // NotNull already reported it; the error is not repeated here.
             return;
         }
 
@@ -360,8 +360,7 @@ class ActivityProposalType extends AbstractType
             $ends = $row->get('endsAt')->getData();
             $timeOfDay = $row->get('timeOfDay')->getData();
 
-            // A row missing a day was already reported by NotBlank; saying so twice helps nobody, and the entity's
-            // property was never written.
+            // A row missing a day was already reported by NotBlank, and the entity's property was never written.
             if (
                 !$begins instanceof DateTimeImmutable
                 || !$ends instanceof DateTimeImmutable

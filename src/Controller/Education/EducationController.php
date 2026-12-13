@@ -98,8 +98,8 @@ class EducationController extends AbstractController
     }
 
     /**
-     * Nothing is built here: the watermark has to be composited onto every page, which is not work to do while a
-     * browser waits on an open connection.
+     * Nothing is built here: the watermark has to be composited onto every page, which is too slow to do while the
+     * browser waits.
      */
     #[Route(
         path: '/document/{document}/download',
@@ -135,7 +135,7 @@ class EducationController extends AbstractController
     }
 
     /**
-     * Polls {@see downloadStatus()} and follows on when the file is ready.
+     * Polls {@see downloadStatus()} and starts the download once the file is ready.
      */
     #[Route(
         path: '/download/{token}',

@@ -141,8 +141,8 @@ final class RunNotificationDigestsCommand extends Command
                         $subjectId,
                     );
 
-                // Whatever this was about is gone, so there is nothing left to notify them about; drop it from the
-                // queue rather than mailing a dead link.
+                // The subject is gone, so there is nothing left to notify them about; drop it from the queue
+                // rather than mailing a dead link.
                 if (
                     null === $subjectId
                     || null === $name

@@ -18,7 +18,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[ApiResource(
     shortName: 'BodyMember',
-    description: 'A member installed in a body, seen from the body. A member holding two functions in the same '
+    description: 'A member installed in a body, seen from the body. A member with two functions in the same '
         . 'body is two rows.',
     operations: [
         new GetCollection(
@@ -56,7 +56,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::BodyMembersR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::BodyMembersR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -75,9 +75,9 @@ final readonly class BodyMember
         public string $fullName,
         #[SerializedName('function')]
         #[ApiProperty(
-            description: 'The function held in the body. It is in Dutch because that is the language the decision '
-                . 'was made in and the register stores it verbatim; `/organFunctions` lists every value there is '
-                . 'with its translations.',
+            description: 'The function the member has in the body. It is in Dutch because that is the language the '
+                . 'decision was made in and the register stores it verbatim; `/organFunctions` lists every value '
+                . 'and its translations.',
         )]
         public string $function,
         #[SerializedName('installDate')]

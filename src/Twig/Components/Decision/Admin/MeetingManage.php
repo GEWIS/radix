@@ -64,7 +64,7 @@ use function trim;
  * persist as they are made (blur/change), so there is no page-level form; uploads go through the XHR endpoints of
  * {@see \App\Controller\Decision\AdminMeetingController}, which trigger a re-render of this component on success.
  *
- * Like the sign-up overview this component writes to the database, so it re-asserts access on every action: a live
+ * Like the sign-up overview this component writes to the database, so access is re-asserted on every action: a live
  * request is independent of the gated page that embedded the component.
  *
  * A board member keeps a meeting: its agenda, the documents filed under it, the reference selection, the time and
@@ -246,7 +246,7 @@ final class MeetingManage
      * they are before anything has been edited and again after {@see syncEdits()} clears them, the first change in
      * any of those inputs fails with "Invalid model name".
      *
-     * Only missing keys are filled, never ones already there: on a re-render the arrays come back with what the
+     * Only missing keys are filled, never existing ones: on a re-render the arrays come back with what the
      * reader typed, and seeding over that would undo it. {@see syncEdits()} compares against what is stored before
      * writing anything, so seeding the current values does not turn into a write of every row.
      */

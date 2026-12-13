@@ -84,8 +84,8 @@ final readonly class SecurityEventLogger
         $address = $request?->getClientIp();
         $requestId = $this->requestId->current();
 
-        // The message is the event's own value rather than a sentence: it is what an alert on the file matches on,
-        // and a sentence is something a developer will reword next year.
+        // The message is the event's own value rather than a sentence: an alert on the file matches on it, and a
+        // sentence may be reworded later.
         $this->logger->log(
             $event->level(),
             $event->value,
@@ -123,7 +123,7 @@ final readonly class SecurityEventLogger
             $this->repository->append($log);
         } catch (Throwable $e) {
             // Only ever the file from here, never `record()` again: a table that will not take rows would otherwise
-            // meet every failure with another attempt to write one.
+            // be retried on every failure.
             $this->logger->error(
                 'A security event could not be recorded.',
                 [

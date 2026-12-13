@@ -19,9 +19,9 @@ use function Symfony\Component\Translation\t;
 use function trim;
 
 /**
- * What the activity form asks for. The organ, the company and the labels are identifiers rather than records: this is
- * kept in the session between the steps, which a detached entity does not survive. The sign-up lists are edited on the
- * revision itself, on the last step.
+ * The activity form's fields. The organ, the company and the labels are identifiers rather than records: they are
+ * kept in the session between the steps, which a detached entity does not survive. The sign-up lists are edited on
+ * the revision itself, on the last step.
  */
 final class ActivityData
 {
@@ -44,8 +44,8 @@ final class ActivityData
     public ?string $organId = null;
 
     /**
-     * Attaching an organising company is C4/board-only. Everybody else is shown the field read-only, so there is
-     * nothing for them to answer and the rule below does not apply to them.
+     * Attaching an organising company is C4/board-only. Everybody else is shown the field read-only and cannot fill
+     * it in, so the rule below does not apply to them.
      */
     public bool $companyEditable = true;
 
@@ -112,7 +112,7 @@ final class ActivityData
     ): self {
         $data = new self();
         $data->scheduleLocked = $scheduleLocked;
-        // A revision that was saved has answered both questions, so nothing is left unanswered on an edit.
+        // A saved revision has both identifiers set, so nothing is left unanswered on an edit.
         $data->organId = self::identifier($revision->organ?->id);
         $data->companyId = self::identifier($revision->company?->id);
         $data->beginTime = $revision->beginTime;

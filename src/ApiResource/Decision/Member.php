@@ -44,7 +44,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::MembersR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MembersR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             name: self::OPERATION_COLLECTION,
         ),
         new GetCollection(
@@ -68,7 +68,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::MembersActiveR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MembersActiveR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             name: self::OPERATION_ACTIVE,
         ),
         new GetCollection(
@@ -81,7 +81,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::MembersBirthdaysR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MembersBirthdaysR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_BIRTHDAYS,
         ),
@@ -100,7 +100,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::MembersR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MembersR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             name: self::OPERATION_ITEM,
         ),
     ],
@@ -167,7 +167,7 @@ final readonly class Member
         #[Groups([self::GROUP_READ])]
         #[SerializedName('deleted')]
         #[ApiProperty(
-            description: 'Always false unless the principal holds `' . ApiPermissions::MembersDeleted->value . '`.',
+            description: 'Always false unless the principal has `' . ApiPermissions::MembersDeleted->value . '`.',
         )]
         public bool $deleted,
         #[Groups([self::GROUP_READ])]
@@ -228,7 +228,7 @@ final readonly class Member
         public ?bool $is21Plus = null,
         #[Groups([self::GROUP_KEYHOLDER])]
         #[SerializedName('keyholder')]
-        #[ApiProperty(description: 'Whether the member currently holds a key to the association\'s rooms.')]
+        #[ApiProperty(description: 'Whether the member currently has a key to the association\'s rooms.')]
         public ?bool $keyholder = null,
         #[Groups([self::GROUP_TYPE])]
         #[SerializedName('membership_type')]

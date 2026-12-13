@@ -213,12 +213,12 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                     'en' => "Grab a place and a blanket for a cosy **movie night** at the association.\n\n"
                         . 'We screen two films back to back, with a short break for free popcorn and drinks in '
                         . "between. The theme changes every month and is decided by a poll among members.\n\n"
-                        . 'No sign-up needed for the second film — just show up. Expect the evening to run until '
+                        . 'No sign-up needed for the second film. Just show up. Expect the evening to run until '
                         . 'well past midnight, so bring something comfortable to sit on.',
                     'nl' => "Pak een stoel en een dekentje voor een gezellige **filmavond** bij de vereniging.\n\n"
                         . 'We vertonen twee films achter elkaar, met een korte pauze voor gratis popcorn en drankjes '
                         . "ertussen. Het thema wisselt elke maand en wordt bepaald via een poll onder leden.\n\n"
-                        . 'Voor de tweede film is geen aanmelding nodig — kom gewoon langs. De avond loopt door tot '
+                        . 'Voor de tweede film is geen aanmelding nodig. Kom gewoon langs. De avond loopt door tot '
                         . 'ruim na middernacht, dus neem iets comfortabels mee om op te zitten.',
                 ],
                 'labels' => [
@@ -401,8 +401,8 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                     'nl' => 'Gratis',
                 ],
                 'description' => [
-                    'en' => 'Drop by the association room for a drink — we are open right now.',
-                    'nl' => 'Kom langs in de verenigingskamer voor een drankje — we zijn nu open.',
+                    'en' => 'Drop by the association room for a drink. We are open right now.',
+                    'nl' => 'Kom langs in de verenigingskamer voor een drankje. We zijn nu open.',
                 ],
             ],
             // Upcoming, with a sign-up that closes within a day: exercises the imminent-deadline colour (text-danger)
@@ -429,8 +429,8 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                     'nl' => '2 euro',
                 ],
                 'description' => [
-                    'en' => 'Test your trivia knowledge in teams. Sign up soon — registration closes within a day!',
-                    'nl' => 'Test je kennis in teams. Schrijf je snel in — de inschrijving sluit binnen een dag!',
+                    'en' => 'Test your trivia knowledge in teams. Sign up soon: registration closes within a day!',
+                    'nl' => 'Test je kennis in teams. Schrijf je snel in: de inschrijving sluit binnen een dag!',
                 ],
                 'signupLists' => [
                     [
@@ -555,7 +555,8 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                         'displaySubscribedNumber' => true,
                         'limitedCapacity' => true,
                         // Upcoming limited list whose draw has not happened yet (sign-up still open, so the draw is
-                        // blocked): all 4 sign-ups default to the waiting list, capacity 2 → "Admitted: 0 / 2".
+                        // blocked): all 4 sign-ups default to the waiting list, and with capacity 2 the display
+                        // shows "Admitted: 0 / 2".
                         'capacity' => 2,
                         'allocationMethod' => AllocationMethod::ConditionalDraw,
                         'drawCutoffRule' => DrawCutoffRule::OnClose,
@@ -671,7 +672,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                 ],
                 'description' => [
                     'en' => "Curious about life **after** your studies? The Career Day is the place to be.\n\n"
-                        . 'Dozens of companies — from fast-growing start-ups to established multinationals — will be '
+                        . 'Dozens of companies, from fast-growing start-ups to established multinationals, will be '
                         . "present to tell you about internships, graduation projects, and full-time positions.\n\n"
                         . "What to expect:\n\n"
                         . "- One-on-one chats at company stands\n"
@@ -680,7 +681,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                         . 'Bring a few copies of your CV and dress to impress. Pre-registration is appreciated but '
                         . 'walk-ins are always welcome.',
                     'nl' => "Benieuwd naar het leven **na** je studie? Dan is de Carrièredag dé plek om te zijn.\n\n"
-                        . 'Tientallen bedrijven — van snelgroeiende start-ups tot gevestigde multinationals — zijn '
+                        . 'Tientallen bedrijven, van snelgroeiende start-ups tot gevestigde multinationals, zijn '
                         . "aanwezig om te vertellen over stages, afstudeerprojecten en vaste banen.\n\n"
                         . "Wat je kunt verwachten:\n\n"
                         . "- Persoonlijke gesprekken bij bedrijfsstands\n"
@@ -1295,12 +1296,12 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
             ],
             'B' => [
                 'does' => [
-                    'en' => 'Places held back',
+                    'en' => 'Reserved places',
                     'nl' => 'Gereserveerde plaatsen',
                 ],
                 'says' => [
-                    'en' => 'Places are held for the organising body and for each rank of the membership order; what '
-                        . 'is left over is open to everybody.',
+                    'en' => 'Places are reserved for the organising body and for each rank of the membership '
+                        . 'order; what is left over is open to everybody.',
                     'nl' => 'Er zijn plaatsen gereserveerd voor het organiserende orgaan en voor elke groep van de '
                         . 'ledenvolgorde; wat overblijft is voor iedereen.',
                 ],
@@ -1403,8 +1404,8 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                     'nl' => 'Alles tegelijk',
                 ],
                 'says' => [
-                    'en' => 'An order, places held for the organising body, and a role the activity cannot go ahead '
-                        . 'without, all on the one list. The draw runs at the moment the organiser named.',
+                    'en' => 'An order, places reserved for the organising body, and a role the activity cannot go '
+                        . 'ahead without, all on the one list. The draw runs at the moment the organiser named.',
                     'nl' => 'Een volgorde, plaatsen voor het organiserende orgaan en een rol waar de activiteit niet '
                         . 'zonder kan, allemaal op dezelfde lijst. Er wordt geloot op het moment dat de organisator '
                         . 'heeft genoemd.',
@@ -1445,7 +1446,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                     'nl' => 'Niets bijzonders',
                 ],
                 'says' => [
-                    'en' => 'A limited list that ranks nobody and holds nothing back, which is what the draw was '
+                    'en' => 'A limited list that ranks nobody and reserves nothing, which is what the draw was '
                         . 'before any of this.',
                     'nl' => 'Een beperkte lijst die niemand rangschikt en niets reserveert, zoals de loting was voor '
                         . 'dit alles.',
@@ -1763,7 +1764,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
         $this->comment(
             $beerRevision1,
             $beerCreator,
-            'Updated the details — the room is booked and it is free for members.',
+            'Updated the details: the room is booked and it is free for members.',
             $manager,
         );
         $beerRevision2 = $this->buildRevision(
@@ -1952,7 +1953,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
         $signupList->presenceTaken = $data['presenceTaken'] ?? false;
         $signupList->setMembershipTierOrder($data['membershipTierOrder'] ?? null);
         $signupList->membershipPriorityMode = $data['membershipPriorityMode'] ?? null;
-        $signupList->setHeldMembershipPlaces($data['membershipPlaces'] ?? null);
+        $signupList->setReservedMembershipPlaces($data['membershipPlaces'] ?? null);
         $signupList->setCohortTierOrder($data['cohortTierOrder'] ?? null);
         $signupList->setProgramTypeOrder($data['programTypeOrder'] ?? null);
         $signupList->organisingCommitteePlaces = $data['organisingCommitteePlaces'] ?? null;

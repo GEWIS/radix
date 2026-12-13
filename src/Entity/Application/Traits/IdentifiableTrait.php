@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 
 /**
- * A trait which provides an `id` column for entities.
+ * A trait that provides an `id` column for entities.
  *
  * Doctrine assigns the identifier on insert, through reflection, and writing it from anywhere else would in most
  * instances result in undefined behaviour. The set visibility enforces this rather than a comment asking for caution:
@@ -25,8 +25,7 @@ use Doctrine\ORM\Mapping\Id;
 trait IdentifiableTrait
 {
     /**
-     * The default value must be `null` to prevent issues with auto generating the value. The column is strictly not
-     * nullable.
+     * The default is `null` so Doctrine assigns the identifier on insert; the column itself is not nullable.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]

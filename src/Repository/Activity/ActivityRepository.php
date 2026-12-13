@@ -756,8 +756,8 @@ class ActivityRepository extends ServiceEntityRepository
      * The activities that are already fixed in the agenda anywhere in the given stretch of days, whether they start
      * before it, end after it, or cover it whole.
      *
-     * This is what the option calendar draws behind the days bodies are requesting: a day that already has the weekly
-     * drink or an exam week is not really free, however empty the option side of it looks.
+     * The option calendar draws these behind the days bodies are requesting: a day that already has the weekly drink
+     * or an exam week is not free.
      *
      * @return Activity[]
      */

@@ -105,14 +105,13 @@ class MeetingService
     }
 
     /**
-     * Build the projection by replaying every meeting in the order it was held.
+     * Build the projection by replaying every meeting in the order they took place.
      *
      * The projection is a materialised view of the ledger, and the ledger is append-only: the state it describes is
-     * whatever you end up with after going through the decisions in order. So that is all this does. Every
-     * subdecision is applied the moment it is reached, including the annulments, which revert what their target set
-     * in motion at exactly the point in the ledger where that happened. Entities being created and later removed
-     * again along the way is expected, and is what makes the result the same whether the projection was empty or
-     * already up to date.
+     * what remains after going through the decisions in order. Every subdecision is applied the moment it is
+     * reached, including the annulments, which revert what their target set in motion at exactly the point in the
+     * ledger where that happened. Entities being created and later removed again along the way is expected, and is
+     * what makes the result the same whether the projection was empty or already up to date.
      *
      * Progress is reported through the callback rather than written to the console here, so that the service stays
      * usable outside of a command.
@@ -194,7 +193,6 @@ class MeetingService
                     $decisionMeeting,
                 );
             } catch (Throwable $e) {
-                // send email, something went wrong
                 $this->sendDecisionExceptionMail(
                     $e,
                     $decision,
@@ -218,7 +216,6 @@ class MeetingService
             }
         }
 
-        // see if decision exists
         $decisionDecision = $this->findProjectedDecision($decision);
 
         if (null === $decisionDecision) {
@@ -392,7 +389,6 @@ class MeetingService
             $decisionSubDecision->foundation = $foundation;
         }
 
-        // transfer specific data
         if ($subdecision instanceof DatabaseSubDecision\Installation) {
             assert($decisionSubDecision instanceof DecisionSubDecision\Installation);
 
@@ -424,9 +420,8 @@ class MeetingService
             || $subdecision instanceof DatabaseSubDecision\Financial\Budget
             || $subdecision instanceof DatabaseSubDecision\OrganRegulation
         ) {
-            // There are 147 Board Meetings before BV 1209 that have an "unknown" author for a budget and/or financial
-            // statement. As such, we need to allow for the member to be null here. In that case, we simply will not set
-            // a member for the report subdecision, and it will be shown as "unknown" in the (sub)decision content.
+            // Budgets and financial statements from the 147 board meetings before BV 1209 can have an "unknown"
+            // author, so the member is allowed to be null here; the report then shows "unknown".
             assert(
                 $decisionSubDecision instanceof DecisionSubDecision\Financial\Budget
                 || $decisionSubDecision instanceof DecisionSubDecision\OrganRegulation,
@@ -436,7 +431,6 @@ class MeetingService
                 $decisionSubDecision->setMember($this->findMember($subdecision->getMember()));
             }
 
-            // Specific to the `OrganRegulation`s, set the abbr and type of organ
             if ($subdecision instanceof DatabaseSubDecision\OrganRegulation) {
                 assert($decisionSubDecision instanceof DecisionSubDecision\OrganRegulation);
 
@@ -525,15 +519,14 @@ class MeetingService
 
             $decisionSubDecision->target = $target;
 
-            // Annulment must be handled here, because it cannot be part of the process{X}Updates because the
-            // subdecision is the annulment, not the target subdecision(s).
+            // Annulment must be handled here, because the subdecision is the annulment itself, not the target
+            // subdecision(s).
             $this->annulDecision($target);
         }
 
-        // Abolish decisions are handled by foundationreference
-        // Other decisions don't need special handling
+        // Abolish decisions are handled by FoundationReference.
+        // Other decisions don't need special handling.
 
-        // for any decision, make sure the content is filled for Dutch and English
         $decisionSubDecision->contentNL = $subdecision->getTranslatedContent(
             $this->translator,
             AppLanguages::Dutch,
@@ -550,16 +543,15 @@ class MeetingService
     /**
      * Annuls a previously recorded decision and its subdecisions in the projection.
      *
-     * This function reverts the effects of a target decision by undoing or removing the entities that were derived
-     * from its subdecisions. Each subdecision type is handled explicitly by {@see SubDecisionService::revertRelated()}
-     * to ensure that the data remains consistent and auditable.
+     * The effects of a target decision are reverted by undoing or removing the entities that were derived from its
+     * subdecisions; each subdecision type is handled explicitly by {@see SubDecisionService::revertRelated()}.
      *
      * The register operates as a ledger, meaning the chronological order of decisions must be preserved. A target
      * decision made at point X may be annulled at point Z, but only while no decision in between builds on it. That
      * rule is enforced in the `Database` domain, which owns the ledger and rejects an annulment that would break it; by
      * the time an annulment reaches the projection it merely has to be applied.
      *
-     * NOTE: to adhere to our ordering assumption within a decision, we must loop through its subdecisions in reverse.
+     * The subdecisions are reverted in reverse order, adhering to the ordering assumption within the decision.
      */
     private function annulDecision(DecisionDecision $target): void
     {
@@ -633,10 +625,10 @@ class MeetingService
     }
 
     /**
-     * The class an entity actually is, rather than the one it presents itself as.
+     * The class an entity actually is, rather than the class of its proxy.
      *
      * Doctrine creates proxies for entities it has not loaded yet, and those are subclasses in a namespace of their
-     * own. Anything reasoning about which kind of subdecision it has must look past that.
+     * own, so the kind of subdecision cannot be read from the proxy alone.
      *
      * @return class-string
      */
@@ -653,8 +645,8 @@ class MeetingService
     }
 
     /**
-     * Obtain the correct member, given a database member. Because these members are generated based on what happens in
-     * the `Member` domain, this cannot return `null`.
+     * Find the projection's member for a database member. Because projection members are generated from what happens
+     * in the `Member` domain, this cannot return `null`.
      */
     public function findMember(DatabaseMember $member): DecisionMember
     {
@@ -674,7 +666,7 @@ class MeetingService
     }
 
     /**
-     * Send an email about that something went wrong.
+     * Report a decision that failed to project by email.
      */
     public function sendDecisionExceptionMail(
         Throwable $e,
@@ -684,11 +676,11 @@ class MeetingService
         $body = <<<BODYTEXT
             Hallo Belangrijke Database Mensen,
 
-            Ik ben een fout tegen gekomen tijdens het processen:
+            Ik ben een fout tegen gekomen tijdens het proces:
 
             {$e->getMessage()}
 
-            Dit gebeurde tijdens het processen van onderstaand besluit:
+            Dit gebeurde tijdens het proces van onderstaand besluit:
             {$meeting->type->value} {$meeting->getNumber()}.{$decision->point}.{$decision->number}.
 
             Met vriendelijke groet,

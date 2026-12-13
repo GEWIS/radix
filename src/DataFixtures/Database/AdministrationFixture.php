@@ -40,7 +40,7 @@ class AdministrationFixture extends Fixture implements DependentFixtureInterface
         $meeting->type = MeetingTypes::BV;
         $meeting->setNumber(4);
         // Later than the board meeting DecisionFixture creates, because meetings of a type are numbered in the
-        // order they are held.
+        // order they take place.
         $meeting->date = new DateTimeImmutable()->modify('-3 days');
         $manager->persist($meeting);
         $this->addReference(
@@ -114,7 +114,7 @@ class AdministrationFixture extends Fixture implements DependentFixtureInterface
         $decision->addSubdecision($statement);
         $manager->persist($statement);
 
-        // A key code that is still held.
+        // A key code that is still valid.
         $decision = $this->decision(
             $manager,
             $meeting,

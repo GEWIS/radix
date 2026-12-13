@@ -77,13 +77,13 @@ final class SessionRowSignatureTest extends TestCase
 
         $rotated = $signature->forRotation(
             $row,
-            'the hashed token it is about to hold',
+            'the hashed token it is about to get',
             $validUntil,
         );
 
         $row->previousHashedToken = $row->hashedToken;
         $row->previousTokenValidUntil = $validUntil;
-        $row->hashedToken = 'the hashed token it is about to hold';
+        $row->hashedToken = 'the hashed token it is about to get';
         $row->signature = $rotated;
 
         self::assertTrue($signature->verify($row));
@@ -118,7 +118,7 @@ final class SessionRowSignatureTest extends TestCase
     {
         $validUntil = new DateTimeImmutable('2026-08-31 12:01:00');
         $row = $this->row();
-        $row->previousHashedToken = 'the hashed token it held before';
+        $row->previousHashedToken = 'the hashed token it had before';
         $row->previousTokenValidUntil = $validUntil;
         $row->signature = hash_hmac(
             'sha256',
@@ -129,7 +129,7 @@ final class SessionRowSignatureTest extends TestCase
                     $row->hashedToken,
                     $row->userIdentifier,
                     $row->expiresAt->getTimestamp(),
-                    'the hashed token it held before',
+                    'the hashed token it had before',
                     $validUntil->getTimestamp(),
                 ],
             ),
@@ -151,7 +151,7 @@ final class SessionRowSignatureTest extends TestCase
     {
         $session = new Session();
         $session->series = 'nu5wKr9Kx1lFhVJPBnIeUJ6NUvJyPXhMkYFXCJt3aVg';
-        $session->hashedToken = 'the hashed token it is holding';
+        $session->hashedToken = 'the hashed token it has';
         $session->userIdentifier = '8025';
         $session->firewallName = 'main';
         $session->signaturePropertiesHash = 'the fingerprint the account had when it signed in';

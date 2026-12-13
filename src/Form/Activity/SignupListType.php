@@ -54,7 +54,7 @@ use function trim;
  * A sign-up list ({@see SignupList}) with its custom fields. Once the list has sign-ups its structure and allocation
  * method are frozen: everything except the safe metadata (name, closing date, capacity, visibility of the counter,
  * promotion) is disabled, so an already-committed list can never be structurally changed, the way places are allocated
- * cannot be rewritten under the people who already signed up, and existing sign-ups stay valid.
+ * cannot change once people have signed up, and existing sign-ups stay valid.
  *
  * @extends AbstractType<SignupList>
  */
@@ -74,7 +74,7 @@ class SignupListType extends AbstractType
 
     /**
      * The allocation method and its per-method settings, frozen once the list has sign-ups: changing how places are
-     * allocated after people have committed would rewrite the deal they signed up under. `capacity` is deliberately
+     * allocated after people have committed would change the terms they signed up under. `capacity` is deliberately
      * excluded, since it is not per-method and may still need adjusting (e.g. adding places) while the list is open;
      * it is frozen separately once the draw has been performed (see {@see self::freezeWhenDrawn()}, which locks the
      * draw's exact settings so the carried draw lock cannot go stale).
@@ -381,7 +381,7 @@ class SignupListType extends AbstractType
                 'organisingCommitteePlaces',
                 IntegerType::class,
                 [
-                    'label' => t('Places held for the organising body'),
+                    'label' => t('Places reserved for the organising body'),
                     'required' => false,
                 ],
             )
@@ -438,7 +438,7 @@ class SignupListType extends AbstractType
         );
 
         // Only the section that renders a field may report an error against it: an error whose path names a field
-        // that is not on screen is mapped onto the form itself, which leaves the organiser nothing to correct.
+        // that is not on screen is mapped onto the form itself, where it cannot be corrected.
         $resolver->setDefault(
             'constraints',
             function (Options $options): array {
@@ -532,7 +532,7 @@ class SignupListType extends AbstractType
         if (null !== $committee) {
             if ($committee < 1) {
                 $context->buildViolation(t(
-                    'Hold at least one place for the organising body, or hold none at all.',
+                    'Reserve at least one place for the organising body, or reserve none at all.',
                     [],
                     'validators',
                 )->getMessage())
@@ -548,7 +548,7 @@ class SignupListType extends AbstractType
             && $reserved > $capacity
         ) {
             $context->buildViolation(t(
-                'More places are held than the list has to give out.',
+                'More places are reserved than the list has to give out.',
                 [],
                 'validators',
             )->getMessage())
@@ -578,8 +578,8 @@ class SignupListType extends AbstractType
 
     /**
      * The membership order as the control stores it: the ranks in turn, the tiers of a rank joined, and the places
-     * held for a rank written behind it. The places belong to the rank rather than to a tier, because the tiers of a
-     * rank are admitted together and share what is held for them.
+     * reserved for a rank written behind it. The places belong to the rank rather than to a tier, because the tiers
+     * of a rank are admitted together and share what is reserved for them.
      */
     private static function membershipAsString(SignupList $list): string
     {
@@ -647,7 +647,7 @@ class SignupListType extends AbstractType
         }
 
         $list->setMembershipTierOrder([] === $order ? null : $order);
-        $list->setHeldMembershipPlaces([] === $places ? null : $places);
+        $list->setReservedMembershipPlaces([] === $places ? null : $places);
     }
 
     /**
@@ -837,7 +837,7 @@ class SignupListType extends AbstractType
             'cohortTierOrderTiers' => $list?->getCohortTierOrder() ?? CohortTier::defaultRanks(),
             'programTypeOrderTiers' => $list?->getProgramTypeOrder() ?? ProgramType::defaultRanks(),
             'onlyGEWIS' => null === $list || $list->onlyGEWIS,
-            'membershipPlaces' => $list?->getHeldMembershipPlaces() ?? [],
+            'membershipPlaces' => $list?->getReservedMembershipPlaces() ?? [],
         ];
     }
 
@@ -1032,7 +1032,7 @@ class SignupListType extends AbstractType
     }
 
     /**
-     * Drop the priority modifiers a list cannot act on: all of them where admission is not decided here, the held
+     * Drop the priority modifiers a list cannot act on: all of them where admission is not decided here, the reserved
      * places where the membership order is not applied by reserving places, and the study phase and the cohort on a
      * list anybody may sign up for.
      */
@@ -1062,13 +1062,13 @@ class SignupListType extends AbstractType
         }
 
         if (MembershipPriorityMode::ReservedPlaces !== $list->membershipPriorityMode) {
-            $list->setHeldMembershipPlaces(null);
+            $list->setReservedMembershipPlaces(null);
 
             return;
         }
 
-        // A number held for a rank the order no longer has is a guarantee nothing shows, and the cloner would carry
-        // it into every future revision.
+        // A number reserved for a rank the order no longer has has no effect, and the cloner would carry it into
+        // every future revision.
         $held = [];
         foreach ($list->getMembershipTierOrder() ?? [] as $rank) {
             $places = $list->getMembershipPlacesForRank($rank);
@@ -1079,7 +1079,7 @@ class SignupListType extends AbstractType
             $held[SignupList::rankKey($rank)] = $places;
         }
 
-        $list->setHeldMembershipPlaces([] === $held ? null : $held);
+        $list->setReservedMembershipPlaces([] === $held ? null : $held);
     }
 
     private function disableOpenDateWhenOpened(FormEvent $event): void

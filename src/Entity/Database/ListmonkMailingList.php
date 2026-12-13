@@ -29,7 +29,7 @@ class ListmonkMailingList
     public int $listmonkId;
 
     /**
-     * Name of this list in the listmonk side
+     * Name of this list on the listmonk side
      */
     #[Column(type: Types::STRING)]
     public string $name;

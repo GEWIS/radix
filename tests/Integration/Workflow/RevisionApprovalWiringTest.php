@@ -13,10 +13,10 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Workflow\Registry;
 
 /**
- * Proves the `revision` workflow is actually wired: that applying the `approve` transition flows through the guard
+ * Proves the `revision` workflow is wired: that applying the `approve` transition flows through the guard
  * (board authorisation) and fires the entered/transition listeners the unit tests cover in isolation. A wrong event
  * name in workflow.yaml or a listener attribute would pass every unit test but fail here: the live revision would not
- * be promoted and the review would not be stamped. Runs end to end against the real workflow + database.
+ * be promoted and the review would not be stamped. Runs end to end against the real workflow and database.
  */
 final class RevisionApprovalWiringTest extends DatabaseTestCase
 {
@@ -46,12 +46,12 @@ final class RevisionApprovalWiringTest extends DatabaseTestCase
             RevisionStatus::Approved,
             $revision->getStatus(),
         );
-        // MigrateSignupsOnApprovalListener (entered.approved) promoted the just-approved revision to live...
+        // MigrateSignupsOnApprovalListener (entered.approved) promotes the just-approved revision to live...
         self::assertSame(
             $revision,
             $activity->getLiveRevision(),
         );
-        // ...and RevisionReviewStampListener (transition.approve) recorded who reviewed it and when.
+        // ...and RevisionReviewStampListener (transition.approve) records who reviewed it and when.
         self::assertNotNull($revision->getReviewer());
         self::assertNotNull($revision->getReviewedAt());
     }

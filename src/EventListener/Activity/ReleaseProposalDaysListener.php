@@ -12,8 +12,8 @@ use Symfony\Component\Workflow\Event\Event;
 /**
  * Frees the days a proposal had reserved once it is out of the running. It also keeps the budget timestamp accurate.
  *
- * A day that is no longer reserved has to be free the moment the proposal releases it, or the calendar quietly fills
- * with claims that no longer mean anything, which is what the old overdue email existed to clean up by hand.
+ * A day that is no longer reserved has to be free the moment the proposal releases it, or the calendar fills with
+ * claims that no longer mean anything.
  *
  * An activity that was already started for the body is deliberately left where it is. If no member ever edits it,
  * {@see \App\Command\Activity\DeleteStaleDraftsCommand} reaps it after a month, which is its whole job and is more
@@ -61,7 +61,7 @@ final readonly class ReleaseProposalDaysListener
 
     /**
      * Reaching `scheduled` means the financial side is not settled: either it never was, or the board has just
-     * withdrawn a clearance. Either way the timestamp is cleared and the reminder is armed again.
+     * withdrawn a clearance. Either way the timestamp is cleared and the reminder is due again.
      *
      * @param Event<object> $event
      */

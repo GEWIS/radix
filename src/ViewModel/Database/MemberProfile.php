@@ -17,7 +17,7 @@ use function in_array;
 /**
  * The member page: the member themselves, plus everything about them that the page cannot read from the entity.
  *
- * The two flags decide whether the page offers the actions next to the membership; both are checks on what is still
+ * The two flags determine whether the page shows the actions next to the membership; both are checks on what is still
  * possible for this member, which is why they are computed once here instead of in the markup.
  */
 final readonly class MemberProfile

@@ -14,8 +14,7 @@ use Doctrine\ORM\Mapping\OneToOne;
 /**
  * Discharge from organ.
  *
- * This decision references to an installation. The given installation is
- * 'undone' by this discharge.
+ * This decision references an installation, which the discharge undoes.
  */
 #[Entity(repositoryClass: DischargeRepository::class)]
 #[Queryable]

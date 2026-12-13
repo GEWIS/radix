@@ -3,12 +3,12 @@
         <div class="panel-body">
             <label class="form-label" for="decision-search-query">{{ 'Search decisions'|trans }}</label>
             <input type="search" class="form-control" id="decision-search-query" autofocus
-                   placeholder="{{ 'Keyword or meeting reference, for example “budget” or “GMM 214.12.1”'|trans }}"
+                   placeholder="{{ 'Keyword or meeting reference, for example "budget" or "GMM 214.12.1"'|trans }}"
                    data-model="debounce(300)|q"
                    value="{{ this.q }}">
             <div class="form-text">
-                {{ 'Searches the decision texts and understands meeting references such as “GMM 214” or “BM 1805.3.1”.'|trans }}
-                {{ 'Use “quotes” for exact phrases, -word to exclude, type:bm to limit to one meeting type, and meeting:1805 to limit to one meeting.'|trans }}
+                {{ 'Searches the decision texts and understands meeting references such as "GMM 214" or "BM 1805.3.1".'|trans }}
+                {{ 'Use "quotes" for exact phrases, -word to exclude, type:bm to limit to one meeting type, and meeting:1805 to limit to one meeting.'|trans }}
             </div>
         </div>
     </div>
@@ -44,9 +44,8 @@
                                     <span class="badge text-bg-danger ms-1">{{ 'Annulled'|trans }}</span>
                                 {% endif %}
 
-                                {# A virtual meeting records again what this meeting decided, which is what made the
-                                   same decision appear twice; its virtual counterparts are
-                                   collapsed underneath instead. #}
+                                {# A virtual meeting records the same decision again, so its counterparts are
+                                   collapsed underneath rather than shown as separate results. #}
                                 {% set virtual = this.getVirtualCounterpartsOf(decision) %}
                                 {% if virtual is not empty %}
                                     {% set virtual_id = 'search-virtual-' ~ decision.meetingType.value ~ '-' ~ decision.meetingNumber ~ '-' ~ decision.point ~ '-' ~ decision.number %}

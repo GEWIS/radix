@@ -40,7 +40,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/Activity' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -53,7 +53,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -97,7 +97,7 @@ paths:
         -
           name: organ
           in: query
-          description: 'Narrow the list to the body organising the activity, by the id `/bodies/{id}` answers to. A value that is not a whole number is ignored rather than refused.'
+          description: 'Narrow the list to the body organising the activity, by the id used in `/bodies/{id}`. A value that is not a whole number is ignored rather than refused.'
           required: false
           deprecated: false
           schema:
@@ -160,7 +160,7 @@ paths:
                   status: { $ref: '#/components/schemas/ResponseStatusEnum' }
                   data: { $ref: '#/components/schemas/Activity' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -179,7 +179,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -197,7 +197,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
       summary: 'Get an activity'
-      description: 'A single activity by identifier. An activity that has never been approved, and one the board has unpublished, are both not public and answer 404 — the same as an identifier that names nothing.'
+      description: 'A single activity by identifier. An activity that has never been approved, and one the board has unpublished, are both not public and return 404, the same as an identifier that names nothing.'
       parameters:
         -
           name: id
@@ -247,7 +247,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/AlbumPhoto' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -260,7 +260,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -347,7 +347,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/BoardMember' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -360,7 +360,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -448,7 +448,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/Body' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -461,7 +461,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -558,7 +558,7 @@ paths:
                   status: { $ref: '#/components/schemas/ResponseStatusEnum' }
                   data: { $ref: '#/components/schemas/Body' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -577,7 +577,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -595,7 +595,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
       summary: 'Get a body'
-      description: 'A single body by id, abrogated or not: a consumer that already holds the id is asking about that body in particular, and whether it still exists is the answer rather than the question. An id no body is stored under is a missing resource: 404.'
+      description: 'A single body by id, abrogated or not: a consumer that already has the id is asking about that body in particular, and whether it still exists is the answer rather than the question. An id no body is stored under is a missing resource: 404.'
       parameters:
         -
           name: id
@@ -645,7 +645,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/BodyMember' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -658,7 +658,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -750,7 +750,7 @@ paths:
               schema:
                 type: string
         '404':
-          description: 'What any address under `/api` that answers nothing looks like.'
+          description: 'What any address under `/api` that returns nothing looks like.'
           content:
             application/json:
               schema:
@@ -803,7 +803,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -864,7 +864,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -907,7 +907,7 @@ paths:
         - Health
       responses:
         '200':
-          description: 'The API is answering.'
+          description: 'The API is up.'
           content:
             application/json:
               schema:
@@ -920,7 +920,7 @@ paths:
               schema:
                 type: string
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -945,7 +945,7 @@ paths:
         - Health
       responses:
         '200':
-          description: 'The API is answering.'
+          description: 'The API is up.'
           content:
             application/json:
               schema:
@@ -958,7 +958,7 @@ paths:
               schema:
                 type: string
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -970,7 +970,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
       summary: 'Health endpoint'
-      description: 'Whether the API is answering, and whether consumers should pause their synchronisation. The only endpoint whose envelope has no `data`.'
+      description: 'Whether the API is up, and whether consumers should pause their synchronisation. The only endpoint whose envelope has no `data`.'
       security:
         -
           api_auth:
@@ -995,7 +995,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/Keyholder' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1008,7 +1008,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1026,7 +1026,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
       summary: 'Get keyholders'
-      description: "Every member who currently holds a key to the association's rooms, paged. Set `includeExpired` to also get the grantings that have expired or been withdrawn; they are told apart by `current`."
+      description: "Every member who currently has a key to the association's rooms, paged. Set `includeExpired` to also get the grantings that have expired or been withdrawn; they are told apart by `current`."
       parameters:
         -
           name: includeExpired
@@ -1096,7 +1096,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/MailingList' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1109,7 +1109,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1185,7 +1185,7 @@ paths:
                   status: { $ref: '#/components/schemas/ResponseStatusEnum' }
                   data: { $ref: '#/components/schemas/MailingList' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1204,7 +1204,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1272,7 +1272,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/MailingListMember' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1285,7 +1285,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1303,7 +1303,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
       summary: 'Get the subscribers of a mailing list'
-      description: 'Everyone currently subscribed to the named mailing list, paged and ordered by membership number. A name no list is stored under is a missing resource (404) rather than an empty page, so a consumer can tell a list nobody is on from a list that does not exist. A subscription belonging to a deleted member is part of the page only for a principal holding `members_deleted`.'
+      description: 'Everyone currently subscribed to the named mailing list, paged and ordered by membership number. A name no list is stored under is a missing resource (404) rather than an empty page, so a consumer can tell a list nobody is on from a list that does not exist. A subscription belonging to a deleted member is part of the page only for a principal who has `members_deleted`.'
       parameters:
         -
           name: name
@@ -1372,7 +1372,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/Member' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1385,7 +1385,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1455,7 +1455,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/Member' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1468,7 +1468,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1538,7 +1538,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/Member' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1551,7 +1551,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1629,7 +1629,7 @@ paths:
                   status: { $ref: '#/components/schemas/ResponseStatusEnum' }
                   data: { $ref: '#/components/schemas/Member' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1642,7 +1642,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1692,7 +1692,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/MemberBody' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1705,7 +1705,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1804,7 +1804,7 @@ paths:
               schema:
                 type: string
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1868,7 +1868,7 @@ paths:
                   data: { type: array, items: { $ref: '#/components/schemas/PhotoAlbum' } }
                   meta: { $ref: '#/components/schemas/PaginationMeta' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1881,7 +1881,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -1957,7 +1957,7 @@ paths:
                   status: { $ref: '#/components/schemas/ResponseStatusEnum' }
                   data: { $ref: '#/components/schemas/PhotoAlbum' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -1976,7 +1976,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -2039,7 +2039,7 @@ paths:
               schema:
                 type: string
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -2102,7 +2102,7 @@ paths:
                   status: { $ref: '#/components/schemas/ResponseStatusEnum' }
                   data: { $ref: '#/components/schemas/PhotoOfTheWeek' }
         '403':
-          description: 'The principal does not hold the permission this endpoint needs.'
+          description: 'The principal does not have the permission this endpoint needs.'
           content:
             application/json:
               schema:
@@ -2121,7 +2121,7 @@ paths:
               schema:
                 type: string
         '429':
-          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to wait.'
+          description: 'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to wait.'
           content:
             application/json:
               schema:
@@ -2314,7 +2314,7 @@ components:
             - number
             - 'null'
         url:
-          description: "Where the image itself is served from, for the same bearer token that read this collection. The last segment of that address is the rendition; swap it for another of the pipeline's variants to be served the photo at a different size."
+          description: "Where the image itself is served from, for the same bearer token used to read this collection. The last segment of that address is the rendition; swap it for another of the pipeline's variants to be served the photo at a different size."
           type: string
         tags:
           description: 'Who and what is in the photo: a member tag names the member, a body tag the body.'
@@ -2341,7 +2341,7 @@ components:
         full_name:
           type: string
         function:
-          description: 'The function held. It is in Dutch because that is the language the decision was made in; `/boardFunctions` lists every value there is with its translations.'
+          description: 'The function the member has. It is in Dutch because that is the language the decision was made in; `/boardFunctions` lists every value and its translations.'
           type: string
         installDate:
           description: 'When the installation took effect, in the `Y-m-d\TH:i:sP` format.'
@@ -2387,7 +2387,7 @@ components:
           type: boolean
     BodyMember:
       type: object
-      description: 'A member installed in a body, seen from the body. A member holding two functions in the same body is two rows.'
+      description: 'A member installed in a body, seen from the body. A member with two functions in the same body is two rows.'
       properties:
         lidnr:
           description: 'Membership number of the installed member.'
@@ -2395,7 +2395,7 @@ components:
         full_name:
           type: string
         function:
-          description: 'The function held in the body. It is in Dutch because that is the language the decision was made in and the register stores it verbatim; `/organFunctions` lists every value there is with its translations.'
+          description: 'The function the member has in the body. It is in Dutch because that is the language the decision was made in and the register stores it verbatim; `/organFunctions` lists every value and its translations.'
           type: string
         installDate:
           description: 'When the installation took effect, in the `Y-m-d\TH:i:sP` format.'
@@ -2443,7 +2443,7 @@ components:
           type: string
     Keyholder:
       type: object
-      description: "A member holding a key to the association's rooms. Currently valid grants by default; `includeExpired` asks for the ones that have run out or been withdrawn."
+      description: "A member with a key to the association's rooms. Currently valid grants by default; `includeExpired` asks for the ones that have run out or been withdrawn."
       properties:
         lidnr:
           description: 'Membership number of the keyholder.'
@@ -2454,7 +2454,7 @@ components:
           description: 'When the granting expires, in the `Y-m-d\TH:i:sP` format.'
           type: string
         withdrawnDate:
-          description: 'When the key was handed back, in the `Y-m-d\TH:i:sP` format, or null if it never was.'
+          description: 'When the key was returned, in the `Y-m-d\TH:i:sP` format, or null if it never was.'
           type:
             - string
             - 'null'
@@ -2486,7 +2486,7 @@ components:
         full_name:
           type: string
         email:
-          description: 'The address that is subscribed. A distribution group is not one without it, so `mailinglists_members_read` hands it out on its own; in practice the register projects the address the membership carries, so granting this permission grants sight of it.'
+          description: 'The address that is subscribed. A distribution group is not one without it, so `mailinglists_members_read` exposes it on its own; in practice the register projects the address the membership carries, so granting this permission grants sight of it.'
           type: string
     Member:
       type: object
@@ -2511,7 +2511,7 @@ components:
         hidden:
           type: boolean
         deleted:
-          description: 'Always false unless the principal holds `members_deleted`.'
+          description: 'Always false unless the principal has `members_deleted`.'
           type: boolean
         expiration:
           description: 'When the membership expires, in the `Y-m-d\TH:i:sP` format.'
@@ -2561,7 +2561,7 @@ components:
             - boolean
             - 'null'
         keyholder:
-          description: "Whether the member currently holds a key to the association's rooms."
+          description: "Whether the member currently has a key to the association's rooms."
           type:
             - boolean
             - 'null'
@@ -2575,7 +2575,7 @@ components:
       description: 'A member installed in a body, seen from the member.'
       properties:
         body:
-          description: 'The body the member is installed in, named by the id `/bodies/{id}` answers to.'
+          description: 'The body the member is installed in, named by the id used in `/bodies/{id}`.'
           type: object
           properties:
             id:
@@ -2587,7 +2587,7 @@ components:
             type:
               type: string
         function:
-          description: 'The function held in the body. It is in Dutch because that is the language the decision was made in and the register stores it verbatim; `/organFunctions` lists every value there is with its translations.'
+          description: 'The function the member has in the body. It is in Dutch because that is the language the decision was made in and the register stores it verbatim; `/organFunctions` lists every value and its translations.'
           type: string
         installDate:
           description: 'When the installation took effect, in the `Y-m-d\TH:i:sP` format.'
@@ -2609,7 +2609,7 @@ components:
         name:
           type: string
         startDateTime:
-          description: 'When the earliest photo in the album was taken, in the `Y-m-d\TH:i:sP` format. Null for an album that holds no dated photos yet.'
+          description: 'When the earliest photo in the album was taken, in the `Y-m-d\TH:i:sP` format. Null for an album that has no dated photos yet.'
           type:
             - string
             - 'null'
@@ -2630,7 +2630,7 @@ components:
           description: 'The number of published albums directly below this one.'
           type: integer
         coverUrl:
-          description: "Where the album's cover mosaic is served from, for the same bearer token that read this album. The last segment of that address is the rendition; swap it for another of the pipeline's variants to be served the cover at a different size. Null for an album no cover has been generated for yet."
+          description: "Where the album's cover mosaic is served from, for the same bearer token used to read this album. The last segment of that address is the rendition; swap it for another of the pipeline's variants to be served the cover at a different size. Null for an album no cover has been generated for yet."
           type:
             - string
             - 'null'
@@ -2764,7 +2764,7 @@ components:
           type: boolean
         sync_paused:
           type: boolean
-          description: 'The register is being modified; consumers that sync in the background are asked to hold off.'
+          description: 'The register is being modified; consumers that sync in the background are asked to wait.'
     FunctionList:
       type: object
       additionalProperties:
@@ -2809,10 +2809,10 @@ tags:
     description: 'A body of the association: a committee, a fraternity, an advisory board, or any other organ a decision founded. The register calls it an organ; the API calls it a body. An abbreviation is reused when a body is founded again years later, so the identifier is the only stable handle on one.'
   -
     name: BodyMember
-    description: 'A member installed in a body, seen from the body. A member holding two functions in the same body is two rows.'
+    description: 'A member installed in a body, seen from the body. A member with two functions in the same body is two rows.'
   -
     name: Keyholder
-    description: "A member holding a key to the association's rooms. Currently valid grants by default; `includeExpired` asks for the ones that have run out or been withdrawn."
+    description: "A member with a key to the association's rooms. Currently valid grants by default; `includeExpired` asks for the ones that have run out or been withdrawn."
   -
     name: MailingList
     description: 'A mailing list of the association. The name is its identifier, and it is case-sensitive.'

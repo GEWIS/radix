@@ -219,7 +219,7 @@ class MeetingDocumentRepository extends ServiceEntityRepository
 
         // Fetch-joining the collection in a second query: joining it to the document query would multiply every
         // row by versions times tags, and initializing each document's lazy collection through the entity would
-        // cost a SELECT per document. The LEFT JOIN also initializes the collection of untagged documents.
+        // cost a SELECT per document. The LEFT JOIN also initialises the collection of untagged documents.
         $this->getEntityManager()
             ->createQueryBuilder()
             ->select(

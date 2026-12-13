@@ -34,7 +34,7 @@ class InstallType extends AbstractType
         FormBuilderInterface $builder,
         array $options,
     ): void {
-        // Legacy board functions describe boards that have been, not boards being installed now.
+        // Legacy board functions describe past boards, not boards being installed now.
         $current = array_values(array_filter(
             BoardFunctions::cases(),
             static fn (BoardFunctions $function): bool => !$function->isLegacy(),

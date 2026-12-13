@@ -19,7 +19,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use LogicException;
 
 /**
- * Representing one membership (typically 1 year)
+ * One membership (typically one year).
  */
 #[Entity(repositoryClass: MembershipRepository::class)]
 #[Index(
@@ -69,7 +69,7 @@ class Membership
      *
      * - ordinary
      * - external
-     * - graduate (= not a member))
+     * - graduate (= not a member)
      * - honorary
      *
      * You can find the GEWIS statuten here: https://gewis.nl/association/regulations/articles-of-association.

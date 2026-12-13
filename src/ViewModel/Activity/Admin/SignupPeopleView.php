@@ -23,7 +23,7 @@ use function uasort;
 
 /**
  * Everybody on an activity, one row per person and one column per list: the view that shows who is in two lists,
- * who is stuck on a waiting list and who only joined one part.
+ * who is on a waiting list and who only joined one part.
  *
  * @phpstan-type ListSummary array{listId: int, name: string, limited: bool}
  * @phpstan-type AnswerColumn array{key: string, label: string, fieldId: int, hidden: bool}
@@ -98,7 +98,7 @@ final readonly class SignupPeopleView
                 );
                 $answerColumns[] = [
                     'key' => $listId . ':' . $fieldId,
-                    'label' => $listName . ' · ' . ($field->name->getText($language) ?? ''),
+                    'label' => $listName . ': ' . ($field->name->getText($language) ?? ''),
                     'fieldId' => $fieldId,
                     'hidden' => $hidden,
                 ];
@@ -307,7 +307,7 @@ final readonly class SignupPeopleView
     }
 
     /**
-     * Whether the search finds this person: in their name, their address, what they are, or anything they answered.
+     * Whether the search finds this person: in their name, email address, membership type, or any answer they gave.
      */
     private static function matches(
         string $needle,

@@ -62,8 +62,8 @@ trait BuildsRevisionFieldsTrait
 
     /**
      * The social links of a revision, as one field per platform either side mentions. A platform neither side is on is
-     * left out, so the section says what changed rather than listing everything on offer; when that leaves nothing, the
-     * section itself drops out of the comparison.
+     * left out, so the section shows what changed rather than listing everything on offer; when that leaves nothing,
+     * the section itself drops out of the comparison.
      *
      * @param iterable<AbstractSocialLink>|null $old
      * @param iterable<AbstractSocialLink>      $new

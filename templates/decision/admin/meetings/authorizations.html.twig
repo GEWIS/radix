@@ -70,7 +70,7 @@
                         <li>
                             <a class="dropdown-item {{ meeting.number == number ? 'active' }}"
                                href="{{ path('admin/meetings/authorizations', {'number': meeting.number}) }}">
-                                {{ meeting.type.getName|trans }} {{ meeting.number }} &middot; {{ meeting.date|format_date('medium') }}
+                                {{ meeting.type.getName|trans }} {{ meeting.number }}, {{ meeting.date|format_date('medium') }}
                             </a>
                         </li>
                     {% endfor %}

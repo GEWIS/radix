@@ -13,8 +13,8 @@ use Doctrine\ORM\Mapping\ManyToOne;
 /**
  * Reference to organ foundation.
  *
- * Note that this should not be directly used. It is in the inheritance map,
- * but that is only to make it usable as mappable entity.
+ * This should not be used directly; it is in the inheritance map only to be
+ * usable as a mappable entity.
  */
 #[Entity(repositoryClass: FoundationReferenceRepository::class)]
 abstract class FoundationReference extends SubDecision

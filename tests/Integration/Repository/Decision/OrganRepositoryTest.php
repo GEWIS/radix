@@ -14,12 +14,12 @@ use function count;
 use function rsort;
 
 /**
- * An abbreviation belongs to whichever body currently holds it, and to every body that held it before. Reading only
+ * An abbreviation belongs to whichever body currently has it, and to every body that had it before. Reading only
  * the newest one is what made the older ones unreachable, so this pins that all of them come back and in which order.
  */
 final class OrganRepositoryTest extends DatabaseTestCase
 {
-    public function testEveryBodyThatHeldAnAbbreviationComesBackNewestFirst(): void
+    public function testEveryBodyThatHadAnAbbreviationComesBackNewestFirst(): void
     {
         $iterations = $this->repository()->findAllByAbbr(
             'GETÉST',
@@ -50,7 +50,7 @@ final class OrganRepositoryTest extends DatabaseTestCase
      * The type is part of what an abbreviation means, so asking for the wrong one finds nothing rather than the body
      * of another kind that happens to share the letters.
      */
-    public function testABodyOfAnotherKindDoesNotAnswer(): void
+    public function testABodyOfAnotherKindIsNotReturned(): void
     {
         self::assertSame(
             [],
@@ -62,8 +62,8 @@ final class OrganRepositoryTest extends DatabaseTestCase
     }
 
     /**
-     * The overviews narrow by type, which used to fail outright because the enum was named as the parameter's column
-     * type.
+     * The overviews narrow by type: the enum is bound as a value, and naming it as the parameter's column type fails
+     * the query.
      */
     public function testTheOverviewsCanNarrowByType(): void
     {

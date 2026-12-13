@@ -87,7 +87,7 @@ class MemberTest extends KernelTestCase
     }
 
     /**
-     * Nothing points at a plain member, so there is nothing to keep and they go.
+     * Nothing points at a plain member, so there is nothing to keep and the member is removed.
      */
     public function testRemovesAMemberThatNothingRefersTo(): void
     {
@@ -104,7 +104,7 @@ class MemberTest extends KernelTestCase
     }
 
     /**
-     * A member who appears in the decisions cannot be deleted without taking a hole out of the historical record, so
+     * A member who appears in the decisions cannot be deleted without leaving a gap in the historical record, so
      * they are stripped of everything personal and kept.
      */
     public function testStripsRatherThanRemovesAMemberTheDecisionsReferTo(): void

@@ -27,13 +27,13 @@ use function implode;
 use function sprintf;
 
 /**
- * Building a watermarked copy means compositing and re-encoding every page, which is fast but not instant. Doing that
- * inline is what used to exhaust the PHP time limit on a long exam, so nothing here is served from the request thread.
+ * Building a watermarked copy means compositing and re-encoding every page, which is fast but not instant: inline
+ * rendering exhausted the PHP time limit on long exams, so nothing here is served from the request thread.
  */
 final readonly class CourseDocumentDownloadService
 {
     /**
-     * How long a request and anything built for it is kept. A build takes about a second and the waiting page collects
+     * How long a request and anything built for it is kept. A build takes about a second and the waiting page fetches
      * it as soon as it is ready, so a minute already covers the whole exchange; requesting again costs another second.
      */
     private const string RETENTION = 'PT1M';
@@ -124,7 +124,7 @@ final readonly class CourseDocumentDownloadService
     }
 
     /**
-     * Mirrors the previous site, so a member's own archive keeps sorting the way it used to.
+     * Mirrors the previous site's sort order, so a member's own archive is unchanged.
      */
     public function filenameFor(CourseDocument $document): string
     {

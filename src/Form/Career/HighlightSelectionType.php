@@ -24,11 +24,10 @@ use function Symfony\Component\Translation\t;
 
 /**
  * Which of a company's vacancies go on the career landing page. The choices are computed from what the company has
- * running at this moment, and checked again when the form comes back: the two are separated by however long the page
- * was open, and in between a vacancy can close or be taken down.
+ * running at this moment, and checked again on submit: the form may have been open for a long time, and in between
+ * a vacancy can close or be taken down.
  *
- * There is deliberately no cap per category. A company that has paid for the package is trusted to know what it wants
- * shown.
+ * There is deliberately no cap per category. A company that has paid for the package decides what it wants shown.
  *
  * @extends AbstractType<CompanyHighlightPackage>
  */

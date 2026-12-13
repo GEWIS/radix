@@ -113,8 +113,8 @@ final class SignupListTest extends TestCase
     }
 
     /**
-     * Two lists opening at the same instant are equally soon; the first one wins so the answer does not depend on the
-     * order the caller happened to pass them in.
+     * Two lists opening at the same instant are equally soon; the first one wins so the result does not depend on the
+     * order they were passed in.
      */
     public function testAnUpcomingTieKeepsTheFirstList(): void
     {
@@ -391,7 +391,7 @@ final class SignupListTest extends TestCase
             [MembershipTier::Honorary],
             [MembershipTier::Graduate],
         ]);
-        $list->setHeldMembershipPlaces(['ordinary+external' => 2]);
+        $list->setReservedMembershipPlaces(['ordinary+external' => 2]);
 
         self::assertSame(
             [],
@@ -415,11 +415,11 @@ final class SignupListTest extends TestCase
         );
         self::assertSame(
             ['ordinary+external' => 2],
-            $list->getHeldMembershipPlaces(),
+            $list->getReservedMembershipPlaces(),
         );
 
-        $list->setHeldMembershipPlaces([]);
-        self::assertNull($list->getHeldMembershipPlaces());
+        $list->setReservedMembershipPlaces([]);
+        self::assertNull($list->getReservedMembershipPlaces());
     }
 
     /**

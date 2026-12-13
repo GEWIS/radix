@@ -9,8 +9,8 @@ use Symfony\Component\Translation\TranslatableMessage;
 /**
  * The states a member record can be in, as the member overview offers them.
  *
- * These are not stored anywhere: each one selects a different set of rows from the same table, so a secretary can get
- * to the records that need doing something about without writing a query.
+ * These are not stored anywhere: each one selects a different set of rows from the same table, so a secretary can
+ * reach the records that need attention without writing a query.
  */
 enum MemberFilter: string
 {

@@ -151,7 +151,7 @@ final class PhotoInteractionControllerTest extends DatabaseTestCase
 
     public function testAGraduateCannotTag(): void
     {
-        // Let the graduate view the photo so we reach the tag check rather than a not-found.
+        // The graduate views the photo through their tag, so the tag check runs rather than a not-found.
         $this->pinMembershipEnd(
             PhotoFixture::GRADUATE_TAGGED_IN_SUBTREE,
             self::BEFORE_ALBUMS,

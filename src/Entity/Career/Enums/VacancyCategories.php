@@ -10,10 +10,10 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Enum for the (single, mandatory) category of a vacancy.
+ * The single, mandatory category of a vacancy.
  *
- * These used to be free-form {@see \App\Entity\Career\VacancyCategory} database rows, but the set is small and stable
- * enough to hard-code (GH-2068). The backing value doubles as the URL slug.
+ * The set is small and stable enough to hard-code rather than keep as database rows. The backing value doubles as the
+ * URL slug.
  */
 enum VacancyCategories: string implements TranslatableInterface
 {

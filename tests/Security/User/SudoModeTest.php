@@ -156,7 +156,7 @@ final class SudoModeTest extends TestCase
         self::assertFalse($company->isActive());
     }
 
-    /** A second tab used to overwrite the session it had read, dropping a grant written in the meantime. */
+    /** A second tab can overwrite the session it has read, dropping a grant written in the meantime. */
     public function testAConcurrentSessionWriteDoesNotDropAGrant(): void
     {
         $session = $this->session();
@@ -273,7 +273,6 @@ final class SudoModeTest extends TestCase
         );
         $sudo->grant();
 
-        // Working: something is handed in before the window runs out, over and over.
         for ($i = 0; $i < 4; ++$i) {
             $clock->sleep(self::TTL_SECONDS - 60);
             $sudo->touch();
@@ -282,7 +281,7 @@ final class SudoModeTest extends TestCase
         self::assertTrue($sudo->isActive());
     }
 
-    public function testAGrantNothingPushesForwardRunsOut(): void
+    public function testAGrantNothingExtendsRunsOut(): void
     {
         $clock = new MockClock();
         $sudo = $this->sudoMode(

@@ -14,7 +14,7 @@ class NotAllowed extends ApiException
         int $code = 0,
         ?Throwable $previousThrowable = null,
     ) {
-        $message = 'Permission `' . $permission->getString() . '` is needed but is not currently held.';
+        $message = 'Permission `' . $permission->getString() . '` is needed but is not currently granted.';
 
         parent::__construct(
             $message,

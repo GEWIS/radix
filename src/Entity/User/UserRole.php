@@ -15,10 +15,6 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 
 /**
- * User role model.
- *
- * This specifies all the roles of a user.
- *
  * @phpstan-type UserRoleGdprArrayType = array{
  *     role: value-of<UserRoles>,
  *     expiration: ?string,
@@ -44,9 +40,6 @@ class UserRole
     )]
     public User $lidnr;
 
-    /**
-     * The user's role.
-     */
     #[Column(
         type: Types::STRING,
         enumType: UserRoles::class,
@@ -54,7 +47,7 @@ class UserRole
     public UserRoles $role;
 
     /**
-     * Date after which this role has expired.
+     * The date on which this role expires; null means invalid, and thus inactive.
      */
     #[Column(
         type: Types::DATETIME_IMMUTABLE,
@@ -62,25 +55,16 @@ class UserRole
     )]
     private ?DateTimeImmutable $expiration = null;
 
-    /**
-     * Get the expiration, `null` means invalid (and thus inactive).
-     */
     public function getExpiration(): ?DateTimeImmutable
     {
         return $this->expiration;
     }
 
-    /**
-     * Set the expiration date.
-     */
     public function setExpiration(DateTimeImmutable $expiration): void
     {
         $this->expiration = $expiration;
     }
 
-    /**
-     * Determine whether this role is active (i.e. has not expired).
-     */
     public function isActive(): bool
     {
         return null !== $this->expiration

@@ -523,11 +523,9 @@ class OrganRepository extends ServiceEntityRepository
             $queryResult = $qb->getQuery()->getResult();
 
             if ([] === $queryResult) {
-                // the query did not return any records
                 return null;
             }
 
-            // the query returned at least 1 record, use first (= latest) record
             return $queryResult[0];
         }
 

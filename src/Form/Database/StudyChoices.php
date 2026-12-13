@@ -47,7 +47,7 @@ class StudyChoices
 
     /**
      * The outer keys are the optgroup labels, translated when the choice list is rendered. `Other` closes off every
-     * group so that it can be picked without hunting through the whole list.
+     * group so that it can be picked without searching the whole list.
      *
      * @return array<string, array<string, Studies>>
      */
@@ -103,9 +103,8 @@ class StudyChoices
             return $study;
         }
 
-        // The marker is appended to a name that has already been translated, so the result must not be looked up
-        // again: a translated name with a `¹` after it is not a key in any catalogue. Returning the pattern with the
-        // name as its parameter keeps one key for all of them, and one the extractor can see.
+        // The marker is appended to an already translated name, so the result must not be looked up again. Returning
+        // the pattern with the name as its parameter keeps one key for all of them, and one the extractor can see.
         return new TranslatableMessage(
             '%study%¹',
             ['%study%' => $study->getName()->trans($translator)],

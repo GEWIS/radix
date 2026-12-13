@@ -23,8 +23,8 @@ use function count;
 use function iterator_to_array;
 
 /**
- * Reading photos back out of an album, and out of the virtual albums a member or a body is: which photos are in one, in
- * what order, and how many of them there are.
+ * Reading photos back out of an album, and out of the virtual albums a member or a body has: which photos are in one,
+ * in what order, and how many of them there are.
  */
 final class PhotoRepositoryQueriesTest extends DatabaseTestCase
 {

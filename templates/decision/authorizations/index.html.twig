@@ -44,7 +44,7 @@
             {% else %}
                 <div class="panel mt-0">
                     <div class="panel-heading">
-                        <h3>{{ meeting.type.getName|trans }} {{ meeting.number }} &middot; {{ meeting.date|format_date('full') }}</h3>
+                        <h3>{{ meeting.type.getName|trans }} {{ meeting.number }}, {{ meeting.date|format_date('full') }}</h3>
                     </div>
                     <div class="panel-body">
                         {% if received > 0 %}

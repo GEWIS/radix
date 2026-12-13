@@ -629,7 +629,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
             $response,
         );
         self::assertContains(
-            'This page is with the board. Wait for their decision before revising it again.',
+            'This page is under review by the board. Wait for their decision before revising it again.',
             self::flashBag($request)->get('warning'),
         );
     }
@@ -668,7 +668,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
     /**
      * A body that has never had a page gets one and its first draft from the revise control, because that is the only
-     * control its screen offers.
+     * control its screen has.
      */
     public function testRevisingABodyWithoutAPageStartsOne(): void
     {

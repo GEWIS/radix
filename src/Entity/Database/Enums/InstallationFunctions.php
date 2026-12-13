@@ -18,7 +18,7 @@ use function in_array;
 
 /**
  * Enum with organ functions
- * The values are in Dutch, because decisions are made in Dutch and thus this value is guaranteed to not change
+ * The values are in Dutch, because decisions are made in Dutch and thus the value is guaranteed not to change
  */
 enum InstallationFunctions: string implements TranslatableInterface
 {
@@ -132,7 +132,7 @@ enum InstallationFunctions: string implements TranslatableInterface
     }
 
     /**
-     * Returns a list of functions (and its translations)
+     * Returns a list of functions (and their translations)
      *
      * @return array<non-empty-string, array{
      *  isAdministrative: bool,

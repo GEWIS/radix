@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Message\Database;
 
 /**
- * Asynchronously tell the secretary that a membership fee refund did not go through.
+ * Tells the secretary that a membership fee refund did not go through.
  *
  * Contains what Stripe reported rather than a record of our own: the refund is the association's side of a payment
- * that only Stripe knows the state of, and the secretary takes it from here by hand.
+ * whose state only Stripe knows, and the secretary follows up by hand.
  */
 class RefundProblemEmail
 {

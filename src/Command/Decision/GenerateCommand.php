@@ -74,9 +74,9 @@ class GenerateCommand extends Command
         $syncWasPaused = $this->apiService->isSyncPaused();
         $this->apiService->pauseSync(self::SYNC_PAUSE_MINUTES);
 
-        // The projection's entities are second-level cached, and a rebuild is entitled to assume nothing about what
+        // The projection's entities are second-level cached, and a rebuild cannot assume anything about what
         // is in those tables (they may have been emptied since the cache last saw them). A lookup served from a stale
-        // cache reads as a row that is already there and is therefore never written, and the rows naming it then fail
+        // cache reads as a row that already exists and is therefore never written, and the rows naming it then fail
         // on a foreign key with nothing to point at.
         $this->entityManager->getCache()?->evictEntityRegions();
 
@@ -111,10 +111,10 @@ class GenerateCommand extends Command
     /**
      * Run a generation step behind a progress bar.
      *
-     * The report services report progress through a callback instead of writing to the console themselves, and only
-     * know how much work there is once they have started, so the bar takes its size from the first callback rather
-     * than from before the call. Progress is not necessarily reported for every unit of work either, hence finishing
-     * the bar here instead of relying on it reaching its maximum on its own.
+     * The report services report progress through a callback instead of writing to the console themselves, and the
+     * total is only known once they have started, so the bar's size is taken from the first callback rather than set
+     * before the call. Progress is not necessarily reported for every unit of work either, hence finishing the bar
+     * here instead of relying on it reaching its maximum on its own.
      *
      * @param Closure((Closure(int $current, int $total): void)|null): void $generate
      */

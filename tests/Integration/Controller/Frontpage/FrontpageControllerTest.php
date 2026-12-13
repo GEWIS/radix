@@ -21,8 +21,8 @@ use function strval;
 
 /**
  * The home page gathers the news feed, the agenda, the photo-of-the-week, the birthday and the poll blocks through the
- * home-page service. It is public, so it must render for an anonymous visitor (the member-only blocks simply stay
- * hidden) as well as for a logged-in member. Invoked directly, since the codebase has no WebTestCase.
+ * home-page service. It is public, so it must render for an anonymous visitor (the member-only blocks stay hidden)
+ * as well as for a logged-in member. Invoked directly, since the codebase has no WebTestCase.
  */
 final class FrontpageControllerTest extends DatabaseTestCase
 {

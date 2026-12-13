@@ -94,7 +94,7 @@ class SubDecisionService
      * marked as annulled. Only the entities that were derived from it are removed or reset.
      *
      * Whether reverting is allowed at all is decided in the `Database` domain, which owns the ledger; by the time a
-     * subdecision gets here it may simply be reverted. Reverting is however tolerant of missing related entities:
+     * subdecision gets here it may be reverted. Reverting is however tolerant of missing related entities:
      * during a full (re)generation the decisions are processed before the organ, board, and keyholder tables are
      * built, so there may be nothing to revert yet.
      */
@@ -229,7 +229,7 @@ class SubDecisionService
      *
      * A subdecision that turned out to be wrong is put right by replacing it with one of another kind, and the
      * projection can be left with the old one without what it pointed at. Doctrine leaves a typed property without a
-     * default uninitialised when the columns behind it are empty, so such a property cannot simply be read. A
+     * default uninitialised when the columns behind it are empty, so such a property cannot be read directly. A
      * subdecision that points at nothing to begin with has nothing to be missing, and so always returns true.
      */
     public function stillReferences(SubDecision $subDecision): bool

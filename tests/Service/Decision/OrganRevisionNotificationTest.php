@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * A body writing about itself is reviewed by the board only, and the internal-affairs mailbox is told alongside the
- * members who hold that role.
+ * members who have that role.
  */
 final class OrganRevisionNotificationTest extends TestCase
 {

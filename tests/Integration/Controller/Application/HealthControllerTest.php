@@ -99,7 +99,7 @@ final class HealthControllerTest extends KernelTestCase
     }
 
     /**
-     * The entrypoint and the queue page read more than the status: a probe that answers 200 while a database is
+     * The entrypoint and the queue page read more than the status: a probe that returns 200 while a database is
      * unreachable would hide the outage from them.
      */
     public function testTheAnswerNamesBothDatabasesAndTheMigrationState(): void

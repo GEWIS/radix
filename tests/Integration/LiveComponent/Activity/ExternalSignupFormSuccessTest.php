@@ -134,7 +134,7 @@ final class ExternalSignupFormSuccessTest extends DatabaseTestCase
     }
 
     /**
-     * The captcha is single-use: the Altcha validator remembers every solved challenge, so replaying the same
+     * The captcha is single-use: the Altcha validator records every solved challenge, so replaying the same
      * payload is refused even though its signature is still valid.
      */
     public function testAReplayedPayloadIsRefused(): void

@@ -11,8 +11,8 @@ use function count;
 use function reset;
 
 /**
- * One thing a revision says about itself: what it is called, how it should be read, and what it contains now against
- * what it contained before.
+ * One field of a revision: what it is called, how it should be read, and what it contains now against what it
+ * contained before.
  *
  * The label stays translatable rather than translated, so the extractor still finds it and the reader's own locale
  * still applies. {@see $options} contains the hints a renderer needs and a describer knows, such as which image variant

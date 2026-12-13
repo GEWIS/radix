@@ -31,9 +31,9 @@ final readonly class DocumentMetadataGuesser
     /**
      * A course code: a digit, a letter, then three or four more alphanumerics. `2IL50`, `2WBB0`, `2IMF20`.
      *
-     * It has to stand on its own rather than run into a neighbouring word, because the length is not fixed and a code
-     * jammed against one would include that word's first letter. `exam2WF50final` matches nothing rather than `2WF50F`,
-     * which would look right at a glance and name a course that does not exist.
+     * The length is not fixed, so the code must not abut other text: a code joined to a word would include that
+     * word's first letter. `exam2WF50final` matches nothing rather than `2WF50F`, which would name a course that does
+     * not exist.
      */
     private const string COURSE_CODE = '/(?<![0-9a-zA-Z])\d[a-zA-Z][0-9a-zA-Z]{3,4}(?![0-9a-zA-Z])/';
 

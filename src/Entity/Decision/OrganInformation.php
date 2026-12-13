@@ -158,7 +158,7 @@ class OrganInformation implements RevisableInterface
     }
 
     /**
-     * Only the board reviews what a body writes about itself, which is the whole point of the page going past them.
+     * Only the board reviews what a body writes about itself, so there is no reviewer role beyond the board.
      *
      * @inheritDoc
      */
@@ -259,7 +259,7 @@ class OrganInformation implements RevisableInterface
     }
 
     /**
-     * Display proxy. The labels the body's page carries, which the overviews show on the body's card.
+     * Display proxy. The labels of the body's page, which the overviews show on the body's card.
      *
      * @return Collection<array-key, OrganLabel>
      */

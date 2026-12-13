@@ -16,8 +16,6 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * SignupFieldValue model.
- *
  * @phpstan-import-type SignupOptionGdprArrayType from SignupOption as ImportedSignupOptionGdprArrayType
  * @phpstan-type SignupFieldValueGdprArrayType = array{
  *     id: ?int,
@@ -30,9 +28,6 @@ class SignupFieldValue
 {
     use IdentifiableTrait;
 
-    /**
-     * Field which the value belongs to.
-     */
     #[ManyToOne(targetEntity: SignupField::class)]
     #[JoinColumn(
         name: 'field_id',
@@ -42,9 +37,9 @@ class SignupFieldValue
     public SignupField $field;
 
     /**
-     * Signup which the value belongs to. An answer is part of the sign-up and never outlives it, which the ORM cascade
-     * on the owning collection already enforces; the database enforces it too, so that a sign-up removed by the
-     * database (as happens when the member behind it is taken out of the register) does not fail on its own answers.
+     * An answer is part of the sign-up and never outlives it, which the ORM cascade on the owning collection already
+     * enforces; the database enforces it too, so that a sign-up removed by the database (as happens when the member
+     * behind it is taken out of the register) does not fail on its own answers.
      */
     #[ManyToOne(
         targetEntity: Signup::class,
@@ -59,7 +54,7 @@ class SignupFieldValue
     public Signup $signup;
 
     /**
-     * The value of the associated field, is not an option.
+     * The value of the field, as opposed to the chosen {@see $option}.
      */
     #[Column(
         type: Types::STRING,
@@ -67,9 +62,6 @@ class SignupFieldValue
     )]
     public ?string $value = null;
 
-    /**
-     * The option chosen.
-     */
     #[ManyToOne(targetEntity: SignupOption::class)]
     #[JoinColumn(
         name: 'option_id',

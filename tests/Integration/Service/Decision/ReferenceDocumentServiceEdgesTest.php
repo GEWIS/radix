@@ -15,8 +15,8 @@ use App\Tests\Integration\DatabaseTestCase;
 use function count;
 
 /**
- * The library writes that change nothing: renaming to the name already there, and carrying a selection over from a
- * meeting that has no previous one of its type.
+ * These tests cover writes that result in no change: renaming to the existing name, and carrying a selection over
+ * from a meeting that has no previous one of its type.
  */
 final class ReferenceDocumentServiceEdgesTest extends DatabaseTestCase
 {

@@ -23,7 +23,7 @@ use SortDirection;
 /**
  * A round of the option calendar, opened by the board before a quartile.
  *
- * Two windows, which are not the same thing and were never told apart before: bodies may submit proposals between
+ * Two windows, which are not the same thing: bodies may submit proposals between
  * {@see self::$submissionOpensAt} and {@see self::$submissionClosesAt}, and the dates they propose have to fall
  * between {@see self::$startsAt} and {@see self::$endsAt}. Submission usually happens well before the quartile the
  * dates are in.

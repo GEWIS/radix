@@ -389,8 +389,8 @@ class PhotoController extends AbstractController
             'photo/member.html.twig',
             [
                 'member' => $member,
-                // Lets the page tell "never tagged" apart from "tagged, but all hidden from this viewer" in its empty
-                // state, without leaking which or how many photos exist.
+                // Distinguishes "never tagged" from "tagged, but all hidden from this viewer" in the empty state,
+                // without leaking which or how many photos exist.
                 'memberHasTags' => $this->memberTagRepository->hasTags($lidnr),
             ],
         );

@@ -137,8 +137,8 @@ class SignupType extends AbstractType
 
             // The email is the verified identity of an external sign-up, so on the manage page it is shown but
             // disabled: a disabled field is also ignored on submit, so it can never be changed there (which would
-            // bypass the verification the sign-up was confirmed with). To use a different address the subscriber
-            // unsubscribes and signs up again.
+            // bypass the verification the sign-up was confirmed with). A different address requires unsubscribing
+            // and signing up again.
             $builder->add(
                 'email',
                 EmailType::class,
@@ -201,7 +201,7 @@ class SignupType extends AbstractType
         );
     }
 
-    /** Both links have to open for a visitor without an account, which is why the two are public regulations. */
+    /** Both links are public regulations, so a visitor without an account can open them. */
     private function agreementLabel(): string
     {
         return $this->translator->trans('I agree to the')

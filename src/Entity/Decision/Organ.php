@@ -28,7 +28,7 @@ use function usort;
 /**
  * Organ entity.
  *
- * Note that this entity is derived from the decisions themselves.
+ * This entity is derived from the decisions themselves.
  *
  * ORM 2 emitted a `<field>_uniq` unique index for the join columns of a one-to-one owning side; ORM 3 emits a plain
  * foreign-key index instead. Declared here so the relation stays one-to-one in the database, under the name the
@@ -259,12 +259,12 @@ class Organ
         usort(
             $array,
             static function (SubDecision $dA, SubDecision $dB) {
-                // Compare the meeting dates first (note that we compare B against A).
+                // Compare the meeting dates first, B against A.
                 $dateComparison = $dB->decision->meeting->date
                     <=> $dA->decision->meeting->date;
 
                 if (0 === $dateComparison) {
-                    // If the meeting dates are equal, compare the sequence numbers (note that we compare B against A).
+                    // If the meeting dates are equal, compare the sequence numbers, B against A.
                     return $dB->sequence <=> $dA->sequence;
                 }
 

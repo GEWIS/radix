@@ -16,7 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function sprintf;
 
 /**
- * That the board puts candidates forward for the board of an association year.
+ * The board puts candidates forward for the board of an association year.
  *
  * The opening of the decision, and the only place the year is named: the candidates that follow it are
  * {@see Candidate} sub-decisions naming nothing but who stands for what.

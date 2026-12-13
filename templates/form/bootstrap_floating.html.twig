@@ -3,8 +3,8 @@
 {#
     The warning before a form with changes that were not saved is left
     ({@see assets/controllers/application/unsaved_changes_controller.ts}) is put on every form here rather than in
-    each template, so a form added later is covered as well. A GET form is a filter or a search and has nothing to
-    lose; a form that must not warn renders `data-unsaved-changes="off"`, which the password prompts do.
+    each template, so a form added later is covered as well. A GET form is a filter or a search and needs no
+    warning; a form that must not warn renders `data-unsaved-changes="off"`, which the password prompts do.
 #}
 {% block form_start %}
     {% if 'POST' == method|upper and 'off' != attr['data-unsaved-changes']|default('') %}
@@ -23,12 +23,12 @@
       controls, so `.form-floating` has nothing to float over and would fold the label on top of the first
       option. Those rows keep a label above them.
     - `form_help` is rendered on every branch. Dropping it loses every `help` a form type declares, which is
-      the only place some fields explain themselves, the student number for one.
+      the only explanation some fields have, the student number for one.
 #}
 {% block form_row %}
     {% if compound and form.children is not empty and form.children|filter(child => 'hidden' not in child.vars.block_prefixes)|length == 0 %}
         {# A compound of nothing but hidden fields has nothing on the page to label; labelling it anyway puts a
-           legend above an empty space. A compound with no children at all is a different thing (an empty
+           legend above an empty space. A compound with no children at all is a different case (an empty
            collection waiting to be added to) and keeps its label. #}
         {{ form_widget(form) }}
         {{ form_errors(form) }}

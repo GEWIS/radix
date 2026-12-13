@@ -58,7 +58,7 @@ final class SmallDecisionMappersTest extends TestCase
     use MapsDecisions;
 
     /**
-     * An annulment takes sequence 0, so it reads before whatever it takes back.
+     * An annulment takes sequence 0, so it sorts before the decision it annuls.
      */
     public function testAnnulmentTakesTheDecisionItTargets(): void
     {
@@ -613,7 +613,7 @@ final class SmallDecisionMappersTest extends TestCase
     }
 
     /**
-     * The minutes are about another meeting than the one the decision is taken in, which is why the form asks for both.
+     * The minutes are about another meeting than the one the decision is taken in, which is why the form requires both.
      */
     public function testMinutesRecordTheMeetingTheyAreOfAndWhoWroteThem(): void
     {

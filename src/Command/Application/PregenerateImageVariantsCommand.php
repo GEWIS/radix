@@ -38,8 +38,8 @@ use function usleep;
  *
  * The command traverses storage and dispatches; it never encodes. Encoding happens in the `messenger-images` workers,
  * which is where the image pipeline's CPU and memory limits are set and what `IMAGE_WORKER_REPLICAS` scales. Doing
- * it inline (as this command once did) put the whole backfill in whichever container the command was run from,
- * single-threaded, competing with whatever else that container does.
+ * it inline would put the whole backfill in whichever container the command was run from, single-threaded,
+ * competing with whatever else that container does.
  */
 #[AsCommand(
     name: 'app:image:pregenerate',
@@ -314,7 +314,7 @@ final class PregenerateImageVariantsCommand extends Command
     }
 
     /**
-     * Claim the serving path's pending marker for a variant now on the transport, so a visitor who hits it before a
+     * Set the serving path's pending marker for a variant now on the transport, so a visitor who hits it before a
      * worker gets there receives 503 without dispatching a second message ({@see ImageVariantResponder}).
      */
     private function markPending(

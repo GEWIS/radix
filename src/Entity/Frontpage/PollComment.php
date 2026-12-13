@@ -204,17 +204,11 @@ class PollComment
         return null;
     }
 
-    /**
-     * Get the user.
-     */
     public function getUser(): ?MemberModel
     {
         return $this->user;
     }
 
-    /**
-     * Set the user.
-     */
     public function setUser(MemberModel $user): void
     {
         $this->user = $user;

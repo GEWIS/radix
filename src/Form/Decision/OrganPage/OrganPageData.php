@@ -26,7 +26,7 @@ final class OrganPageData
     public const string STEP_CONTACT = 'contact';
     public const string STEP_IMAGES = 'images';
 
-    /** A card has room for a line or two, and a card that ran on would break the grid it is in. */
+    /** A card has room for a line or two; longer text would break the grid it is in. */
     public const int SHORT_DESCRIPTION_MAXIMUM = 150;
 
     public const int DESCRIPTION_MAXIMUM = 10000;
@@ -76,7 +76,7 @@ final class OrganPageData
     public array $socialLinks = [];
 
     /**
-     * The identifiers of the labels the page carries. The controller resolves them and applies them to the revision.
+     * The identifiers of the page's labels. The controller resolves them and applies them to the revision.
      *
      * @var int[]
      */

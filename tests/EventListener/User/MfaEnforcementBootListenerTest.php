@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 /**
- * The flag is pushed into the process-wide switch before the security stack resolves any user's roles.
+ * The flag is set on the process-wide switch before the security stack resolves any user's roles.
  */
 final class MfaEnforcementBootListenerTest extends TestCase
 {
@@ -21,7 +21,7 @@ final class MfaEnforcementBootListenerTest extends TestCase
         MfaEnforcementSwitch::setEnabled(true);
     }
 
-    public function testTheConfiguredValueIsPushedIntoTheSwitch(): void
+    public function testTheConfiguredValueIsSetOnTheSwitch(): void
     {
         (new MfaEnforcementBootListener(false))($this->event());
 

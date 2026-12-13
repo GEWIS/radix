@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 use function str_repeat;
 
 /**
- * The service decides whether an emailed token still opens anything, and stores a token as a hash that is valid once
+ * The service determines whether an emailed token is still usable, and stores a token as a hash that is valid once
  * and briefly.
  */
 #[CoversClass(ActionLinkService::class)]

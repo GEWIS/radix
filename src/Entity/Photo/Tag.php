@@ -22,7 +22,7 @@ use function sprintf;
 
 /**
  * A tag placed on a photo. Single-table inheritance splits it into a {@see MemberTag} (a member appearing in the photo)
- * and an {@see OrganTag} (an organ the photo belongs to or features). A tag optionally has a normalized point-in-image
+ * and an {@see OrganTag} (an organ the photo belongs to or features). A tag optionally has a normalised point-in-image
  * position (`positionX`/`positionY` in the range [0, 1]); a whole-photo tag leaves both null.
  *
  * Both `member_id` and `organ_id` are on the single `Tag` table (one is always NULL for a given row). NULLs are
@@ -102,7 +102,7 @@ abstract class Tag
 
     /**
      * Set (or clear, by passing null for both) the point-in-image position. Both coordinates must be given together and
-     * lie within the normalized [0, 1] range.
+     * lie within the normalised [0, 1] range.
      */
     public function setPosition(
         ?float $x,
@@ -125,7 +125,7 @@ abstract class Tag
             )
         ) {
             throw new InvalidArgumentException(sprintf(
-                'Tag position (%f, %f) is outside the normalized [0, 1] range.',
+                'Tag position (%f, %f) is outside the normalised [0, 1] range.',
                 $x,
                 $y,
             ));

@@ -13,8 +13,8 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
- * What the member area and the site administration let through, decided at the HTTP layer: the firewall decides whether
- * there is an account, access_control and the controllers' guards decide what it may read. The actions are called
+ * What the member area and the site administration let through, decided at the HTTP layer: the firewall checks whether
+ * there is an account, access_control and the controllers' guards determine what it may read. The actions are called
  * directly elsewhere; this is the part that only a dispatched request can show.
  */
 final class UserAreaAuthorizationTest extends DatabaseTestCase

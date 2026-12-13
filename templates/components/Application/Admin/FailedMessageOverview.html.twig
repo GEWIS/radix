@@ -62,7 +62,7 @@
                                         {% if message.failedAt %}
                                             <small class="text-muted">{{ message.failedAt|date('Y-m-d H:i') }}</small>
                                         {% else %}
-                                            <small class="text-muted">&mdash;</small>
+                                            <small class="text-muted">-</small>
                                         {% endif %}
                                         {% if message.retries > 0 %}
                                             <br>

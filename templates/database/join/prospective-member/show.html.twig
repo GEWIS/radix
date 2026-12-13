@@ -29,7 +29,7 @@
                     '%date%': member.changedOn|format_date(pattern: 'd MMMM y'),
                 }) }}
                 {% if member.studentNumber is not empty %}
-                    · {{ 'TU/e student number'|trans }} {{ member.studentNumber }}
+                    ({{ 'TU/e student number'|trans }} {{ member.studentNumber }})
                 {% endif %}
             </p>
         {% endblock %}
@@ -242,7 +242,7 @@
                     {% for address in member.addresses %}
                         <p class="fw-semibold mb-1">{{ address.type.getName|trans }}</p>
                         <p class="mb-1">{{ address.street }} {{ address.number }}</p>
-                        <p class="mb-1">{{ address.postalCode }} {{ address.city }} · {{ address.country.value }}</p>
+                        <p class="mb-1">{{ address.postalCode }} {{ address.city }}, {{ address.country.value }}</p>
                         <p class="text-secondary mb-0">{{ address.phone }}</p>
                     {% else %}
                         <p class="text-secondary mb-0">{{ 'No addresses on record.'|trans }}</p>

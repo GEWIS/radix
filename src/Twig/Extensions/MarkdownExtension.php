@@ -162,7 +162,7 @@ final class MarkdownExtension extends AbstractExtension
             $body,
             0,
             $length,
-        )) . '…';
+        )) . '...';
     }
 
     /**
@@ -334,7 +334,7 @@ final class MarkdownExtension extends AbstractExtension
                 'noopener' => 'external',
                 'noreferrer' => 'external',
             ],
-            // Bootstrap-styled tables (as before): every rendered <table> gets these classes.
+            // Bootstrap-styled tables: every rendered <table> gets these classes.
             'default_attributes' => [
                 Table::class => [
                     'class' => 'table table-bordered',
@@ -345,7 +345,7 @@ final class MarkdownExtension extends AbstractExtension
         $environment->addExtension(new AutolinkExtension());
         $environment->addExtension(new ExternalLinkExtension());
         // GFM tables and strikethrough: rendered to match the editor's toolbar (the on-site description uses them;
-        // the restricted-tag variants simply strip what they do not list).
+        // the restricted-tag variants strip what they do not list).
         $environment->addExtension(new StrikethroughExtension());
         $environment->addExtension(new TableExtension());
         $environment->addExtension(new DefaultAttributesExtension());

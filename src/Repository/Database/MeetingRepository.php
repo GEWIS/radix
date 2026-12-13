@@ -21,9 +21,6 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
 
-/**
- * @extends ServiceEntityRepository<Meeting>
- */
 use function array_map;
 use function array_values;
 use function implode;
@@ -94,7 +91,7 @@ class MeetingRepository extends ServiceEntityRepository
      * One page of meetings, most recent first.
      *
      * Virtual meetings sort after real ones of the same date: they are a bookkeeping device for decisions that were
-     * never taken in a room, so they should not lead the list.
+     * never taken in a room.
      *
      * @return Paginator<Meeting>
      */
@@ -206,8 +203,8 @@ class MeetingRepository extends ServiceEntityRepository
             ->addGroupBy('m.number');
 
         // A meeting is identified by its type and its number together, and a composite key cannot be bound as one
-        // parameter, so the page is named as an explicit list of pairs. Assembled before it is applied, so the
-        // condition is never added empty.
+        // parameter, so the page is named as an explicit list of pairs. The list is assembled before it is applied,
+        // so the condition is never added empty.
         $pairs = [];
 
         foreach (array_values($meetings) as $index => $meeting) {
@@ -272,9 +269,9 @@ class MeetingRepository extends ServiceEntityRepository
             );
         }
 
-        // A meeting held to put right what an earlier one got wrong is a virtual one on that same date, so it goes
-        // last of that date. Beyond that the date says nothing about which of two meetings came first, and a replay
-        // has to make the same choice every time, so type and number settle the rest.
+        // A meeting that puts right what an earlier one got wrong is a virtual one on that same date, so it goes
+        // last of that date. Beyond that the date says nothing about which of two meetings came first, and the
+        // order must be deterministic, so type and number settle the rest.
         $qb->addOrderBy(
             'virtSort',
             SortDirection::Ascending,
@@ -532,11 +529,11 @@ class MeetingRepository extends ServiceEntityRepository
     }
 
     /**
-     * How many decisions a lookup may put forward.
+     * The maximum number of decisions a lookup returns.
      *
-     * What this feeds is a dropdown a user picks from while typing, not a list they read, and the cap is what keeps
-     * a broad prompt from costing the whole archive: without it the query below matched, sorted and loaded every
-     * decision whose reference contained what was typed, along with all of their sub-decisions.
+     * The results feed a dropdown a user picks from while typing, not a list they read, and the cap keeps a broad
+     * prompt from costing the whole archive: without it the matching query would load every decision whose
+     * reference contained what was typed, along with all of their sub-decisions.
      */
     private const int SEARCH_LIMIT = 25;
 
@@ -642,7 +639,7 @@ class MeetingRepository extends ServiceEntityRepository
             ->setMaxResults(self::SEARCH_LIMIT);
 
         if (!$includeAnnulled) {
-            // we want to leave out decisions that have been annulled
+            // Exclude annulled decisions
             $qbn = $this->getEntityManager()->createQueryBuilder();
             $qbn->select('a')
                 ->from(
@@ -664,7 +661,7 @@ class MeetingRepository extends ServiceEntityRepository
             ));
         }
 
-        // and we want to leave out the decisions that do the annulling
+        // Exclude the annulments themselves
         $qba = $this->getEntityManager()->createQueryBuilder();
         $qba->select('b')
             ->from(
@@ -702,7 +699,7 @@ class MeetingRepository extends ServiceEntityRepository
         }
 
         if (null !== $before) {
-            // A decision can only be annulled by a later one; the ledger cannot be rewritten from the past.
+            // A decision can only be annulled by a later one.
             $qb->andWhere($qb->expr()->orX(
                 $qb->expr()->lt(
                     'm.date',
@@ -849,9 +846,8 @@ class MeetingRepository extends ServiceEntityRepository
     /**
      * Constrain a query to subdecisions whose decision was not annulled.
      *
-     * An annulled decision never happened, so neither the thing it brought about nor the thing it took away counts.
-     * That cuts both ways for the queries below: an annulled installation is not a current one, and an annulled
-     * discharge does not end an installation that is.
+     * An annulled decision has no effect: an annulled installation is not a current one, and an annulled discharge
+     * does not end an installation that is.
      *
      * @param non-empty-string $alias alias of the subdecision to constrain, in $qb.
      */
@@ -902,7 +898,7 @@ class MeetingRepository extends ServiceEntityRepository
             );
 
         $qbn = $this->getEntityManager()->createQueryBuilder();
-        // remove discharges
+        // Exclude discharges
         $qbn->select('d')
             ->from(
                 BoardDischarge::class,
@@ -950,7 +946,7 @@ class MeetingRepository extends ServiceEntityRepository
                 'm',
             );
 
-        // remove discharges
+        // Exclude discharges
         $qbd = $this->getEntityManager()->createQueryBuilder();
         $qbd->select('d')
             ->from(
@@ -967,7 +963,7 @@ class MeetingRepository extends ServiceEntityRepository
             ->andWhere('x.decision_number = i.decision_number')
             ->andWhere('x.sequence = i.sequence');
 
-        // remove releases
+        // Exclude releases
         $qbr = $this->getEntityManager()->createQueryBuilder();
         $qbr->select('r')
             ->from(
@@ -1027,7 +1023,7 @@ class MeetingRepository extends ServiceEntityRepository
             )
             ->where('g.until >= :now');
 
-        // remove withdrawals
+        // Exclude withdrawals
         $qbn = $this->getEntityManager()->createQueryBuilder();
         $qbn->select('d')
             ->from(

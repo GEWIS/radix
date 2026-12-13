@@ -121,9 +121,9 @@ final class QueryControllerTest extends DatabaseTestCase
     }
 
     /**
-     * The export answers a submission with a file rather than with a page, which is what the opt-out below is for.
+     * The export returns a file rather than a page for a submission, which is what the opt-out below is for.
      */
-    public function testTheExportAnswersASubmissionWithAFile(): void
+    public function testTheExportReturnsAFileForASubmission(): void
     {
         $this->authenticateSecretary();
 

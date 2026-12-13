@@ -16,8 +16,8 @@ use function array_map;
 final class DecisionSearchTest extends DatabaseTestCase
 {
     /**
-     * A prompt naming a meeting is a request for that meeting. It used to return the decisions elsewhere that mention
-     * it and nothing else, which is no result at all when the meeting took no decisions of its own.
+     * A prompt naming a meeting is a request for that meeting, so its group is shown even when none of the decisions
+     * in it match.
      */
     public function testTheMeetingAskedForIsShownEvenWhenNothingInItMatches(): void
     {

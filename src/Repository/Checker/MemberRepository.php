@@ -83,9 +83,8 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * This helper query is used for multiple queries to get the LAST membership of a member.
-     * This is not necessarily the current membership.
-     * We use the startDate because it is guaranteed to be unique in combination with member.lidnr.
+     * Helper query for the most recent membership of a member, which is not necessarily the current membership.
+     * startDate is guaranteed to be unique in combination with member.lidnr.
      */
     private function lastMembershipQuery(string $memberAlias = 'm'): QueryBuilder
     {

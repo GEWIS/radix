@@ -74,7 +74,7 @@ final class ApiFunctionsTest extends ApiTestCase
             $response->getStatusCode(),
         );
         self::assertSame(
-            'Permission `organs_functionslist_read` is needed but is not currently held.',
+            'Permission `organs_functionslist_read` is needed but is not currently granted.',
             $this->json($response)['error']['exception'],
         );
     }

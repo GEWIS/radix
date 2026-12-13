@@ -56,7 +56,7 @@ final readonly class AnnouncementService
     }
 
     /**
-     * Take the announcement down. Reports whether there was still one to take down, which is what decides if the
+     * Take the announcement down. Reports whether there was still one to take down, which is what decides whether the
      * operator is notified anything happened.
      */
     public function remove(int $id): bool

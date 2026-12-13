@@ -21,8 +21,8 @@ use Symfony\Component\Messenger\MessageBusInterface;
  * Writing an activity from the admin screens, and the four standing decisions that can be taken about one that is
  * already out: cancelling it, uncancelling it, unpublishing it and republishing it.
  *
- * Saving an edit and letting go of the edit lock are one operation rather than two: a save that commits but leaves the
- * lock standing blocks the author out of their own draft until the lock's TTL lapses.
+ * Saving an edit and releasing the edit lock are one operation rather than two: a save that commits but does not
+ * release the lock blocks the author out of their own draft until the lock's TTL lapses.
  */
 final readonly class ActivityAdminService
 {

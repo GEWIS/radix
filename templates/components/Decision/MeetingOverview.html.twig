@@ -26,7 +26,7 @@
                 <div class="col-md-6">
                     <label class="form-label visually-hidden" for="meeting-overview-search">{{ 'Search'|trans }}</label>
                     <input type="search" class="form-control" id="meeting-overview-search"
-                           placeholder="{{ 'Meeting number, for example “214” or “GMM 214”'|trans }}"
+                           placeholder="{{ 'Meeting number, for example "214" or "GMM 214"'|trans }}"
                            data-model="debounce(300)|search"
                            value="{{ this.search }}">
                 </div>
@@ -61,7 +61,7 @@
                                     {% if row.decisionCount > 0 %}
                                         {{ row.decisionCount }}
                                     {% else %}
-                                        <span class="text-muted">&ndash;</span>
+                                        <span class="text-muted">-</span>
                                     {% endif %}
                                 </td>
                                 <td class="text-end">
@@ -69,7 +69,7 @@
                                         <span class="fas fa-check text-success" aria-hidden="true"></span>
                                         <span class="visually-hidden">{{ 'Available'|trans }}</span>
                                     {% else %}
-                                        <span class="text-muted">&ndash;</span>
+                                        <span class="text-muted">-</span>
                                     {% endif %}
                                 </td>
                                 <td class="text-end">

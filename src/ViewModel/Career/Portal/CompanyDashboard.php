@@ -16,15 +16,15 @@ use function count;
 use function usort;
 
 /**
- * What a company sees when it signs in: where its profile stands, what its vacancies are doing, what runs out
- * soon and whether anything is waiting for action. Assembled once so the dashboard template does not compute any
- * of it again while rendering.
+ * What a company sees when it signs in: the state of its profile and its vacancies, what runs out soon and whether
+ * anything is waiting for action. Assembled once so the dashboard template does not compute any of it again while
+ * rendering.
  */
 final readonly class CompanyDashboard
 {
     /**
      * @param list<Vacancy>        $liveVacancies    what the public can see right now
-     * @param list<Vacancy>        $awaitingReview   with the committee
+     * @param list<Vacancy>        $awaitingReview   under review by the committee
      * @param list<Vacancy>        $drafts           the company's own unfinished work
      * @param list<CompanyPackage> $expiringPackages running out within the horizon, soonest first
      */

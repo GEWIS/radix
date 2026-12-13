@@ -10,8 +10,8 @@ use Doctrine\ORM\Mapping\Entity;
 /**
  * {@link LocalisedText} for the Activity module.
  *
- * Every association to this is mapped eager. A localised text is read whenever its owner is, and with lazy loading
- * each one was a query of its own: a review screen ran twenty queries before rendering.
+ * Every association to this is mapped eager: a localised text is read whenever its owner is, so lazy loading would
+ * make each one a query of its own.
  */
 #[Entity]
 class ActivityLocalisedText extends LocalisedText

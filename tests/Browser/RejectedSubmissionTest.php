@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Browser;
 
 /**
- * A rejected submission now returns 422 rather than 200, and this is the test that it still reaches the member.
+ * A rejected submission returns 422 rather than 200, and this is the test that it still reaches the member.
  *
  * The status is what Turbo needs to render a rejection in place of the page, but a status is also easy to change
  * without noticing what else it decides. Nothing else in the suite looks at a rejected form the way a browser does.

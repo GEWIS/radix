@@ -15,14 +15,8 @@ use Doctrine\ORM\Mapping\OneToOne;
 /**
  * Annulling a decision.
  *
- * This decision references to a different decision. The given decision is
- * annulled, as if it did never exist.
- *
- * Note that this behaviour might not always work flawlessly. It is very
- * complicated, and thus there might be edge cases that I did not completely
- * catch. If that is the case, let me know!
- *
- * Also note that annulling decisions that annul is undefined behaviour!
+ * The referenced decision is annulled, as if it never existed. Annulling a decision that annuls another is
+ * undefined behaviour.
  */
 #[Entity(repositoryClass: AnnulmentRepository::class)]
 #[Queryable]

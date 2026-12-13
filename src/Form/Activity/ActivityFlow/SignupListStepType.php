@@ -161,7 +161,7 @@ class SignupListStepType extends AbstractType
     }
 
     /**
-     * Whether the step is being handed in rather than only filled back in. Nothing is clicked while the step is
+     * Whether the step is being handed in rather than only filled back in. No button is clicked while the step is
      * restored from what was last stored, and the back button keeps what was filled in without checking that it is
      * correct (it turns the validator off the same way, but these checks are made by hand and would still run).
      *

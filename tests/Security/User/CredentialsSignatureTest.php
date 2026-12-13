@@ -59,7 +59,7 @@ final class CredentialsSignatureTest extends TestCase
     public function testTakingASecondFactorOffMovesTheFingerprint(): void
     {
         $signature = new CredentialsSignature(self::SECRET);
-        $stored = $signature->hash($this->account(totpSecret: 'a secret the account no longer holds'));
+        $stored = $signature->hash($this->account(totpSecret: 'a secret the account no longer has'));
 
         self::assertFalse($signature->matches(
             $stored,
@@ -78,7 +78,7 @@ final class CredentialsSignatureTest extends TestCase
     }
 
     private function account(
-        string $password = 'the hash the account is holding',
+        string $password = 'the hash the account has',
         ?DateTimeImmutable $passwordChangedOn = null,
         ?DateTimeImmutable $forceReloginAt = null,
         ?string $totpSecret = null,

@@ -7,7 +7,7 @@ namespace App\Entity\Database\Enums;
 use Symfony\Component\Translation\TranslatableMessage;
 
 /**
- * How far a registration has got, as the prospective-member overview offers it.
+ * How far a registration has progressed, as the prospective-member overview offers it.
  *
  * The state is that of the applicant's most recent checkout session rather than anything stored on the applicant, so
  * these are questions about the payment, not about the person.

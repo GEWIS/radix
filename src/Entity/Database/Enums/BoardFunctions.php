@@ -17,7 +17,7 @@ use function in_array;
 
 /**
  * Enum with board functions
- * The values are in Dutch, because decisions are made in Dutch and thus this value is guaranteed to not change
+ * The values are in Dutch, because decisions are made in Dutch and thus the value is guaranteed not to change
  */
 enum BoardFunctions: string implements TranslatableInterface
 {
@@ -99,7 +99,7 @@ enum BoardFunctions: string implements TranslatableInterface
     }
 
     /**
-     * Returns a list of functions (and its translations)
+     * Returns a list of functions (and their translations)
      *
      * @return array<non-empty-string, array{
      *  isLegacy: bool,

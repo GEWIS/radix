@@ -29,12 +29,12 @@ class CareerController extends AbstractController
     private const int COMPANY_ACTIVITY_LIMIT = 3;
 
     /**
-     * How many vacancies the landing page shows before it sends the reader on to the full list.
+     * How many vacancies the landing page shows before linking to the full list.
      */
     private const int LATEST_VACANCY_LIMIT = 4;
 
     /**
-     * How many companies the landing page's strip shows before it sends the reader on to the full overview.
+     * How many companies the landing page's strip shows before linking to the full overview.
      */
     private const int COMPANY_STRIP_LIMIT = 9;
 
@@ -57,7 +57,7 @@ class CareerController extends AbstractController
     {
         $companies = $this->companyRepository->findAllPublic();
 
-        // Randomise before slicing, so the strip is not a standing showcase for the companies early in the alphabet.
+        // Randomise before slicing, so the strip does not always show the companies early in the alphabet.
         shuffle($companies);
 
         return $this->render(

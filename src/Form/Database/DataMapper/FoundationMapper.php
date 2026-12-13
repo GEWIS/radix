@@ -47,7 +47,7 @@ class FoundationMapper extends AbstractDecisionMapper
         $foundation->sequence = 1;
         $foundation->organType = $organType;
         // The name of a voting committee below is derived from the meeting it is founded in, which the sub-decision
-        // only learns about from its decision.
+        // only receives the meeting through its decision.
         $foundation->setDecision($decision);
 
         if (OrganTypes::SC !== $organType) {

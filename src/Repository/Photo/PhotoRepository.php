@@ -66,7 +66,6 @@ class PhotoRepository extends ServiceEntityRepository
                     'member',
                     $album->getMember(),
                 );
-            // We want to display the photos in a member's album in reversed chronological order
             $qb->setFirstResult($start)
                 ->orderBy(
                     'p.dateTime',

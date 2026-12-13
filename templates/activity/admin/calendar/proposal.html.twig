@@ -23,8 +23,8 @@
                     <div>
                         <h3 class="mb-0">{{ proposal.name }}</h3>
                         <p class="text-muted small mb-0">
-                            {{ proposal.organ ? proposal.organ.abbr : 'The board'|trans }}
-                            &middot; {{ proposal.period.name }}
+                            {{ proposal.organ ? proposal.organ.abbr : 'The board'|trans }},
+                            {{ proposal.period.name }}
                         </p>
                     </div>
                     <span class="badge {{ proposal.status.badgeClass }}">{{ proposal.status|trans }}</span>
@@ -117,7 +117,7 @@
                         {% if canWithdraw %}
                             <button type="button" class="btn btn-outline-secondary text-danger"
                                     data-bs-toggle="modal" data-bs-target="#withdraw-proposal">
-                                <span class="fas fa-rotate-left"></span> {{ 'Take it back'|trans }}
+                                <span class="fas fa-rotate-left"></span> {{ 'Withdraw'|trans }}
                             </button>
                         {% endif %}
                     </div>
@@ -131,9 +131,9 @@
             'withdraw-proposal',
             path('admin/activities/calendar/proposal_withdraw', {'proposal': proposal.id}),
             csrf_token('activity_proposal_withdraw-' ~ proposal.id),
-            'Take this proposal back?'|trans,
-            'Every day it is standing on is freed for whoever is next in line. You can propose it again while the round is open.'|trans,
-            'Take it back'|trans,
+            'Withdraw this proposal?'|trans,
+            'Every day it asked for is freed for whoever is next in line. You can propose it again while the round is open.'|trans,
+            'Withdraw'|trans,
             'danger',
         ) }}
     {% endif %}

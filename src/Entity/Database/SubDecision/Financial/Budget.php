@@ -60,8 +60,8 @@ class Budget extends SubDecision implements NamesMember
     /**
      * Get the member.
      *
-     * NOTE: Before BV 1209, there are 147 BVs that have "unknown" ("onbekend" or "?") authors for budgets and financial
-     * statements. Even in the minutes of those meetings they are "unknown", as such, allow `null` to be returned here.
+     * NOTE: Before BV 1209, there are 147 BVs that have "unknown" ("onbekend" or "?") authors for budgets and
+     * financial statements, even in the minutes of those meetings, so allow `null` to be returned here.
      *
      * @psalm-ignore-nullable-return
      */

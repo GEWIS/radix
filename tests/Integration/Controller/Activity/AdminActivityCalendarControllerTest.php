@@ -139,7 +139,7 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
     }
 
     /**
-     * An ordinary member only acts for the bodies they are installed in, which is what the form offers them.
+     * An ordinary member only acts for the bodies they are installed in, which is what the form shows them.
      */
     public function testAnActiveMemberSeesOnlyTheBodiesTheyAreInstalledIn(): void
     {
@@ -553,7 +553,7 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
 
         self::assertNotEmpty(
             $periods,
-            'The seed is expected to hold a round that is taking proposals.',
+            'The seed is expected to contain a round that is taking proposals.',
         );
 
         return $periods[0];

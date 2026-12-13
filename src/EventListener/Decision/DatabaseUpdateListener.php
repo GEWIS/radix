@@ -98,7 +98,7 @@ final class DatabaseUpdateListener
                 break;
 
             case $entity instanceof MailingListMember:
-                // A subscription that is on its way out is removed from the projection rather than written to it.
+                // A subscription marked for deletion is removed from the projection rather than written to it.
                 if ($entity->toBeDeleted) {
                     $this->miscService->deleteListMembership($entity);
                 } else {

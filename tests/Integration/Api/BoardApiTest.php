@@ -62,7 +62,7 @@ final class BoardApiTest extends ApiTestCase
                 'error' => [
                     'type' => 'User\\Model\\Exception\\NotAllowed',
                     'exception' => 'Permission `' . ApiPermissions::BoardsR->value
-                        . '` is needed but is not currently held.',
+                        . '` is needed but is not currently granted.',
                 ],
             ],
             $this->json($response),

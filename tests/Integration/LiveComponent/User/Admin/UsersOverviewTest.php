@@ -16,8 +16,8 @@ use function rsort;
 use function sort;
 
 /**
- * The member administration: which members a page holds once the search, the flags and the sort have been applied,
- * and what the table offers to sort by.
+ * The member administration: which members a page shows once the search, the flags and the sort have been applied,
+ * and what the table can sort by.
  */
 final class UsersOverviewTest extends DatabaseTestCase
 {

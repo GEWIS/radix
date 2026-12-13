@@ -18,8 +18,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Throwable;
 
 /**
- * Renewal class that takes care of renewing graduates
- * and converting memberships to graduates
+ * Renews graduates and converts memberships to graduates.
  */
 class Renewal
 {
@@ -89,8 +88,8 @@ class Renewal
                 ),
             ],
             $this->emailService->secretary(),
-            // The secretary keeps a copy of both renewal messages, as they did when every templated e-mail was
-            // blind-copied to the reply-to address. Unlike the registration e-mails there is no separate send here.
+            // The secretary keeps a copy of both renewal messages; unlike the registration e-mails there is no
+            // separate send here.
             bccReplyTo: true,
         );
     }

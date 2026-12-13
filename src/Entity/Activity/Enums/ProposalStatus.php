@@ -39,7 +39,7 @@ enum ProposalStatus: string implements TranslatableInterface
     /**
      * Whether a proposal in this state reserves its date against other proposals.
      */
-    public function holdsADate(): bool
+    public function reservesDate(): bool
     {
         return match ($this) {
             self::Scheduled,
@@ -101,11 +101,11 @@ enum ProposalStatus: string implements TranslatableInterface
     }
 
     /**
-     * The states {@see self::holdsADate()} returns true for.
+     * The states {@see self::reservesDate()} returns true for.
      *
      * @return list<self>
      */
-    public static function holdingADate(): array
+    public static function reservingDate(): array
     {
         return [
             self::Scheduled,

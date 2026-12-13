@@ -32,7 +32,7 @@ class ActivityDateOptionRepository extends ServiceEntityRepository
      * it whole. A month grid needs all four cases or an option running across the turn of the month vanishes from both
      * months.
      *
-     * Ordered by when the proposal was submitted, so first dibs is simply the order they come back in.
+     * Ordered by when the proposal was submitted, earliest first.
      *
      * @return ActivityDateOption[]
      */
@@ -59,7 +59,7 @@ class ActivityDateOptionRepository extends ServiceEntityRepository
     }
 
     /**
-     * Who is in line for one particular day, in the order they requested it.
+     * The options standing on one particular day, in the order they were requested.
      *
      * @return ActivityDateOption[]
      */

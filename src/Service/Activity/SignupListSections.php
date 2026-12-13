@@ -39,7 +39,7 @@ use function trim;
 
 /**
  * A list is matched to the one it descends from by lineage rather than by its place in the revision, and its questions
- * by what they say first and their place second, which is what tells a moved question from a rewritten one.
+ * by their text first and their place second, which is what tells a moved question from a rewritten one.
  */
 final readonly class SignupListSections
 {
@@ -477,7 +477,7 @@ final readonly class SignupListSections
 
                 $fields[] = $this->field(
                     t(
-                        'Places held for %tier%',
+                        'Places reserved for %tier%',
                         [
                             '%tier%' => SignupTiers::orderText(
                                 [$rank],
@@ -530,7 +530,7 @@ final readonly class SignupListSections
 
         if ($this->said($places)) {
             $fields[] = $this->field(
-                t('Places held for the organising body'),
+                t('Places reserved for the organising body'),
                 RevisionFieldKind::Text,
                 $places[0],
                 $places[1],
@@ -633,7 +633,7 @@ final readonly class SignupListSections
     }
 
     /**
-     * Which thing before each thing after descends from: the first unclaimed one that reads the same, and failing that
+     * Which thing before each thing after descends from: the first unclaimed one that matches, and failing that
      * whatever stood in the same place, so long as nothing has claimed it. Nothing before is claimed twice.
      *
      * @template T
@@ -941,8 +941,8 @@ final readonly class SignupListSections
 
         return sprintf(
             '[%s, %s]',
-            $question->minimumValue ?? '…',
-            $question->maximumValue ?? '…',
+            $question->minimumValue ?? '...',
+            $question->maximumValue ?? '...',
         );
     }
 
@@ -1022,7 +1022,7 @@ final readonly class SignupListSections
     }
 
     /**
-     * Toggles read best as the things that are on, so a set of them is one field of flags: a flag that went on is
+     * Toggles are read as the flags that are on, so a set of them is one field of flags: a flag that went on is
      * drawn as new, one that went off as removed, and a list that is gone has every one of them off.
      *
      * @param list<array{TranslatableInterface, ?bool, ?bool}> $toggles the label, the old and the new state
@@ -1053,7 +1053,7 @@ final readonly class SignupListSections
     }
 
     /**
-     * What a list can take, which is a number only once it is limited.
+     * A list's capacity, which is only a number once the list is limited.
      */
     private function capacity(?SignupList $list): ?string
     {

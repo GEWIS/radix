@@ -166,7 +166,7 @@ final class PollApprovalWiringTest extends DatabaseTestCase
     }
 
     /**
-     * A fresh question, asked the way the request form asks it.
+     * A fresh question, as the request form would submit it.
      */
     private function request(): Poll
     {

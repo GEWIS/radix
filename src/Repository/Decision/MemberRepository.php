@@ -266,7 +266,7 @@ class MemberRepository extends ServiceEntityRepository
     /**
      * Find all members whose birthday is today.
      *
-     * We do not show members whose membership has expired or who are hidden.
+     * Excludes members whose membership has expired or who are hidden.
      *
      * @return Member[]
      */
@@ -280,8 +280,7 @@ class MemberRepository extends ServiceEntityRepository
         // A February 29 birthday is observed on March 1 in a year that has no February 29.
         $observeLeapDay = !$isLeapYear && 3 === $month && 1 === $day;
 
-        // unfortunately, there is no support for functions like DAY() and MONTH()
-        // in doctrine2, thus we have to use the NativeSQL here
+        // Doctrine has no DAY() or MONTH() functions, so the query is written in native SQL
         $builder = new ResultSetMappingBuilder($this->getEntityManager());
         $builder->addRootEntityFromClassMetadata(
             $this->getEntityName(),
@@ -646,7 +645,7 @@ class MemberRepository extends ServiceEntityRepository
     /**
      * Fetch all members including their associated user.
      *
-     * NOTE: The ordering of the return array is not as you might expect. The actual result will be like:
+     * The rows alternate, a `Member` followed by its `UserModel`:
      *
      * array{
      *     0: Member,
@@ -654,8 +653,6 @@ class MemberRepository extends ServiceEntityRepository
      *     2: Member,
      *     3: ... (repeat pattern)
      * }
-     *
-     * In other words, every 2 rows represent a single `Member`.
      *
      * @return array<array-key, Member|User|UserRole|null>
      */

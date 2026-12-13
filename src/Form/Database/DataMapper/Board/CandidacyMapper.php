@@ -15,7 +15,7 @@ use Symfony\Component\Form\FormInterface;
 use function is_int;
 
 /**
- * The decision opens by saying which board is being stood for, and every candidate after it is a name, so the year is
+ * The first sub-decision names the board being stood for, and every candidate after it is a name, so the year is
  * written down once instead of against every one of them.
  */
 class CandidacyMapper extends AbstractDecisionMapper
@@ -40,7 +40,7 @@ class CandidacyMapper extends AbstractDecisionMapper
         $candidacy->setDecision($decision);
 
         // The sequence is the constitutional order the candidates were entered in, which is the order the decision
-        // reads in and the one thing about it that cannot be changed afterwards.
+        // is read in and the one thing about it that cannot be changed afterwards.
         $sequence = 2;
 
         foreach ($forms['candidates']->getData() ?? [] as $member) {

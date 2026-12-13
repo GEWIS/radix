@@ -41,8 +41,8 @@ class CourseRepository extends ServiceEntityRepository
     public function search(string $query): array
     {
         $qb = $this->createQueryBuilder('c');
-        // The ai_ci collation used to make these comparisons accent- and case-insensitive; folding both sides the
-        // same way keeps that on PostgreSQL, where the unaccent function lives.
+        // The ai_ci collation makes these comparisons accent- and case-insensitive; folding both sides the
+        // same way keeps that behaviour on PostgreSQL, where the unaccent function lives.
         $qb->where('LOWER(UNACCENT(c.code)) LIKE LOWER(UNACCENT(?1))')
             ->orWhere('LOWER(UNACCENT(c.name)) LIKE LOWER(UNACCENT(?1))');
         $qb->setParameter(
@@ -172,8 +172,7 @@ class CourseRepository extends ServiceEntityRepository
     }
 
     /**
-     * A link is entered from one side but means the same thing from both, so both directions are read and merged. The
-     * old site only ever rendered one of them, which made a link entered the "wrong" way round invisible.
+     * A link is entered from one side but means the same thing from both, so both directions are read and merged.
      *
      * @param string[] $codes
      *

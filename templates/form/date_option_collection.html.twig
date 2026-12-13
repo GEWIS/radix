@@ -1,6 +1,6 @@
 {# The rows are an order of preference, so the first is headed differently from the rest, and there is a
-   hard house limit of three. The server refuses a fourth either way; hiding the button only stops the form
-   offering something it would then reject.
+   limit of three. The server refuses a fourth either way; hiding the button only stops the form from
+   offering something the server would reject.
 
    Pass `max_entries` (an integer) to cap it; without one it behaves like any other collection. #}
 {% macro date_option_entry(child, index, allow_delete) %}

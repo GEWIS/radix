@@ -18,8 +18,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * The polls the board has agreed to, with how far each one has got. Taking one down moves its closing date to today
- * rather than deleting it, so what was asked and how it was answered stays on the website.
+ * The polls the board has agreed to, with the answers each has gathered. Taking one down moves its closing date to
+ * today rather than deleting it, so what was asked and how it was answered stays on the website.
  */
 
 #[Route(

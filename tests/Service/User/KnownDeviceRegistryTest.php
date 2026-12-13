@@ -189,7 +189,7 @@ final class KnownDeviceRegistryTest extends TestCase
     /**
      * Re-issued so the year the browser keeps it counts from the last sign-in rather than the first.
      */
-    public function testAMatchedCookieIsHandedBackRatherThanReplaced(): void
+    public function testAMatchedCookieIsReturnedRatherThanReplaced(): void
     {
         $request = $this->request(cookie: 'the-raw-token');
         $this->registry(token: $this->token('-30 days'))->recognise(

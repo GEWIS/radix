@@ -256,7 +256,7 @@
                         <dt class="col-sm-4 col-lg-3">{{ 'Sign-up window'|trans }}</dt>
                         <dd class="col-sm-8 col-lg-9 mb-1">
                             {{ list.openDate|format_datetime(pattern: dateFormat, locale: app.request.locale) }}
-                            &ndash;
+                            -
                             {{ list.closeDate|format_datetime(pattern: dateFormat, locale: app.request.locale) }}
                         </dd>
                         <dt class="col-sm-4 col-lg-3">{{ 'Who may sign up'|trans }}</dt>
@@ -517,8 +517,8 @@
                                  data-controller="announcement-placeholder"
                                  data-announcement-placeholder-markdown-editor-outlet="textarea#email-body">
                                 {# `own` records whether a placeholder is replaced per recipient. The two sentences are
-                                   written out rather than selected inside the `trans` call, which the extractor
-                                   cannot read into. #}
+                                   written out rather than selected inside the `trans` call, so that the extractor
+                                   finds both. #}
                                 {% for group in [
                                     { label: 'About the activity'|trans, placeholders: this.aboutPlaceholders, own: false },
                                     { label: 'What they answered'|trans, placeholders: this.questionPlaceholders, own: true },
@@ -773,7 +773,7 @@
                                                                             data-action="live#action" data-live-action-param="assignRole"
                                                                             data-live-signup-id-param="{{ row.signupId }}" data-live-role-id-param="{{ role.id }}">
                                                                         <span class="flex-grow-1">{{ role.name }}</span>
-                                                                        <span class="small text-muted">{{ role.taken }} / {{ role.minimum }}{{ full ? ' · ' ~ 'full'|trans }}</span>
+                                                                        <span class="small text-muted">{{ role.taken }} / {{ role.minimum }}{{ full ? ' (' ~ 'full'|trans ~ ')' }}</span>
                                                                     </button>
                                                                 </li>
                                                             {% endfor %}
@@ -849,11 +849,11 @@
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-3 small text-muted">
                     {% if people %}
                         {% set view = this.peopleView %}
-                        {{ '%people% people · %signups% sign-ups · %multi% in more than one list'|trans({'%people%': view.peopleCount, '%signups%': view.signupCount, '%multi%': view.multiCount}) }}
+                        {{ '%people% people, %signups% sign-ups, %multi% in more than one list'|trans({'%people%': view.peopleCount, '%signups%': view.signupCount, '%multi%': view.multiCount}) }}
                     {% elseif list and list.limitedCapacity %}
-                        {{ '%admitted% admitted · %waiting% waiting · capacity %capacity%'|trans({'%admitted%': list.admittedCount, '%waiting%': list.waitingCount, '%capacity%': list.capacity ?? '?'}) }}
+                        {{ '%admitted% admitted, %waiting% waiting, capacity %capacity%'|trans({'%admitted%': list.admittedCount, '%waiting%': list.waitingCount, '%capacity%': list.capacity ?? '?'}) }}
                     {% elseif list %}
-                        {{ '%count% sign-ups · no capacity limit'|trans({'%count%': list.subscriberCount}) }}
+                        {{ '%count% sign-ups, no capacity limit'|trans({'%count%': list.subscriberCount}) }}
                     {% endif %}
                     {% if not canMark %}
                         <span class="ms-auto">

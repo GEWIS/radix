@@ -172,7 +172,7 @@ final class SudoReplayTest extends KernelTestCase
 
     /**
      * The credential fields are dropped on the way into the stash, so an action that needs one cannot be re-run from
-     * it: it would be handed an empty password and refuse, which is worse than asking for the form again. These are
+     * it: it would run with an empty password and refuse, which is worse than asking for the form again. These are
      * the actions that would be, and none of them is marked.
      *
      * @param class-string $controller

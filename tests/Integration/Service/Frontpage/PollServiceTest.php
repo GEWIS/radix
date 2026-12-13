@@ -316,8 +316,8 @@ final class PollServiceTest extends DatabaseTestCase
     }
 
     /**
-     * The export used to read the polls a member approved from the poll itself; it now reads them from the revisions
-     * they decided on, which has to keep working for a reviewer who has decided something.
+     * The export reads the polls a member approved from the revisions they decided on rather than from the polls
+     * themselves, which has to keep working for a reviewer who has decided something.
      */
     public function testTheDataExportStillNamesThePollsAMemberDecidedOn(): void
     {

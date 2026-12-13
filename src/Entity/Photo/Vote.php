@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 
 /**
- * Vote, represents a vote for a photo of the week.
+ * A vote for a photo of the week.
  *
  * @phpstan-import-type PhotoGdprArrayType from Photo as ImportedPhotoGdprArrayType
  * @phpstan-type VoteGdprArrayType = array{

@@ -11,9 +11,10 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\Event\WorkerMessageHandledEvent;
 
 /**
- * Notes that a scheduled command completed, so {@see ScheduledTaskStatusProvider} can say which ones have stopped.
+ * Records that a scheduled command completed, so {@see ScheduledTaskStatusProvider} can report which ones have
+ * stopped.
  *
- * Handled is enough to mean it succeeded: `RunCommandMessage` is constructed with `throwOnFailure`, so a non-zero
+ * A handled message means it succeeded: `RunCommandMessage` is constructed with `throwOnFailure`, so a non-zero
  * exit throws out of the handler and the envelope goes to `failed` instead of reaching this event.
  *
  * Every `RunCommandMessage` is recorded, not only the scheduled ones. A command dispatched by hand also ran, and

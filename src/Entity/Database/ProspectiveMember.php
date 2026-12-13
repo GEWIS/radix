@@ -293,7 +293,7 @@ class ProspectiveMember
     /**
      * Add a mailing list subscription.
      *
-     * Note that this is the owning side.
+     * This is the owning side of the association.
      */
     public function addList(string $list): void
     {
@@ -357,7 +357,7 @@ class ProspectiveMember
         assert($lastCheckoutSession instanceof CheckoutSession || false === $lastCheckoutSession);
 
         if (false === $lastCheckoutSession) {
-            // No Checkout Session can be found, we are in a state of many unknowns, do not allow removal.
+            // No Checkout Session can be found, so do not allow removal.
             return false;
         }
 
@@ -387,8 +387,8 @@ class ProspectiveMember
     }
 
     /**
-     * The state of the applicant's most recent checkout, which is where their registration has got to. Null when
-     * there is no checkout at all, which is its own kind of stuck.
+     * The state of the applicant's most recent checkout, which reflects how far the registration has progressed.
+     * Null when there is no checkout at all.
      */
     public function getLastCheckoutSessionState(): ?CheckoutSessionStates
     {
@@ -396,7 +396,7 @@ class ProspectiveMember
         assert($lastCheckoutSession instanceof CheckoutSession || false === $lastCheckoutSession);
 
         if (false === $lastCheckoutSession) {
-            // No Checkout Session can be found, we are in a state of many unknowns, return `null` to signal error.
+            // No Checkout Session can be found, so return `null` to signal the error.
             return null;
         }
 

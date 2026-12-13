@@ -418,7 +418,7 @@ final class AdminOptionPeriodControllerTest extends DatabaseTestCase
         $periods = $this->entityManager->getRepository(OptionPeriod::class)->findOpenAt(new DateTimeImmutable());
         self::assertNotEmpty(
             $periods,
-            'The seed is expected to hold a round that is taking proposals.',
+            'The seed is expected to contain a round that is taking proposals.',
         );
 
         return $periods[0];
@@ -456,7 +456,7 @@ final class AdminOptionPeriodControllerTest extends DatabaseTestCase
             return $period;
         }
 
-        self::fail('The seed is expected to hold a round with proposals in it.');
+        self::fail('The seed is expected to contain a round with proposals in it.');
     }
 
     private function authenticate(int $lidnr = 8025): void

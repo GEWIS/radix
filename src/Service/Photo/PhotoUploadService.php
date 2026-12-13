@@ -158,7 +158,7 @@ final readonly class PhotoUploadService
             // columns once it is committed.
             $metadata = $this->metadataReader->read($file->getPathname());
 
-            // A real image? Also the width/height source. Rejects anything neither reader can decode.
+            // The width/height source and the real-image check. Rejects anything neither reader can decode.
             $aspectRatio = $this->readAspectRatio(
                 $file->getPathname(),
                 $metadata->swapsAxes,
@@ -209,7 +209,7 @@ final readonly class PhotoUploadService
                 'capturedAt' => $metadata->dateTime,
             ];
         } catch (Throwable) {
-            // Reclaim the bytes we freshly wrote this call; a pre-existing (deduplicated) file is left alone.
+            // Reclaim the bytes freshly written this call; a pre-existing (deduplicated) file is left alone.
             if (
                 null !== $stored
                 && !$stored->deduplicated

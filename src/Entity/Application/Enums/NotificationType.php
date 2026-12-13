@@ -251,11 +251,11 @@ enum NotificationType: string
                 ['%count%' => $count],
             ),
             self::ActivityProposalBudgetDue => new TranslatableMessage(
-                '%count% of the days you are holding are at risk.',
+                '%count% of the days you have reserved are at risk.',
                 ['%count%' => $count],
             ),
             self::ActivityProposalLapsed => new TranslatableMessage(
-                '%count% of the days you were holding have been released.',
+                '%count% of the days you reserved have been released.',
                 ['%count%' => $count],
             ),
         };
@@ -423,12 +423,12 @@ enum NotificationType: string
                 ['%name%' => $name],
             ),
             self::ActivityProposalBudgetDue => new TranslatableMessage(
-                'The day you are holding for "%name%" is at risk: the board has not recorded a budget for it, or '
+                'The day you have reserved for "%name%" is at risk: the board has not recorded a budget for it, or '
                 . 'that it needs none.',
                 ['%name%' => $name],
             ),
             self::ActivityProposalLapsed => new TranslatableMessage(
-                'The day you were holding for "%name%" has been released, because nothing was settled about its '
+                'The day you reserved for "%name%" has been released, because nothing was settled about its '
                 . 'budget in time.',
                 ['%name%' => $name],
             ),

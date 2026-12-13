@@ -17,8 +17,8 @@ use Doctrine\ORM\Mapping\ManyToOne;
 /**
  * Mailing List Member model (partial)
  *
- * To allow having additional properties in the many-to-many association between {@see MailingList}s and {@see Member}s
- * we use this class as a connector.
+ * This class is a connector for the many-to-many association between {@see MailingList}s and {@see Member}s, so it
+ * can carry additional properties.
  *
  * A subscription is identified by the list and the address that is subscribed to it, as that is the pair the ledger
  * records a change for; the member is stored alongside it but is not part of the identifier.

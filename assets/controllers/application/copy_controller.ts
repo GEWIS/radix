@@ -37,7 +37,7 @@ export default class extends Controller {
             return;
         }
 
-        // Read once, so that clicking again while the button still says "Copied" cannot make that the label it
+        // Read once, so that clicking again while the button still shows "Copied" cannot make that the label it
         // returns to.
         this.original = feedback.textContent ?? '';
     }

@@ -45,7 +45,7 @@ final readonly class ActivityDraftFactory
         $activity = new Activity();
 
         // A proposal can outlive the member who submitted it, and the day the body reserved is still the body's to use,
-        // so the activity is created either way and simply has no organiser.
+        // so the activity is created either way and has no organiser.
         if (null !== $creator) {
             $activity->setCreator($creator);
         }

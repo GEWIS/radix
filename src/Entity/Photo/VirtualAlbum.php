@@ -10,8 +10,7 @@ use Exception;
 use Override;
 
 /**
- * VirtualAlbum.
- * Album that will never be stored in the database as such.
+ * An album that will never be stored in the database as such.
  */
 class VirtualAlbum extends Album
 {
@@ -23,8 +22,6 @@ class VirtualAlbum extends Album
     }
 
     /**
-     * Get the parent album.
-     *
      * @return Album|null $parent
      */
     #[Override]
@@ -34,8 +31,6 @@ class VirtualAlbum extends Album
     }
 
     /**
-     * Set the parent of the album.
-     *
      * @throws Exception
      */
     #[Override]
@@ -45,8 +40,6 @@ class VirtualAlbum extends Album
     }
 
     /**
-     * Gets an array of all child albums.
-     *
      * @return Collection<array-key, Album>
      */
     #[Override]
@@ -65,8 +58,6 @@ class VirtualAlbum extends Album
     }
 
     /**
-     * Add a sub album to an album.
-     *
      * @throws Exception
      */
     #[Override]
@@ -75,18 +66,12 @@ class VirtualAlbum extends Album
         throw new Exception('Method is not implemented');
     }
 
-    /**
-     * Get the amount of photos in the album.
-     */
     #[Override]
     public function getPhotoCount(bool $includeSubAlbums = false): int
     {
         return $this->photos->count();
     }
 
-    /**
-     * Get the amount of subalbums in the album.
-     */
     #[Override]
     public function getAlbumCount(): int
     {

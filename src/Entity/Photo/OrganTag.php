@@ -29,8 +29,6 @@ class OrganTag extends Tag
     public Organ $organ;
 
     /**
-     * Returns the tag as an associative array.
-     *
      * @return array{
      *     id: ?int,
      *     photo_id: ?int,

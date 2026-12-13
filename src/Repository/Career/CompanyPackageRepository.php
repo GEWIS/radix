@@ -33,7 +33,7 @@ class CompanyPackageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Will return a list of published packages that will expire between now and $date.
+     * Returns the published packages that expire between now and $date.
      *
      * @param DateTimeImmutable $date The date until where to search
      *
@@ -64,7 +64,6 @@ class CompanyPackageRepository extends ServiceEntityRepository
                 'p',
             )
             ->where('p.published = TRUE')
-            // All packages that will expire between today and then, ordered smallest first
             ->andWhere('p.expires > CURRENT_DATE()')
             ->andWhere('p.expires <= :date')
             ->orderBy(
@@ -81,7 +80,7 @@ class CompanyPackageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Will return a list of published packages that will expire between now and $date.
+     * Returns the published packages that start between now and $date.
      *
      * @param DateTimeImmutable $date The date until where to search
      *
@@ -112,7 +111,6 @@ class CompanyPackageRepository extends ServiceEntityRepository
                 'p',
             )
             ->where('p.published = TRUE')
-            // All packages that will start between today and then, ordered smallest first
             ->andWhere('p.starts > CURRENT_DATE()')
             ->andWhere('p.starts <= :date')
             ->orderBy(
@@ -164,7 +162,7 @@ class CompanyPackageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find all packages, and returns an editable version of them.
+     * Find the package with the given id and return an editable version of it.
      */
     public function findEditablePackage(int $packageId): ?CompanyPackage
     {

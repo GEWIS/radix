@@ -45,8 +45,8 @@ final class ListController extends AbstractController
     )]
     public function create(Request $request): Response
     {
-        // The form defaults a list that does not exist yet to being shown on the enrolment form, which it can only
-        // do on an instance it is given.
+        // The form defaults a list that does not exist yet to being shown on the enrolment form, and that default
+        // applies only to an instance given to it.
         $list = new MailingList();
 
         $form = $this->createForm(

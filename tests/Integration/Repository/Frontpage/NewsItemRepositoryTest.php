@@ -14,8 +14,8 @@ use function count;
 use function rsort;
 
 /**
- * The order the feed comes out in is the whole of what the repository decides, and it is the one thing a reader
- * notices when it is wrong: what the board pinned first, then everything else newest first.
+ * The order the feed comes out in is the whole of what the repository determines: what the board pinned first, then
+ * everything else newest first.
  */
 final class NewsItemRepositoryTest extends DatabaseTestCase
 {

@@ -156,7 +156,7 @@ final class RemindOptionBudgetCommand extends Command
             ? null
             : $this->userRepository->find($creator->lidnr);
 
-        // A body whose member no longer has an account still gets its day released on time; there is simply nobody to
+        // A body whose member no longer has an account still gets its day released on time; there is nobody to
         // warn first, so the timestamp is set anyway rather than re-checking the proposal every night.
         $proposal->budgetRemindedAt = new DateTimeImmutable();
 

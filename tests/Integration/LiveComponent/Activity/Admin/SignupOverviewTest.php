@@ -672,7 +672,7 @@ final class SignupOverviewTest extends DatabaseTestCase
     public function testTheExpectedScopesOfAListWithReservedPlacesReachWhatTheDrawWillDecide(): void
     {
         $this->authenticate(['ROLE_BOARD']);
-        $component = $this->overviewFor(21); // B2: capacity eight, thirteen sign-ups, places held back.
+        $component = $this->overviewFor(21); // B2: capacity eight, thirteen sign-ups, places reserved.
 
         $component->setScope('expected-admitted');
         $component->emailSubject = 'You have a place';

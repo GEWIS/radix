@@ -60,7 +60,7 @@ class ActivityProposal
 
     /**
      * The round this proposal was submitted for. A real association, so counting a body's proposals in a period is a
-     * query on it; the previous design had none and inferred period membership from creation timestamps.
+     * query on it.
      */
     #[ManyToOne(
         targetEntity: OptionPeriod::class,

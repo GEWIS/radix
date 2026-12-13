@@ -19,8 +19,8 @@ use function strval;
  * The news as anybody reads it: everything the association has put out, narrowed to one part of it if the reader
  * says so, and a page per item.
  *
- * The archive picks its year and its category from the query string rather than the path, so an item keeps the
- * shortest address there is.
+ * The archive reads its year and category from the query string rather than the path, so an item's address stays as
+ * short as possible.
  */
 #[Route(
     path: '/news',
@@ -47,7 +47,7 @@ class NewsController extends AbstractController
         return $this->render(
             'frontpage/news/index.html.twig',
             [
-                // A year nothing was written in reads as the whole archive, which is what a stale bookmark deserves.
+                // A year nothing was written in reads as the whole archive, so a stale bookmark still shows it.
                 'year' => in_array(
                     $year,
                     $years,

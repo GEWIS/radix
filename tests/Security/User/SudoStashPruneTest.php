@@ -29,8 +29,8 @@ use function touch;
 use function unlink;
 
 /**
- * The uploads of a stash outlive the key that names them, so a sweep has to find them without being able to ask the
- * stash where they are. It acts only on the layout {@see SudoStash::uploadPath()} writes.
+ * The uploads of a stash outlive the key that names them, so a sweep has to find them without being able to look them
+ * up in the stash. It acts only on the layout {@see SudoStash::uploadPath()} writes.
  */
 final class SudoStashPruneTest extends TestCase
 {

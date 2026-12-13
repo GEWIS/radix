@@ -133,7 +133,7 @@ class ListmonkService
 
     private function buildListmonkEmailQuery(string $email): string
     {
-        // '' works because Listmonk’s query parameter uses an SQL-like expression language,
+        // '' works because Listmonk's query parameter uses an SQL-like expression language,
         // and in SQL a single quote inside a single-quoted string is escaped by doubling it.
         return sprintf(
             "email='%s'",
@@ -148,9 +148,8 @@ class ListmonkService
     /**
      * Acquire sync lock.
      *
-     * To ensure that the sync between the register and Listmonk is as clean as possible, we need to acquire a global
-     * lock on the mail list administration. This will prevent (if properly implemented and used) concurrent syncs
-     * from running.
+     * A global lock on the mail list administration, so that concurrent syncs between the register and Listmonk
+     * cannot run.
      */
     private function acquireSyncLock(
         int $retries = 3,
@@ -190,7 +189,7 @@ class ListmonkService
     /**
      * Release sync lock.
      *
-     * Releases the sync lock after the sync between the register and Listmonk happened.
+     * Release the sync lock once the sync between the register and Listmonk has finished.
      */
     private function releaseSyncLock(): void
     {
@@ -213,8 +212,8 @@ class ListmonkService
     }
 
     /**
-     * This functions syncs the mailing list membership of all mailing lists
-     * Even if they don't have an associated listmonk mailing list, to keep the code throughout the application the same
+     * Sync the mailing list membership of all mailing lists, even those without an associated Listmonk list, to
+     * keep the code throughout the application the same.
      */
     public function syncMembership(
         OutputInterface $output = new NullOutput(),
@@ -251,7 +250,7 @@ class ListmonkService
     }
 
     /**
-     * This function syncs the membership of a mailing list
+     * Sync the membership of a mailing list.
      */
     private function syncMembershipSingle(
         MailingList $dbList,
@@ -275,7 +274,7 @@ class ListmonkService
         $knownMembers = $this->getListmonkListSubscriberEmails($listId);
 
         // Phase 1: Sync all pending changes from DB side
-        // The order matters; we first process deletions, because we can have both be true
+        // The order matters; deletions are processed first, because both can be true at the same time
         // (e.g. when changing email addresses twice)
         foreach ($dbMemberships as $mailingListMember) {
             if (
@@ -308,7 +307,6 @@ class ListmonkService
             return;
         }
 
-        // Sync all unknowns from listmonk
         $this->fullCheckListmonkList(
             mailingList: $dbList,
             output: $output,
@@ -387,7 +385,7 @@ class ListmonkService
     }
 
     /**
-     * Fetch mailing lists from listmonk and import them to the listmonklist model in the register
+     * Fetch the mailing lists from Listmonk and import them into the ListmonkMailingList model in the register.
      */
     public function fetchMailingLists(): void
     {
@@ -414,7 +412,7 @@ class ListmonkService
     }
 
     /**
-     * Returns all recently seen mailing lists
+     * Get mailing lists; only the recently seen ones by default.
      *
      * @return ListmonkMailingList[]
      */
@@ -428,7 +426,7 @@ class ListmonkService
     }
 
     /**
-     * Get the last succesfull listmonk sync (>= 1 list)
+     * Get the time of the last successful Listmonk sync (one that fetched at least one list).
      */
     public function getLastFetchTime(): ?DateTimeImmutable
     {
@@ -436,7 +434,7 @@ class ListmonkService
     }
 
     /**
-     * Whether a fetch that last succeeded at this time is late.
+     * Whether a fetch that last succeeded at this time is overdue.
      *
      * The time is a parameter, because the caller has already read it from the entity.
      */
@@ -461,7 +459,6 @@ class ListmonkService
         $listId = $mailingListMember->mailingList->listmonkList->listmonkId;
         $listName = $mailingListMember->mailingList->listmonkList->name;
 
-        // First, check if subscriber exists
         $subscriberData = [
             'email' => $mailingListMember->email,
         ];
@@ -478,7 +475,6 @@ class ListmonkService
             $subscriberId = $existingSubscribers['data']['results'][0]['id'];
         }
 
-        // If subscriber doesn't exist, create them
         if (null === $subscriberId) {
             $newSubscriber = [
                 'email' => $mailingListMember->email,
@@ -506,7 +502,6 @@ class ListmonkService
                 data: $newSubscriber,
             );
         } else {
-            // Subscriber exists, add to list
             $output->writeln(
                 sprintf(
                     '--> Adding existing subscriber %s to list %s',
@@ -527,7 +522,7 @@ class ListmonkService
                     'action' => 'add',
                     'ids' => [(int) $subscriberId],
                     'target_list_ids' => [$listId],
-                    'status' => 'confirmed', // By passes double confirm
+                    'status' => 'confirmed', // Bypasses double confirmation
                 ],
             );
         }
@@ -577,7 +572,6 @@ class ListmonkService
             );
         }
 
-        // Find the subscriber by email
         $subscribers = $this->performListmonkRequest(
             'subscribers',
             Request::METHOD_GET,
@@ -589,7 +583,6 @@ class ListmonkService
         if (isset($subscribers['data']['results'][0]['id'])) {
             $subscriberId = $subscribers['data']['results'][0]['id'];
 
-            // Remove subscriber from the specific list
             $this->performListmonkRequest(
                 uri: 'subscribers/lists',
                 method: Request::METHOD_PUT,
@@ -621,10 +614,7 @@ class ListmonkService
     }
 
     /**
-     * This function verifies that a member is still on a given mailing list
-     * and if not, removes the mailinglistMember entity
-     *
-     * Optionally accepts an array of known members
+     * Verify that the member is still on the given mailing list and, if not, remove the MailingListMember record.
      *
      * @param string[] $knownMembers A list of email addresses guaranteed to be on the list
      */
@@ -634,7 +624,6 @@ class ListmonkService
         bool $dryRun,
         array $knownMembers,
     ): void {
-        // If there is no associated listmonk list, assume this is right
         if (!$mailingListMember->mailingList->isOnListmonk()) {
             throw new LogicException('Cannot verify mailing list subscription for non-listmonk list');
         }
@@ -663,7 +652,6 @@ class ListmonkService
             OutputInterface::VERBOSITY_VERY_VERBOSE,
         );
 
-        // Check if subscriber is on the list by getting their details
         $subscribers = $this->performListmonkRequest(
             'subscribers',
             data: [
@@ -713,8 +701,8 @@ class ListmonkService
     }
 
     /**
-     * Function to process 'new' or unknown listmonk registrations
-     * When member known, adds to DB. When member unknown, removes from listmonk
+     * Process subscribers that are new or unknown to the register: known members are added to the database,
+     * unknown emails are removed from the list.
      */
     private function fullCheckListmonkList(
         MailingList $mailingList,
@@ -730,7 +718,6 @@ class ListmonkService
             $membersDB->toArray(),
         ));
 
-        // Get all subscribers for this list
         $subscribers = $this->performListmonkRequest(
             'subscribers',
             Request::METHOD_GET,
@@ -759,7 +746,6 @@ class ListmonkService
                     );
 
                     if (!$dryRun) {
-                        // Remove subscriber from the list
                         $this->performListmonkRequest(
                             uri: 'subscribers/lists',
                             method: Request::METHOD_PUT,
@@ -811,7 +797,7 @@ class ListmonkService
     }
 
     /**
-     * Function to get all email addresses currently subscribed to a given listmonk list
+     * Get all email addresses currently subscribed to a given Listmonk list.
      *
      * @return string[]
      */

@@ -128,7 +128,7 @@ class AdminController extends AbstractController
     }
 
     /**
-     * The register's own status, for the section of the dashboard that used to be its own front page.
+     * The register's own status, for the register status section of the dashboard.
      *
      * @return array<string, mixed>
      */

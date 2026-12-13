@@ -92,7 +92,7 @@ final class CourseType extends AbstractType
                 CourseAutocompleteType::class,
                 [
                     'label' => t('Similar courses'),
-                    'help' => t('Shown on a course that holds nothing of its own.'),
+                    'help' => t('Shown on a course that has nothing of its own.'),
                     'required' => false,
                     'multiple' => true,
                     'constraints' => [new Callback($this->validateSimilarCourses(...))],

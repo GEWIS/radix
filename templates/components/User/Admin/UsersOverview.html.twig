@@ -116,7 +116,7 @@
                                     {% elseif row.isActivated %}
                                         <span class="badge badge-secondary">{{ 'Disabled'|trans }}</span>
                                     {% else %}
-                                        <span class="text-muted small">&ndash;</span>
+                                        <span class="text-muted small">-</span>
                                     {% endif %}
                                 </td>
                                 <td>
@@ -126,7 +126,7 @@
                                                 {{ badge.label }}{% if badge.expiresAt %} <small>({{ badge.expiresAt|date('Y-m-d') }})</small>{% endif %}
                                             </span>
                                         {% else %}
-                                            <span class="text-muted small">&ndash;</span>
+                                            <span class="text-muted small">-</span>
                                         {% endfor %}
                                     </div>
                                 </td>

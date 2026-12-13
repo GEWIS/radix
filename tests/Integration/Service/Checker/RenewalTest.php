@@ -54,8 +54,8 @@ final class RenewalTest extends DatabaseTestCase
         $this->build = new LedgerBuilder($this->entityManager);
 
         // The run mails at most ten graduates an hour, so the seed's own graduates would otherwise take every place
-        // before the one this test builds is reached. Hiding them is the fixture's own way of saying "do not write to
-        // this member" rather than deleting anything from the register.
+        // before the one this test builds is reached. Hiding them excludes them from the run without deleting
+        // anything from the register.
         $checker = self::getContainer()->get(CheckerMemberRepository::class);
         foreach ($checker->getExpiringGraduates(new DateTimeImmutable('+45 days')) as $due) {
             $due->hidden = true;
@@ -121,7 +121,7 @@ final class RenewalTest extends DatabaseTestCase
         );
         self::assertFalse(
             $mail['context']['isInstalled'],
-            'A graduate who holds no organ membership is not reminded of one.',
+            'A graduate with no organ membership is not reminded of one.',
         );
         self::assertTrue(
             $mail['bcc'],

@@ -25,7 +25,7 @@ use function unlink;
 
 /**
  * A save stores the logos, records who edited, commits and releases the edit lock as one operation, and a logo that
- * could not be stored costs the author neither their text nor the logo that was already there.
+ * could not be stored costs the author neither their text nor the existing logo.
  */
 final class CompanyDraftServiceTest extends DatabaseTestCase
 {

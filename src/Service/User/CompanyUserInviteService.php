@@ -145,7 +145,7 @@ final readonly class CompanyUserInviteService
 
     /**
      * Turns the invitation into an account with the password the invited representative just chose. Signing them in is
-     * left to the caller, which is the only place that has a request to sign them in on.
+     * left to the caller, which has the request needed to sign them in.
      */
     public function accept(
         CompanyUserInvite $invite,

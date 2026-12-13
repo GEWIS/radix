@@ -52,7 +52,7 @@ use function trim;
  * by the board requirement each of them declares (the photo upload endpoint set this precedent).
  *
  * Keeping a meeting is the board's job: its agenda, the documents filed under it and its minutes. What was decided in
- * it is the register's record instead, so the decisions the management component offers are the register
+ * it is the register's record instead, so the decisions available in the management component are the register
  * administrator's alone.
  */
 #[Route(

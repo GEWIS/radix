@@ -13,7 +13,7 @@
                     {% if version.uploadedAt %}
                         {{ version.uploadedAt|format_date('medium') }}
                     {% else %}
-                        &ndash;
+                        -
                     {% endif %}
                 </span>
                 {% if showUploader|default(false) %}

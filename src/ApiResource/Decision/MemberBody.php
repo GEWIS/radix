@@ -55,7 +55,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::BodyMembersR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::BodyMembersR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -69,7 +69,7 @@ final readonly class MemberBody
     public function __construct(
         #[SerializedName('body')]
         #[ApiProperty(
-            description: 'The body the member is installed in, named by the id `/bodies/{id}` answers to.',
+            description: 'The body the member is installed in, named by the id used in `/bodies/{id}`.',
             openapiContext: [
                 'type' => 'object',
                 'properties' => [
@@ -83,9 +83,9 @@ final readonly class MemberBody
         public BodySummary $body,
         #[SerializedName('function')]
         #[ApiProperty(
-            description: 'The function held in the body. It is in Dutch because that is the language the decision '
-                . 'was made in and the register stores it verbatim; `/organFunctions` lists every value there is '
-                . 'with its translations.',
+            description: 'The function the member has in the body. It is in Dutch because that is the language the '
+                . 'decision was made in and the register stores it verbatim; `/organFunctions` lists every value '
+                . 'and its translations.',
         )]
         public string $function,
         #[SerializedName('installDate')]

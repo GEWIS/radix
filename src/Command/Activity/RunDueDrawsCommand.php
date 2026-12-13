@@ -73,7 +73,8 @@ final class RunDueDrawsCommand extends Command
         );
 
         // The repository query is a coarse pre-filter; drawAutomatically() re-checks every guard under a row lock and
-        // returns false when it declines (already drawn by a racing board member, admission window closed in between).
+        // returns false when no draw was performed (already drawn by a racing board member, admission window closed
+        // in between).
         $performed = 0;
         foreach ($this->signupListRepository->findDueForAutomatedDraw(new DateTimeImmutable()) as $list) {
             if (!$this->drawManager->drawAutomatically($list)) {

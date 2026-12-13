@@ -26,7 +26,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::MailingListsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MailingListsR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -40,7 +40,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::MailingListsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MailingListsR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_ITEM,
         ),

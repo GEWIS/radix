@@ -32,12 +32,12 @@
                             {% endif %}
                             <span class="flex-grow-1">{{ tier|trans }}</span>
                             {% if places is not null %}
-                                {# The places are held for the rank rather than for one tier, so the number is on
+                                {# The places are reserved for the rank rather than for one tier, so the number is on
                                    the row the rank starts on and the tiers tied to it share that value. #}
                                 <span class="flex-shrink-0" style="width: 4.5rem" data-tier-order-target="placesBox"
                                       data-signup-list-target="membershipPlaces">
                                     <input type="number" min="0" class="form-control form-control-sm"
-                                           aria-label="{{ 'Places held for this rank'|trans }}"
+                                           aria-label="{{ 'Places reserved for this rank'|trans }}"
                                            data-tier-order-target="places"
                                            data-action="input->tier-order#write"
                                            value="{{ loop.first ? places[rankKey]|default('') }}"
@@ -66,7 +66,7 @@
     <div class="panel mb-3" data-form-collection-target="entry">
         {# The drag handle is a sibling of (never nested in) the collapse button: a nested interactive element would
            conflict with `data-bs-toggle` and prevent text selection. It is offered only when the fields collection is
-           editable, since a frozen list ignores its submissions. #}
+           editable, since a frozen list does not process submissions. #}
         <div class="panel-heading d-flex align-items-center gap-2">
             {% if not child.vars.disabled %}
                 <span class="sortable-handle" draggable="true"
@@ -104,7 +104,7 @@
                     {{ form_row(child.options, {'add_label': 'Add option'|trans, 'remove_label': 'Remove option'|trans}) }}
                 </div>
                 {{ form_rest(child) }}
-                {# A frozen list's fields collection is disabled and ignores its submissions, so don't offer remove. #}
+                {# A frozen list's fields collection is disabled and does not process submissions, so don't offer remove. #}
                 {% if not child.vars.disabled %}
                     <button type="button" class="btn btn-sm btn-outline-gewis-primary mt-2"
                             data-action="form-collection#remove">
@@ -128,7 +128,7 @@
 {% endmacro %}
 
 {# The scaffold every collection on a list shares: the prototype the add button clones, the entries in a sortable
-   wrapper, and the add button itself. A frozen list's collection is disabled and ignores its submissions, so neither
+   wrapper, and the add button itself. A frozen list's collection is disabled and does not process submissions, so neither
    adding nor reordering is offered on one. #}
 {% macro collection(form, kind, add_label, remove_label) %}
     {% import _self as helper %}

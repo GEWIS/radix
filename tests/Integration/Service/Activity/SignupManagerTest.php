@@ -126,7 +126,7 @@ final class SignupManagerTest extends DatabaseTestCase
         $list = $this->lockedLimitedList();
 
         // Born unverified: even with places free the sign-up stays waitlisted, because a never-confirmed sign-up must
-        // not take up a place ...
+        // not take up a place.
         $signup = $this->signupManager()->createExternalSignup(
             $list,
             'Prompt Guest',
@@ -135,7 +135,7 @@ final class SignupManagerTest extends DatabaseTestCase
         );
         self::assertFalse($signup->drawn);
 
-        // ... and confirming is the moment the first-come-first-served decision happens.
+        // Confirming is the moment the first-come-first-served decision happens.
         $this->signupManager()->confirmExternalSignup($this->tokenFor(
             $signup,
             ExternalSignupVerificationPurpose::Verify,
@@ -195,14 +195,14 @@ final class SignupManagerTest extends DatabaseTestCase
         );
 
         // Born unverified: no participation moment yet and a live Verify token exists (so the sign-up is hidden from
-        // lists, counts and admission) ...
+        // lists, counts and admission).
         self::assertNull($signup->verifiedAt);
         self::assertTrue($this->verifications()->hasPendingVerification($signup));
         $verification = $this->tokenFor(
             $signup,
             ExternalSignupVerificationPurpose::Verify,
         );
-        // ... and it expires after the one-day double-opt-in window.
+        // It expires after the one-day double-opt-in window.
         $this->assertExpiresAround(
             $verification->expiresAt,
             '+1 day',
@@ -234,9 +234,9 @@ final class SignupManagerTest extends DatabaseTestCase
             ),
         );
 
-        // The organiser added the subscriber themselves, and the sign-up is flagged as such ...
+        // The organiser added the subscriber themselves, and the sign-up is flagged as such.
         self::assertTrue($signup->addedManually);
-        // ... and there is no double opt-in, so no token and no confirmation e-mail; the sign-up is a participant
+        // There is no double opt-in, so no token and no confirmation e-mail; the sign-up is a participant
         // from the moment it was added.
         self::assertNotNull($signup->verifiedAt);
         self::assertFalse($this->verifications()->hasPendingVerification($signup));
@@ -261,10 +261,10 @@ final class SignupManagerTest extends DatabaseTestCase
             ExternalSignupVerificationPurpose::Verify,
         ));
 
-        // The double-opt-in token is gone and the confirmation moment recorded (the sign-up is now live) ...
+        // The double-opt-in token is gone and the confirmation moment recorded (the sign-up is now live).
         self::assertFalse($this->verifications()->hasPendingVerification($signup));
         self::assertNotNull($signup->verifiedAt);
-        // ... replaced by a long-lived manage token for self-service editing.
+        // The Verify token is replaced by a long-lived manage token for self-service editing.
         $manage = $this->tokenFor(
             $signup,
             ExternalSignupVerificationPurpose::Manage,
@@ -362,10 +362,10 @@ final class SignupManagerTest extends DatabaseTestCase
         );
 
         // The original token is dropped and a brand-new one issued (the verifier plaintext is never stored, so the old
-        // link cannot be re-sent) ...
+        // link cannot be re-sent).
         self::assertNull($this->verifications()->findBySelector($originalSelector));
         self::assertTrue($this->verifications()->hasPendingVerification($signup));
-        // ... and a second verify email is queued.
+        // A second verify email is queued.
         self::assertSame(
             [
                 ExternalSignupVerificationPurpose::Verify,

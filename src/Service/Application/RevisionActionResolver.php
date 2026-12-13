@@ -37,8 +37,8 @@ final readonly class RevisionActionResolver
     }
 
     /**
-     * A draft spawned because a reviewer requested changes. Submitting it again has to say what was done about them,
-     * which is what turns the decision form's message field into a required one.
+     * A draft spawned because a reviewer requested changes. Submitting it again has to state what was done about
+     * them, which is what turns the decision form's message field into a required one.
      */
     private function isResubmission(RevisionInterface $revision): bool
     {

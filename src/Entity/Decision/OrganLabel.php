@@ -17,8 +17,8 @@ use Doctrine\ORM\Mapping\OneToOne;
 use Override;
 
 /**
- * A label that the revisions of a body's page are tagged with. The committee page shows it on the card, so a
- * committee is grouped by what it offers: education, career, personal development, fun, and the like.
+ * A label that the revisions of a body's page are tagged with. The body's page shows it on the card, so bodies
+ * are grouped by what they offer: education, career, personal development, fun, and the like.
  */
 #[Entity(repositoryClass: OrganLabelRepository::class)]
 class OrganLabel implements LabelInterface

@@ -10,7 +10,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Workflow\Event\GuardEvent;
 
 /**
- * Enforces who may drive each `activity_proposal` transition, by delegating to {@see ActivityProposalVoter}, so the
+ * Enforces who may perform each `activity_proposal` transition, by delegating to {@see ActivityProposalVoter}, so the
  * screens and the workflow cannot disagree about who may do what.
  *
  * `withdraw` is the body's own ({@see ActivityProposalVoter::WITHDRAW}); everything else is the board's. Guarding the

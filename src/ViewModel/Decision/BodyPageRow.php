@@ -13,7 +13,7 @@ use App\Entity\Decision\OrganInformation;
  * whether anything of it is on the website.
  *
  * A body with no page at all is the ordinary starting state rather than an error, so everything about the page is
- * optional here and the screen says "not started" instead of hiding the row.
+ * optional here and the screen shows "not started" instead of hiding the row.
  */
 final readonly class BodyPageRow
 {

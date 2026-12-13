@@ -28,10 +28,10 @@ enum ImageProfile: string
     /** Company logos: small renditions at near-lossless quality (flat colour/text smears under lossy). */
     case CompanyLogo = 'company-logo';
 
-    /** Company banner-package images: the leaderboard box, and twice it. */
+    /** Company banner-package images: the leaderboard box, and twice it for a denser screen. */
     case CompanyBannerLeaderboard = 'company-banner-leaderboard';
 
-    /** Company banner-package images: the billboard box, and twice it. */
+    /** Company banner-package images: the billboard box, and twice it for a denser screen. */
     case CompanyBannerBillboard = 'company-banner-billboard';
 
     /** Images embedded in custom pages/markdown. */
@@ -48,7 +48,7 @@ enum ImageProfile: string
      */
     private const int PHOTO_QUALITY = 85;
 
-    /** Near-lossless quality for flat colour / text (true lossless awaits the vips-driver encoder). */
+    /** Near-lossless quality for flat colour / text (true lossless needs the vips-driver encoder). */
     private const int FLAT_QUALITY = 100;
 
     /**

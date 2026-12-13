@@ -20,13 +20,13 @@ class ApiPrincipalFixture extends Fixture implements FixtureGroupInterface
     private const array PRINCIPALS = [
         [
             'token' => 'smoketest-token',
-            'description' => 'Development smoke test - holds the `*` wildcard, so every endpoint answers it.',
+            'description' => 'Development smoke test - has the `*` wildcard, so every endpoint accepts it.',
             'permissions' => [ApiPermissions::All],
         ],
         [
             'token' => 'limited-token',
-            'description' => 'Development smoke test - holds `members_read` and nothing else, so every other '
-                . 'endpoint answers it with a 403.',
+            'description' => 'Development smoke test - has `members_read` and nothing else, so every other '
+                . 'endpoint returns a 403.',
             'permissions' => [ApiPermissions::MembersR],
         ],
         [

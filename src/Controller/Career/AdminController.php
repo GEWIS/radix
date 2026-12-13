@@ -286,8 +286,7 @@ class AdminController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        // While the profile is with the committee it belongs to the committee; editing it again would change what is
-        // under review.
+        // While the committee is reviewing the profile, editing it again would change what is under review.
         if (!$current->getStatus()->isEditableByAuthor()) {
             $this->addFlash(
                 AlertTypes::Warning->value,
@@ -474,7 +473,7 @@ class AdminController extends AbstractController
                 match ($refusal) {
                     ReviseRefusal::AlreadyADraft => $this->translator->trans('There is already a draft to work on.'),
                     ReviseRefusal::UnderReview => $this->translator->trans(
-                        'This profile is with the committee and cannot be revised until they have decided.',
+                        'This profile is under review by the committee and cannot be revised until they have decided.',
                     ),
                     ReviseRefusal::Closed => $this->translator->trans(
                         'This profile was closed by the board and can no longer be revised.',

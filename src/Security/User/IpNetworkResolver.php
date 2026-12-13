@@ -275,7 +275,7 @@ final readonly class IpNetworkResolver
             }
         } catch (Throwable $e) {
             $this->logger?->warning(
-                'An IP database could not answer.',
+                'An IP database could not be read.',
                 [
                     'database' => $database,
                     'exception' => $e,

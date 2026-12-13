@@ -68,7 +68,7 @@ final class MailingListMemberTest extends TestCase
     }
 
     /**
-     * The sync timestamp is what tells the synchroniser this row has been handled; until it is set the row is new.
+     * The sync timestamp marks the row as handled; until it is set the row is new.
      */
     public function testTheSyncTimestampRecordsWhenTheRowWasHandled(): void
     {

@@ -31,7 +31,7 @@ final class ApiAuthenticationTest extends ApiTestCase
                 $token,
             ),
             $principal->tokenHash,
-            'the column holds a hash, so a read of the table is not a read of the credential',
+            'the column contains a hash, so a read of the table is not a read of the credential',
         );
         self::assertStringNotContainsString(
             $token,

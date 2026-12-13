@@ -100,9 +100,6 @@ class QueryService
     public function execute(string $query): array
     {
         /**
-         * Yay. Making more excuses. I should create an InputFilter for this.
-         * However, I'm too lazy again.
-         *
          * TODO: make an InputFilter for this
          */
         $q = '';

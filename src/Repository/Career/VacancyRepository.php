@@ -829,7 +829,7 @@ class VacancyRepository extends ServiceEntityRepository
 
     /**
      * The vacancies a company may put in a highlight package: its own, currently showable ones. There is no cap per
-     * category on purpose, so this is simply everything that is live for the company right now.
+     * category on purpose, so this is everything that is live for the company right now.
      *
      * @return list<Vacancy>
      */

@@ -18,11 +18,9 @@ use App\ViewModel\Activity\ProposalAllowance;
  *
  * A ladder from the most specific rule to the least: an exception the board wrote for this body in this period, then
  * one it wrote for this body full stop, then the number the board set for this period, then the number every body
- * gets. Nothing is ever written down in advance, so a rule that was never written simply does not match and the next
- * rung applies. That is the whole difference from the calendar this replaces, which wrote a row per body when a period
- * was opened, started every one of them at zero, and read a missing row as zero as well, so a body founded after the
- * period opened was silently shut out. Here a body with no rows anywhere gets the ordinary number, and zero is only
- * ever reached by the board writing it down on purpose.
+ * gets. Nothing is written down in advance, so a rule that was never written does not match and the next rung
+ * applies. A body with no rows anywhere therefore gets the ordinary number, and zero only happens when the board
+ * writes it down on purpose.
  *
  * Deciding who may act for which body, and whether the period is even open, is left to the callers.
  */

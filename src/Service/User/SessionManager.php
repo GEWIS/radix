@@ -117,8 +117,8 @@ final class SessionManager
 
         // Same guard as terminateAllExceptCurrent(): if a zombie row points at the live PHP session ID, destroying it
         // would wipe the caller's session in Valkey and silently log them out (and, via remember-me, drop them back at
-        // the sudo-confirm prompt because the sudo grant is keyed to the wiped session). So, we must drop the DB row
-        // but skip the destroy(). No real-time revocation either: this is the caller's own device and the controller
+        // the sudo-confirm prompt because the sudo grant is keyed to the wiped session). So the DB row is dropped and
+        // destroy() is skipped. No real-time revocation either: this is the caller's own device and the controller
         // already logs it out.
         $this->securityEvents->record(
             SecurityEventType::SessionTerminated,
@@ -162,8 +162,8 @@ final class SessionManager
         $currentSeries = $handler?->getSeriesFromCookie($request);
 
         // No identifiable "current" device -> refuse to scope "all others". Falling through would terminate every
-        // session including the caller's, which is a surprise self-logout the StaleSessionGuardListener should have
-        // prevented us reaching, but let's be defensive and not do that if something's weird with the cookie.
+        // session including the caller's. The StaleSessionGuardListener should have prevented this, but the cookie
+        // may be unusable, so return 0.
         if (null === $currentSeries) {
             return 0;
         }
@@ -175,7 +175,7 @@ final class SessionManager
 
         $currentPhpSessionId = $request->getSession()->getId();
 
-        // Filter on BOTH series AND phpSessionId. The series guard covers the intended row; the phpSessionId guard
+        // Filter on both series and phpSessionId. The series guard covers the intended row; the phpSessionId guard
         // covers zombie rows that happen to point at the active Valkey entry (e.g. residue from a previous login where
         // logout left the row behind, then a coincidence in the PHP session ID space). Destroying any such row would
         // call sessionHandler->destroy() on the live PHP session and silently log the caller out.
@@ -255,8 +255,8 @@ final class SessionManager
     }
 
     /**
-     * Re-stamp the caller's own session after a credential change made from it, so that
-     * {@see \App\EventListener\User\StaleSessionGuardListener} does not sign it out with the ones it should.
+     * Refreshes the caller's own session signature after a credential change made from it, so that
+     * {@see \App\EventListener\User\StaleSessionGuardListener} does not sign it out with the sessions it should.
      */
     public function refreshCredentials(
         UserInterface $user,
@@ -291,12 +291,12 @@ final class SessionManager
     /**
      * Destroys the device's PHP session in Valkey (if known) and removes the managed-sessions row.
      *
-     * We delete the Valkey key directly rather than going through {@see RedisSessionHandler::destroy()} because it and
-     * Symfony's {@see AbstractSessionHandler::destroy()} always queues a Set-Cookie: GWS_SESSION=; expires=...`
-     * response header to clear the session cookie - regardless of which session ID was destroyed.
+     * The Valkey key is deleted directly rather than through {@see RedisSessionHandler::destroy()}, because it and
+     * Symfony's {@see AbstractSessionHandler::destroy()} always queue a `Set-Cookie: GWS_SESSION=; expires=...`
+     * response header to clear the session cookie, regardless of which session ID was destroyed.
      *
-     * So calling that here would silently log the caller out (their cookie gets deleted), then remember-me would
-     * re-auth them into a fresh session with no sudo grant, dropping them at the sudo-confirm prompt.
+     * Calling that here would silently log the caller out (their cookie gets deleted), then remember-me would
+     * re-authenticate them into a fresh session with no sudo grant, dropping them at the sudo-confirm prompt.
      *
      * Deleting the key directly hits Valkey only and leaves the caller's cookie alone. `DEL` is a no-op if the key is
      * already gone.

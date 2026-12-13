@@ -29,7 +29,7 @@ final class CompanyControllerTest extends DatabaseTestCase
             'Backend Engineer',
             $content,
         );
-        // The vacancy whose window closed is not live, but it is still the company's, so it is not simply hidden.
+        // The vacancy whose window closed is not live, but it is still the company's, so it is not hidden.
         self::assertStringContainsString(
             'Platform Engineering Internship',
             $content,

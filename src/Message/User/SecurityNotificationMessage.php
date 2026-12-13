@@ -8,12 +8,11 @@ use App\Entity\Application\Enums\NotificationType;
 use DateTimeImmutable;
 
 /**
- * Something happened to an account that its owner should be notified about: it was signed in, its password changed,
- * its second factor was turned on or off.
+ * Something happened to an account that its owner should be notified about: a sign-in, a password change, or a
+ * second factor turned on or off.
  *
- * Everything the warning needs is included in the message. Keep it that way: narrowing this down to the id of a row
- * that was written moments ago would let the worker run the lookup before the request has committed, and the warning
- * would quietly go missing.
+ * Everything the warning needs is included in the message. Narrowing this to the id of a row written moments ago
+ * would let the worker run the lookup before the request has committed, and the warning would be lost.
  */
 final readonly class SecurityNotificationMessage
 {

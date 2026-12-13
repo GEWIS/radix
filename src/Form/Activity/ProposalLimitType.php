@@ -19,7 +19,7 @@ use Symfony\Component\Validator\Constraints\NotNull;
 use function Symfony\Component\Translation\t;
 
 /**
- * A standing exception for one body, which holds until the board changes it.
+ * A standing exception for one body, which remains in effect until the board changes it.
  *
  * Only the exceptions are ever written down. There is no row, and no field on this form, for a body on the ordinary
  * number, so opening a round costs the board nothing and a body founded halfway through one still gets an allowance.

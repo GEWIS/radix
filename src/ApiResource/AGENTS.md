@@ -2,11 +2,11 @@
 
 Applies to `src/ApiResource/`, `src/State/`, `src/Serializer/Api/`, `src/Service/Api/` and `src/Controller/Api/`.
 
-Everything under `^/api` is stateless, read with `Authorization: Bearer <token>`, and answers the same envelope:
+Everything under `^/api` is stateless, read with `Authorization: Bearer <token>`, and returns the same envelope:
 
 ```json
-{"status": "success", "data": …, "meta": {"page": 1, "itemsPerPage": 100, "totalItems": 4213, "totalPages": 43}}
-{"status": "forbidden", "error": {"type": "…", "exception": "…"}}
+{"status": "success", "data": ..., "meta": {"page": 1, "itemsPerPage": 100, "totalItems": 4213, "totalPages": 43}}
+{"status": "forbidden", "error": {"type": "...", "exception": "..."}}
 ```
 
 - `meta` is present on every collection and nowhere else; `/api/docs.json` is the one path exempt, because an OpenAPI
@@ -19,12 +19,12 @@ Everything under `^/api` is stateless, read with `Authorization: Bearer <token>`
 
 - `src/ApiResource/<Domain>/`: plain `final readonly` DTOs with `#[ApiResource]`; property declaration order is the JSON
   key order; the directory is excluded from the container.
-- `src/State/<Domain>/`: providers that build them from the projection; `src/State/Api/` holds the shared plumbing
+- `src/State/<Domain>/`: providers that build them from the projection; `src/State/Api/` contains the shared plumbing
   (`EnvelopeProcessor`, `CollectionPagination`).
 - `src/Serializer/Api/`: serializer contexts, including the permission-driven groups of the member payload.
 - `src/Service/Api/`: the decorator that completes the generated document.
 - `src/Controller/Api/ApiController` keeps the endpoints that are not resources: `/health`, the two function lists,
-  the example error endpoint, and the catch-all that makes an unknown `/api` path answer `error-router-no-match`. **That
+  the example error endpoint, and the catch-all that returns `error-router-no-match` for an unknown `/api` path. **That
   catch-all MUST stay the last method in the class.**
 - Both the API and the website read the projection, never the ledger directly.
 
@@ -42,9 +42,9 @@ Everything under `^/api` is stateless, read with `Authorization: Bearer <token>`
   `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` or `X-Api-Version: 5.0.0` (the second exists because
   Swagger UI cannot send an `Accept` parameter). A new operation declares
   `extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT]`; `App\State\Api\MinimumVersionProvider` enforces it,
-  after the permission check and before the read. The member endpoints that predate the versioned contract answer
-  without one; that list is `ApiOpenApiFactory::UNVERSIONED_PATHS` and it does not grow.
-- `GET /api/members/{lidnr}` answers **204 with no body** for a member that does not exist *or that the principal may not
+  after the permission check and before the read. The member endpoints that predate the versioned contract require no
+  version; that list is `ApiOpenApiFactory::UNVERSIONED_PATHS` and it does not grow.
+- `GET /api/members/{lidnr}` returns **204 with no body** for a member that does not exist *or that the principal may not
   see*. It is the legacy contract, not an oversight, which is why `MemberProvider` returns a `Response`.
-- Swagger UI answers on `/api-docs`, outside `^/api`, because a browser cannot send an `Authorization` header on the
+- Swagger UI is served on `/api-docs`, outside `^/api`, because a browser cannot send an `Authorization` header on the
   first navigation. It is public, since `openapi.yaml` is committed to a public repository.

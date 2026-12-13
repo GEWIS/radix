@@ -130,7 +130,7 @@ class StudentNumberValidatorTest extends ConstraintValidatorTestCase
     public static function elfproefOutcomes(): array
     {
         return [
-            // 7·1 + 6·2 + 5·3 + 4·4 + 3·5 + 2·6 + 1·0 = 77, which is 7 × 11.
+            // 7 × 1 + 6 × 2 + 5 × 3 + 4 × 4 + 3 × 5 + 2 × 6 + 1 × 0 = 77, which is 7 × 11.
             'weighted sum divisible by eleven' => [
                 '1234560',
                 true,

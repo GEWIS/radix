@@ -20,8 +20,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Release from board duties.
  *
- * This decision references to an installation. The duties of this installation
- * are released by this release.
+ * This decision references an installation, and releases the duties of that installation.
  */
 #[Entity(repositoryClass: ReleaseRepository::class)]
 class Release extends SubDecision
@@ -58,7 +57,7 @@ class Release extends SubDecision
     public Installation $installation;
 
     /**
-     * Date of the discharge.
+     * Date of the release.
      */
     #[Column(type: Types::DATE_IMMUTABLE)]
     public DateTimeImmutable $date;

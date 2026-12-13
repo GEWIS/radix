@@ -20,16 +20,14 @@ final class BodySelectionRestorationTest extends BrowserTestCase
         $client = static::createPantherClient();
         $this->signIn($client);
 
-        // BV 1 is seeded by the fixtures. Use a high decision number that doesn't exist yet.
+        // BV 1 is seeded by the fixtures; decision 98 does not exist, so the form renders without a body selected.
         $client->request(
             'GET',
             '/en/admin/meetings/BV/1/points/1/decisions/98',
         );
 
-        // Wait for the decision form picker to be available.
         $client->waitFor('.picker-group');
 
-        // Expand the Bodies group and click the Installation / Discharge tab.
         $client->executeScript(<<<'JS'
             document.querySelector('[data-bs-target="#kinds-body"]').click();
         JS);
@@ -38,10 +36,8 @@ final class BodySelectionRestorationTest extends BrowserTestCase
             document.querySelector('#tab-organ-install-tab').click();
         JS);
 
-        // Wait for the install form to be rendered.
         $client->waitFor('#tab-organ-install.active');
 
-        // Set the body reference via the hidden fields.
         // BV 1 point 1 decision 1 is seeded by the fixtures and references the GEWIS Board.
         $client->executeScript(<<<'JS'
             document.querySelector('#install_subdecision_meeting_type').value = 'BV';
@@ -67,8 +63,6 @@ final class BodySelectionRestorationTest extends BrowserTestCase
             'return null === document.getElementById("before-submit");',
         ));
 
-        // The key test: verify the hidden fields still have the correct values
-        // after the form is re-rendered. This proves the restoration worked.
         $typeValue = $client->executeScript(
             'return document.querySelector("#install_subdecision_meeting_type").value;',
         );

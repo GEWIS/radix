@@ -50,7 +50,7 @@ class Decision
     /**
      * Meeting type.
      *
-     * NOTE: This is a hack to make the meeting a primary key here.
+     * Part of the primary key identifying the meeting.
      */
     #[Id]
     #[Column(type: Types::ENUM)]
@@ -59,7 +59,7 @@ class Decision
     /**
      * Meeting number.
      *
-     * NOTE: This is a hack to make the meeting a primary key here.
+     * Part of the primary key identifying the meeting.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]
@@ -114,14 +114,10 @@ class Decision
     /**
      * The decision this one is the counterpart of.
      *
-     * A virtual meeting exists to put on the record something a real meeting decided, most often an organ membership
-     * that started or ended on a date of its own rather than on the day it was decided. Naming that decision here is
-     * what keeps the two from reading as two separate decisions: the register can show what the virtual one belongs
-     * to, and the search shows the decision it belongs to rather than both.
-     *
-     * Said from the meeting rather than while the decision is entered, so that neither of the two has to be on the
-     * record before the other. Null on every decision that has no such counterpart, which is all of them outside a
-     * virtual meeting.
+     * A virtual meeting puts on the record something a real meeting decided, most often an organ membership that
+     * started or ended on a date of its own. Naming that decision here keeps the register and search from showing
+     * the two as separate decisions. The reference is set from the virtual meeting, so neither decision has to be on
+     * the record before the other; null when there is no counterpart.
      */
     #[ManyToOne(
         targetEntity: self::class,
@@ -148,9 +144,8 @@ class Decision
     /**
      * The virtual decisions that are this one's counterpart.
      *
-     * The reference itself is declared on the virtual decision, because one decision can be given more than one (an
-     * installation decided once and recorded twice, for two dates of its own). Naming which virtual decision belongs
-     * to this one is done from here, which is where a reader comes across it.
+     * The reference is declared on the virtual decision, because one decision can be given more than one (an
+     * installation decided once and recorded twice, for two dates of its own).
      *
      * @var Collection<array-key, Decision>
      */

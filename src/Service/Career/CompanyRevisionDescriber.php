@@ -15,7 +15,7 @@ use function assert;
 use function Symfony\Component\Translation\t;
 
 /**
- * What a company says about itself: the profile it publishes, how to reach it and the logo it is shown by.
+ * A company's self-description: the profile it publishes, how to reach it and the logo shown alongside it.
  */
 final class CompanyRevisionDescriber extends AbstractRevisionDescriber
 {

@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The stringable variant lets a date be used where a string is expected without losing its timezone, and the column
- * type reads it back as that variant.
+ * type maps back to that variant.
  */
 final class StringableDateTimeImmutableTest extends TestCase
 {

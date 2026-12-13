@@ -33,10 +33,10 @@ use function spl_object_id;
 use function sprintf;
 
 /**
- * Writes the meeting → decision → subdecision graphs an integration test needs into the ledger.
+ * Writes the graphs of meeting, decision and subdecision an integration test needs into the ledger.
  *
- * The seed is there to be read, not to be built on: a test that leans on which member happens to be in the fixtures
- * is a test that changes meaning when the fixtures do. So everything a test asserts about is made here, in meetings
+ * The seed is there to be read, not to be built on: a test that relies on which member the fixtures contain changes
+ * meaning when the fixtures do. So everything a test asserts about is made here, in meetings
  * of its own numbered well past the seed's, and every builder flushes: the projection listeners run on flush, which
  * is what makes the projected side observable at all.
  *

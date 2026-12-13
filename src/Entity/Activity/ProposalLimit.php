@@ -19,9 +19,8 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  * A standing exception to how many activities one body may propose per option period.
  *
  * Rows only exist where the board wants a different number than usual; every other body is resolved by the ladder in
- * {@see \App\Service\Activity\ProposalLimitResolver} without a row of its own. That is the whole point: the previous
- * design wrote a row per body when a period was opened and defaulted them all to zero, so a body founded afterwards
- * had no row, resolved to zero, and could not take part at all.
+ * {@see \App\Service\Activity\ProposalLimitResolver} without a row of its own. That is the whole point: rows written
+ * for every body when a period opens would leave a body founded afterwards without a row, unable to take part.
  *
  * Standing rather than per period because the bodies that need an exception (first-year committees, say) need the same
  * one every quartile, and an exception the board has to remember to re-enter is an exception they will forget. A

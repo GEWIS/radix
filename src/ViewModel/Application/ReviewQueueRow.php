@@ -24,9 +24,9 @@ final readonly class ReviewQueueRow
         public RevisionStatus $status,
         public string $reviewRoute,
         public int $revisionId,
-        // How long it has been waiting, which a count on its own never says.
+        // How long it has been waiting, which a count alone does not show.
         public DateTimeImmutable $submittedAt,
-        // The revision the public is seeing while this one waits, so a queue does not read as if nothing is live.
+        // The revision the public is seeing while this one waits, so a queue does not look as if nothing is live.
         public ?int $liveRevisionNumber = null,
     ) {
     }

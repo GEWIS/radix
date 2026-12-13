@@ -18,8 +18,8 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
  * browses, where there is no page to link to and asking for more never takes anything away.
  *
  * Only the step is shared. How the rows are fetched is not, and should not be: the album overview windows after
- * loading because a voter decides per album what a visitor may see, and the course overview asks for one row more
- * than it shows because its filters are `HAVING` clauses that a count would have to group the whole table for. What
+ * loading because per-album visibility is voter-controlled, and the course overview fetches one row more than it
+ * displays because its filters are `HAVING` clauses that a count would have to group the whole table for. What
  * every one of them had in common was a page size of its own and the same three lines to grow it.
  */
 abstract class AbstractInfiniteScrollOverview
@@ -29,10 +29,9 @@ abstract class AbstractInfiniteScrollOverview
     /**
      * How many rows a reader starts with, and how many more each request for more adds.
      *
-     * One number for every overview, where there used to be seven between twelve and twenty-five. Every grid on the
-     * site is one, two, three or four columns wide, so a step has to divide by twelve to leave no half-finished row
-     * at any breakpoint; twenty-four is the one of those that still fills six rows of the widest grid, and it is at
-     * or above what all but one of these overviews showed before.
+     * One number for every overview. Every grid on the site is one, two, three or four columns wide, so a step has to
+     * divide by twelve to leave no half-finished row at any breakpoint; twenty-four is the one of those that still
+     * fills six rows of the widest grid.
      */
     public const int STEP = 24;
 

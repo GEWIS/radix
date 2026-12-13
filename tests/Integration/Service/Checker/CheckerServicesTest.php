@@ -44,7 +44,7 @@ final class CheckerServicesTest extends DatabaseTestCase
         $meeting = $this->lastMeeting();
 
         $foundations = $organs->getAllOrganFoundations($meeting);
-        // A memo for the same meeting answers without querying again.
+        // A memo for the same meeting is returned without querying again.
         self::assertSame(
             $foundations,
             $organs->getAllOrganFoundations($meeting),

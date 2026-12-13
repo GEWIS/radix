@@ -204,8 +204,7 @@ final readonly class ActivityProposalManager
     }
 
     /**
-     * A proposal nobody is notified about stays in a queue nobody opens, which is how the old calendar ended up needing
-     * a nightly email to the web committee to notice anything at all.
+     * A proposal nobody is notified about stays in a queue nobody opens.
      */
     private function tellTheBoard(ActivityProposal $proposal): void
     {

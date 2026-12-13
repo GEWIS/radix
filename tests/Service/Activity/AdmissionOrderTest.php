@@ -186,7 +186,7 @@ final class AdmissionOrderTest extends TestCase
         $list = $this->list();
         $list->setMembershipTierOrder(self::ranks(MembershipTier::defaultOrder()));
         $list->membershipPriorityMode = MembershipPriorityMode::ReservedPlaces;
-        $list->setHeldMembershipPlaces([MembershipTier::Ordinary->value => 1]);
+        $list->setReservedMembershipPlaces([MembershipTier::Ordinary->value => 1]);
 
         $pool = [
             $this->external('external-first'),

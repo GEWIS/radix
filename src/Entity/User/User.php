@@ -40,8 +40,6 @@ use function array_values;
 use function in_array;
 
 /**
- * User model.
- *
  * @phpstan-import-type UserRoleGdprArrayType from UserRole as ImportedUserRoleGdprArrayType
  * @phpstan-import-type UserSettingsGdprArrayType from UserSettings as ImportedUserSettingsGdprArrayType
  * @phpstan-type UserGdprArrayType = array{
@@ -127,9 +125,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public ?string $totpSecret = null;
 
     /**
-     * This member's settings and privacy preferences. NOTE: as the inverse side of a one-to-one, Doctrine always loads
-     * this eagerly (a proxy cannot represent "no row yet"), so the `User`-hydrating queries fetch-join it to avoid an
-     * N+1. Null means "all defaults"; the null-safe `has*()` accessors below encode that.
+     * This member's settings and privacy preferences. As the inverse side of a one-to-one, Doctrine always loads this
+     * eagerly (a proxy cannot represent "no row yet"), so the `User`-hydrating queries fetch-join it to avoid an N+1.
+     * Null means "all defaults"; the null-safe `has*()` accessors below encode that.
      */
     #[OneToOne(
         targetEntity: UserSettings::class,
@@ -147,7 +145,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     }
 
     /**
-     * Return the `lidnr` of this user, generalised to `id`.
+     * The `lidnr` of this user, generalised to `id`.
      */
     public function getId(): int
     {

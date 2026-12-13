@@ -57,7 +57,7 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
     public bool $crossYear = false;
 
     // All the filters are mirrored into the query string via the History API, so the state survives a reload and
-    // the address bar is itself a shareable link (the copy button just copies the same URL in one click).
+    // the address bar is itself a shareable link.
     #[LiveProp(
         writable: true,
         url: true,
@@ -183,7 +183,6 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
         $this->activityRepository->primeSignupLists($activities);
         $this->activityRepository->primeLabels($activities);
 
-        // Compute which activities the current member is signed up for, so the overview can show that status.
         $this->computeViewerSignupStatuses($activities);
 
         return $this->activities = $activities;
@@ -391,10 +390,6 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
     /**
      * For each activity, compute how many of its sign-up lists the current member is signed up for.
      *
-     * This is done by querying the member's sign-ups once and building a set of list IDs, then
-     * intersecting that set with each activity's lists. The status is stored so the template can
-     * display a "signed up" indicator.
-     *
      * @param Activity[] $activities
      */
     private function computeViewerSignupStatuses(array $activities): void
@@ -406,7 +401,6 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
             return;
         }
 
-        // Map list ID => activity ID, and count total lists per activity.
         $activityByList = [];
         $totals = [];
         foreach ($activities as $activity) {

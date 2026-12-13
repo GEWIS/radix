@@ -55,7 +55,7 @@ class Decision
     /**
      * Meeting type.
      *
-     * NOTE: This is a hack to make the meeting a primary key here.
+     * Part of the primary key identifying the meeting.
      */
     #[Id]
     // Length spelled out: ORM 3 only copies an explicit length onto the join columns that reference this one,
@@ -69,7 +69,7 @@ class Decision
     /**
      * Meeting number.
      *
-     * NOTE: This is a hack to make the meeting a primary key here.
+     * Part of the primary key identifying the meeting.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]
@@ -277,8 +277,8 @@ class Decision
      * Escape special LaTeX characters.
      *
      * The ordering of the replacements is of utmost importance to prevent creating illegal LaTeX commands or mangling
-     * the intended output. As such, we cannot use {@see \str_replace()} which will replace earlier replacements and
-     * have to use a regex to actually achieve this.
+     * the intended output. {@see \str_replace()} would replace the output of earlier replacements, so a regex has to
+     * be used instead.
      */
     private function escapeLaTeXCharacters(string $content): string
     {

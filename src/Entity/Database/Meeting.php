@@ -63,9 +63,8 @@ class Meeting
     /**
      * Decisions.
      *
-     * A meeting works through its agenda from top to bottom, and a decision may build on one taken earlier in the same
-     * meeting. Anything replaying the meeting has to see them in that order, so it is fixed here instead of being left
-     * to whatever order the database happens to return the rows in.
+     * Decisions are taken in agenda order, and a decision may build on one taken earlier in the same meeting, so
+     * the order is fixed here rather than left to whatever order the database returns the rows in.
      *
      * @var Collection<array-key, Decision>
      */
@@ -184,7 +183,7 @@ class Meeting
     /**
      * Return the meeting number as short ordinal, e.g. "1st" or "3e"
      *
-     * Verify the logic here: https://3v4l.org/fYUoo
+     * The logic was verified at https://3v4l.org/fYUoo
      */
     public function getNumberAsOrdinal(?string $locale): string
     {

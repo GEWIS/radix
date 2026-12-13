@@ -233,12 +233,6 @@ class FoundationRepository extends ServiceEntityRepository
     /**
      * Search for organ decisions.
      *
-     * This is a really complicated query, we might want to create a
-     * materialized view for organs, with a field if they are abrogated or not.
-     *
-     * And since events are implemented anyways, we might want to use that to
-     * automatically process changes.
-     *
      * @return Foundation[]
      */
     public function organSearch(
@@ -349,7 +343,7 @@ class FoundationRepository extends ServiceEntityRepository
         ));
 
         if (!$includeAbrogated) {
-            // we want to leave out bodies that have been abrogated
+            // Leave out bodies that have been abrogated
             $qbn = $this->getEntityManager()->createQueryBuilder();
             $qbn->select('a')
                 ->from(
@@ -366,7 +360,7 @@ class FoundationRepository extends ServiceEntityRepository
                 ->andWhere('x.decision_number = o.decision_number')
                 ->andWhere('x.sequence = o.sequence');
 
-            // leave out annulled abrogation decisions
+            // Leave out annulled abrogation decisions
             $qbnd = $this->getEntityManager()->createQueryBuilder();
             $qbnd->select('c')
                 ->from(
@@ -386,7 +380,6 @@ class FoundationRepository extends ServiceEntityRepository
                 $qbn->expr()->exists($qbnd->getDQL()),
             ));
 
-            // add the subexpression
             $qb->andWhere($qb->expr()->not(
                 $qb->expr()->exists(
                     $qbn->getDQL(),
@@ -403,9 +396,9 @@ class FoundationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Returns a subquery of all members IDs that were active within a certain timeframe.
+     * Returns a subquery of all member IDs that were active within a certain timeframe.
      *
-     * Has manual joins because of limitations with composite primary keys and doctrine.
+     * Has manual joins because of limitations with composite primary keys and Doctrine.
      *
      * @param bool         $inActiveIsActive Whether to include members that are inactive organ members.
      * @param QueryBuilder $qb               The qb to use. Parameters will be set on this query builder.
@@ -423,7 +416,6 @@ class FoundationRepository extends ServiceEntityRepository
     ): QueryBuilder {
         $sq = $qb->getEntityManager()->createQueryBuilder();
 
-        // We take all unique members with installations
         $sq->select('IDENTITY(' . $installAlias . '.member)')
             ->distinct()
             ->from(
@@ -441,17 +433,14 @@ class FoundationRepository extends ServiceEntityRepository
                 $installAlias . 'Annulment',
             );
 
-        // Where the installation is before the activeBefore date
         $sq->andWhere($sq->expr()->lte($installAlias . 'Meeting.date', ':' . $parameterPrefix . 'ActiveBefore'));
         $qb->setParameter(
             $parameterPrefix . 'ActiveBefore',
             $activeBefore,
         );
 
-        // And the installation was never annulled
         $sq->andWhere($sq->expr()->isNull($installAlias . 'Annulment.sequence'));
 
-        // And the installation is not for an Inactief Lid
         if (!$inActiveIsActive) {
             $sq->andWhere($sq->expr()->neq($installAlias . '.function', ':' . $parameterPrefix . 'InactiveMember'));
             $qb->setParameter(
@@ -461,7 +450,6 @@ class FoundationRepository extends ServiceEntityRepository
         }
 
         // Where there is no discharge (or only an annulled discharge), or the discharge is after the activeAfter date
-        // We need manual joins here because of limitations in doctrine
         $sq->leftJoin(
             $installAlias . '.discharge',
             $dischargeAlias,

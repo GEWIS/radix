@@ -7,7 +7,7 @@ namespace App\Entity\Photo;
 use App\Entity\Decision\Organ;
 
 /**
- * Contains all photos tagged with an organ.
+ * All photos tagged with an organ.
  * This is a VirtualAlbum, meaning that it is not persisted.
  */
 class OrganAlbum extends VirtualAlbum

@@ -20,8 +20,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * A company's banner. Everyone who visits the site sees it, so a company does not swap it out on its own: it proposes
- * one and C4 decides. Whatever is already up stays up until they do.
+ * A company's banner. Everyone who visits the site sees it, so a company does not replace it on its own: it proposes
+ * one and C4 decides. The current banner stays up until C4 approves a new one.
  *
  * The panels are the ones C4 gets on its own side of the package, so neither side has a screen the other lacks; what
  * differs is only that C4 needs no approval and this side does.

@@ -15,8 +15,8 @@ use function array_filter;
 use function array_map;
 
 /**
- * Writes what the activity flow collected onto the working revision. The flow keeps the organ, the company and the
- * labels as identifiers, and turning those back into records needs the repositories.
+ * Writes the activity form's fields onto the working revision. The organ, the company and the labels are
+ * identifiers in the form data, so resolving them to records requires the repositories.
  */
 class ActivityFormMapper
 {

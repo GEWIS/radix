@@ -22,7 +22,7 @@ use function str_contains;
 
 /**
  * The labels on a committee page appear on the overview, the committee page and the administration screen. A
- * body that is not a committee shows none, and its page form offers no picker.
+ * body that is not a committee shows none, and its page form has no picker.
  */
 final class BodyLabelPagesTest extends DatabaseTestCase
 {

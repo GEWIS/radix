@@ -20,9 +20,9 @@ use function sprintf;
 use const JSON_THROW_ON_ERROR;
 
 /**
- * Settles and reports an image only once its sizes exist. A render that fails lets the exception propagate, so the
- * message is recorded as failed and the pending marker stays in place, and the thumbnail keeps showing as preparing
- * rather than as placeable and broken.
+ * Settles and reports an image only once its sizes exist. A failed render propagates its exception, so the message
+ * is recorded as failed and the pending marker stays in place; the thumbnail keeps showing as preparing rather than
+ * as placeable and broken.
  */
 #[AsMessageHandler]
 class ProcessContentImageHandler

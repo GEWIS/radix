@@ -36,8 +36,8 @@ use function strval;
  * Releases a day whose owner never settled the financial side, so the next body in line can have it.
  *
  * The rule of the paper calendar: a body that has reserved a day and does not submit its budget loses the day, rather
- * than keeping it until it is too late for anybody else. The old site chased this with an email to the web committee
- * and left the releasing to a human, which is why the calendar filled up with claims nobody was going to use.
+ * than keeping it until it is too late for anybody else. The old site left the releasing to a human, and the
+ * calendar filled up with claims nobody was going to use.
  *
  * A proposal the board has settled either way is never touched, and that includes one settled by the board saying
  * there is no budget to approve, because an activity that costs nothing has no budget to submit.

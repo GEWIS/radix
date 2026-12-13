@@ -17,14 +17,12 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Override;
 
 /**
- * CompanyBannerPackage model.
- *
  * A banner is the strip of advertising that runs between the news items on the home page and on the career page, in
  * one of the two sizes {@see CompanyBannerFormats} describes.
  *
- * Because it is shown to everyone who visits the site, a company cannot simply swap it out: it proposes one and the
+ * Because it is shown to everyone who visits the site, a company cannot replace it directly: it proposes one and the
  * committee accepts or rejects the proposal. The proposal is stored beside the live banner rather than replacing it, so
- * whatever is already up stays up until the committee accepts the new one. The committee sets a banner directly, since
+ * the existing banner stays up until the committee accepts the new one. The committee sets a banner directly, since
  * there is no one else whose approval is needed.
  */
 #[Entity(repositoryClass: CompanyBannerPackageRepository::class)]
@@ -73,17 +71,11 @@ class CompanyBannerPackage extends CompanyPackage
     )]
     public private(set) ?CompanyUserModel $pendingImageSubmittedBy = null;
 
-    /**
-     * Get the banner's image URL.
-     */
     public function getImage(): ?string
     {
         return $this->image;
     }
 
-    /**
-     * Set the banner's image URL.
-     */
     public function setImage(string $image): void
     {
         $this->image = $image;

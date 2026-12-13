@@ -13,7 +13,7 @@ use function Symfony\Component\Translation\t;
 /**
  * Approving a prospective member picks the membership type they start on.
  *
- * 2026-05: Removed tueData from approve form. Class kept to allow for manual process implementation.
+ * The class is kept so that a manual approval process can be implemented.
  */
 class MemberApproveType extends MembershipTypeType
 {

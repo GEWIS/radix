@@ -135,7 +135,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
     }
 
     /**
-     * An empty discussion box is not an empty entry: it is simply ignored.
+     * An empty discussion box is not an empty entry: it is ignored.
      */
     public function testAnEmptyCommentIsIgnored(): void
     {

@@ -57,7 +57,7 @@ final class MeetingController extends AbstractController
                 );
             }
 
-            // The number is the only part of the meeting that can be corrected: its type and date are what they are.
+            // The number is the only part of the meeting that can be corrected: its type and date are fixed.
             $form->get('number')->addError(new FormError('This meeting already exists.'));
         }
 

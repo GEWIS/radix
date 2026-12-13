@@ -23,7 +23,7 @@ use UnexpectedValueException;
 use function strip_tags;
 
 /**
- * Abstract audit log entry, can take different types
+ * Abstract audit log entry.
  */
 #[Entity(repositoryClass: AuditEntryRepository::class)]
 #[HasLifecycleCallbacks]
@@ -44,9 +44,9 @@ abstract class AuditEntry
     use TimestampableTrait;
 
     /**
-     * Whether this entry type can be removed/changed
-     * While this one can technically be private, all child classes need to have this 'protected'
-     * to allow isDeletable to work, so we make it protected here to enforce this
+     * Whether entries of this type are immutable.
+     *
+     * Protected so child classes can override it, since isDeletable() reads it.
      */
     protected const bool IMMUTABLE = true;
 
@@ -63,7 +63,7 @@ abstract class AuditEntry
      *
      * A member rather than an account: the register is administered by the member who has the function, and an
      * entry records who performed the action rather than which login they used. Emptied rather than removed when
-     * that member is, because what was done still happened.
+     * that member is deleted, because what was done still happened.
      */
     #[ManyToOne(targetEntity: Member::class)]
     #[JoinColumn(
@@ -75,7 +75,7 @@ abstract class AuditEntry
     public ?Member $user = null;
 
     /**
-     * If this entry is linked to a member, the member who this entry is linked to
+     * The member this entry is linked to, if any.
      */
     #[ManyToOne(
         targetEntity: Member::class,
@@ -123,8 +123,8 @@ abstract class AuditEntry
     }
 
     /**
-     * It is not possible to require a link always when constructing the model, but we want
-     * to always link at least one of the linkable objects. Currently only member is possible
+     * The constructor cannot require a link, so this asserts that at least one linkable object is set;
+     * currently only the member.
      */
     public function assertValid(): void
     {
@@ -138,9 +138,9 @@ abstract class AuditEntry
     }
 
     /**
-     * Get a textual representation of this audit entry
-     * The first element is to be the body which after translation can be
-     * supplied as an argument to sprintf
+     * Get a textual representation of this audit entry.
+     *
+     * The first element is the body, which after translation is supplied as an argument to sprintf.
      *
      * @return array{bodyPlain: string, bodyFormatted: string, arguments: array<string>}
      */
@@ -154,8 +154,7 @@ abstract class AuditEntry
     }
 
     /**
-     * Whether this entry type can be edited
-     * Not implemented
+     * Whether this entry type can be edited.
      */
     final public function isEditable(): bool
     {
@@ -172,7 +171,7 @@ abstract class AuditEntry
     }
 
     /**
-     * Get the string body, currently is constant for all types, but may change
+     * Get the string body; currently the same for all types, but this may change.
      */
     private function getStringBodyPlain(): string
     {

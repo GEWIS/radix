@@ -168,7 +168,7 @@ class MemberService
 
             foreach ($decisionMember->getMailingListMemberships() as $decisionMLM) {
                 // NOTE: $list is a mailing list name while getMailingList() is a MailingList, so this never matches
-                // and a membership that disappeared from the ledger is never removed from the projection. Left
+                // and a membership that disappeared from the ledger is never removed from the projection.
                 if ($decisionMLM->mailingList !== $list) {
                     continue;
                 }

@@ -26,13 +26,13 @@ use Symfony\Component\Messenger\Transport\Sender\SenderInterface;
  */
 final class TolerantFailureTransportListenerTest extends TestCase
 {
-    public function testAnEnvelopeTheFailureTransportRefusedIsHeldOnTheFallback(): void
+    public function testAnEnvelopeTheFailureTransportRefusedIsKeptOnTheFallback(): void
     {
-        $held = null;
+        $kept = null;
 
         $listener = $this->listener(
             $this->decoratedThatFails(),
-            $this->sender($held),
+            $this->sender($kept),
             $log = new TestHandler(),
         );
 
@@ -40,30 +40,30 @@ final class TolerantFailureTransportListenerTest extends TestCase
 
         self::assertInstanceOf(
             Envelope::class,
-            $held,
+            $kept,
         );
-        self::assertNotNull($held->last(SentToFailureTransportStamp::class));
+        self::assertNotNull($kept->last(SentToFailureTransportStamp::class));
         self::assertSame(
             'async',
-            $held->last(SentToFailureTransportStamp::class)->getOriginalReceiverName(),
+            $kept->last(SentToFailureTransportStamp::class)->getOriginalReceiverName(),
         );
-        self::assertNotNull($held->last(DelayStamp::class));
+        self::assertNotNull($kept->last(DelayStamp::class));
         self::assertSame(
             0,
-            $held->last(DelayStamp::class)->getDelay(),
+            $kept->last(DelayStamp::class)->getDelay(),
         );
-        self::assertNotNull($held->last(RedeliveryStamp::class));
+        self::assertNotNull($kept->last(RedeliveryStamp::class));
 
-        self::assertTrue($log->hasRecordThatContains('holding it on the fallback', Level::Error));
+        self::assertTrue($log->hasRecordThatContains('keeping it on the fallback', Level::Error));
     }
 
-    public function testASkippedMessageIsHeldTheSameWay(): void
+    public function testASkippedMessageIsKeptTheSameWay(): void
     {
-        $held = null;
+        $kept = null;
 
         $listener = $this->listener(
             $this->decoratedThatFails(),
-            $this->sender($held),
+            $this->sender($kept),
             $log = new TestHandler(),
         );
 
@@ -74,16 +74,16 @@ final class TolerantFailureTransportListenerTest extends TestCase
 
         self::assertInstanceOf(
             Envelope::class,
-            $held,
+            $kept,
         );
-        self::assertNotNull($held->last(SentToFailureTransportStamp::class));
-        self::assertTrue($log->hasRecordThatContains('holding it on the fallback', Level::Error));
+        self::assertNotNull($kept->last(SentToFailureTransportStamp::class));
+        self::assertTrue($log->hasRecordThatContains('keeping it on the fallback', Level::Error));
     }
 
     /**
      * A message is lost only if both stores are unreachable at once, and the worker must survive that too.
      */
-    public function testAnEnvelopeThatCannotBeHeldAnywhereIsDroppedRatherThanStoppingTheWorker(): void
+    public function testAnEnvelopeThatCannotBeKeptAnywhereIsDroppedRatherThanStoppingTheWorker(): void
     {
         $listener = $this->listener(
             $this->decoratedThatFails(),
@@ -98,19 +98,19 @@ final class TolerantFailureTransportListenerTest extends TestCase
 
     public function testASuccessfulSendIsNotDuplicated(): void
     {
-        $held = null;
+        $kept = null;
 
         $decorated = self::createStub(SendFailedMessageToFailureTransportListener::class);
 
         $listener = $this->listener(
             $decorated,
-            $this->sender($held),
+            $this->sender($kept),
             new TestHandler(),
         );
 
         $listener->onMessageFailed($this->failedEvent());
 
-        self::assertNull($held);
+        self::assertNull($kept);
     }
 
     public function testItListensToTheSameEventsAsWhatItDecorates(): void
@@ -145,12 +145,12 @@ final class TolerantFailureTransportListenerTest extends TestCase
         return $decorated;
     }
 
-    private function sender(?Envelope &$held): SenderInterface
+    private function sender(?Envelope &$kept): SenderInterface
     {
         $sender = self::createStub(SenderInterface::class);
         $sender->method('send')->willReturnCallback(
-            static function (Envelope $envelope) use (&$held): Envelope {
-                $held = $envelope;
+            static function (Envelope $envelope) use (&$kept): Envelope {
+                $kept = $envelope;
 
                 return $envelope;
             },

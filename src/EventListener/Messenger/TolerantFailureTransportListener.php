@@ -30,8 +30,9 @@ use Throwable;
  * `messenger:consume` exits before the line that rejects the message, and RabbitMQ redelivers it to the container
  * Docker has just restarted. Every worker then loops on that.
  *
- * The envelope is held on `failed_fallback` instead, which is RabbitMQ and so is up in the case this exists for.
- * `app:messenger:recover-failures` moves it back. Losing it entirely takes both stores being unreachable at once.
+ * The envelope is stored on `failed_fallback` instead, which is RabbitMQ and so is up when the website database is
+ * down. `app:messenger:recover-failures` moves it back. The envelope is only lost when both stores are unreachable
+ * at once.
  */
 #[AsDecorator(decorates: 'messenger.failure.send_failed_message_to_failure_transport_listener')]
 #[WithMonologChannel('messenger')]
@@ -51,7 +52,7 @@ final readonly class TolerantFailureTransportListener implements EventSubscriber
         try {
             $this->decorated->onMessageFailed($event);
         } catch (Throwable $e) {
-            $this->hold(
+            $this->keepOnFallback(
                 $event,
                 $e,
                 new RedeliveryStamp(0),
@@ -64,7 +65,7 @@ final readonly class TolerantFailureTransportListener implements EventSubscriber
         try {
             $this->decorated->onMessageSkip($event);
         } catch (Throwable $e) {
-            $this->hold(
+            $this->keepOnFallback(
                 $event,
                 $e,
             );
@@ -72,9 +73,10 @@ final readonly class TolerantFailureTransportListener implements EventSubscriber
     }
 
     /**
-     * The stamps the listener being decorated would have added, so what is recovered is what it would have stored.
+     * When the decorated listener throws, the message would otherwise be lost, so this stores it on the fallback
+     * transport with the stamps the decorated listener would have added.
      */
-    private function hold(
+    private function keepOnFallback(
         AbstractWorkerMessageEvent $event,
         Throwable $throwable,
         StampInterface ...$stamps,
@@ -104,7 +106,7 @@ final readonly class TolerantFailureTransportListener implements EventSubscriber
         }
 
         $this->logger->error(
-            'Could not send {class} to the failure transport, holding it on the fallback.',
+            'Could not send {class} to the failure transport, keeping it on the fallback.',
             $context,
         );
     }

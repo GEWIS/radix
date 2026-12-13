@@ -40,8 +40,7 @@ class RegistrationUpdateEmailHandler
             ? $this->memberRepository->findSimple($message->getLidnr())
             : $this->prospectiveMemberRepository->find($message->getLidnr());
 
-        // Gone between the dispatch and now: a registration that lapsed and was cleaned up, or a member removed
-        // again. There is no longer anything to write about, nor anyone to write to.
+        // Gone between dispatch and handling: a lapsed registration cleaned up, or a member removed again.
         if (null === $member) {
             return;
         }
@@ -52,9 +51,8 @@ class RegistrationUpdateEmailHandler
             return;
         }
 
-        // What the templates need, rather than the record they describe: the name to greet, the number that was
-        // assigned, the link back into a checkout that did not finish, and where a confirmed member sets their first
-        // password (no account exists until they do, so a reset request is the way in).
+        // The templates need a name, the assigned number, a link back into an unfinished checkout, and a password
+        // reset route: a confirmed member has no account until they set a password.
         $paymentLink = $member instanceof ProspectiveMember
             ? $member->getPaymentLink()
             : null;

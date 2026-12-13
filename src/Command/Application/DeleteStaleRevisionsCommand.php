@@ -101,8 +101,8 @@ final class DeleteStaleRevisionsCommand extends Command
         $force = true === $input->getOption('force');
         $cutoff = new DateTimeImmutable(sprintf('-%d days', self::STALE_AFTER_DAYS));
 
-        // Only the run that is actually going to do it asks. A dry run reports what forcing would reach, which is the
-        // list an operator wants in front of them before answering this, and answering "no" here would hide it.
+        // Only the run that is actually going to do it asks. A dry run reports what forcing would reach, and a
+        // confirmation prompt here would hide that report.
         if (
             $force
             && !$dryRun

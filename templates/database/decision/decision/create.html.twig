@@ -52,8 +52,7 @@
         </div>
     {% else %}
         {# One kind per decision, because that is what the server records: each of these posts its own form to
-           `decision_decision_form`, which builds one decision from it. A builder that mixes kinds within a single
-           decision is listed in .github/REDESIGN.md. #}
+           `decision_decision_form`, which builds one decision from it. #}
         {% set kinds = {
             'body': {
                 'label': 'Bodies'|trans,

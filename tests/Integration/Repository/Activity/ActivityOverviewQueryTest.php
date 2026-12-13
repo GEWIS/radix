@@ -33,7 +33,8 @@ final class ActivityOverviewQueryTest extends DatabaseTestCase
         $upcomingIds = $this->ids($this->overview(false));
         $pastIds = $this->ids($this->overview(true));
 
-        // The seed always has upcoming approved activities; past may be empty, but the union must hold exactly.
+        // The seed always has upcoming approved activities; past may be empty, but the union must equal the full
+        // list exactly.
         self::assertNotEmpty($upcomingIds);
         self::assertEqualsCanonicalizing(
             array_unique(array_merge(

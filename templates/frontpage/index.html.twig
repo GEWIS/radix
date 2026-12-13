@@ -161,7 +161,7 @@
                 {% include 'partials/frontpage/last-poll-panel.html.twig' with {'poll': lastPoll} only %}
             {% endif %}
 
-            {# The infimum is a members-only thing, and the topic it rotates over is subscribed to on the same terms. #}
+            {# The infimum is members-only, and the topic it rotates over is subscribed to on the same terms. #}
             {% if is_granted('ROLE_USER') %}
                 {% include 'partials/frontpage/infimum-panel.html.twig' only %}
             {% endif %}

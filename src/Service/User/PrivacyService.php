@@ -19,8 +19,8 @@ use function array_map;
  * birth, which gates the age on the birthday panel and the birth date on their profile page; it is the hook future
  * surfaces (address / email in member search) will reuse.
  *
- * Year-of-birth rule: the board and admins always see it. Otherwise it is reciprocal - to see anyone's year
- * of birth you must be sharing your own, and a member who hides theirs is shown ageless to everyone but the board.
+ * Year-of-birth rule: the board and admins always see it. Otherwise it is reciprocal - seeing anyone's year
+ * of birth requires sharing one's own, and a member who hides theirs is shown ageless to everyone but the board.
  */
 final readonly class PrivacyService
 {

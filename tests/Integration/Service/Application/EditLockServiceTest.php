@@ -241,7 +241,7 @@ final class EditLockServiceTest extends DatabaseTestCase
             $holder,
         );
 
-        // A non-holder cannot drop someone else's lock ...
+        // A non-holder cannot drop someone else's lock.
         $this->service()->release(
             $resource,
             $other,
@@ -251,7 +251,7 @@ final class EditLockServiceTest extends DatabaseTestCase
             (int) $resource->id,
         ));
 
-        // ... but the holder can.
+        // But the holder can.
         $this->service()->release(
             $resource,
             $holder,
@@ -277,12 +277,12 @@ final class EditLockServiceTest extends DatabaseTestCase
             $lock,
         );
 
-        // The holder is not blocked by their own lock ...
+        // The holder is not blocked by their own lock.
         self::assertNull($this->service()->blockingLock(
             $resource,
             $holder,
         ));
-        // ... but another principal is.
+        // But another principal is.
         self::assertNotNull($this->service()->blockingLock(
             $resource,
             $other,

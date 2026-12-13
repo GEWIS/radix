@@ -338,8 +338,8 @@ class PollRepository extends ServiceEntityRepository
 
     /**
      * A month back from today, without the overflow that "-1 month" has on the days a month can be short of: it turns
-     * the 31st of March into the 3rd of March, which would take a poll's votes three days before the month is up. A
-     * day the earlier month does not have becomes its last one.
+     * the 31st of March into the 3rd of March, which would anonymise a poll's votes three days before the month
+     * is up. A day the earlier month does not have becomes its last one.
      */
     private function aMonthAgo(): DateTimeImmutable
     {

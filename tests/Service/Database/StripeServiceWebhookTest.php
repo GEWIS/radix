@@ -297,7 +297,7 @@ class StripeServiceWebhookTest extends TestCase
     }
 
     /**
-     * An abandoned checkout gets a recovery URL that lives for 30 days, so the expiration moves to the recovery's
+     * An abandoned checkout gets a recovery URL that is valid for 30 days, so the expiration moves to the recovery's
      * deadline and the payment link is re-enabled. This happens once, hence the one e-mail.
      */
     public function testAnExpiredCheckoutWithRecoveryKeepsTheRecoveryUrlAndMails(): void
@@ -352,7 +352,7 @@ class StripeServiceWebhookTest extends TestCase
     }
 
     /**
-     * Without a recovery the checkout is simply abandoned and there is nothing to tell the prospective member.
+     * Without a recovery the checkout is abandoned and there is nothing to tell the prospective member.
      */
     public function testAnExpiredCheckoutWithoutRecoveryKeepsItsExpirationAndSendsNothing(): void
     {

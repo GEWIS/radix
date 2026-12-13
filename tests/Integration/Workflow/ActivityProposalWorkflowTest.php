@@ -169,7 +169,7 @@ final class ActivityProposalWorkflowTest extends DatabaseTestCase
         self::assertInstanceOf(
             ActivityProposal::class,
             $proposal,
-            'The seed is expected to hold a proposal in every state.',
+            'The seed is expected to contain a proposal in every state.',
         );
 
         // A settled proposal is settled either way; the seed has one of each and both must be immune to lapsing.

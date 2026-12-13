@@ -32,7 +32,7 @@ use function unlink;
 
 /**
  * The write side of the agenda: points, documents and versions. Every mutation flushes on its own, so what the test
- * reads back is what the management page sees after the inline edit returns.
+ * reads back is what the management page displays after the inline edit returns.
  */
 final class MeetingDocumentServiceTest extends DatabaseTestCase
 {

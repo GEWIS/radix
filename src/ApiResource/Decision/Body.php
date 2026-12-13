@@ -51,7 +51,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::BodiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::BodiesR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -60,13 +60,13 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             requirements: ['id' => self::ID_REQUIREMENT],
             openapi: new OpenApiOperation(
                 summary: 'Get a body',
-                description: 'A single body by id, abrogated or not: a consumer that already holds the id is asking '
+                description: 'A single body by id, abrogated or not: a consumer that already has the id is asking '
                     . 'about that body in particular, and whether it still exists is the answer rather than the '
                     . 'question. An id no body is stored under is a missing resource: 404.',
             ),
             security: "is_granted('" . ApiPermissions::BodiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::BodiesR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_ITEM,
         ),

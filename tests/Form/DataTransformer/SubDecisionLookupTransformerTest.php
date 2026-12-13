@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 
 /**
- * A sub-decision form asks for the five parts of a sub-decision's identity: the meeting, the decision within it,
+ * A sub-decision form takes the five parts of a sub-decision's identity: the meeting, the decision within it,
  * and the sequence within that decision. The class it was built for narrows the answer, so a grant of a key code
  * and the foundation of a body at the same coordinates are never mistaken for one another.
  */

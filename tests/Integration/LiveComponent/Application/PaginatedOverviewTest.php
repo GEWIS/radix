@@ -15,9 +15,8 @@ use function min;
 use function sprintf;
 
 /**
- * The paging shared by every administrative overview, exercised through one of them. Clamping used to be written out
- * in each component and tested in none, so a component that got it wrong would render an empty page or divide by a
- * page size that was never offered.
+ * The paging shared by every administrative overview, exercised through one of them. The page and the page size come
+ * from the client, so clamping must keep values that were never offered out of the query.
  */
 final class PaginatedOverviewTest extends DatabaseTestCase
 {

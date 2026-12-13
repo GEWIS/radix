@@ -258,8 +258,8 @@ final class SecurityAuditListenerTest extends TestCase
     }
 
     /**
-     * The event that ends an impersonation names the administrator it returns to, not the member it is leaving, so the
-     * member is read from the token that is still active.
+     * The event that ends an impersonation names the administrator, not the member being left, so the member is read
+     * from the token that is still active.
      */
     public function testEndingAnImpersonationIsFiledAgainstTheMemberItLeaves(): void
     {

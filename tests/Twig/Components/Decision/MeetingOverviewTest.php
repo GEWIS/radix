@@ -16,7 +16,7 @@ use function count;
 
 /**
  * The meetings overview pages over a row shape of the repository's own rather than a `Paginator`, so it cannot
- * inherit the shared paging and has its own. These are the parts of it that went wrong (GH-119).
+ * inherit the shared paging and has its own.
  */
 #[CoversClass(MeetingOverview::class)]
 final class MeetingOverviewTest extends TestCase
@@ -25,8 +25,8 @@ final class MeetingOverviewTest extends TestCase
     private array $pagesAskedFor = [];
 
     /**
-     * The reported bug: clicking a page changed the number and nothing else. Computing the last page ran the query
-     * while the page being left behind was still the current one, and the result was cached under it.
+     * Computing the last page runs the query while the page being left behind is still the current one, so the
+     * rows must be queried for the page being asked for.
      */
     public function testGoingToAPageQueriesThatPage(): void
     {
@@ -45,7 +45,6 @@ final class MeetingOverviewTest extends TestCase
     {
         $overview = $this->overview(50);
 
-        // Reading the first page is what used to break every page after it.
         $overview->getRows();
         $overview->gotoPage(2);
         $overview->getRows();
@@ -88,8 +87,7 @@ final class MeetingOverviewTest extends TestCase
     }
 
     /**
-     * The other half of GH-119: the page was the one prop of the three not written to the URL, so a page could not be
-     * linked to and a reload went back to the first one.
+     * The page prop is written to the URL, so a page can be linked to directly and survives a reload.
      */
     public function testThePageIsWrittenToTheUrl(): void
     {

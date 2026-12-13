@@ -95,7 +95,6 @@ class MailingListMemberRepository extends ServiceEntityRepository
 
     /**
      * Mark all members of a mailing list as needing to be created.
-     * This does not perform changes in report which is correct.
      */
     public function markAllMembersForCreation(MailingList $mailingList): void
     {
@@ -123,8 +122,7 @@ class MailingListMemberRepository extends ServiceEntityRepository
      * Get the mailing list members that belong to hidden or expired members
      * and that are not already scheduled for deletion
      *
-     * Note (for testing) that we also check for active renewal links, but that is done
-     * in the service layer.
+     * The service layer additionally skips members with an active renewal link.
      *
      * @return MailingListMember[]
      */
@@ -148,7 +146,7 @@ class MailingListMemberRepository extends ServiceEntityRepository
             )
             ->orWhere('m.hidden = True') //Y
             ->andWhere('mlm.toBeDeleted != True'); //Z
-        //this results in (X OR Y) AND Z, which is what we want
+        // This evaluates as (X OR Y) AND Z, which is intended
 
         /** @var MailingListMember[] $result */
         $result = $qb->getQuery()->getResult();

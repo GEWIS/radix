@@ -49,11 +49,10 @@ class StripeService
     }
 
     /**
-     * To ensure that we can check whether a Checkout Session and eventually the payment was successful we need to keep
-     * track of what we are doing. As such, we create a `Payment` for the prospective member to track the Checkout
-     * Session.
+     * A `CheckoutSession` record is kept for the prospective member, so the register can later check whether the
+     * Checkout Session and the payment it led to succeeded.
      *
-     * Finally, we return the URL of the Stripe checkout page on which the user can pay.
+     * Returns the URL of the Stripe checkout page on which the user can pay.
      */
     public function getCheckoutLink(ProspectiveMemberModel $prospectiveMember): ?string
     {
@@ -95,34 +94,32 @@ class StripeService
     }
 
     /**
-     * Try to restart an active Checkout Session, if this is not possible, create a new Checkout Session.
+     * Try to restart the active Checkout Session; if that is not possible, create a new Checkout Session.
      */
     public function restartCheckoutLink(ProspectiveMemberModel $prospectiveMember): ?string
     {
         $lastCheckoutStub = $this->checkoutSessionRepository->findLatest($prospectiveMember);
 
         if (null === $lastCheckoutStub) {
-            // We have a problem, a prospective member must have at least one checkout session associated with it.
-            // Ignore it for now and create a new Checkout Session.
+            // A prospective member must have at least one Checkout Session, but none is on file; ignore this for
+            // now and create a new Checkout Session.
             return $this->getCheckoutLink($prospectiveMember);
         }
 
-        // We have at least one known Checkout Session on file.
         if (
             CheckoutSessionStates::Paid === $lastCheckoutStub->state
             || CheckoutSessionStates::Pending === $lastCheckoutStub->state
         ) {
-            // Checkout Session is finalised or will be after payment processing. Do not allow the prospective member to
-            // do something else.
+            // The Checkout Session is finalised or will be after payment processing, so it cannot be restarted.
             return null;
         }
 
-        // If the Checkout Session was recovered we want to go back to the original one (which has the correct
-        // expiration and Recovery URL).
+        // If the Checkout Session was recovered, go back to the original one, which has the correct expiration
+        // and Recovery URL.
         $lastCheckoutStub = $lastCheckoutStub->getRecoveredFrom() ?? $lastCheckoutStub;
 
         if (CheckoutSessionStates::Failed === $lastCheckoutStub->state) {
-            // Last payment failed, so we need to create a new Checkout Session for the user to be able to try again.
+            // The last payment failed: create a new Checkout Session so the user can try again.
             return $this->getCheckoutLink($prospectiveMember);
         }
 
@@ -146,15 +143,14 @@ class StripeService
             return $lastCheckoutStub->getRecoveryUrl();
         }
 
-        // Checkout Session is still valid (at this point, not necessarily when the prospective member finally submits).
-        // We try to retrieve the actual Checkout Session, if this succeeds we return the URL. If not we fail and let
-        // the prospective member know.
+        // The Checkout Session is still valid, at least at this point (not necessarily when the prospective member
+        // finally submits).
         return $this->getCheckoutSession($lastCheckoutStub->checkoutId)?->url;
     }
 
     /**
-     * Create a Checkout Session through the Stripe API. The Checkout Session has some required parameters, for more
-     * information on their details see {@link https://stripe.com/docs/api/checkout/sessions/object}.
+     * Create a Checkout Session through the Stripe API. The required parameters are documented at
+     * {@link https://stripe.com/docs/api/checkout/sessions/object}.
      */
     private function createCheckoutSession(ProspectiveMemberModel $prospectiveMember): ?CheckoutSession
     {
@@ -182,7 +178,7 @@ class StripeService
                 'customer_email' => $prospectiveMember->email,
             ]);
         } catch (ApiErrorException $e) {
-            // We must never throw, as this will break the enrolment flow, however, we do want to know what happened.
+            // Never throw: that would break the enrolment flow. The error is logged instead.
             $this->logger->error($e->getMessage() . ' ' . $e->getTraceAsString());
         }
 
@@ -194,7 +190,7 @@ class StripeService
         try {
             return $this->getClient()->checkout->sessions->retrieve($sessionId);
         } catch (ApiErrorException $e) {
-            // We must never throw, as this will break the enrolment flow, however, we do want to know what happened.
+            // Never throw: that would break the enrolment flow. The error is logged instead.
             $this->logger->error($e->getMessage() . ' ' . $e->getTraceAsString());
         }
 
@@ -208,10 +204,9 @@ class StripeService
     {
         if (null !== ($checkoutSession = $this->checkoutSessionRepository->findLatest($prospectiveMember))) {
             try {
-                // Get last PaymentIntent to obtain the latest Charge.
+                // The PaymentIntent is retrieved to obtain its latest Charge.
                 $paymentIntent = $this->getClient()->paymentIntents->retrieve($checkoutSession->paymentIntentId);
 
-                // Get the Charge.
                 $charge = $paymentIntent->latest_charge;
                 if ($charge instanceof Charge) {
                     $charge = $charge->id;
@@ -228,16 +223,14 @@ class StripeService
                     return null;
                 }
 
-                // Create a refund for the specific Charge.
                 $this->getClient()->refunds->create(['charge' => $charge]);
             } catch (ApiErrorException $e) {
-                // We must never throw, as this will break stuff, however, we do want to know what happened.
+                // Never throw: that would break the refund flow. The error is logged instead.
                 $this->logger->error($e->getMessage() . ' ' . $e->getTraceAsString());
 
                 return null;
             }
 
-            // Send e-mail.
             $this->memberService->sendRegistrationUpdateEmail(
                 $prospectiveMember,
                 RegistrationUpdate::RefundCreated,
@@ -268,7 +261,7 @@ class StripeService
                     'limit' => 1,
                 ])->count();
             } catch (ApiErrorException $e) {
-                // We must never throw, as this will break stuff, however, we do want to know what happened.
+                // Never throw: that would break the refund flow. The error is logged instead.
                 $this->logger->error($e->getMessage() . ' ' . $e->getTraceAsString());
             }
         }
@@ -318,14 +311,14 @@ class StripeService
             // Malformed JSON payload.
             return null;
         } catch (SignatureVerificationException) {
-            // Signature is not valid. Tampering?
+            // The signature is not valid.
             return null;
         }
     }
 
     /**
-     * To keep track of how Checkout Sessions (and its associated payment) and Refunds evolve over time we need to be
-     * able to handle a few webhook events that Stripe sends us. In other words, this is the "fulfillment" process.
+     * Handle the webhook events Stripe sends, to keep track of how Checkout Sessions, their payments and Refunds
+     * evolve over time.
      */
     public function handleEvent(Event $event): void
     {
@@ -341,9 +334,8 @@ class StripeService
                 || Refund::STATUS_REQUIRES_ACTION === $status
                 || Refund::STATUS_CANCELED === $status
             ) {
-                // Send e-mail to secretary that there was an issue while processing the refund. They will have to ask
-                // the ApplicatieBeheerCommissie and/or treasurer to determine the cause/what needs to happen to get it
-                // resolved.
+                // Email the secretary about the issue while processing the refund: the ApplicatieBeheerCommissie
+                // and/or treasurer must determine the cause and what needs to happen to resolve it.
                 $this->memberService->sendRefundProblemEmail(
                     $refund->id,
                     $status,
@@ -360,25 +352,23 @@ class StripeService
         $storedCheckoutSession = $this->checkoutSessionRepository->findById($session->id);
 
         if (null === $storedCheckoutSession) {
-            // The Checkout Session we store can only be null of the prospective member is already removed or when it
-            // was recovered from an abandoned Checkout Session.
+            // The Checkout Session we store can only be null if the prospective member is already removed, or when
+            // it was recovered from an abandoned Checkout Session.
 
             if (null === $session->recovered_from) {
-                // The Checkout Session was not recovered, so the only logical explanation is that the prospective
-                // member is removed. We cannot process anything, so return.
+                // The Checkout Session was not recovered, so the prospective member has been removed; there is
+                // nothing to process.
                 return;
             }
 
-            // We are dealing with a recovered Checkout Session.
             $originalCheckoutSession = $this->checkoutSessionRepository->findById($session->recovered_from);
 
             if (null === $originalCheckoutSession) {
-                // The original Checkout Session does not exist, the only logical explanation is that the prospective
-                // member is removed.
+                // The original Checkout Session does not exist, so the prospective member has been removed.
                 return;
             }
 
-            // See if we have recovered from this Checkout Session before.
+            // Check whether this original Checkout Session has already been recovered from.
             if (false !== ($lastCheckoutStub = $originalCheckoutSession->getRecoveredBy()->last())) {
                 if (CheckoutSessionStates::Paid === $lastCheckoutStub->state) {
                     // Do not allow processing of new events if the last recovered Checkout Session is 'PAID'.
@@ -386,29 +376,28 @@ class StripeService
                 }
             }
 
-            // Create new Checkout Session for this recovery. Leave the state for it on 'CREATED', if something goes
-            // wrong we can easily track what has happened.
+            // Create a Checkout Session for this recovery. Its state is left at 'CREATED' so that anything going
+            // wrong remains easy to trace.
             $storedCheckoutSession = new CheckoutSessionModel();
             $storedCheckoutSession->prospectiveMember = $originalCheckoutSession->prospectiveMember;
             $storedCheckoutSession->checkoutId = $session->id;
             $storedCheckoutSession->created = self::fromTimestamp($session->created);
             $storedCheckoutSession->expiration = self::fromTimestamp($session->expires_at);
-            // Link recovered Checkout Session to the old one.
             $storedCheckoutSession->setRecoveredFrom($originalCheckoutSession);
 
             $this->checkoutSessionRepository->persist($storedCheckoutSession);
         }
 
-        // If this is `null` we are in a weird state, we have a checkout session but not a payment link. We tactfully
-        // choose to ignore this.
+        // If this is `null` the state is inconsistent: there is a Checkout Session but no payment link, so the
+        // events below proceed without one.
         $paymentLink = $this->actionLinkRepository->findPaymentByProspectiveMember(
             intval($session->client_reference_id),
         );
 
         switch ($event->type) {
             case Event::CHECKOUT_SESSION_EXPIRED:
-                // The prospective member did not complete the checkout within 24 hours. We mark the stored checkout
-                // session as expired.
+                // The prospective member did not complete the checkout within 24 hours, so the stored Checkout
+                // Session is marked as expired.
                 $storedCheckoutSession->state = CheckoutSessionStates::Expired;
 
                 $recovery = $session->after_expiration?->recovery;
@@ -418,7 +407,7 @@ class StripeService
                     && null !== $recovery->expires_at
                     && null !== $recovery->url
                 ) {
-                    // We are handling the expiration of the very first Checkout Session of the prospective member. The
+                    // This is the expiration of the very first Checkout Session of the prospective member; the
                     // Recovery URL is valid for 30 days.
                     $storedCheckoutSession->expiration = self::fromTimestamp($recovery->expires_at);
                     $storedCheckoutSession->setRecoveryUrl($recovery->url);
@@ -433,9 +422,9 @@ class StripeService
                 $this->checkoutSessionRepository->persist($storedCheckoutSession);
 
                 if (null !== $session->after_expiration) {
-                    // Send e-mail, as this event only happens once after 24 hours for the original Checkout Session, we
-                    // only send the e-mail once, when the first Checkout Session expires. Any restarts will not result
-                    // in e-mails for the prospective member.
+                    // This event only happens once, 24 hours after the original Checkout Session, so the e-mail is
+                    // sent only when the first Checkout Session expires. Any restarts will not result in e-mails for
+                    // the prospective member.
                     $this->memberService->sendRegistrationUpdateEmail(
                         $storedCheckoutSession->prospectiveMember,
                         RegistrationUpdate::CheckoutExpired,
@@ -444,8 +433,8 @@ class StripeService
 
                 break;
             case Event::CHECKOUT_SESSION_COMPLETED:
-                // The prospective member has completed the checkout but the payment may be delayed. If the payment is
-                // not delayed we directly mark the stored checkout session as 'PAID', otherwise it will be 'PENDING'.
+                // The prospective member has completed the checkout but the payment may be delayed. If the payment
+                // is not delayed, the stored Checkout Session is marked 'PAID' directly; otherwise it is 'PENDING'.
                 if ('paid' === $session->payment_status) {
                     $storedCheckoutSession->state = CheckoutSessionStates::Paid;
                     $storedCheckoutSession->paymentIntentId = self::paymentIntentId($session->payment_intent);
@@ -460,7 +449,7 @@ class StripeService
 
                 break;
             case Event::CHECKOUT_SESSION_ASYNC_PAYMENT_SUCCEEDED:
-                // A delayed payment has succeeded. So we mark the stored checkout session as 'PAID'.
+                // A delayed payment has succeeded, so the stored Checkout Session is marked 'PAID'.
                 $storedCheckoutSession->state = CheckoutSessionStates::Paid;
                 $storedCheckoutSession->paymentIntentId = self::paymentIntentId($session->payment_intent);
 
@@ -480,7 +469,6 @@ class StripeService
                 // Save changes before sending e-mail. This ensures we do not lose information if the e-mail fails.
                 $this->checkoutSessionRepository->persist($storedCheckoutSession);
 
-                // Send e-mail.
                 $this->memberService->sendRegistrationUpdateEmail(
                     $storedCheckoutSession->prospectiveMember,
                     RegistrationUpdate::CheckoutFailed,
@@ -509,7 +497,6 @@ class StripeService
 
     /**
      * Get the Stripe client.
-     * This should never be directly accessible, helper functions will handle required actions.
      */
     private function getClient(): StripeClient
     {

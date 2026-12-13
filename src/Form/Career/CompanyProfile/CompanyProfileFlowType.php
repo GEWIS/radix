@@ -12,8 +12,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use function Symfony\Component\Translation\t;
 
 /**
- * The company profile form. A company editing its own profile has no say over the identity fields, so its flow is
- * not built with that step at all.
+ * The company profile form. A company editing its own profile cannot change the identity fields, so its flow is not
+ * built with that step at all.
  */
 class CompanyProfileFlowType extends AbstractStepperFlowType
 {

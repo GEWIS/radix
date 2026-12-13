@@ -7,7 +7,7 @@ namespace App\Security\User;
 /**
  * Maps Symfony firewall names to their PersistentSignatureRememberMeHandler instances.
  *
- * Handlers are injected via session.yaml. The map is immutable at runtime.
+ * Handlers are injected via session.yaml.
  */
 final class HandlerRegistry
 {

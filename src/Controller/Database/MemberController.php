@@ -99,7 +99,7 @@ final class MemberController extends AbstractMemberController
      * Renewing a batch of memberships at once.
      *
      * The page is a preview first and a change second: the numbers and the type are checked, and only the confirm
-     * button carries them out. The shortcuts on the attention overview link here with both already filled in, which
+     * button applies them. The shortcuts on the attention overview link here with both already filled in, which
      * previews them without a submission of its own.
      */
     #[Route(

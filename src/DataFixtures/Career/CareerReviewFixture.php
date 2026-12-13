@@ -33,8 +33,9 @@ use function random_bytes;
  * Puts the career review surfaces in every state a reviewer has to look at, so the approval queue, the status pages
  * and the timeline all have something to show without anybody having to click a company through the workflow by hand.
  *
- * Statuses are set directly rather than driven through the state machine: the guards want an authenticated reviewer,
- * which a fixture has no business creating, and what these seed is the resulting state rather than the route to it.
+ * Statuses are set directly rather than driven through the state machine: the guards require an authenticated
+ * reviewer, which a fixture has no business creating, and what these seed is the resulting state rather than the
+ * route to it.
  */
 class CareerReviewFixture extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {

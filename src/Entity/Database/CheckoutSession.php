@@ -19,7 +19,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToMany;
 
 /**
- * Saved query model.
+ * Checkout Session model.
  */
 #[Entity(repositoryClass: CheckoutSessionRepository::class)]
 class CheckoutSession

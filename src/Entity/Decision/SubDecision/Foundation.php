@@ -93,7 +93,7 @@ class Foundation extends SubDecision
     }
 
     /**
-     * Forget what was derived from this subdecision, because it no longer exists.
+     * Clears what was derived from this subdecision, because it no longer exists.
      *
      * Leaves the property uninitialised again, which is how the rest of the code recognises that there is nothing.
      */
@@ -121,7 +121,7 @@ class Foundation extends SubDecision
     /**
      * Get an array with all information.
      *
-     * Mostly useful for usage with JSON.
+     * Mostly useful for JSON.
      *
      * @return array{
      *     meeting_type: MeetingTypes,

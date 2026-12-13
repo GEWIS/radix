@@ -68,7 +68,7 @@ class RegistrationService
     }
 
     /**
-     * The mailing lists the registration form offers.
+     * The mailing lists available on the registration form.
      *
      * @return MailingList[]
      */
@@ -78,7 +78,7 @@ class RegistrationService
     }
 
     /**
-     * Register a prospective member from what the sign-up flow collected and return the URL of their checkout page.
+     * Register a prospective member from the collected sign-up data and return the URL of their checkout page.
      */
     public function register(RegistrationData $data): string|RegistrationFailure
     {

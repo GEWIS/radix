@@ -11,9 +11,6 @@ use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;
 use Override;
 
-/**
- * Summary.
- */
 #[Entity(repositoryClass: SummaryRepository::class)]
 class Summary extends CourseDocument
 {

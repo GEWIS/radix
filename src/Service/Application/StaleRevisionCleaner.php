@@ -17,7 +17,7 @@ use function array_values;
 use function sprintf;
 
 /**
- * Removes work that was started and walked away from, in every revisable domain at once.
+ * Removes work that was started and abandoned, in every revisable domain at once.
  *
  * A revision that is still the working head of its aggregate, was never approved and has not been written to since
  * the cutoff is abandoned, and either way:

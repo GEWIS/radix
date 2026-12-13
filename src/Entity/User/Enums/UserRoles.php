@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Enum for all the possible roles that exist within the ACL.
+ * The roles that exist within the ACL.
  */
 enum UserRoles: string implements TranslatableInterface
 {

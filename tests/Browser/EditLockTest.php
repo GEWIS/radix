@@ -15,9 +15,9 @@ use function strval;
 /**
  * The edit lock a screen acquires, and its release.
  *
- * The release was sent from a `beforeunload` handler, which fires when a document is unloaded. Turbo replaces the
- * body without unloading the document, so a navigation away from an edit screen left the lock in place until the
- * server expired it, blocking other editors. It is released when the controller's element is removed instead.
+ * Turbo replaces the body without unloading the document, so a `beforeunload` handler never fires on a navigation
+ * away from an edit screen. The release is sent when the controller's element is removed instead, so the lock does
+ * not stay in place until the server expires it and block other editors.
  *
  * Asserted by intercepting `navigator.sendBeacon`, which sends the release: the document survives a Turbo
  * navigation, so what was recorded before the navigation is still readable after it.

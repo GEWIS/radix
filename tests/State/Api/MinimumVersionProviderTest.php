@@ -17,8 +17,8 @@ use stdClass;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * An operation may state the oldest contract it still answers. The check runs before the read, so a consumer on an
- * older contract is refused rather than handed a document it will misread.
+ * An operation may state the oldest contract it still serves. The check runs before the read, so a consumer on an
+ * older contract is refused rather than given a document it will misread.
  */
 final class MinimumVersionProviderTest extends TestCase
 {

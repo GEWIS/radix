@@ -110,9 +110,9 @@ class PollVoteRepository extends ServiceEntityRepository
     }
 
     /**
-     * Removes who answered a poll in a single statement, once the answers have been counted into the tallies. The votes
-     * are gone from the database rather than from the entity manager, so anything that has one loaded is out of date
-     * afterwards.
+     * Deletes every vote on a poll in a single statement, once the answers have been counted into the tallies. The
+     * votes are gone from the database rather than from the entity manager, so anything that has one loaded is
+     * out of date afterwards.
      */
     public function deleteForPoll(Poll $poll): int
     {

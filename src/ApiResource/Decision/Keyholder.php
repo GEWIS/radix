@@ -16,14 +16,14 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[ApiResource(
     shortName: 'Keyholder',
-    description: 'A member holding a key to the association\'s rooms. Currently valid grants by default; '
+    description: 'A member with a key to the association\'s rooms. Currently valid grants by default; '
         . '`includeExpired` asks for the ones that have run out or been withdrawn.',
     operations: [
         new GetCollection(
             uriTemplate: '/keyholders',
             openapi: new OpenApiOperation(
                 summary: 'Get keyholders',
-                description: 'Every member who currently holds a key to the association\'s rooms, paged. Set '
+                description: 'Every member who currently has a key to the association\'s rooms, paged. Set '
                     . '`includeExpired` to also get the grantings that have expired or been withdrawn; they are '
                     . 'told apart by `current`.',
                 parameters: [
@@ -42,7 +42,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             ),
             security: "is_granted('" . ApiPermissions::KeyholdersR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::KeyholdersR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -64,7 +64,7 @@ final readonly class Keyholder
         public string $expirationDate,
         #[SerializedName('withdrawnDate')]
         #[ApiProperty(
-            description: 'When the key was handed back, in the `Y-m-d\TH:i:sP` format, or null if it never was.',
+            description: 'When the key was returned, in the `Y-m-d\TH:i:sP` format, or null if it never was.',
         )]
         public ?string $withdrawnDate,
         #[SerializedName('current')]

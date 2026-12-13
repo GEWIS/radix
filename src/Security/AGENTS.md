@@ -34,7 +34,7 @@ The `SUDO` attribute stays custom rather than using `IS_AUTHENTICATED_RECENTLY`:
 - Deliberately **outside** the area: signing in, resetting a password and confirming sudo (under `/user` and `/company` but outside `/security`, so somebody without a grant can still get one); the live components an admin page is built from (under `/{_locale}/_components`, which carry the attribute themselves); and `/user/cosmetics`, which every page `fetch`es.
 - Two places keep the attribute because the rule is about the object, not the URL: the review screens in `AbstractRevisionReviewController` and the administrative actions on `ProspectiveMemberController`.
 - `App\EventListener\User\SudoGrantOnLoginListener` grants the permission on fresh sign-in so the just-typed password is not asked again. It follows the passport credentials, not the login: a remember-me cookie presents nothing to check. Do not reach for `InteractiveLoginEvent`; Symfony calls the remember-me authenticator interactive as well.
-- **An XHR endpoint inside a guarded area answers a lapsed grant with a `401` and a confirmation URL, not a redirect**, because `fetch` follows a redirect and would report the confirmation page as a result. Check this before putting a new `fetch` target inside one of these areas.
+- **An XHR endpoint inside a guarded area returns a `401` and a confirmation URL for a lapsed grant, not a redirect**, because `fetch` follows a redirect and would report the confirmation page as a result. Check this before putting a new `fetch` target inside one of these areas.
 
 ## Remember-me
 

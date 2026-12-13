@@ -28,7 +28,7 @@ use App\State\Photo\PhotoOfTheWeekProvider;
             ),
             security: "is_granted('" . ApiPermissions::PhotoOfTheWeekR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::PhotoOfTheWeekR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_ITEM,
         ),

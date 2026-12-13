@@ -145,7 +145,7 @@ class Installation extends FoundationReference
     }
 
     /**
-     * Forget what was derived from this subdecision, because it no longer exists.
+     * Clears what was derived from this subdecision, because it no longer exists.
      *
      * Leaves the property uninitialised again, which is how the rest of the code recognises that there is nothing.
      */

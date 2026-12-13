@@ -128,7 +128,7 @@ class MemberEditType extends AbstractType
 
         // The data mapper writes to the entity before the constraints below are checked, and neither setter accepts
         // null, so an empty submission would be a TypeError rather than the violation it should be. Skipping the write
-        // leaves the member as it was and lets `NotNull` report it.
+        // leaves the member as it was, so `NotNull` produces the violation.
         $builder->add(
             'birth',
             DateType::class,

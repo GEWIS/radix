@@ -77,8 +77,7 @@ final class DecisionControllerTest extends DatabaseTestCase
         }
 
         // The install form collections use a custom Stimulus controller (install-editor) and must not render the
-        // generic form-collection "Add" buttons. We verify this by checking that the install collections are
-        // configured to suppress the add button.
+        // generic form-collection "Add" buttons.
         self::assertStringContainsString(
             'data-add-button="false"',
             $content,
@@ -172,7 +171,6 @@ final class DecisionControllerTest extends DatabaseTestCase
         $this->authenticateSecretary();
         $this->pushRequest();
 
-        // Create a decision directly using the service.
         $service = self::getContainer()->get('App\Service\Database\Meeting');
         $meetingNumber = 999; // Use a fresh meeting number that doesn't exist in the DB
         $meeting = $this->meeting(
@@ -192,7 +190,6 @@ final class DecisionControllerTest extends DatabaseTestCase
         );
         $recorded = $service->recordDecision($decision);
 
-        // Test that the recorded route returns the success page.
         $controller = self::getContainer()->get(DecisionController::class);
         $response = $controller->recorded(
             MeetingTypes::VIRT,

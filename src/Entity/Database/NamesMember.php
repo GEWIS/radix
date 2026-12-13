@@ -15,8 +15,8 @@ namespace App\Entity\Database;
 interface NamesMember
 {
     /**
-     * The member this sub-decision names. Null only where the register never knew who it was, which is the budgets
-     * and financial statements from before BV 1209.
+     * The member this sub-decision names. Null only where the register never knew who it was, which are the
+     * budgets and financial statements from before BV 1209.
      */
     public function getMember(): ?Member;
 }

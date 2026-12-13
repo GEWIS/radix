@@ -13,7 +13,7 @@
 
 {% block contents %}
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <h2 class="mb-0">{{ abbr }} {{ meeting.number }} &middot; {{ meeting.type.label|trans }}</h2>
+        <h2 class="mb-0">{{ abbr }} {{ meeting.number }}, {{ meeting.type.label|trans }}</h2>
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ path('decision_export_index') }}" class="btn btn-outline-secondary">
                 <span class="fas fa-file-arrow-down" aria-hidden="true"></span>

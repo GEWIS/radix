@@ -154,7 +154,7 @@ final readonly class AlbumService
 
     /**
      * The ids of the given cards that have a published descendant created within the week. The repository walks down
-     * from the cards, so only their shelves are read; a recent descendant a graduate may not open is dropped, so the
+     * from the cards, so only their subtrees are read; a recent descendant a graduate may not open is dropped, so the
      * badge does not reveal an album the voter hides.
      *
      * @param int[] $cardIds

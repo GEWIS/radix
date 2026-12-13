@@ -25,12 +25,12 @@ use function max;
  * password + MFA if that is enabled for their account. Checked by {@see SudoVoter} on the 'SUDO' attribute.
  *
  * A grant is scoped to the firewall it was given on and the account it was given to. One browser has one PHP session
- * and both firewalls read it, so a single key had a representative confirming their company password unlock the
- * administration for whichever member the same browser was signed in as.
+ * and both firewalls read it, so a single key would let a representative confirming their company password unlock
+ * the administration for whichever member the same browser was signed in as.
  *
  * The grant has a key of its own instead of being stored on the session because sessions are read and written whole
  * and Valkey does not lock them. A request from a second tab that read the session before the grant was written puts
- * its copy back afterwards, which dropped the grant and returned the user to the prompt they had just completed. A
+ * its copy back afterwards, which would drop the grant and return the user to the prompt they had just completed. A
  * SETEX on a single key cannot be overwritten that way.
  *
  * The key includes the PHP session ID, so a grant is unreachable once that session ends and session.use_strict_mode

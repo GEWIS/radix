@@ -19,7 +19,7 @@ use function sprintf;
 
 #[AsCommand(
     name: 'app:user:prune-security-log',
-    description: 'Forget security events older than the retention period.',
+    description: 'Delete security events older than the retention period.',
 )]
 #[AsCronTask(
     expression: '45 3 * * *',
@@ -71,7 +71,7 @@ final class PruneSecurityLogCommand extends Command
         $pruned = $this->repository->deleteOccurredBefore(new DateTimeImmutable(self::RETENTION));
 
         $io->success(sprintf(
-            'Forgot %d security event%s.',
+            'Deleted %d security event%s.',
             $pruned,
             1 !== $pruned ? 's' : '',
         ));

@@ -23,7 +23,7 @@ class Other extends SubDecision
     #[Column(type: Types::TEXT)]
     public string $contentNL;
 
-    /** Null for the decisions recorded before the form collected a translation. */
+    /** Null for the decisions recorded before translations were added to the form. */
     #[Column(
         type: Types::TEXT,
         nullable: true,

@@ -75,7 +75,7 @@ final class ActivityApiTest extends ApiTestCase
                 'error' => [
                     'type' => 'User\\Model\\Exception\\NotAllowed',
                     'exception' => 'Permission `' . ApiPermissions::ActivitiesR->value
-                        . '` is needed but is not currently held.',
+                        . '` is needed but is not currently granted.',
                 ],
             ],
             $this->json($response),

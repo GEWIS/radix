@@ -308,7 +308,7 @@ final class AdminPollApprovalControllerTest extends DatabaseTestCase
 
     /**
      * CSRF is stateless here, so a same-origin request naming the double-submit cookie is what the manager accepts,
-     * exactly as a browser posting a form on one of our own pages does.
+     * exactly as a browser posting a form on a page of the site does.
      */
     private function decisionRequest(
         string $transition,

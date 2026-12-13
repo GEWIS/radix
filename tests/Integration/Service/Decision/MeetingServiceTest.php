@@ -291,7 +291,7 @@ final class MeetingServiceTest extends DatabaseTestCase
     }
 
     /**
-     * A subdecision deleted on its own takes its organ membership with it, and drops out of the body's history.
+     * Deleting a subdecision on its own removes its organ membership too, and drops it out of the body's history.
      */
     public function testDeleteSubDecisionRemovesAnInstallationAndItsOrganMembership(): void
     {
@@ -328,7 +328,7 @@ final class MeetingServiceTest extends DatabaseTestCase
         $organ = $this->organOf('DSD');
 
         self::assertNotNull($organ);
-        // The body outlives the installation; only the membership goes.
+        // The body outlives the installation; only the membership is removed.
         self::assertCount(
             0,
             $organ->getMembers(),
@@ -337,11 +337,11 @@ final class MeetingServiceTest extends DatabaseTestCase
     }
 
     /**
-     * Deleting a foundation takes the body with it. (An organ with members cannot be reached this way in the
-     * projection: every installation still references the foundation it was installed in, so those have to go first,
-     * which is what {@see self::testDeleteSubDecisionRemovesAnInstallationAndItsOrganMembership()} covers.)
+     * Deleting a foundation removes the body. (An organ with members cannot be reached this way in the projection:
+     * every installation still references the foundation it was installed in, so those have to go first, which is
+     * what {@see self::testDeleteSubDecisionRemovesAnInstallationAndItsOrganMembership()} covers.)
      */
-    public function testDeleteSubDecisionOfAFoundationTakesTheOrganWithIt(): void
+    public function testDeleteSubDecisionOfAFoundationRemovesTheOrgan(): void
     {
         $meeting = $this->build->meeting();
         $foundation = $this->build->foundOrgan(

@@ -9,8 +9,8 @@ use DateTimeImmutable;
 /**
  * One scheduled command that has not run when it should have, for the dashboard.
  *
- * The trigger is stored as the string it formats itself to rather than as a bare cron expression, so a trigger that
- * is decorated describes itself completely.
+ * The trigger is stored as the string it formats itself to rather than as a bare cron expression, so a decorated
+ * trigger is not lost to the bare cron expression.
  */
 final readonly class LateScheduledTask
 {

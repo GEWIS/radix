@@ -133,7 +133,7 @@ class PollCommentRepository extends ServiceEntityRepository
     }
 
     /**
-     * Get all poll comments made by specific member.
+     * Get all poll comments made by a specific member.
      *
      * @return PollComment[]
      */

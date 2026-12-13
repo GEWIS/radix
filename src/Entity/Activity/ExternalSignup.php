@@ -13,9 +13,6 @@ use Override;
 
 use function mb_strtolower;
 
-/**
- * ExternalSignup model.
- */
 #[Entity(repositoryClass: ExternalSignupRepository::class)]
 class ExternalSignup extends Signup
 {
@@ -53,26 +50,17 @@ class ExternalSignup extends Signup
     #[Column(type: Types::BOOLEAN)]
     public bool $addedManually = false;
 
-    /**
-     * Gets the full name of the user who signed up for the activity.
-     */
     #[Override]
     public function getFullName(): string
     {
         return $this->fullName;
     }
 
-    /**
-     * Sets the full name of the user who signed up for the activity.
-     */
     public function setFullName(string $fullName): void
     {
         $this->fullName = $fullName;
     }
 
-    /**
-     * Get the email address of the user who signed up for the activity.
-     */
     #[Override]
     public function getEmail(): string
     {
@@ -85,9 +73,6 @@ class ExternalSignup extends Signup
         return 'email:' . mb_strtolower($this->email);
     }
 
-    /**
-     * Sets the email address of the user who signed up for the activity.
-     */
     public function setEmail(string $email): void
     {
         $this->email = $email;

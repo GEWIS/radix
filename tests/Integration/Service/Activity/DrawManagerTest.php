@@ -181,7 +181,7 @@ final class DrawManagerTest extends DatabaseTestCase
             2,
             $this->drawnCount($list),
         );
-        // The rest is waitlisted with attendance cleared: you cannot have attended without being admitted.
+        // The rest is waitlisted with attendance cleared: a sign-up cannot have attended without being admitted.
         foreach ($list->getSignUps() as $signup) {
             if ($signup->drawn) {
                 continue;
@@ -310,7 +310,7 @@ final class DrawManagerTest extends DatabaseTestCase
             $ranked[] = $signup;
         }
 
-        // Every sign-up the draw looked at has the place it gave them, in that order.
+        // Every sign-up the draw looked at has the place assigned to it, in that order.
         foreach ($ranked as $place => $signup) {
             self::assertSame(
                 $place + 1,

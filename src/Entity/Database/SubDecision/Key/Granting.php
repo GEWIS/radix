@@ -26,7 +26,7 @@ class Granting extends SubDecision implements NamesMember
     use MemberAwareTrait;
 
     /**
-     * Till when the keycode is granted.
+     * The date until which the keycode is granted.
      */
     #[Column(type: Types::DATE_IMMUTABLE)]
     public DateTimeImmutable $until;

@@ -76,7 +76,7 @@ final class AdminApprovalControllerTest extends DatabaseTestCase
             RedirectResponse::class,
             $response,
         );
-        // The activity is back on its live revision, the draft is gone ...
+        // The activity is back on its live revision and the draft is gone.
         self::assertSame(
             $live,
             $activity->getCurrentRevision(),
@@ -84,7 +84,7 @@ final class AdminApprovalControllerTest extends DatabaseTestCase
         self::assertNull(
             $this->entityManager->getRepository(ActivityRevision::class)->find($draftId),
         );
-        // ... and the now-meaningless edit lock was purged with it.
+        // The now-meaningless edit lock was purged with the draft.
         self::assertNull(
             $this->editLocks()->findOneByResource(
                 $activity->getResourceId(),

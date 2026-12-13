@@ -18,10 +18,10 @@ use function json_encode;
  * Reading the association's own agenda.
  *
  * Two things this has to get right. A page render must never depend on an external server, so a miss returns nothing
- * rather than fetching. And an all-day event comes back ending on the day *after* it finishes, which the option
- * calendar has drawn wrong before: a Friday-only event would also block the Saturday.
+ * rather than fetching. And an all-day event comes back ending on the day *after* it finishes, so the feed ends it
+ * on the last day it covers: one day too many and a Friday-only event would also block the Saturday.
  *
- * No database in sight, so a plain unit test with a mocked client and a cache per case.
+ * No database is involved, so a plain unit test with a mocked client and a cache per case.
  */
 final class AgendaFeedTest extends TestCase
 {

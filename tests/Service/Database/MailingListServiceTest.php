@@ -215,7 +215,7 @@ class MailingListServiceTest extends TestCase
 
     /**
      * Either external service being locked means the mailing list sync is running, so asking both keeps the two
-     * synchronisations from stepping on each other.
+     * synchronisations from overlapping.
      */
     public function testTheSyncIsLockedWhenEitherExternalServiceIs(): void
     {
@@ -307,7 +307,7 @@ class MailingListServiceTest extends TestCase
     }
 
     /**
-     * A local-only list has nothing to synchronise with, so a pending removal is simply dropped and a pending
+     * A local-only list has nothing to synchronise with, so a pending removal is dropped and a pending
      * creation is marked done.
      */
     public function testLocalOnlyMembershipsAreClosedWithoutAnExternalService(): void

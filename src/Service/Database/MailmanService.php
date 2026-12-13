@@ -149,9 +149,8 @@ class MailmanService
     /**
      * Acquire sync lock.
      *
-     * To ensure that the sync between the register and Mailman is as clean as possible, we need to acquire a global
-     * lock on the mail list administration. This will prevent (if properly implemented and used) concurrent syncs
-     * from running.
+     * A global lock on the mail list administration, so that concurrent syncs between the register and Mailman
+     * cannot run.
      */
     private function acquireSyncLock(
         int $retries = 3,
@@ -191,7 +190,7 @@ class MailmanService
     /**
      * Release sync lock.
      *
-     * Releases the sync lock after the sync between the register and Mailman happened.
+     * Release the sync lock once the sync between the register and Mailman has finished.
      */
     private function releaseSyncLock(): void
     {
@@ -214,8 +213,8 @@ class MailmanService
     }
 
     /**
-     * This functions syncs the mailing list membership of all mailing lists
-     * Even if they don't have an associated mailman mailing list, to keep the code throughout the application the same
+     * Sync the mailing list membership of all mailing lists, even those without an associated Mailman list, to
+     * keep the code throughout the application the same.
      */
     public function syncMembership(
         OutputInterface $output = new NullOutput(),
@@ -252,7 +251,7 @@ class MailmanService
     }
 
     /**
-     * This function syncs the membership of a mailing list
+     * Sync the membership of a mailing list.
      */
     private function syncMembershipSingle(
         MailingList $dbList,
@@ -276,7 +275,7 @@ class MailmanService
         $knownMembers = $this->getMailmanListSubscriberEmails($listId);
 
         // Phase 1: Sync all pending changes from DB side
-        // The order matters; we first process deletions, because we can have both be true
+        // The order matters; deletions are processed first, because both can be true at the same time
         // (e.g. when changing email addresses twice)
         foreach ($dbMemberships as $mailingListMember) {
             if (
@@ -309,7 +308,6 @@ class MailmanService
             return;
         }
 
-        // Sync all unknowns from mailman
         $this->fullCheckMailmanList(
             mailingList: $dbList,
             output: $output,
@@ -388,7 +386,7 @@ class MailmanService
     }
 
     /**
-     * Fetch mailing lists from mailman and import them to the mailmanlist model in the register
+     * Fetch the mailing lists from Mailman and import them into the MailmanMailingList model in the register.
      */
     public function fetchMailingLists(): void
     {
@@ -415,7 +413,7 @@ class MailmanService
     }
 
     /**
-     * Returns all recently seen mailing lists
+     * Get mailing lists; only the recently seen ones by default.
      *
      * @return MailmanMailingList[]
      */
@@ -429,7 +427,7 @@ class MailmanService
     }
 
     /**
-     * Get the last succesfull mailman sync (>= 1 list)
+     * Get the time of the last successful Mailman sync (one that fetched at least one list).
      */
     public function getLastFetchTime(): ?DateTimeImmutable
     {
@@ -437,7 +435,7 @@ class MailmanService
     }
 
     /**
-     * Whether a fetch that last succeeded at this time is late.
+     * Whether a fetch that last succeeded at this time is overdue.
      *
      * The time is a parameter, because the caller has already read it from the entity.
      */
@@ -453,7 +451,7 @@ class MailmanService
     /**
      * Subscribe a member to a mailing list.
      *
-     * Unfortunately, this must be done one at the time as there is no mass-subscribe functionality in the API. See
+     * Subscriptions must be created one at a time: the Mailman API has no mass-subscribe functionality. See
      * https://gitlab.com/mailman/mailman/-/issues/419 for the open issue.
      */
     private function subscribeMemberToMailingList(
@@ -464,7 +462,6 @@ class MailmanService
         $member = $mailingListMember->member;
         $listId = $mailingListMember->mailingList->mailmanList->mailmanId;
 
-        // Create the data for the request
         $data = [
             'list_id' => $listId,
             'subscriber' => $mailingListMember->email,
@@ -475,7 +472,7 @@ class MailmanService
             'pre_approved' => true,
             // Mailman's own welcome message is never wanted: a subscription here follows from something the
             // association already told the member about (a registration, a renewal, a change they requested), and
-            // the mail Mailman would send says none of that. This used to request one on every subscription.
+            // the mail Mailman would send says none of that.
             'send_welcome_message' => false,
             'delivery_mode' => self::MM_DELIVERYMODE_REGULAR,
             'delivery_status' => self::MM_DELIVERYSTATUS_ENABLED,
@@ -494,7 +491,6 @@ class MailmanService
             return;
         }
 
-        // Send the request to the Mailman API
         $mailingListMember->setLastSyncOn();
         $response = $this->performMailmanRequest(
             uri: 'members',
@@ -502,8 +498,8 @@ class MailmanService
             data: $data,
         );
 
-        // Check if the request was successful
-        // Status code 201 + empty array means success
+        // An empty response means success: Mailman replies 201 with an empty body, and any other status would
+        // have thrown above.
         if ([] === $response) {
             $mailingListMember->lastSyncSuccess = true;
             $mailingListMember->toBeCreated = false;
@@ -587,10 +583,7 @@ class MailmanService
     }
 
     /**
-     * This function verifies that a member is still on a given mailing list
-     * and if not, removes the mailinglistMember entity
-     *
-     * Optionally accepts an array of known members
+     * Verify that the member is still on the given mailing list and, if not, remove the MailingListMember record.
      *
      * @param string[] $knownMembers A list of email addresses guaranteed to be on the list
      */
@@ -600,7 +593,6 @@ class MailmanService
         bool $dryRun,
         array $knownMembers,
     ): void {
-        // If there is no associated mailman list, assume this is right
         if (!$mailingListMember->mailingList->isOnMailman()) {
             throw new LogicException('Cannot verify mailing list subscription for non-mailman list');
         }
@@ -692,8 +684,8 @@ class MailmanService
     }
 
     /**
-     * Function to process 'new' or unknown mailman registrations
-     * When member known, adds to DB. When member unknown, removes from mailman
+     * Process Mailman subscribers that are new or unknown to the register: known members are added to the
+     * database, unknown emails are removed from the list.
      */
     private function fullCheckMailmanList(
         MailingList $mailingList,
@@ -773,8 +765,7 @@ class MailmanService
     }
 
     /**
-     * Function to get all current subscribers to a list in mailman
-     * Particularly useful when comparing the entire list
+     * Get all current subscribers of a Mailman list.
      *
      * @return array<array-key,array{
      *  email: string,
@@ -804,7 +795,7 @@ class MailmanService
     }
 
     /**
-     * Function to get all email addresses currently subscribed to a given mailman list
+     * Get all email addresses currently subscribed to a given Mailman list.
      *
      * @return string[]
      */

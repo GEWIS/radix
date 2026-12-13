@@ -34,7 +34,7 @@ use function usort;
  * Images that editors place in the content they write (a custom page or a company's description) are filed under
  * the owner that shows them, and while that owner is still being created, under the run of the creation flow, until
  * the claim moves them under the owner. The directory is the whole record of the images; there is no table, which is
- * what lets the browser still offer an image the content no longer shows.
+ * what lets the browser still serve an image the content no longer shows.
  *
  * A subclass declares the namespace, the Mercure topic prefix and the sizes to render.
  */

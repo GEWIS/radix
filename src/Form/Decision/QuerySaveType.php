@@ -48,7 +48,7 @@ class QuerySaveType extends AbstractType
         );
 
         // Not `required`: the browser would refuse to submit the form until it was filled in, and the other button
-        // on this form runs the query without saving it. Naming is demanded when saving, by the constraint below.
+        // on this form runs the query without saving it. The constraint below demands a name when saving.
         $builder->add(
             'name',
             TextType::class,

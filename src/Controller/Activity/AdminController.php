@@ -362,8 +362,8 @@ class AdminController extends AbstractController
             return $this->redirectToRoute('admin/activities/index');
         }
 
-        // Locked while it is with the board, and final once the board has closed it. Both are decided before any edit
-        // lock is even considered.
+        // Locked while the board is reviewing it, and final once the board has closed it. Both are decided before any
+        // edit lock is even considered.
         if (
             ReviseRefusal::UnderReview === $refusal
             || ReviseRefusal::Closed === $refusal

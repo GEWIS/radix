@@ -37,7 +37,7 @@ class ProspectiveMemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * See if we can find a member with the same email.
+     * Check if a member with this email exists.
      */
     public function hasMemberWith(string $email): bool
     {
@@ -64,7 +64,6 @@ class ProspectiveMemberRepository extends ServiceEntityRepository
      */
     public function findWithFullyExpiredOrFailedCheckout(): array
     {
-        // Get all prospective members and their checkout sessions
         $qb = $this->createQueryBuilder('m');
         $qb->leftJoin(
             CheckoutSession::class,
@@ -73,7 +72,6 @@ class ProspectiveMemberRepository extends ServiceEntityRepository
             'cs.prospectiveMember = m.lidnr',
         );
 
-        // Subquery to get maximum checkout session for a member
         $qbc = $this->getEntityManager()->createQueryBuilder();
         $qbc->select('MAX(csm.id)')
             ->from(
@@ -82,7 +80,7 @@ class ProspectiveMemberRepository extends ServiceEntityRepository
             )
             ->where('csm.prospectiveMember = m.lidnr');
 
-        // Subquery to get the original (expired) checkout session (the one that could be recovered)
+        // Subquery for the original expired checkout session, the one a recovered session points back to
         $qbd = $this->getEntityManager()->createQueryBuilder();
         $qbd->select('(CASE WHEN css.recoveredFrom IS NOT NULL THEN IDENTITY(css.recoveredFrom) ELSE css.id END)')
             ->from(
@@ -94,7 +92,6 @@ class ProspectiveMemberRepository extends ServiceEntityRepository
             ->andWhere('css.state = :expired');
 
         $qb->where($qb->expr()->orX(
-            // Get the last checkout session, if it has failed more than 31 days ago
             $qb->expr()->andX(
                 $qb->expr()->eq(
                     'cs.id',
@@ -109,8 +106,8 @@ class ProspectiveMemberRepository extends ServiceEntityRepository
                     ':fullyFailed',
                 ),
             ),
-            // OR get the original session if it has expired more than a day ago using that
-            // if x.state == Expired, the expiration date is the last date the checkout session can be recoverd
+            // Or the original session, if it expired more than a day ago; for an expired session the expiration
+            // date is the last day the checkout session can be recovered
             $qb->expr()->andX(
                 $qb->expr()->eq(
                     'cs.id',
@@ -148,13 +145,12 @@ class ProspectiveMemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find all prospective members wihout any checkout session (should not happen)
+     * Find all prospective members without any checkout session (should not happen)
      *
      * @return ProspectiveMember[]
      */
     public function findWithoutCheckout(): array
     {
-        // Get all checkout sessions
         $checkoutSessions = $this->getEntityManager()->createQueryBuilder();
         $checkoutSessions->select('pmwithcs.lidnr')
             ->from(
@@ -166,7 +162,6 @@ class ProspectiveMemberRepository extends ServiceEntityRepository
                 'pmwithcs',
             );
 
-        // Get all prospective members without a checkout session that are there for more than 30 days
         $qb = $this->createQueryBuilder('m');
         $qb->where($qb->expr()->notIn('m.lidnr', $checkoutSessions->getDQL()))
             ->andWhere('m.changedOn <= :fullyExpired');

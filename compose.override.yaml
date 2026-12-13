@@ -1,6 +1,6 @@
 # The development layer over compose.yaml, which is the production stack. Docker compose loads this file
-# automatically when no `-f` is given, so `docker compose up` in a checkout is development and Portainer — which names
-# compose.yaml with `-f` — never sees it.
+# automatically when no `-f` is given, so `docker compose up` in a checkout is development, and Portainer, which names
+# compose.yaml with `-f`, never sees it.
 #
 # What it adds: the build definitions and the development image target, the databases and the administration tools
 # that production reaches over the network instead, the published ports, and a Mailpit that catches mail rather than
@@ -55,10 +55,10 @@ services:
             - ./docker/app/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
             - ./docker/app/frankenphp/conf.d/20-radix.dev.ini:/usr/local/etc/php/app.conf.d/20-radix.dev.ini:ro
         environment:
-            # Hot reload is two halves. `watch` restarts the workers when a watched file changes — without it the
-            # kernel stays in memory and a code change does nothing until the container is restarted. `hot_reload`
-            # then tells the browser to reload itself, which it does over the Mercure hub in the Caddyfile;
-            # `anonymous` is what lets the page subscribe without a token, and `ui` serves the hub's own debug page.
+            # `watch` restarts the workers when a watched file changes; without it the kernel stays in memory and a
+            # code change does nothing until the container is restarted. `hot_reload` then tells the browser to
+            # reload over the Mercure hub in the Caddyfile; `anonymous` is what lets the page subscribe without a
+            # token, and `ui` serves the hub's own debug page.
             #
             # The directories are named rather than watching /app whole. Symfony rewrites `var/cache` as it serves, so
             # watching everything means the workers restart on their own cache writes, in a loop that never settles.
@@ -143,7 +143,7 @@ services:
     postgresql:
         image: postgres:${POSTGRES_VERSION:-17}-alpine
         restart: unless-stopped
-        # The development containers are configured entirely from `.env.local`; `.env` holds nothing they need.
+        # The development containers are configured entirely from `.env.local`; `.env` contains nothing they need.
         env_file:
             - .env.local
         environment:
@@ -317,7 +317,7 @@ configs:
     init_postgres_databases:
         content: |
             # `--dbname=postgres` names the maintenance database: without it psql connects to the user-named
-            # database, which held the ledger (`gewisdb`) before it became `radixdev_db` and no longer exists.
+            # database, which no longer exists.
             psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER:-radix}" --dbname=postgres <<-PGSQL
                 CREATE DATABASE ${POSTGRES_LISTMONK_DATABASE:-radixdev_listmonk};
                 GRANT ALL PRIVILEGES ON DATABASE ${POSTGRES_LISTMONK_DATABASE:-radixdev_listmonk} TO ${POSTGRES_USER:-radix};

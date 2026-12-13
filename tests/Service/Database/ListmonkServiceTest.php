@@ -430,7 +430,7 @@ class ListmonkServiceTest extends TestCase
     }
 
     /**
-     * Someone Listmonk has never heard of is created with the list attached in one call.
+     * Someone Listmonk does not know is created with the list attached in one call.
      */
     public function testANewSubscriberIsCreatedWithTheList(): void
     {
@@ -740,7 +740,7 @@ class ListmonkServiceTest extends TestCase
     }
 
     /**
-     * Removing someone from one list leaves the subscriber alone while they are on another.
+     * Removing someone from one list keeps the subscriber while they are on another.
      */
     public function testUnsubscribingKeepsASubscriberThatIsStillOnOtherLists(): void
     {
@@ -1043,7 +1043,7 @@ class ListmonkServiceTest extends TestCase
     }
 
     /**
-     * The daily full check adds addresses Listmonk knows and takes the ones it does not off the list.
+     * The daily full check adds addresses Listmonk knows and removes the unknown ones from the list.
      */
     public function testTheFullCheckAddsKnownAddressesAndRemovesUnknownOnes(): void
     {

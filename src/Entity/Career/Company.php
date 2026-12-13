@@ -67,7 +67,7 @@ class Company implements RevisableInterface
     public string $name;
 
     /**
-     * The company's slug version of the name. (username).
+     * The company's slug version of the name.
      */
     #[Column(type: Types::STRING)]
     public string $slugName;
@@ -235,7 +235,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's contact's name.
+     * Display proxy.
      */
     public function getContactName(): ?string
     {
@@ -243,7 +243,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's address.
+     * Display proxy.
      */
     public function getContactAddress(): ?string
     {
@@ -251,7 +251,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's email.
+     * Display proxy.
      */
     public function getContactEmail(): ?string
     {
@@ -259,7 +259,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's phone.
+     * Display proxy.
      */
     public function getContactPhone(): ?string
     {
@@ -267,7 +267,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's slogan.
+     * Display proxy.
      */
     public function getSlogan(): CareerLocalisedText
     {
@@ -275,7 +275,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's square logo.
+     * Display proxy.
      */
     public function getSquareLogo(): ?string
     {
@@ -283,7 +283,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's banner logo.
+     * Display proxy.
      */
     public function getBannerLogo(): ?string
     {
@@ -291,7 +291,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's description.
+     * Display proxy.
      */
     public function getDescription(): CareerLocalisedText
     {
@@ -299,7 +299,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get the company's website.
+     * Display proxy.
      */
     public function getWebsite(): CareerLocalisedText
     {
@@ -307,7 +307,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Display proxy. Get where else the company can be followed.
+     * Display proxy.
      *
      * @return Collection<array-key, CompanySocialLink>
      */
@@ -316,19 +316,14 @@ class Company implements RevisableInterface
         return $this->getDisplayRevision()->getSocialLinks();
     }
 
-    /**
-     * Return true if the company should not be visible to the user, and false if it should be visible to the user.
-     */
     public function isHidden(): bool
     {
-        // If the company has no live (approved) revision, it should never be shown.
         if (null === $this->getLiveRevision()) {
             return true;
         }
 
         $visible = false;
 
-        // When any package is not expired, the company should be shown to the user
         foreach ($this->getPackages() as $package) {
             if ($package->isExpired()) {
                 continue;
@@ -337,13 +332,10 @@ class Company implements RevisableInterface
             $visible = true;
         }
 
-        // Except when it is explicitly marked as hidden.
         return !$visible || !$this->published;
     }
 
     /**
-     * Get the company's packages.
-     *
      * @return Collection<array-key, CompanyPackage>
      */
     public function getPackages(): Collection
@@ -351,19 +343,13 @@ class Company implements RevisableInterface
         return $this->packages;
     }
 
-    /**
-     * Get the number of packages.
-     *
-     * @return int the number of packages
-     */
     public function getNumberOfPackages(): int
     {
         return count($this->packages);
     }
 
     /**
-     * Returns the number of jobs that are contained in all packages of this
-     * company.
+     * The number of jobs across all of the company's packages.
      */
     public function getNumberOfJobs(): int
     {
@@ -379,8 +365,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Returns the number of jobs that are contained in all active packages of this
-     * company.
+     * The number of jobs across all of the company's active packages.
      */
     public function getNumberOfActiveJobs(?VacancyCategories $category = null): int
     {
@@ -396,7 +381,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Returns the active vacancies of this company, optionally limited to a single category, gathered across all of the
+     * The active vacancies of this company, optionally limited to a single category, gathered across all of the
      * company's job packages.
      *
      * @return Vacancy[]
@@ -419,7 +404,7 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Returns the number of expired packages.
+     * The number of expired packages.
      */
     public function getNumberOfExpiredPackages(): int
     {
@@ -459,9 +444,6 @@ class Company implements RevisableInterface
         return null;
     }
 
-    /**
-     * Returns true if company is featured.
-     */
     public function isFeatured(): bool
     {
         return null !== $this->getFeaturedPackage();
@@ -480,17 +462,11 @@ class Company implements RevisableInterface
             : null;
     }
 
-    /**
-     * Returns true if a banner is active, and false when there is no banner active.
-     */
     public function isBannerActive(): bool
     {
         return null !== $this->getActivePackage(CompanyBannerPackage::class);
     }
 
-    /**
-     * Returns the string identifier of the Resource.
-     */
     #[Override]
     public function getResourceId(): string
     {
@@ -536,8 +512,6 @@ class Company implements RevisableInterface
     }
 
     /**
-     * Returns an array copy with all attributes.
-     *
      * @return array{
      *     name: string,
      *     slugName: string,
@@ -571,7 +545,6 @@ class Company implements RevisableInterface
         $arraycopy['contactPhone'] = $this->getContactPhone();
         $arraycopy['published'] = $this->published;
 
-        // Languages
         $arraycopy['slogan'] = $this->getSlogan()->getValueNL();
         $arraycopy['sloganEn'] = $this->getSlogan()->getValueEN();
         $arraycopy['website'] = $this->getWebsite()->getValueNL();

@@ -72,10 +72,10 @@ class Member
     }
 
     /**
-     * Subscribe a member from what the sign-up flow collected.
+     * Subscribe a member from the collected sign-up data.
      *
-     * Returns null when the address is already in use. The flow rejects that on the step that collects it, so
-     * getting here means it was taken while the rest of the form was being filled in.
+     * Returns null when the address is already in use. The sign-up form rejects a duplicate on the step that
+     * collects it, so an address in use here was taken while the rest of the form was being filled in.
      */
     public function subscribe(RegistrationData $data): ?ProspectiveMemberModel
     {
@@ -97,11 +97,9 @@ class Member
         $prospectiveMember->birth = $data->birth ?? new DateTimeImmutable();
         $prospectiveMember->study = $data->study ?? Studies::Other;
 
-        // changed on date
         $date = new DateTimeImmutable('today');
         $prospectiveMember->changedOn = $date;
 
-        // store the address
         $address = new AddressModel();
         $address->type = AddressTypes::Student;
         $address->country = $data->country ?? PostalRegions::Netherlands;
@@ -112,10 +110,8 @@ class Member
         $address->phone = $data->phone;
         $prospectiveMember->setAddress($address);
 
-        // check mailing lists
         $prospectiveMember->addLists($data->lists);
 
-        // subscribe to default mailing lists not on the form
         foreach ($this->mailingListRepository->findDefault() as $list) {
             $prospectiveMember->addList($list->name);
         }
@@ -192,12 +188,9 @@ class Member
         $member->study = $prospectiveMember->study;
         $member->studentNumber = $prospectiveMember->studentNumber;
 
-        // changed on date
         $date = new DateTimeImmutable('today');
         $member->changedOn = $date;
 
-        // creating the first membership for the member
-        // sensible defaults are set in the creation
         $membership = new MembershipModel(
             member: $member,
             type: $membershipType,
@@ -206,7 +199,6 @@ class Member
         );
         $member->addMembership($membership);
 
-        // add address
         $member->addAddresses($prospectiveMember->getAddresses());
 
         // The subscriptions chosen on the registration form, keyed by name so that a list that is both offered and
@@ -226,14 +218,13 @@ class Member
             $lists[$list->name] = $list;
         }
 
-        // subscribe to default mailing lists not on the form
         foreach ($this->mailingListRepository->findDefault() as $list) {
             $lists[$list->name] = $list;
         }
 
         foreach ($lists as $list) {
-            // Ignore Mailman/listmonk sync lock here as we _always_ need to persist this information.
-            // Will be cascade persisted through `$member`.
+            // Ignore the Mailman/Listmonk sync lock here: this information always needs to be persisted, and
+            // the subscriptions are cascade-persisted through `$member`.
             $mailingListMember = new MailingListMemberModel();
             $mailingListMember->mailingList = $list;
             $mailingListMember->setMember($member);
@@ -241,10 +232,8 @@ class Member
             $member->addList($mailingListMember);
         }
 
-        // Set paid automatically.
         $membership->setPaid(20);
 
-        // Remove prospectiveMember model
         $this->memberRepository->persist($member);
 
         $this->removeProspective($prospectiveMember);
@@ -331,7 +320,7 @@ class Member
     }
 
     /**
-     * Toggle if a member receives the supremum.
+     * Toggle whether a member receives the supremum.
      */
     public function setSupremum(
         MemberModel $member,
@@ -343,7 +332,7 @@ class Member
     }
 
     /**
-     * Search for a member that is not deleted, expired, and hidden.
+     * Search for members that are not deleted, expired, or hidden.
      *
      * @return MemberModel[]
      */
@@ -353,7 +342,7 @@ class Member
     }
 
     /**
-     * Check if we can easily remove a member.
+     * Check whether a member can be removed.
      */
     public function canRemove(MemberModel $member): bool
     {
@@ -465,7 +454,6 @@ class Member
             return null;
         }
 
-        // update changed on date
         $date = new DateTimeImmutable('today');
         $member->changedOn = $date;
 
@@ -475,14 +463,14 @@ class Member
     }
 
     /**
-     * Edit membership by secretary.
+     * Edit membership by the secretary.
      */
     public function membership(
         MemberModel $member,
         FormInterface $form,
     ): ?MemberModel {
-        // It is not possible to have another membership type after being an honorary member and there does not exist a
-        // good transition to a different membership type (because of the dates/expiration etc.).
+        // An honorary member cannot move to another membership type: there is no good transition because of the
+        // dates and expirations.
         if (MembershipTypes::Honorary === $member->getCurrentOrLastMembership()->type) {
             throw new RuntimeException('Unable to change membership type of honorary member.');
         }
@@ -651,8 +639,7 @@ class Member
                 continue;
             }
 
-            // We allow renewing memberships that have not started yet in resolveMembershipChange
-            // but we don't allow renewal in bulk
+            // resolveMembershipChange allows renewing memberships that have not started yet; bulk renewal does not.
             if ($member->getLastMembership()->getStartDate() > $now) {
                 $rows[] = [
                     'member_id' => $memberId,
@@ -792,13 +779,12 @@ class Member
     }
 
     /**
-     * Update mailing list subscriptions of a member
+     * Update a member's mailing list subscriptions.
      */
     public function subscribeLists(
         MemberModel $member,
         FormInterface $form,
     ): ?MemberModel {
-        // Check if we are performing a sync or not.
         if ($this->mailingListService->isSyncLocked()) {
             return null;
         }
@@ -813,7 +799,6 @@ class Member
             },
         )->toArray();
 
-        // Determine which mailing lists the member should be (un)subscribed from/to.
         $intersection = array_intersect(
             $selectedLists,
             $currentLists,
@@ -827,8 +812,7 @@ class Member
             $intersection,
         );
 
-        // If a member unsubscribes, we set the to be deleted status of that entry
-        // This will later be processed and then this entry will be deleted
+        // When a member unsubscribes, the entry is marked for deletion; a sync removes it later.
         foreach ($toRemove as $list) {
             $list = $this->mailingListRepository->find($list);
 
@@ -854,7 +838,6 @@ class Member
             );
         }
 
-        // Mailing lists to add
         foreach ($toAdd as $list) {
             $list = $this->mailingListRepository->find($list);
 
@@ -880,15 +863,17 @@ class Member
             );
         }
 
-        // Simply cascade persist through member.
+        // Cascade-persist through the member.
         $this->memberRepository->persist($member);
 
         return $member;
     }
 
     /**
-     * Unsubscribe a member from all mailing lists. This is used when removing/clearing a member.
-     * We never use recordAudit = true yet, but it is implemented to avoid forgetting it.
+     * Unsubscribe a member from all mailing lists. This is used when removing or clearing a member.
+     *
+     * Clearing removes the audit entries along with the member, so it passes `false`; the parameter defaults to
+     * `true` so that a caller cannot forget to audit.
      */
     public function unsubscribeLists(
         MemberModel $member,
@@ -1243,7 +1228,7 @@ class Member
                 }
             }
 
-            // A member can appear under several reasons, which are gathered onto the single row for that member.
+            // A member can appear under several reasons, which are collected into the single row for that member.
             foreach ($combined[$reason->value] ?? [] as $member) {
                 $members[$member->lidnr] = $member;
                 $reasons[$member->lidnr][] = $reason;
@@ -1314,7 +1299,6 @@ class Member
         $this->actionLinkRepository->persist($renewalLink);
         $this->renewalService->sendRenewalSuccessEmail($renewalLink);
 
-        // Record a renewal audit entry
         $renewalAudit = AuditRenewalModel::fromRenewalLink($renewalLink);
         $renewalAudit->newExpiration = $newExpiration;
         $this->addAuditEntry(

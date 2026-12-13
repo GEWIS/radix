@@ -154,8 +154,8 @@ export class ViewerInteractions {
             this.tagsExpanded = false;
             void this.refresh();
         });
-        // PhotoSwipe acts on 'z' and on every arrow. It ignores a keydown its own hook prevented, which is how the tag
-        // panel claims the ones it needs.
+        // PhotoSwipe handles 'z' and every arrow, and ignores a keydown prevented inside this hook, so the tag panel
+        // can intercept the ones it needs.
         this.lightbox.on('keydown', (event: any): void => {
             const key = event.originalEvent.key;
 
@@ -637,7 +637,7 @@ export class ViewerInteractions {
                 const iso = this.isoWeek(new Date(year, month - 1, day));
                 text.replaceChildren(
                     this.textSpan(this.label('photoOfTheWeek'), 'pswp__photo-potw-title'),
-                    this.textSpan(`${this.label('week')} ${iso.week} · ${iso.year}`, 'pswp__photo-potw-week'),
+                    this.textSpan(`${this.label('week')} ${iso.week}, ${iso.year}`, 'pswp__photo-potw-week'),
                 );
             }
         }

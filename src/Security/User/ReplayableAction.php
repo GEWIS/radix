@@ -13,7 +13,7 @@ use Symfony\Component\Routing\RouterInterface;
 /**
  * The actions whose refused write is re-run once the grant is given: the ones that declare {@see Replayable}.
  *
- * Here rather than in either caller, because two of them need the same answer and have to agree on it:
+ * Here rather than in either caller, because two of them need the same result and have to agree on it:
  * {@see SudoStash} keeps the uploads of a refused write only where they are read back, and {@see SudoReplay} reads
  * them back. A stash that kept what the replay refuses writes bytes nothing ever asks for; one that dropped what the
  * replay wants re-runs a submission with its files missing.

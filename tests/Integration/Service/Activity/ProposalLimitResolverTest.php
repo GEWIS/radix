@@ -20,9 +20,9 @@ use function count;
  * The ladder that determines how many activities a body may put forward, against the seeded calendar.
  *
  * The seed limits GETÉST to two in the round that is open (a one-off override) and has it use both, puts KEUR on a
- * standing limit of two with one used, and writes nothing at all for any other body. That last case is the one the old
- * calendar got wrong: it wrote a row per body when a period was opened, started them all at zero, and read a missing
- * row as zero as well, so a body founded afterwards could propose nothing.
+ * standing limit of two with one used, and writes nothing at all for any other body. That last case is the ordinary
+ * one: a missing limit row reads as the association default, so a body founded after the period was opened can still
+ * propose.
  */
 final class ProposalLimitResolverTest extends DatabaseTestCase
 {
@@ -53,8 +53,8 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
     }
 
     /**
-     * The bug this redesign exists for. Opening a period writes nothing per body, so every body has an allowance in a
-     * period that has only just been created, including one the board has never heard of.
+     * Opening a period writes nothing per body, so every body has an allowance in a period that has only just been
+     * created, including one the board has never configured.
      */
     public function testOpeningAPeriodGivesEveryBodyAnAllowanceWithoutWritingAnything(): void
     {
@@ -282,7 +282,7 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
 
         self::assertNotEmpty(
             $periods,
-            'The seed is expected to hold a round that is taking proposals.',
+            'The seed is expected to contain a round that is taking proposals.',
         );
 
         return $periods[0];
@@ -325,6 +325,6 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
             return $organ;
         }
 
-        self::fail('The seed is expected to hold a body that no limit row mentions.');
+        self::fail('The seed is expected to contain a body that no limit row mentions.');
     }
 }

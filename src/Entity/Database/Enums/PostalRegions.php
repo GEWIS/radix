@@ -13,7 +13,7 @@ use function array_map;
 use function array_merge;
 
 /**
- * Enum for the different many postal regions around the world. Based on data from PostNL and Wikipedia. Note: not all
+ * Enum for the many postal regions around the world. Based on data from PostNL and Wikipedia. Note: not all
  * of these regions use ZIP codes as part of their address format.
  */
 enum PostalRegions: string implements TranslatableInterface

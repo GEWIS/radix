@@ -17,8 +17,8 @@ use function intval;
 
 /**
  * A month after a poll has closed, how it was answered is no longer attributed to individual members. These pin that
- * what the association answered survives that: the tallies are identical before and after, while the rows saying who
- * answered are gone and the reactions no longer name a member.
+ * what the association answered survives that: the tallies are identical before and after, while the rows recording
+ * who answered are gone and the reactions no longer name a member.
  */
 final class AnonymisePollVotesCommandTest extends DatabaseTestCase
 {

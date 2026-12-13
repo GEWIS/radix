@@ -65,7 +65,7 @@
                                     {% if entry.userIdentifier %}
                                         <code>{{ entry.userIdentifier }}</code>
                                     {% else %}
-                                        <span class="text-muted small">&ndash;</span>
+                                        <span class="text-muted small">-</span>
                                     {% endif %}
                                     {% if entry.actorIdentifier %}
                                         <div class="text-muted small">
@@ -80,7 +80,7 @@
                                     {% if entry.ipAddress %}
                                         <code>{{ entry.ipAddress }}</code>
                                     {% else %}
-                                        <span class="text-muted small">&ndash;</span>
+                                        <span class="text-muted small">-</span>
                                     {% endif %}
                                     {% if entry.browser or entry.operatingSystem %}
                                         <div class="text-muted small">
@@ -95,7 +95,7 @@
                                                 <dt class="col-5 text-truncate fw-normal text-muted">{{ key }}</dt>
                                                 <dd class="col-7 mb-0 text-break">
                                                     {% if value is null %}
-                                                        &ndash;
+                                                        -
                                                     {% elseif value is same as(true) %}
                                                         {{ 'Yes'|trans }}
                                                     {% elseif value is same as(false) %}
@@ -107,7 +107,7 @@
                                             {% endfor %}
                                         </dl>
                                     {% else %}
-                                        <span class="text-muted small">&ndash;</span>
+                                        <span class="text-muted small">-</span>
                                     {% endif %}
                                     {% if entry.requestId %}
                                         <div class="text-muted small font-monospace">{{ entry.requestId }}</div>

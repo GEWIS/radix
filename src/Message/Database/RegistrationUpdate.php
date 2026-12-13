@@ -47,7 +47,7 @@ enum RegistrationUpdate: string
     }
 
     /**
-     * The secretary receives the same message about a named person, and sorts by who it is about.
+     * The secretary's subject for the same update: a category prefix followed by the person's name.
      */
     public function secretarySubject(string $fullName): string
     {
@@ -63,8 +63,8 @@ enum RegistrationUpdate: string
 
     /**
      * Whether the update is about a member rather than a prospective member. Approval is the moment one becomes the
-     * other, and the two are numbered from separate sequences, so the case decides which register the recipient is
-     * read back out of.
+     * other, and the two are numbered from separate sequences, so the case decides which register to look the person
+     * up in.
      */
     public function isAboutMember(): bool
     {

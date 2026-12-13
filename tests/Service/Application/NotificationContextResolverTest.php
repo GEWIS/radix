@@ -38,7 +38,7 @@ final class NotificationContextResolverTest extends TestCase
     }
 
     /**
-     * Reminders made before the activity was kept in the context are still in the notification centre for a month.
+     * Reminders made before activity names were kept in the context are still in the notification centre for a month.
      */
     public function testAContextWithoutAnActivityNameShowsTheList(): void
     {

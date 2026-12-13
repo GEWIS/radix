@@ -83,8 +83,8 @@ final readonly class ActivityAdminRow
         return new self(
             id: $id,
             revisionId: $revisionId,
-            // Organ/company are now on the revision; the overview shows the working revision's values (not the
-            // activity proxy, which would resolve to the live revision and hide a pending organ/company change).
+            // Organ/company are on the revision; the overview shows the working revision's values (not the activity
+            // proxy, which would resolve to the live revision and hide a pending organ/company change).
             organAbbr: $revision->organ?->abbr,
             nameNL: $revision->name->getValueNL(),
             nameEN: $revision->name->getValueEN(),

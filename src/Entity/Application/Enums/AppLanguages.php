@@ -7,10 +7,10 @@ namespace App\Entity\Application\Enums;
 use function explode;
 
 /**
- * This enum contains the different translations that decisions are recorded in.
+ * The translations that decisions are recorded in.
  *
- * LangParam is the format compatible with $translator->translate(locale: $langparam)
- * Locale should be compatible with dates
+ * LangParam is the format compatible with $translator->translate(locale: $langparam).
+ * Locale is the format used for dates.
  *
  * @psalm-type LangParam = 'en'|'nl'
  * @psalm-type Locale = 'en_GB'|'nl_NL'
@@ -21,8 +21,7 @@ enum AppLanguages: string
     case Dutch = 'dutch_netherlands';
 
     /**
-     * Get the language param ('en', 'nl') from a language
-     * An explode is not possible because of psalm
+     * An explode loses the literal return type, hence the match.
      *
      * @return LangParam
      */
@@ -35,8 +34,6 @@ enum AppLanguages: string
     }
 
     /**
-     * Get the locale ('en_GB', 'nl_NL') from a language
-     *
      * @return Locale
      */
     public function getLocale(): string
@@ -48,8 +45,6 @@ enum AppLanguages: string
     }
 
     /**
-     * Get the language from a language param ('en', 'nl')
-     *
      * @param LangParam $langParam
      */
     public static function fromLangParam(string $langParam): AppLanguages
@@ -61,8 +56,6 @@ enum AppLanguages: string
     }
 
     /**
-     * Get the language from a locale ('en_GB', 'nl_NL')
-     *
      * @param Locale $locale
      */
     public static function fromLocale(string $locale): AppLanguages

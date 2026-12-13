@@ -13,7 +13,7 @@ use function array_map;
 use function array_values;
 
 /**
- * The label filter of an overview: the labels the panel offers, and the ids a filter may still hold.
+ * The label filter of an overview: the labels the panel has, and the ids selected in it.
  */
 trait FiltersLabelsTrait
 {

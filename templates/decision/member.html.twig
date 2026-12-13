@@ -12,9 +12,8 @@
 {% set isSelf = is_granted(member.getSelfRole) %}
 {% set isBoard = is_granted('ROLE_BOARD') %}
 {% set showPrivateDetails = isSelf or isBoard %}
-{# The birth date is the one row of the panel below that another member may see, so the panel also opens on the
-   year-of-birth rule alone. That rule already covers the board, but not a member viewing their own page while hiding
-   their year of birth, so `isSelf` still has to be part of this. #}
+{# The birth date is the one row of the panel below another member may see, so the panel also opens on the
+   year-of-birth rule; it covers the board but not a member hiding their own year of birth, so `isSelf` is needed. #}
 {% set showPersonalInformation = showPrivateDetails or canSeeYearOfBirth %}
 
 {% block sidebar_label %}{{ member.getFullName }}{% endblock %}

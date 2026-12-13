@@ -58,9 +58,9 @@ final class AdministrationTest extends BrowserTestCase
 
     /**
      * A back navigation is rendered from a snapshot Turbo makes before leaving, and that snapshot is made before
-     * Stimulus is disconnected, so an editor that injects its own markup is part of it. That did not turn out to
-     * leave a second editor behind, and nothing here works around it; this is the guard that says so, because the
-     * editor is the heaviest thing on any page here and the one whose duplication would be least obvious.
+     * Stimulus is disconnected, so an editor that injects its own markup is part of it. This is the guard that says
+     * so, because the editor is the heaviest thing on any page here and the one whose duplication would be least
+     * obvious.
      */
     public function testTheEditorIsNotDuplicatedWhenThePageIsRestoredFromTheCache(): void
     {
