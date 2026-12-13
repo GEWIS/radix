@@ -13,6 +13,7 @@ use App\Repository\Career\CompanyPackageRepository;
 use App\Security\User\UserChecker;
 use App\Service\Application\MaintenanceStatusProvider;
 use App\Service\User\CompanyUserAccessPolicy;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -23,20 +24,18 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class UserCheckerTest extends TestCase
 {
+    #[DoesNotPerformAssertions]
     public function testSignInIsAllowedWhenNoMaintenanceIsActive(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->checker(
             null,
             ['ROLE_USER'],
         )->checkPostAuth(self::createStub(UserInterface::class));
     }
 
+    #[DoesNotPerformAssertions]
     public function testAdminsMaySignInDuringMaintenance(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->checker(
             $this->window(MaintenanceStatus::Full),
             [
@@ -59,20 +58,18 @@ final class UserCheckerTest extends TestCase
     /**
      * A read-only window leaves everyone reading, and what a user may read is decided by who they are signed in as.
      */
+    #[DoesNotPerformAssertions]
     public function testAnyoneMayStillSignInWhileTheSiteIsReadOnly(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->checker(
             $this->window(MaintenanceStatus::ReadOnly),
             ['ROLE_USER'],
         )->checkPostAuth(self::createStub(UserInterface::class));
     }
 
+    #[DoesNotPerformAssertions]
     public function testARepresentativeWhoseCompanyStillHasAContractMaySignIn(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->checker(
             null,
             ['ROLE_COMPANY_USER'],

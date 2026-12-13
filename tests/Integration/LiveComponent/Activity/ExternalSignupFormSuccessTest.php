@@ -15,7 +15,6 @@ use App\Form\Activity\SignupType;
 use App\Repository\Activity\ExternalSignupRepository;
 use App\Repository\Activity\SignupListRepository;
 use App\Service\Activity\SignupManager;
-use App\Service\Application\AltchaSolutionGuard;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Activity\ExternalSignupForm;
 use DateTimeImmutable;
@@ -24,6 +23,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -134,8 +134,8 @@ final class ExternalSignupFormSuccessTest extends DatabaseTestCase
     }
 
     /**
-     * The captcha is single-use: replaying the same solved payload is refused even though its signature is still
-     * valid, which is what the guard exists for.
+     * The captcha is single-use: the Altcha validator remembers every solved challenge, so replaying the same
+     * payload is refused even though its signature is still valid.
      */
     public function testAReplayedPayloadIsRefused(): void
     {
@@ -162,13 +162,9 @@ final class ExternalSignupFormSuccessTest extends DatabaseTestCase
             $payload,
         );
 
-        self::assertNull(
-            $replay->submit(),
-        );
-        self::assertSame(
-            'Please complete the verification again and resubmit.',
-            $replay->feedback,
-        );
+        $this->expectException(UnprocessableEntityHttpException::class);
+        self::expectExceptionMessageIsOrContains('Captcha not resolved');
+        $replay->submit();
     }
 
     /**
@@ -220,7 +216,6 @@ final class ExternalSignupFormSuccessTest extends DatabaseTestCase
             security: self::getContainer()->get(Security::class),
             formFactory: self::getContainer()->get(FormFactoryInterface::class),
             signupManager: self::getContainer()->get(SignupManager::class),
-            altchaSolutionGuard: self::getContainer()->get(AltchaSolutionGuard::class),
             signupListRepository: self::getContainer()->get(SignupListRepository::class),
             externalSignupRepository: self::getContainer()->get(ExternalSignupRepository::class),
             messageBus: self::getContainer()->get(MessageBusInterface::class),

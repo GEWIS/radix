@@ -8,7 +8,6 @@ use App\Entity\Activity\SignupList as SignupListEntity;
 use App\Form\Activity\ResendVerificationType;
 use App\Message\Activity\ExternalSignupResendVerificationEmail;
 use App\Repository\Activity\SignupListRepository;
-use App\Service\Application\AltchaSolutionGuard;
 use App\Twig\Components\Concerns\FlashesTrait;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -59,7 +58,6 @@ final class ExternalSignupResendForm
 
     public function __construct(
         private readonly FormFactoryInterface $formFactory,
-        private readonly AltchaSolutionGuard $altchaSolutionGuard,
         private readonly SignupListRepository $signupListRepository,
         private readonly MessageBusInterface $messageBus,
         private readonly UrlGeneratorInterface $urlGenerator,
@@ -105,13 +103,6 @@ final class ExternalSignupResendForm
 
         // Throws on invalid input (incl. an unsolved/invalid captcha), re-rendering the form inline with the errors.
         $this->submitForm();
-
-        // Single-use: reject a replayed proof-of-work even though its signature is still within the validity window.
-        if (!$this->altchaSolutionGuard->consume(strval($this->getForm()->get('security')->getData()))) {
-            $this->feedback = $this->translator->trans('Please complete the verification again and resubmit.');
-
-            return null;
-        }
 
         /** @var array<string, mixed> $data */
         $data = $this->getForm()->getData();

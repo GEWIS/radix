@@ -9,6 +9,7 @@ use App\Security\User\SudoArea;
 use App\Security\User\SudoVoter;
 use App\Tests\Support\BuildsSudoMode;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -88,18 +89,16 @@ final class SudoEnforcementListenerTest extends TestCase
     }
 
     #[DataProvider('guardedPaths')]
+    #[DoesNotPerformAssertions]
     public function testAGrantLetsAGuardedAreaThrough(string $path): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->listener(true)($this->event($path));
     }
 
     #[DataProvider('otherPaths')]
+    #[DoesNotPerformAssertions]
     public function testEverythingElseIsLeftAlone(string $path): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->listener(false)($this->event($path));
     }
 
@@ -144,10 +143,9 @@ final class SudoEnforcementListenerTest extends TestCase
     /**
      * A fragment is not a request of its own; the grant was already checked on the main request it was rendered for.
      */
+    #[DoesNotPerformAssertions]
     public function testASubRequestIsLeftAlone(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->listener(false)(
             $this->event(
                 '/en/admin/users',

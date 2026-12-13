@@ -11,7 +11,6 @@ use App\Message\Activity\ExternalSignupResendVerificationEmail;
 use App\Repository\Activity\ExternalSignupRepository;
 use App\Repository\Activity\SignupListRepository;
 use App\Service\Activity\SignupManager;
-use App\Service\Application\AltchaSolutionGuard;
 use App\Twig\Components\Concerns\FlashesTrait;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Override;
@@ -67,7 +66,6 @@ final class ExternalSignupForm
         private readonly Security $security,
         private readonly FormFactoryInterface $formFactory,
         private readonly SignupManager $signupManager,
-        private readonly AltchaSolutionGuard $altchaSolutionGuard,
         private readonly SignupListRepository $signupListRepository,
         private readonly ExternalSignupRepository $externalSignupRepository,
         private readonly MessageBusInterface $messageBus,
@@ -121,14 +119,6 @@ final class ExternalSignupForm
 
         // Throws on invalid input (incl. an unsolved/invalid captcha), re-rendering the form inline with the errors.
         $this->submitForm();
-
-        // Single-use: the local Altcha validator accepts the same solved proof-of-work repeatedly within its signature
-        // window, so reject a replay here even though the captcha itself just validated.
-        if (!$this->altchaSolutionGuard->consume(strval($this->getForm()->get('security')->getData()))) {
-            $this->feedback = $this->translator->trans('Please complete the verification again and resubmit.');
-
-            return null;
-        }
 
         /** @var array<string, mixed> $data */
         $data = $this->getForm()->getData();

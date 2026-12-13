@@ -12,6 +12,7 @@ use App\Tests\Support\LedgerBuilder;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -216,6 +217,7 @@ class AnnulmentTest extends KernelTestCase
     /**
      * Deleting an annulment restores exactly what it removed, so the same rule applies to it.
      */
+    #[DoesNotPerformAssertions]
     public function testAllowsDeletingAnAnnulmentNothingHappenedAfter(): void
     {
         $foundation = $this->build->foundOrgan($this->build->meeting());
@@ -225,8 +227,6 @@ class AnnulmentTest extends KernelTestCase
         );
 
         $this->annulment->assertAnnulmentCanBeDeleted($annulment);
-
-        $this->expectNotToPerformAssertions();
     }
 
     /**

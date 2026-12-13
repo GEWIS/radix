@@ -344,6 +344,7 @@ final readonly class ActivityShareImageRenderer
                 ],
             ];
         } else {
+            /** @var list<array{0: string, 1: string, 2: int, 3: string, 4: int}|array{0: null, 1: null, 2: int, 3: string, 4: int}> $items */
             $items = [
                 [
                     $month($begin),

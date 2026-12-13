@@ -15,6 +15,7 @@ use App\Service\User\SecurityEventLogger;
 use DateTimeImmutable;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
@@ -96,30 +97,27 @@ final class RateLimitListenerTest extends TestCase
         }
     }
 
+    #[DoesNotPerformAssertions]
     public function testAPrincipalWithinItsBudgetIsAllowed(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->listener(
             $this->token(),
             $this->limit(accepted: true),
         )($this->event('/api/members'));
     }
 
+    #[DoesNotPerformAssertions]
     public function testTheWebsiteIsNotRateLimitedHere(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->listener(
             $this->token(),
             $this->limit(accepted: false),
         )($this->event('/en/members'));
     }
 
+    #[DoesNotPerformAssertions]
     public function testASubRequestIsNotRateLimited(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->listener(
             $this->token(),
             $this->limit(accepted: false),
@@ -132,10 +130,9 @@ final class RateLimitListenerTest extends TestCase
     /**
      * An interactive session is limited by the login throttle, not by the API principal's budget.
      */
+    #[DoesNotPerformAssertions]
     public function testASessionThatIsNotAnApiPrincipalIsNotRateLimitedHere(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $tokenStorage = new TokenStorage();
         $tokenStorage->setToken(new UsernamePasswordToken(
             new InMemoryUser(

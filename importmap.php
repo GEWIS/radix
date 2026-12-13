@@ -42,7 +42,7 @@ return [
     '@orchidjs/unicode-variants' => ['version' => '1.2.2'],
     '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
     '@symfony/ux-live-component' => ['path' => './vendor/symfony/ux-live-component/assets/dist/live_controller.js'],
-    'altcha/dist/main/altcha.i18n.js' => ['version' => '3.8.0'],
+    'altcha/dist/main/altcha.i18n.js' => ['version' => '3.9.0'],
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
     'ckeditor5' => ['path' => './assets/js/ckeditor5/ckeditor5.js'],
     'ckeditor5/translations/nl.js' => ['path' => './assets/js/ckeditor5/translations/nl.js'],

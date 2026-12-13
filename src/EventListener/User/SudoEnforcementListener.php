@@ -11,7 +11,6 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
-use Symfony\Component\Security\Http\Firewall;
 
 /**
  * Requires a live sudo grant on every address {@see SudoArea} names, rather than on the actions a developer
@@ -25,7 +24,7 @@ use Symfony\Component\Security\Http\Firewall;
  */
 #[AsEventListener(
     event: RequestEvent::class,
-    after: Firewall::class . '::onKernelRequest',
+    after: 'security.firewall',
 )]
 final class SudoEnforcementListener
 {
