@@ -12,6 +12,7 @@ use App\Security\User\UserChecker;
 use App\Service\Application\MaintenanceStatusProvider;
 use App\Service\User\CompanyUserAccessPolicy;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -72,20 +73,18 @@ final class UserCheckerMembershipTest extends TestCase
         ];
     }
 
+    #[DoesNotPerformAssertions]
     public function testAMemberInGoodStandingMaySignIn(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->checker()->checkPreAuth($this->user(false, false, false, 'member@gewis.nl'));
     }
 
     /**
      * Anything that is neither a member nor a representative is not this checker's to refuse.
      */
+    #[DoesNotPerformAssertions]
     public function testAnotherKindOfUserIsLeftAlone(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->checker()->checkPreAuth(new InMemoryUser('someone', null));
     }
 

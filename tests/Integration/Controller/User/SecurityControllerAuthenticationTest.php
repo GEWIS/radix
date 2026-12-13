@@ -10,7 +10,6 @@ use AltchaOrg\Altcha\SolveChallengeOptions;
 use App\Controller\User\CompanyUserController;
 use App\Controller\User\UserController;
 use App\Message\User\PasswordResetRequestEmail;
-use App\Service\Application\AltchaSolutionGuard;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
 use LogicException;
@@ -71,7 +70,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             $this->limiter('limiter.password_reset_ip'),
             $this->limiter('limiter.password_reset_credentials'),
             self::getContainer()->get(MessageBusInterface::class),
-            self::getContainer()->get(AltchaSolutionGuard::class),
         );
 
         self::assertSame(
@@ -101,7 +99,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             $this->limiter('limiter.password_reset_ip'),
             $this->limiter('limiter.password_reset_credentials'),
             self::getContainer()->get(MessageBusInterface::class),
-            self::getContainer()->get(AltchaSolutionGuard::class),
         );
 
         self::assertSame(
@@ -139,7 +136,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             $this->limiter('limiter.password_reset_ip'),
             $this->limiter('limiter.password_reset_credentials'),
             self::getContainer()->get(MessageBusInterface::class),
-            self::getContainer()->get(AltchaSolutionGuard::class),
         );
 
         self::assertSame(
@@ -184,7 +180,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             $this->limiter('limiter.password_reset_ip'),
             $this->limiter('limiter.password_reset_credentials'),
             self::getContainer()->get(MessageBusInterface::class),
-            self::getContainer()->get(AltchaSolutionGuard::class),
         );
 
         self::assertSame(
@@ -247,7 +242,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             $this->limiter('limiter.password_reset_ip'),
             $this->limiter('limiter.password_reset_credentials'),
             self::getContainer()->get(MessageBusInterface::class),
-            self::getContainer()->get(AltchaSolutionGuard::class),
         );
 
         self::assertSame(
@@ -267,10 +261,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
     public function testASolvedCaptchaCannotBeReplayed(): void
     {
         $session = self::getContainer()->get('session.factory')->createSession();
-        self::assertInstanceOf(
-            FlashBagAwareSessionInterface::class,
-            $session,
-        );
         $payload = $this->solvedAltcha();
 
         $body = static fn (): array => [
@@ -304,23 +294,27 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
                 $this->limiter('limiter.password_reset_ip'),
                 $this->limiter('limiter.password_reset_credentials'),
                 self::getContainer()->get(MessageBusInterface::class),
-                self::getContainer()->get(AltchaSolutionGuard::class),
             );
 
+            // The replay is refused during validation: the form renders again as invalid instead of redirecting.
             self::assertSame(
-                Response::HTTP_FOUND,
+                1 === $attempt ? Response::HTTP_FOUND : Response::HTTP_UNPROCESSABLE_ENTITY,
                 $response->getStatusCode(),
             );
-
-            if (2 !== $attempt) {
-                continue;
-            }
-
-            self::assertContains(
-                'Please complete the verification again and resubmit.',
-                $session->getFlashBag()->get('danger'),
-            );
         }
+
+        $transport = self::getContainer()->get('messenger.transport.high_priority');
+        self::assertInstanceOf(
+            InMemoryTransport::class,
+            $transport,
+        );
+        self::assertCount(
+            1,
+            array_filter(
+                $transport->getSent(),
+                static fn ($envelope): bool => $envelope->getMessage() instanceof PasswordResetRequestEmail,
+            ),
+        );
     }
 
     public function testTooManyRequestsAreRefusedWithAWait(): void
@@ -363,7 +357,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             $this->limiter('limiter.password_reset_ip'),
             $this->limiter('limiter.password_reset_credentials'),
             self::getContainer()->get(MessageBusInterface::class),
-            self::getContainer()->get(AltchaSolutionGuard::class),
         );
 
         self::assertSame(

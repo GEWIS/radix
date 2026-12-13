@@ -6,6 +6,7 @@ namespace App\Tests\Security\User;
 
 use App\Security\User\Firewall;
 use App\Tests\Support\BuildsSudoMode;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -161,10 +162,9 @@ final class SudoModeBranchesTest extends TestCase
         );
     }
 
+    #[DoesNotPerformAssertions]
     public function testRevokingWithoutAKeyDoesNothing(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->sudoMode(
             $this->session(''),
             $this->tokenStorage('8025'),

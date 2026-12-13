@@ -10,6 +10,7 @@ use App\Entity\Activity\Enums\DateOptionStatus;
 use App\EventListener\Activity\ReleaseProposalDaysListener;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\Workflow\Event\Event;
@@ -111,10 +112,9 @@ final class ReleaseProposalDaysListenerTest extends TestCase
         self::assertNull($proposal->budgetRemindedAt);
     }
 
+    #[DoesNotPerformAssertions]
     public function testASubjectThatIsNotAProposalIsIgnored(): void
     {
-        $this->expectNotToPerformAssertions();
-
         $listener = new ReleaseProposalDaysListener();
         $listener->onWithdrawn($this->event(new stdClass()));
         $listener->onScheduled($this->event(new stdClass()));

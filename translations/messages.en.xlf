@@ -7521,10 +7521,6 @@
         <source>Places you leave empty go back to the draw.</source>
         <target>Places you leave empty go back to the draw.</target>
       </trans-unit>
-      <trans-unit id="HEW6n8h" resname="Please complete the verification again and resubmit.">
-        <source>Please complete the verification again and resubmit.</source>
-        <target>Please complete the verification again and resubmit.</target>
-      </trans-unit>
       <trans-unit id="GqUZ23A" resname="Please contact %organizer% or the board (%email%) with any questions or concerns. Have fun!">
         <source>Please contact %organizer% or the board (%email%) with any questions or concerns. Have fun!</source>
         <target>Please contact %organizer% or the board (%email%) with any questions or concerns. Have fun!</target>

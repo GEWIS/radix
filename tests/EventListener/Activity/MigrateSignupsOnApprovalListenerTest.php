@@ -17,6 +17,7 @@ use App\Entity\Application\RevisionInterface;
 use App\EventListener\Activity\MigrateSignupsOnApprovalListener;
 use App\Service\Activity\SignupListMigrator;
 use Override;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Workflow\Event\EnteredEvent;
@@ -87,11 +88,10 @@ final class MigrateSignupsOnApprovalListenerTest extends TestCase
         );
     }
 
+    #[DoesNotPerformAssertions]
     public function testIgnoresNonActivityRevisions(): void
     {
         $this->listener->__invoke($this->enteredEvent(self::createStub(RevisionInterface::class)));
-
-        $this->expectNotToPerformAssertions();
     }
 
     /**

@@ -7521,10 +7521,6 @@
         <source>Places you leave empty go back to the draw.</source>
         <target>Plaatsen die je leeg laat gaan terug naar de loting.</target>
       </trans-unit>
-      <trans-unit id="HEW6n8h" resname="Please complete the verification again and resubmit.">
-        <source>Please complete the verification again and resubmit.</source>
-        <target>Voltooi de verificatie opnieuw en verstuur nogmaals.</target>
-      </trans-unit>
       <trans-unit id="GqUZ23A" resname="Please contact %organizer% or the board (%email%) with any questions or concerns. Have fun!">
         <source>Please contact %organizer% or the board (%email%) with any questions or concerns. Have fun!</source>
         <target>Neem contact op met %organizer% of het bestuur (%email%) bij vragen of opmerkingen. Veel plezier!</target>

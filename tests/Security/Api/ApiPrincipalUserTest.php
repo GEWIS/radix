@@ -7,6 +7,7 @@ namespace App\Tests\Security\Api;
 use App\Entity\Database\User\ApiPrincipal;
 use App\Security\Api\ApiPrincipalUser;
 use App\Security\Api\ApiToken;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,10 +40,9 @@ final class ApiPrincipalUserTest extends TestCase
         );
     }
 
+    #[DoesNotPerformAssertions]
     public function testThereAreNoCredentialsToErase(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new ApiPrincipalUser($this->principal(5))->eraseCredentials();
     }
 
