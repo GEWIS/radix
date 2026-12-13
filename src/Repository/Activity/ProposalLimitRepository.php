@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Activity;
 
 use App\Entity\Activity\ProposalLimit;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;

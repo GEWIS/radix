@@ -77,7 +77,7 @@ parameters:
     # arrangement under which the department shares its exams: on campus, or logged in as a member. CIDR notation.
     env(TUE_IP_RANGES): '131.155.0.0/16,100.64.0.0/10'
     app.education.tue_ranges: '%env(csv:TUE_IP_RANGES)%'
-    # Where the register may be reached from: outside these subnets `ROLE_DATABASE_ADMIN` and `ROLE_DATABASE_READ_ONLY`
+    # Where the register may be reached from: outside these subnets `ROLE_REGISTER_ADMIN` and `ROLE_REGISTER_READ_ONLY`
     # are not granted at all, however the person is signed in. Never the same list as TUE_IP_RANGES above. CIDR
     # notation. Empty restricts nothing, which is what development and the tests run with; production states it in
     # `compose.yaml`.

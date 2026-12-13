@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Photo;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Photo\MemberTag;
 use App\Entity\Photo\Photo;
 use App\Entity\User\User;
 use App\Entity\User\UserSettings;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\OrganRepository;
 use App\Repository\Photo\AlbumRepository;
 use App\Repository\Photo\HiddenPhotoRepository;
 use App\Repository\Photo\MemberTagRepository;

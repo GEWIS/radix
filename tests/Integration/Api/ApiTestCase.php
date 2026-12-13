@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Repository\User\ApiPrincipalRepository;
 use App\Tests\Integration\DatabaseTestCase;
@@ -25,20 +25,20 @@ abstract class ApiTestCase extends DatabaseTestCase
 {
     protected const string VERSIONED_ACCEPT = 'application/vnd.gewis.gewisdb+json;version=5.0.0';
 
-    private EntityManagerInterface $ledger;
+    private EntityManagerInterface $register;
 
     #[Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $ledger = self::getContainer()->get('doctrine')->getManager('database');
+        $register = self::getContainer()->get('doctrine')->getManager('register');
         self::assertInstanceOf(
             EntityManagerInterface::class,
-            $ledger,
+            $register,
         );
 
-        $this->ledger = $ledger;
+        $this->register = $register;
     }
 
     /**
@@ -51,15 +51,15 @@ abstract class ApiTestCase extends DatabaseTestCase
         $principal->setPermissions($permissions);
         $token = $principal->generateToken();
 
-        $this->ledger->persist($principal);
-        $this->ledger->flush();
+        $this->register->persist($principal);
+        $this->register->flush();
 
         return $token;
     }
 
     protected function principalFor(string $token): ApiPrincipal
     {
-        $this->ledger->clear();
+        $this->register->clear();
 
         $principal = self::getContainer()->get(ApiPrincipalRepository::class)->findByToken($token);
         self::assertInstanceOf(
@@ -70,9 +70,9 @@ abstract class ApiTestCase extends DatabaseTestCase
         return $principal;
     }
 
-    protected function saveLedger(): void
+    protected function saveRegister(): void
     {
-        $this->ledger->flush();
+        $this->register->flush();
     }
 
     /**

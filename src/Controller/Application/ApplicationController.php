@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Application;
 
-use App\Entity\Database\Enums\InstallationFunctions;
+use App\Entity\Register\Enums\InstallationFunctions;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,7 +23,7 @@ final class ApplicationController extends AbstractController
     public function functions(): Response
     {
         return $this->render(
-            'database/decision/organ/functions.html.twig',
+            'register/decision/organ/functions.html.twig',
             [
                 'current_functions' => InstallationFunctions::currentCases(),
                 'legacy_functions' => InstallationFunctions::legacyCases(),

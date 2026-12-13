@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Photo;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\Vote;
 use App\Repository\Photo\VoteRepository;

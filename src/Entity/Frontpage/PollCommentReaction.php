@@ -6,7 +6,7 @@ namespace App\Entity\Frontpage;
 
 use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Application\Traits\TimestampableTrait;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use App\Entity\Frontpage\Enums\PollCommentReactionType;
 use App\Repository\Frontpage\PollCommentReactionRepository;
 use Doctrine\DBAL\Types\Types;

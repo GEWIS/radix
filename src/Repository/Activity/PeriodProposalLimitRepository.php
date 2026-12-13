@@ -6,7 +6,7 @@ namespace App\Repository\Activity;
 
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Activity\PeriodProposalLimit;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;

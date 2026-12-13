@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Entity\User\UserSettings;
 use App\Repository\User\UserSettingsRepository;

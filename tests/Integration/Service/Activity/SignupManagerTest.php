@@ -10,7 +10,7 @@ use App\Entity\Activity\ExternalSignup;
 use App\Entity\Activity\ExternalSignupVerification;
 use App\Entity\Activity\Signup;
 use App\Entity\Activity\SignupList;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Message\Activity\ExternalSignupTokenEmail;
 use App\Repository\Activity\ExternalSignupRepository;
 use App\Repository\Activity\ExternalSignupVerificationRepository;

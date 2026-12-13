@@ -6,7 +6,7 @@ namespace App\Tests\Serializer\Api;
 
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\State\SerializerContextBuilderInterface;
-use App\ApiResource\Decision\Member;
+use App\ApiResource\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Serializer\Api\ApiSerializerContextBuilder;
 use App\Serializer\Api\MemberSerializationGroups;

@@ -8,7 +8,7 @@ use App\Controller\Activity\AdminOptionPeriodController;
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Activity\PeriodProposalLimit;
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;

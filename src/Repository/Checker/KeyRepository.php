@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\Meeting;
-use App\Entity\Database\SubDecision\Key\Granting;
-use App\Entity\Database\SubDecision\Key\Withdrawal;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\Key\Granting;
+use App\Entity\Register\SubDecision\Key\Withdrawal;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**

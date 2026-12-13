@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Repository\Checker;
 
 use App\Entity\Application\AssociationYear;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Database\Member;
-use App\Entity\Database\Membership;
-use App\Entity\Database\RenewalLink;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Member;
+use App\Entity\Register\Membership;
+use App\Entity\Register\RenewalLink;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;

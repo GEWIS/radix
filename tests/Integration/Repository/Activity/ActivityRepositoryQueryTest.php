@@ -8,13 +8,13 @@ use App\Entity\Activity\Activity;
 use App\Entity\Activity\ActivityRevision;
 use App\Entity\Activity\Enums\ActivityCategories;
 use App\Entity\Activity\UserSignup;
+use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\Career\Company;
-use App\Entity\Decision\AssociationYear;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
 use App\Repository\Activity\ActivityRepository;
 use App\Tests\Integration\DatabaseTestCase;
-use App\Tests\Support\LedgerBuilder;
+use App\Tests\Support\RegisterBuilder;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\PersistentCollection;
@@ -108,12 +108,12 @@ final class ActivityRepositoryQueryTest extends DatabaseTestCase
             $this->repository->getSubscribedAssociationYears($signup->user),
         );
 
-        $ledger = self::getContainer()->get(EntityManagerInterface::class);
+        $register = self::getContainer()->get(EntityManagerInterface::class);
         self::assertInstanceOf(
             EntityManagerInterface::class,
-            $ledger,
+            $register,
         );
-        $member = new LedgerBuilder($ledger)->member();
+        $member = new RegisterBuilder($register)->member();
         $projected = $this->entityManager->find(
             Member::class,
             $member->lidnr,

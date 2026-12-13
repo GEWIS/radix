@@ -26,7 +26,7 @@ Everything under `^/api` is stateless, read with `Authorization: Bearer <token>`
 - `src/Controller/Api/ApiController` keeps the endpoints that are not resources: `/health`, the two function lists,
   the example error endpoint, and the catch-all that returns `error-router-no-match` for an unknown `/api` path. **That
   catch-all MUST stay the last method in the class.**
-- Both the API and the website read the projection, never the ledger directly.
+- Both the API and the website read the projection, never the register directly.
 
 ## Rules
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository\Checker;
 
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Database\Member;
-use App\Entity\Database\Membership;
-use App\Entity\Database\RenewalLink;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Member;
+use App\Entity\Register\Membership;
+use App\Entity\Register\RenewalLink;
 use App\Repository\Checker\MemberRepository;
 use App\Tests\Integration\DatabaseTestCase;
-use App\Tests\Support\LedgerBuilder;
+use App\Tests\Support\RegisterBuilder;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
@@ -28,14 +28,14 @@ final class ExpiringGraduatesTest extends DatabaseTestCase
 {
     private MemberRepository $repository;
 
-    private LedgerBuilder $build;
+    private RegisterBuilder $build;
 
     #[Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $entityManager = self::getContainer()->get('doctrine')->getManager('database');
+        $entityManager = self::getContainer()->get('doctrine')->getManager('register');
         self::assertInstanceOf(
             EntityManagerInterface::class,
             $entityManager,
@@ -43,7 +43,7 @@ final class ExpiringGraduatesTest extends DatabaseTestCase
 
         $this->entityManager = $entityManager;
         $this->repository = self::getContainer()->get(MemberRepository::class);
-        $this->build = new LedgerBuilder($this->entityManager);
+        $this->build = new RegisterBuilder($this->entityManager);
     }
 
     public function testAGraduateWhoseLastMembershipEndsIsDue(): void

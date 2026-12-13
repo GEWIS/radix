@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Activity;
 
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 
 use function sprintf;
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Entity\Photo;
 
 use App\DataFixtures\Photo\PhotoFixture;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\Photo\MemberTag;
 use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;

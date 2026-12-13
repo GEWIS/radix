@@ -7,7 +7,7 @@ namespace App\Repository\Activity;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\ProposalStatus;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;

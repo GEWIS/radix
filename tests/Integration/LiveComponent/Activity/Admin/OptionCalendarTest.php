@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\LiveComponent\Activity\Admin;
 
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Entity\User\User;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\OrganRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Activity\Admin\OptionCalendar;
 use DateTimeImmutable;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Command\User;
 
 use App\Command\HoldsRunLockTrait;
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\SecurityEventType;
 use App\Entity\User\User;

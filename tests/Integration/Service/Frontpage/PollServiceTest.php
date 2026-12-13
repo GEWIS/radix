@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\Frontpage;
 
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Frontpage\Enums\PollCommentReactionType;
 use App\Entity\Frontpage\FrontpageLocalisedText;
 use App\Entity\Frontpage\Poll;

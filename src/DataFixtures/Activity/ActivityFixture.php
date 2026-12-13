@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\Activity;
 
+use App\DataFixtures\Association\ProjectionReferenceFixture;
 use App\DataFixtures\Career\CompanyFixture;
-use App\DataFixtures\Decision\ProjectionReferenceFixture;
 use App\DataFixtures\User\UserFixture;
 use App\Entity\Activity\Activity;
 use App\Entity\Activity\ActivityLabel;
@@ -28,10 +28,10 @@ use App\Entity\Activity\SignupOption;
 use App\Entity\Activity\SignupRole;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\RevisionStatus;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\Career\Company;
-use App\Entity\Database\Enums\ProgramType;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Register\Enums\ProgramType;
 use App\Entity\User\User;
 use App\Service\Activity\AdmissionOrder;
 use DateTimeImmutable;
@@ -1231,7 +1231,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
     {
         // Enough of a cast that a ranking shows: ordinary members of four generations, an external member, an honorary
         // member, a graduate, a master student and a doctoral candidate.
-        // The master student and the doctoral candidate are attention members whose number the ledger assigns, so they
+        // The master student and doctoral candidate are attention members whose number the register assigns, so they
         // go by the name the projection references them under.
         $cast = [
             8005,

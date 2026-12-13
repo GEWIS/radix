@@ -6,7 +6,7 @@ namespace App\Entity\User;
 
 use App\Entity\Application\Traits\SelectorTokenTrait;
 use App\Entity\Application\Traits\TempHashTrait;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserTypes;
 use App\Repository\User\PasswordResetRepository;
 use DateTimeImmutable;

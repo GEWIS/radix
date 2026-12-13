@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision as SubDecisionModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision as SubDecisionModel;
 
 /**
  * Denotes an error that occurred while checking a database

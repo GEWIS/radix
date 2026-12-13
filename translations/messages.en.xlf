@@ -2877,14 +2877,6 @@
         <source>Data exports</source>
         <target state="translated">Data exports</target>
       </trans-unit>
-      <trans-unit id="3fZQCaI" resname="Database administrator">
-        <source>Database administrator</source>
-        <target state="translated">Database administrator</target>
-      </trans-unit>
-      <trans-unit id="UwnRK1s" resname="Database reader">
-        <source>Database reader</source>
-        <target state="translated">Database reader</target>
-      </trans-unit>
       <trans-unit id="1cuPpsS" resname="Date">
         <source>Date</source>
         <target state="translated">Date</target>
@@ -8033,9 +8025,17 @@
         <source>Register Read-only</source>
         <target state="translated">Register Read-only</target>
       </trans-unit>
+      <trans-unit id="SyUKoNB" resname="Register administrator">
+        <source>Register administrator</source>
+        <target state="translated">Register administrator</target>
+      </trans-unit>
       <trans-unit id="i27Eizs" resname="Register member">
         <source>Register member</source>
         <target state="translated">Register member</target>
+      </trans-unit>
+      <trans-unit id="viu_nyM" resname="Register reader">
+        <source>Register reader</source>
+        <target state="translated">Register reader</target>
       </trans-unit>
       <trans-unit id="3Gl7d2r" resname="Register refused from this network">
         <source>Register refused from this network</source>

@@ -8,8 +8,8 @@ use App\Entity\Activity\Activity;
 use App\Entity\Activity\ActivityLocalisedText;
 use App\Entity\Activity\ActivityRevision;
 use App\Entity\Activity\SignupList;
+use App\Entity\Association\Member as ProjectionMember;
 use App\Entity\Career\CompanyRevision;
-use App\Entity\Decision\Member as DecisionMember;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -240,7 +240,7 @@ final class ActivityTest extends TestCase
         );
         $activity->addRevision($live);
         $activity->setLiveRevision($live);
-        $member = new DecisionMember();
+        $member = new ProjectionMember();
 
         self::assertTrue($activity->isPubliclyVisible());
         self::assertFalse($activity->isFrozen());

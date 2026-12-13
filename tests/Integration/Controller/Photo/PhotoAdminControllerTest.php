@@ -7,7 +7,7 @@ namespace App\Tests\Integration\Controller\Photo;
 use App\Controller\Photo\AdminController;
 use App\Entity\Activity\Activity;
 use App\Entity\Application\Enums\StorageNamespace;
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\Photo\Album;
 use App\Entity\Photo\Photo;
 use App\Entity\User\Enums\UserRoles;

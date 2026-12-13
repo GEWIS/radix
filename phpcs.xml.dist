@@ -33,17 +33,17 @@
 
     <!-- Legacy code that cannot be easily changed, so ignore for now -->
     <rule ref="Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps">
-        <exclude-pattern>src/Entity/Database/Decision.php</exclude-pattern>
-        <exclude-pattern>src/Entity/Database/MailingList.php</exclude-pattern>
-        <exclude-pattern>src/Entity/Database/SubDecision.php</exclude-pattern>
-        <exclude-pattern>src/Entity/Decision/Decision.php</exclude-pattern>
-        <exclude-pattern>src/Entity/Decision/MailingList.php</exclude-pattern>
-        <exclude-pattern>src/Entity/Decision/MeetingLocalDetails.php</exclude-pattern>
-        <exclude-pattern>src/Entity/Decision/MeetingMinutes.php</exclude-pattern>
-        <exclude-pattern>src/Entity/Decision/SubDecision.php</exclude-pattern>
+        <exclude-pattern>src/Entity/Register/Decision.php</exclude-pattern>
+        <exclude-pattern>src/Entity/Register/MailingList.php</exclude-pattern>
+        <exclude-pattern>src/Entity/Register/SubDecision.php</exclude-pattern>
+        <exclude-pattern>src/Entity/Association/Decision.php</exclude-pattern>
+        <exclude-pattern>src/Entity/Association/MailingList.php</exclude-pattern>
+        <exclude-pattern>src/Entity/Association/MeetingLocalDetails.php</exclude-pattern>
+        <exclude-pattern>src/Entity/Association/MeetingMinutes.php</exclude-pattern>
+        <exclude-pattern>src/Entity/Association/SubDecision.php</exclude-pattern>
         <exclude-pattern>src/Controller/Photo/PhotoController.php</exclude-pattern>
         <!-- Stripe also does this, so ignore those too -->
-        <exclude-pattern>src/Service/Database/StripeService.php</exclude-pattern>
+        <exclude-pattern>src/Service/Register/StripeService.php</exclude-pattern>
     </rule>
 
     <!-- Overrides that provide stricter typing -->

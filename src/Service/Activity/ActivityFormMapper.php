@@ -8,8 +8,8 @@ use App\Entity\Activity\ActivityLabel;
 use App\Entity\Activity\ActivityRevision;
 use App\Form\Activity\ActivityFlow\ActivityData;
 use App\Repository\Activity\ActivityLabelRepository;
+use App\Repository\Association\OrganRepository;
 use App\Repository\Career\CompanyRepository;
-use App\Repository\Decision\OrganRepository;
 
 use function array_filter;
 use function array_map;

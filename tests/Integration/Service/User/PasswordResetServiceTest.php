@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\PasswordReset;
 use App\Entity\User\User;

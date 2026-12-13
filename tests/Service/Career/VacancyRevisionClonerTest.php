@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Service\Career;
 
 use App\Entity\Application\Enums\RevisionStatus;
+use App\Entity\Association\Member;
 use App\Entity\Career\CareerLocalisedText;
 use App\Entity\Career\Enums\VacancyCategories;
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyLabel;
 use App\Entity\Career\VacancyRevision;
-use App\Entity\Decision\Member;
 use App\Service\Career\VacancyRevisionCloner;
 use DateTimeImmutable;
 use Override;

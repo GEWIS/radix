@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Twig\Components\Activity\Admin;
 
 use App\Attribute\Application\ReadOnlySafe;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Entity\User\Enums\UserRoles;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\OrganRepository;
 use App\Service\Activity\CalendarMonthBuilder;
 use App\ViewModel\Activity\Calendar\CalendarMonth;
 use DateTimeImmutable;

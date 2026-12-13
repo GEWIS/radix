@@ -6,8 +6,8 @@ namespace App\Security\Application;
 
 use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;

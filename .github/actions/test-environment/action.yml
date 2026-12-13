@@ -67,7 +67,7 @@ runs:
             # development and production. This ensures extensions like unaccent are created and that any
             # migration-specific behaviour is tested. The --no-interaction flag prevents prompts.
             run: |
-                bin/console doctrine:migrations:migrate --no-interaction --configuration=config/packages/migrations/database.yaml
+                bin/console doctrine:migrations:migrate --no-interaction --configuration=config/packages/migrations/register.yaml
                 bin/console doctrine:migrations:migrate --no-interaction --configuration=config/packages/migrations/application.yaml
 
         -   name: Load test fixtures

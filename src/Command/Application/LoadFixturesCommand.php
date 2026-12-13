@@ -22,7 +22,7 @@ use function sprintf;
 
 /**
  * Seeds the databases in the order they depend on one another, with the projection rebuilt in between: the
- * ledger first, then `app:decision:generate` replays it into the projection the website reads, then the
+ * register first, then `app:decision:generate` replays it into the projection the website reads, then the
  * application fixtures hang off what that produced. Nothing fixtures the projection directly: a body exists
  * because a decision founded it, so the only way to seed one is to seed the decision and replay it. The two
  * halves are purged differently, which is why this command exists rather than two invocations of
@@ -30,18 +30,18 @@ use function sprintf;
  */
 #[AsCommand(
     name: 'app:fixtures:load',
-    description: 'Seed the ledger and the application database with their data fixtures.',
+    description: 'Seed the register and the application database with their data fixtures.',
 )]
 final class LoadFixturesCommand extends Command
 {
-    private const string LEDGER_GROUP = 'ledger';
+    private const string REGISTER_GROUP = 'register';
     private const string APPLICATION_GROUP = 'application';
 
     public function __construct(
         #[Autowire(service: 'doctrine.fixtures.loader')]
         private readonly FixturesProvider $fixturesProvider,
-        #[Autowire(service: 'doctrine.orm.database_entity_manager')]
-        private readonly EntityManagerInterface $ledgerManager,
+        #[Autowire(service: 'doctrine.orm.register_entity_manager')]
+        private readonly EntityManagerInterface $registerManager,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private readonly EntityManagerInterface $applicationManager,
     ) {
@@ -62,7 +62,7 @@ final class LoadFixturesCommand extends Command
             !$ui->confirm(
                 sprintf(
                     'Careful, databases "%s" and "%s" will be purged. Do you want to continue?',
-                    $this->ledgerManager->getConnection()->getDatabase() ?? '',
+                    $this->registerManager->getConnection()->getDatabase() ?? '',
                     $this->applicationManager->getConnection()->getDatabase() ?? '',
                 ),
                 !$input->isInteractive(),
@@ -71,7 +71,7 @@ final class LoadFixturesCommand extends Command
             return Command::SUCCESS;
         }
 
-        $status = $this->loadLedger($ui);
+        $status = $this->loadRegister($ui);
 
         if (null !== $status) {
             return $status;
@@ -86,7 +86,7 @@ final class LoadFixturesCommand extends Command
     }
 
     /**
-     * Replays the ledger into the projection, before the fixtures that hang off it are loaded. Run rather than
+     * Replays the register into the projection, before the fixtures that hang off it are loaded. Run rather than
      * called in turn, so the API pause and the reported progress are not a second copy that can drift.
      *
      * @return int|null the failure to report, or null to carry on
@@ -103,7 +103,7 @@ final class LoadFixturesCommand extends Command
             return Command::FAILURE;
         }
 
-        $ui->text('Replaying the ledger into the projection...');
+        $ui->text('Replaying the register into the projection...');
 
         $status = $generate->run(
             new ArrayInput([]),
@@ -118,23 +118,23 @@ final class LoadFixturesCommand extends Command
     /**
      * @return int|null the failure to report, or null to carry on
      */
-    private function loadLedger(SymfonyStyle $ui): ?int
+    private function loadRegister(SymfonyStyle $ui): ?int
     {
         $fixtures = $this->fixtures(
             $ui,
-            self::LEDGER_GROUP,
+            self::REGISTER_GROUP,
         );
 
         if (null === $fixtures) {
             return Command::FAILURE;
         }
 
-        $ui->text('Loading fixtures into the ledger...');
+        $ui->text('Loading fixtures into the register...');
 
-        // The ledger's constraints resolve in dependency order, so purge and load share one transaction.
+        // The register's constraints resolve in dependency order, so purge and load share one transaction.
         new ORMExecutor(
-            $this->ledgerManager,
-            new ORMPurger($this->ledgerManager),
+            $this->registerManager,
+            new ORMPurger($this->registerManager),
         )->execute($fixtures);
 
         return null;

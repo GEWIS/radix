@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\User\Enums;
 
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use Override;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;

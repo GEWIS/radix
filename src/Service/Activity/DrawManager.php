@@ -8,7 +8,7 @@ use App\Entity\Activity\Enums\AllocationMethod;
 use App\Entity\Activity\ExternalSignup;
 use App\Entity\Activity\Signup;
 use App\Entity\Activity\SignupList;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Util\Activity\SignupAdminWindow;
 use DateTimeImmutable;
 use Doctrine\DBAL\LockMode;

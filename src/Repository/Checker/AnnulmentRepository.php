@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\Decision;
-use App\Entity\Database\Meeting;
-use App\Entity\Database\SubDecision\Annulment;
+use App\Entity\Register\Decision;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\Annulment;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;

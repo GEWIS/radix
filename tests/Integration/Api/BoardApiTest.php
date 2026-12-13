@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\ApiResource\Decision\BoardMember;
-use App\Entity\Decision\BoardMember as ProjectedBoardMember;
-use App\Entity\Decision\Member;
+use App\ApiResource\Association\BoardMember;
+use App\Entity\Association\BoardMember as ProjectedBoardMember;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
-use App\State\Decision\BoardMemberProvider;
+use App\State\Association\BoardMemberProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpFoundation\Response;
 

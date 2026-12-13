@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Service\Frontpage;
 
 use App\Entity\Activity\Activity;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Frontpage\NewsItem;
 use App\Entity\Frontpage\Poll;
 use App\Entity\Photo\MemberTag;
 use App\Entity\Photo\WeeklyPhoto;
 use App\Entity\User\Enums\UserRoles;
 use App\Repository\Activity\ActivityRepository;
-use App\Repository\Decision\MemberRepository;
+use App\Repository\Association\MemberRepository;
 use App\Repository\Frontpage\NewsItemRepository;
 use App\Repository\Frontpage\PollRepository;
 use App\Repository\Photo\MemberTagRepository;

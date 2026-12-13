@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\Activity;
 
-use App\DataFixtures\Decision\ProjectionReferenceFixture;
+use App\DataFixtures\Association\ProjectionReferenceFixture;
 use App\Entity\Activity\Activity;
 use App\Entity\Activity\ActivityDateOption;
 use App\Entity\Activity\ActivityLocalisedText;
@@ -18,8 +18,8 @@ use App\Entity\Activity\Enums\TimeOfDay;
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Activity\PeriodProposalLimit;
 use App\Entity\Activity\ProposalLimit;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;

@@ -7,7 +7,7 @@ namespace App\Tests\Form\Activity;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\TimeOfDay;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Entity\User\User;
 use App\Form\Activity\ActivityProposalType;
 use App\Tests\Integration\DatabaseTestCase;

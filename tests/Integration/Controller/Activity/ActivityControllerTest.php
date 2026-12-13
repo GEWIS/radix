@@ -7,7 +7,7 @@ namespace App\Tests\Integration\Controller\Activity;
 use App\Controller\Activity\ActivityController;
 use App\Entity\Activity\Activity;
 use App\Entity\Activity\Enums\ActivityCategories;
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\Photo\Album;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;

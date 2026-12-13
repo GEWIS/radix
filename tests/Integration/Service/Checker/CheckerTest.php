@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Checker;
 
-use App\Entity\Database\Enums\InstallationFunctions;
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Database\Enums\OrganTypes;
-use App\Entity\Database\SubDecision;
+use App\Entity\Register\Enums\InstallationFunctions;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Register\SubDecision;
 use App\Service\Checker\Checker;
-use App\Tests\Support\LedgerBuilder;
+use App\Tests\Support\RegisterBuilder;
 use App\ViewModel\Checker\Error;
 use App\ViewModel\Checker\Error\AnnulmentOfAnnulment;
 use App\ViewModel\Checker\Error\AnnulmentOfLaterDecision;
@@ -34,7 +34,7 @@ use function array_filter;
 use function array_values;
 
 /**
- * The consistency checks from the Articles of Association and the Internal Regulations, each against a ledger built
+ * The consistency checks from the Articles of Association and the Internal Regulations, each against a register built
  * to break exactly one of them.
  *
  * The checks run over everything up to the meeting they are given, the seed included, so every assertion is about
@@ -44,7 +44,7 @@ use function array_values;
 class CheckerTest extends KernelTestCase
 {
     private Checker $checker;
-    private LedgerBuilder $build;
+    private RegisterBuilder $build;
 
     #[Override]
     protected function setUp(): void
@@ -52,7 +52,7 @@ class CheckerTest extends KernelTestCase
         self::bootKernel();
 
         $this->checker = self::getContainer()->get(Checker::class);
-        $this->build = new LedgerBuilder(self::getContainer()->get(EntityManagerInterface::class));
+        $this->build = new RegisterBuilder(self::getContainer()->get(EntityManagerInterface::class));
     }
 
     /**
@@ -451,7 +451,7 @@ class CheckerTest extends KernelTestCase
     }
 
     /**
-     * The ledger cannot be rewritten from the past: a decision is annulled by a later one, never by an earlier one.
+     * The register cannot be rewritten from the past: a decision is annulled by a later one, never by an earlier one.
      */
     public function testReportsAnAnnulmentOfALaterDecision(): void
     {

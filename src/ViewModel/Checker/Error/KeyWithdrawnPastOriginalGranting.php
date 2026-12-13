@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\SubDecision\Key\Withdrawal as KeyWithdrawalModel;
+use App\Entity\Register\SubDecision\Key\Withdrawal as KeyWithdrawalModel;
 use App\ViewModel\Checker\Error;
 use Override;
 

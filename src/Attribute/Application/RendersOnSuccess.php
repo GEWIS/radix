@@ -19,7 +19,7 @@ use Attribute;
  *
  * The attribute applies to the action rather than to the response, so an action that declares it and can also reject
  * a submission must set 422 on that response itself. Both actions in
- * {@see \App\Controller\Database\ProspectiveMemberController} do so.
+ * {@see \App\Controller\Register\ProspectiveMemberController} do so.
  */
 #[Attribute(Attribute::TARGET_METHOD)]
 final class RendersOnSuccess

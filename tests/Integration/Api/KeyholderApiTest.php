@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\ApiResource\Decision\Keyholder;
-use App\Entity\Decision\Keyholder as ProjectedKeyholder;
-use App\Entity\Decision\Member;
+use App\ApiResource\Association\Keyholder;
+use App\Entity\Association\Keyholder as ProjectedKeyholder;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
-use App\State\Decision\KeyholderProvider;
+use App\State\Association\KeyholderProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpFoundation\Response;
 

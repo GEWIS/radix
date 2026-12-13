@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Security\Activity;
 
 use App\Entity\Activity\ActivityProposal;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use Override;

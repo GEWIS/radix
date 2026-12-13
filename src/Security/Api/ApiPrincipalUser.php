@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Security\Api;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use Override;
 use Symfony\Component\Security\Core\User\UserInterface;
 

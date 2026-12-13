@@ -15,7 +15,7 @@ use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\Languages;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Message\Activity\OrganiserAnnouncementEmail;

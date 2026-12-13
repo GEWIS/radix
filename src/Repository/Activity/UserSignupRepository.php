@@ -6,7 +6,7 @@ namespace App\Repository\Activity;
 
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

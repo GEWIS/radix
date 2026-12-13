@@ -7,7 +7,7 @@ namespace App\Entity\Application;
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Application\Traits\TimestampableTrait;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use App\Entity\User\CompanyUser as CompanyUserModel;
 use App\Entity\User\User as UserModel;
 use DateTimeImmutable;

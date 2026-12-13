@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\MessageHandler\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\SecurityEventType;
 use App\Entity\User\Enums\UserTypes;
 use App\Entity\User\PasswordReset;
 use App\Message\User\PasswordResetRequestEmail;
-use App\Repository\Decision\MemberRepository;
+use App\Repository\Association\MemberRepository;
 use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\PasswordResetRepository;
 use App\Service\User\SecurityEventLogger;
@@ -59,7 +59,7 @@ class PasswordResetRequestEmailHandler
             assert(null !== $membershipNumber);
 
             // Look up the Member directly: a User row need not exist yet; it is created on confirmation
-            // (first-time activation flow for members projected from the ledger).
+            // (first-time activation flow for members projected from the register).
             $member = $this->memberRepository->findForReset(
                 $message->getEmail(),
                 $membershipNumber,

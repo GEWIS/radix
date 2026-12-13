@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Serializer\Api;
 
 use ApiPlatform\State\SerializerContextBuilderInterface;
-use App\ApiResource\Decision\Member;
+use App\ApiResource\Association\Member;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;

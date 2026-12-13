@@ -15,7 +15,7 @@ use App\Entity\Activity\SignupField;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\SignupRole;
 use App\Entity\Activity\UserSignup;
-use App\Entity\Database\Enums\ProgramType;
+use App\Entity\Register\Enums\ProgramType;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

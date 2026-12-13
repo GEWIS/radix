@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Application;
 
-use App\Entity\Database\ConfigItem;
-use App\Entity\Database\Enums\ConfigNamespaces;
+use App\Entity\Register\ConfigItem;
+use App\Entity\Register\Enums\ConfigNamespaces;
 use App\Repository\Application\ConfigItemRepository;
 use DateTimeImmutable;
 use Override;

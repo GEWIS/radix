@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller\Photo;
 
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\Photo\Photo;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\OrganRepository;
 use App\Repository\Photo\MemberTagRepository;
 use App\Repository\Photo\OrganTagRepository;
 use App\Repository\Photo\PhotoRepository;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Entity\Application;
 
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\Career\Company;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
 use App\Entity\User\Enums\UserRoles;
 
 /**

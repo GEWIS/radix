@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Checker;
 
-use App\Entity\Database\Meeting as MeetingModel;
+use App\Entity\Register\Meeting as MeetingModel;
 use App\Service\Checker\Installation;
 use App\Service\Checker\Meeting;
 use App\Service\Checker\Organ;
@@ -14,8 +14,8 @@ use function array_keys;
 use function array_values;
 
 /**
- * The three ledger views the checker reads: the meetings themselves, the organs that exist after one, and who is
- * installed in them. The organ and installation sets span the whole ledger up to a meeting, so each is memoised for
+ * The three register views the checker reads: the meetings themselves, the organs that exist after one, and who is
+ * installed in them. The organ and installation sets span the whole register up to a meeting, so each is memoised for
  * the meeting it was computed for and dropped again when the checker moves on.
  */
 final class CheckerServicesTest extends DatabaseTestCase

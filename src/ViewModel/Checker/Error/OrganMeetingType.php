@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\Enums\OrganTypes;
-use App\Entity\Database\SubDecision\Foundation as FoundationModel;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Register\SubDecision\Foundation as FoundationModel;
 use App\ViewModel\Checker\Error;
 use Override;
 

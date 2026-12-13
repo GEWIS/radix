@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\ApiResource\Decision\Body;
-use App\ApiResource\Decision\BodyMember;
-use App\ApiResource\Decision\BodySummary;
-use App\ApiResource\Decision\MemberBody;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\ApiResource\Association\Body;
+use App\ApiResource\Association\BodyMember;
+use App\ApiResource\Association\BodySummary;
+use App\ApiResource\Association\MemberBody;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\User\Enums\ApiPermissions;
-use App\State\Decision\BodyMemberProvider;
-use App\State\Decision\BodyProvider;
-use App\State\Decision\MemberBodyProvider;
+use App\State\Association\BodyMemberProvider;
+use App\State\Association\BodyProvider;
+use App\State\Association\MemberBodyProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;

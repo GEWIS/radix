@@ -13,12 +13,12 @@
     {% set role = 'Not signed in'|trans %}
 {% elseif is_granted('ROLE_ADMIN') %}
     {% set role = 'Administrator'|trans %}
-{% elseif is_granted('ROLE_DATABASE_ADMIN') %}
-    {% set role = 'Database administrator'|trans %}
+{% elseif is_granted('ROLE_REGISTER_ADMIN') %}
+    {% set role = 'Register administrator'|trans %}
 {% elseif is_granted('ROLE_BOARD') %}
     {% set role = 'Board member'|trans %}
-{% elseif is_granted('ROLE_DATABASE_READ_ONLY') %}
-    {% set role = 'Database reader'|trans %}
+{% elseif is_granted('ROLE_REGISTER_READ_ONLY') %}
+    {% set role = 'Register reader'|trans %}
 {% elseif is_granted('ROLE_COMPANY_ADMIN') %}
     {% set role = 'Company administrator'|trans %}
 {% else %}
@@ -35,7 +35,7 @@
         {{ sidebar.link(path('admin/index'), 'fa-gauge', 'Dashboard'|trans, route starts with 'admin/index') }}
     </ul>
 
-    {% set register = is_granted('ROLE_DATABASE_READ_ONLY') %}
+    {% set register = is_granted('ROLE_REGISTER_READ_ONLY') %}
 
     {% if register or is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_BOARD') %}
         <div>
@@ -74,7 +74,7 @@
                             'active': route starts with 'mailing_',
                         },
                     ]) }}
-                {% elseif is_granted('ROLE_DATABASE_MEMBER_READ_ONLY') %}
+                {% elseif is_granted('ROLE_REGISTER_MEMBER_READ_ONLY') %}
                     {{ sidebar.link(path('member_index'), 'fa-user-group', 'Members'|trans,
                         route starts with 'member_') }}
                 {% endif %}
@@ -103,7 +103,7 @@
                             'label': 'Reference documents'|trans,
                             'active': meetingReference,
                         },
-                        is_granted('ROLE_DATABASE_ADMIN') ? {
+                        is_granted('ROLE_REGISTER_ADMIN') ? {
                             'href': path('decision_decision_translations'),
                             'label': 'Untranslated decisions'|trans,
                             'active': route starts with 'decision_decision_translat',

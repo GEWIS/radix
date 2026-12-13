@@ -17,7 +17,7 @@ use App\Entity\Activity\ExternalSignup;
 use App\Entity\Activity\SignupList;
 use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Database\Enums\ProgramType;
+use App\Entity\Register\Enums\ProgramType;
 use App\Form\Activity\Enums\SignupListSection;
 use App\Form\Activity\SignupFieldType;
 use App\Form\Activity\SignupListType;

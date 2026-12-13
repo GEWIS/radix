@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\DataFixtures\Photo;
 
 use App\DataFixtures\Activity\ActivityFixture;
-use App\DataFixtures\Decision\ProjectionReferenceFixture;
+use App\DataFixtures\Association\ProjectionReferenceFixture;
 use App\Entity\Activity\Activity;
 use App\Entity\Application\Enums\StorageNamespace;
-use App\Entity\Decision\AssociationYear;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\Photo\Album;
 use App\Entity\Photo\MemberTag;
 use App\Entity\Photo\OrganTag;

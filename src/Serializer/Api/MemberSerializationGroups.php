@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Serializer\Api;
 
 use ApiPlatform\Metadata\Operation;
-use App\ApiResource\Decision\Member;
+use App\ApiResource\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Util\Application\QueryValue;
 use Symfony\Component\HttpFoundation\Request;

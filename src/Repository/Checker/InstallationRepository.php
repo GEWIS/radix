@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\Meeting;
-use App\Entity\Database\SubDecision\Discharge;
-use App\Entity\Database\SubDecision\Installation;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\Discharge;
+use App\Entity\Register\SubDecision\Installation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

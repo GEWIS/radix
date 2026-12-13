@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\ApiResource\Decision\MailingList;
-use App\ApiResource\Decision\MailingListMember;
-use App\Entity\Decision\MailingList as ProjectedMailingList;
-use App\Entity\Decision\MailingListMember as ProjectedMailingListMember;
-use App\Entity\Decision\Member;
+use App\ApiResource\Association\MailingList;
+use App\ApiResource\Association\MailingListMember;
+use App\Entity\Association\MailingList as ProjectedMailingList;
+use App\Entity\Association\MailingListMember as ProjectedMailingListMember;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
-use App\State\Decision\MailingListMemberProvider;
-use App\State\Decision\MailingListProvider;
+use App\State\Association\MailingListMemberProvider;
+use App\State\Association\MailingListProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;

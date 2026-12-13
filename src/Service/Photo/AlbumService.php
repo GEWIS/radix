@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Service\Photo;
 
 use App\Entity\Activity\Activity;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\Photo\Album;
 use App\Entity\Photo\Enums\AlbumBadge;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\User;
 use App\Repository\Photo\AlbumRepository;
 use App\Repository\Photo\PhotoRepository;

@@ -109,7 +109,7 @@ class Bell
      */
     public function getRegisterNotifications(): array
     {
-        if (!$this->security->isGranted(UserRoles::DatabaseAdmin->value)) {
+        if (!$this->security->isGranted(UserRoles::RegisterAdmin->value)) {
             return [];
         }
 

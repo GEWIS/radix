@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Application;
 
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\CompanyUser;
 use DateTimeImmutable;
 

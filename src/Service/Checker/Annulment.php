@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Service\Checker;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision\Annulment as AnnulmentModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision\Annulment as AnnulmentModel;
 use App\Repository\Checker\AnnulmentRepository;
-use App\Service\Database\Annulment as DecisionAnnulmentService;
+use App\Service\Register\Annulment as DecisionAnnulmentService;
 
 use function array_filter;
 use function array_values;

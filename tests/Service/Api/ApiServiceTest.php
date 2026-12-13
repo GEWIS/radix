@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Api;
 
-use App\Entity\Database\Enums\BoardFunctions;
-use App\Entity\Database\Enums\ConfigNamespaces;
-use App\Entity\Database\Enums\InstallationFunctions;
+use App\Entity\Register\Enums\BoardFunctions;
+use App\Entity\Register\Enums\ConfigNamespaces;
+use App\Entity\Register\Enums\InstallationFunctions;
 use App\Exception\Api\VersionExpected;
 use App\Exception\Api\VersionFormat;
 use App\Exception\Api\VersionIncompatible;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\Frontpage;
 
-use App\DataFixtures\Decision\ProjectionReferenceFixture;
+use App\DataFixtures\Association\ProjectionReferenceFixture;
 use App\DataFixtures\User\UserFixture;
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use App\Entity\Frontpage\Enums\PollCommentReactionType;
 use App\Entity\Frontpage\FrontpageLocalisedText;
 use App\Entity\Frontpage\Poll;

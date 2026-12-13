@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\Meeting;
-use App\Entity\Database\SubDecision\Abrogation;
-use App\Entity\Database\SubDecision\Foundation;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\Abrogation;
+use App\Entity\Register\SubDecision\Foundation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

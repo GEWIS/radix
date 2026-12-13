@@ -10,7 +10,7 @@ use App\Entity\Photo\MemberTag;
 use App\Entity\Photo\Photo;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\OrganRepository;
 use App\Repository\Photo\AlbumRepository;
 use App\Repository\Photo\MemberTagRepository;
 use App\Repository\Photo\PhotoRepository;

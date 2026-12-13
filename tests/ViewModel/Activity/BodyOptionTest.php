@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\ViewModel\Activity;
 
-use App\Entity\Database\Enums\OrganTypes;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
+use App\Entity\Register\Enums\OrganTypes;
 use App\ViewModel\Activity\BodyOption;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;

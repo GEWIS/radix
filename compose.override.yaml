@@ -138,7 +138,7 @@ services:
     # Matomo is only required in production.
     matomo:
         profiles: [ "production" ]
-    # The ledger. Listmonk and Mailman keep their own databases on the same server; they do not create one and
+    # The register. Listmonk and Mailman keep their own databases on the same server; they do not create one and
     # `POSTGRES_DB` only covers the application's own, so they are made on first boot (see `init_postgres_databases`).
     postgresql:
         image: postgres:${POSTGRES_VERSION:-17}-alpine
@@ -148,7 +148,7 @@ services:
             - .env.local
         environment:
             # Left to itself the image names the database after `POSTGRES_USER`, which silently stops matching the
-            # moment a checkout points the ledger connection somewhere else. Name it from the same value the
+            # moment a checkout points the register connection somewhere else. Name it from the same value the
             # connection is built from instead.
             POSTGRES_DB: "${POSTGRESQL_DATABASE:-radixdev_db}"
         volumes:
@@ -165,7 +165,7 @@ services:
               protocol: tcp
         healthcheck:
             # `-d postgres` names the maintenance database: without it pg_isready connects to the database named
-            # after the user, which exists nowhere once the ledger's own database has a name of its own.
+            # after the user, which exists nowhere once the register's own database has a name of its own.
             test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-radix} -d postgres"]
             start_period: 30s
             interval: 10s
@@ -311,8 +311,8 @@ services:
 ###< symfony/mailer ###
 
 configs:
-    # The databases Listmonk and Mailman keep beside the ledger, and the application database the website serves from.
-    # The ledger's own database is the one the image creates from `POSTGRES_DB`; the test database is made by
+    # The databases Listmonk and Mailman keep beside the register, and the application database the website serves from.
+    # The register's own database is the one the image creates from `POSTGRES_DB`; the test database is made by
     # `make test-prepare`, which owns the schema in it.
     init_postgres_databases:
         content: |

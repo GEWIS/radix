@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Photo;
 
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Repository\Photo\OrganTagRepository;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\JoinColumn;

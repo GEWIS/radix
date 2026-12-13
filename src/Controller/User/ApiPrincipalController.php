@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\User;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use App\Form\User\ApiPrincipalType;
 use App\Service\User\ApiPrincipalService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -32,7 +32,7 @@ final class ApiPrincipalController extends AbstractController
     public function index(): Response
     {
         return $this->render(
-            'database/user/api-principal/index.html.twig',
+            'register/user/api-principal/index.html.twig',
             [
                 'principals' => $this->apiPrincipalService->findAll(),
             ],
@@ -81,7 +81,7 @@ final class ApiPrincipalController extends AbstractController
         }
 
         return $this->render(
-            'database/user/api-principal/create.html.twig',
+            'register/user/api-principal/create.html.twig',
             ['form' => $form],
         );
     }
@@ -129,7 +129,7 @@ final class ApiPrincipalController extends AbstractController
         }
 
         return $this->render(
-            'database/user/api-principal/edit.html.twig',
+            'register/user/api-principal/edit.html.twig',
             ['form' => $form],
         );
     }

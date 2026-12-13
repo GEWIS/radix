@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Frontpage;
 
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\Frontpage\Enums\NewsCategory;
 use App\Entity\Frontpage\NewsItem;
 use DateTimeImmutable;

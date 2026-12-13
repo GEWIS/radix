@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\LiveComponent\Activity;
 
 use App\Entity\Activity\SignupList;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Activity\ExternalSignupForm;

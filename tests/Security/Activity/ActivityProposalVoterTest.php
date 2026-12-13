@@ -6,9 +6,9 @@ namespace App\Tests\Security\Activity;
 
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\ProposalStatus;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
-use App\Entity\Decision\OrganMember;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
+use App\Entity\Association\OrganMember;
 use App\Entity\User\User;
 use App\Security\Activity\ActivityProposalVoter;
 use Doctrine\Common\Collections\ArrayCollection;

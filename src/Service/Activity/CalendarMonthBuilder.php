@@ -9,7 +9,7 @@ use App\Entity\Activity\ActivityDateOption;
 use App\Entity\Activity\Enums\CalendarEntryKind;
 use App\Entity\Activity\Enums\DateOptionStatus;
 use App\Entity\Application\Enums\Languages;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Repository\Activity\ActivityDateOptionRepository;
 use App\Repository\Activity\ActivityRepository;
 use App\ViewModel\Activity\Calendar\AgendaEvent;

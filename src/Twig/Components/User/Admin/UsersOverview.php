@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Twig\Components\User\Admin;
 
 use App\Attribute\Application\ReadOnlySafe;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Decision\MemberRepository;
+use App\Repository\Association\MemberRepository;
 use App\Repository\User\UserRepository;
 use App\Security\User\SudoVoter;
 use App\Twig\Components\Application\AbstractDoctrinePaginatedOverview;

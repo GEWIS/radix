@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision\Foundation as FoundationModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision\Foundation as FoundationModel;
 use App\ViewModel\Checker\Error;
 use Override;
 

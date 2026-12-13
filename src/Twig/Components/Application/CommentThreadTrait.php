@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Twig\Components\Application;
 
 use App\Attribute\Application\ReadOnlySafe;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;

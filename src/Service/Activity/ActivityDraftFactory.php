@@ -8,7 +8,7 @@ use App\Entity\Activity\Activity;
 use App\Entity\Activity\ActivityLocalisedText;
 use App\Entity\Activity\ActivityRevision;
 use App\Entity\Activity\Enums\ActivityCategories;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 
 /**
  * Builds a blank activity draft: the four localised texts and the fields the mapping insists on, and nothing else.

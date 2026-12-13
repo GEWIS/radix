@@ -6,7 +6,7 @@ namespace App\Tests\Integration\Api;
 
 use App\ApiResource\Activity\Activity as ActivityResource;
 use App\Entity\Activity\Activity as ActivityEntity;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Entity\User\Enums\ApiPermissions;
 use App\State\Activity\ActivityProvider;
 use PHPUnit\Framework\Attributes\CoversClass;

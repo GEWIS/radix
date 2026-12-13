@@ -6,8 +6,8 @@ namespace App\Twig\Components\Activity;
 
 use App\Entity\Activity\Activity;
 use App\Entity\Activity\Enums\ActivityCategories;
-use App\Entity\Decision\AssociationYear;
-use App\Entity\Decision\Member;
+use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Repository\Activity\ActivityLabelRepository;
 use App\Repository\Activity\ActivityRepository;

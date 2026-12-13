@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Checker;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Repository\Database\MeetingRepository;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Repository\Register\MeetingRepository;
 
 use function array_map;
 

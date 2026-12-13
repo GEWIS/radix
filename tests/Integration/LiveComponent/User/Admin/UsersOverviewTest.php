@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\LiveComponent\User\Admin;
 
-use App\Entity\Database\Enums\MembershipTypes;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\User\Admin\UsersOverview;

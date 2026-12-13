@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Service\Checker;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision\Abrogation as AbrogationModel;
-use App\Entity\Database\SubDecision\Foundation as FoundationModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision\Abrogation as AbrogationModel;
+use App\Entity\Register\SubDecision\Foundation as FoundationModel;
 use App\Repository\Checker\OrganRepository;
 use Override;
 use Symfony\Contracts\Service\ResetInterface;
@@ -30,7 +30,7 @@ class Organ implements ResetInterface
     {
     }
 
-    /** A memo from an earlier request can predate a change to the ledger. */
+    /** A memo from an earlier request can predate a change to the register. */
     #[Override]
     public function reset(): void
     {

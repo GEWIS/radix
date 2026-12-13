@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Photo;
 
 use App\Entity\Application\Enums\ImageProfile;
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\WeeklyPhoto;
 use App\Message\Photo\ProcessImageVariantsMessage;

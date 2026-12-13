@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Form\Activity;
 
 use App\Entity\Activity\PeriodProposalLimit;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Form\Activity\PeriodProposalLimitType;
 use App\Tests\Integration\DatabaseTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;

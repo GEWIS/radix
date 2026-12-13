@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\Query;
 
-use App\Entity\Database\SavedQuery;
+use App\Entity\Register\SavedQuery;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -86,6 +86,6 @@ class SavedQueryFixture extends Fixture implements FixtureGroupInterface
     #[Override]
     public static function getGroups(): array
     {
-        return ['ledger'];
+        return ['register'];
     }
 }

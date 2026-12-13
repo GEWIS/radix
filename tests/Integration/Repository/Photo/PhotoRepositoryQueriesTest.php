@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository\Photo;
 
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Entity\Photo\Album;
 use App\Entity\Photo\MemberAlbum;
 use App\Entity\Photo\MemberTag;
 use App\Entity\Photo\OrganAlbum;
 use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\OrganRepository;
 use App\Repository\Photo\PhotoRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;

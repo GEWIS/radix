@@ -68,7 +68,7 @@ final class ApiPrincipalControllerTest extends DatabaseTestCase
             'main',
             [
                 UserRoles::Admin->value,
-                UserRoles::DatabaseAdmin->value,
+                UserRoles::RegisterAdmin->value,
             ],
         ));
 

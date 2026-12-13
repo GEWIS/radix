@@ -11,7 +11,7 @@ use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\AssociationYear;
 use App\Entity\Application\PriorityTierInterface;
-use App\Entity\Database\Enums\ProgramType;
+use App\Entity\Register\Enums\ProgramType;
 use DateTimeImmutable;
 use Symfony\Contracts\Translation\TranslatorInterface;
 

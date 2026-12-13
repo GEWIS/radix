@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Frontpage;
 
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use App\Entity\Frontpage\Enums\PollCommentReactionType;
 use App\Repository\Frontpage\PollCommentRepository;
 use DateTimeImmutable;

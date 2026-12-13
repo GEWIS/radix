@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Photo;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Photo\Album;
 use App\Entity\Photo\MemberAlbum;
 use App\Entity\Photo\MemberTag;

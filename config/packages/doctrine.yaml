@@ -1,15 +1,15 @@
 # yaml-language-server: $schema=../schema.json
 doctrine:
     dbal:
-        default_connection: database
+        default_connection: register
         # doctrine-bundle keeps one type registry for the whole DBAL rather than one per connection, so a type is
         # declared here even when a single entity on a single connection maps a column to it.
         types:
             stringable_datetime_immutable: App\Doctrine\Types\StringableDateTimeImmutableType
         connections:
-            # The ledger, on PostgreSQL: the editable source of truth. The DSN's `role` is not a driver parameter;
+            # The register, on PostgreSQL: the editable source of truth. The DSN's `role` is not a driver parameter;
             # App\Doctrine\Middleware\SetRoleDriver reads it from the parsed DSN and issues `SET ROLE` with it.
-            database:
+            register:
                 url: '%env(resolve:DATABASE_DSN)%'
                 profiling_collect_backtrace: '%kernel.debug%'
                 options:
@@ -18,25 +18,25 @@ doctrine:
                     # FrankenPHP worker threads for two minutes.
                     !php/const PDO::ATTR_TIMEOUT: 10
             # The website's own database, on PostgreSQL: what the site, the API and the projection read and write.
-            # It shares the ledger's credentials and least-privileged role (the DSN's `role`, handled by the same
+            # It shares the register's credentials and least-privileged role (the DSN's `role`, handled by the same
             # middleware).
             application:
                 url: '%env(resolve:APPLICATION_DSN)%'
                 profiling_collect_backtrace: '%kernel.debug%'
                 options:
                     !php/const PDO::ATTR_TIMEOUT: 10
-    # The ledger is the default manager, so an unqualified `getRepository()` reaches the wrong one for most of
+    # The register is the default manager, so an unqualified `getRepository()` reaches the wrong one for most of
     # the codebase: use `application` explicitly.
     orm:
-        default_entity_manager: database
+        default_entity_manager: register
         entity_managers:
-            database:
-                connection: database
+            register:
+                connection: register
                 # Both schemas were built with Doctrine's DefaultNamingStrategy verbatim. doctrine-bundle's own
                 # default, `underscore_number_aware`, would rename every camelCase column (`createdAt` to
                 # `created_at`) and the tables with them.
                 naming_strategy: doctrine.orm.naming_strategy.default
-                # ORM 3 resolves AUTO to IDENTITY on PostgreSQL where ORM 2 resolved it to SEQUENCE. The ledger's id
+                # ORM 3 resolves AUTO to IDENTITY on PostgreSQL where ORM 2 resolved it to SEQUENCE. The register's id
                 # columns are plain INT with no DEFAULT nextval(...), so IDENTITY fails every INSERT. The application's
                 # ids need no preference, which is why it belongs to this manager alone.
                 identity_generation_preferences:
@@ -45,25 +45,25 @@ doctrine:
                     string_functions:
                         UNACCENT: App\Doctrine\Functions\Unaccent
                 mappings:
-                    # One directory, and therefore one entry: `App\Entity\Database\User` is the entity for the accounts
-                    # that administer the ledger, and is defined under the ledger's namespace precisely so that it is
+                    # One directory, and therefore one entry: `App\Entity\Register\User` is the entity for the accounts
+                    # that administer the register, and is defined under the register's namespace precisely so that it is
                     # mapped here rather than alongside the website's own users.
-                    Database:
+                    Register:
                         type: attribute
                         is_bundle: false
-                        dir: '%kernel.project_dir%/src/Entity/Database'
-                        prefix: 'App\Entity\Database'
+                        dir: '%kernel.project_dir%/src/Entity/Register'
+                        prefix: 'App\Entity\Register'
 
             # First, because a repository service looks its manager up in the registry by entity class, and both
             # managers map the website's classes; the one that serves the site has to win.
             application:
                 connection: application
                 naming_strategy: doctrine.orm.naming_strategy.default
-                # `App\Entity\Decision\Member` is the only entity annotated for this: read on nearly every page,
-                # written only when the projection follows the ledger. Its region is NONSTRICT_READ_WRITE because
+                # `App\Entity\Association\Member` is the only entity annotated for this: read on nearly every page,
+                # written only when the projection follows the register. Its region is NONSTRICT_READ_WRITE because
                 # those writes go through the ORM and a READ_ONLY region refuses an update outright; a reader may
                 # briefly see the version from before a write, which is not worth a lock for data that is rebuilt
-                # from the ledger anyway.
+                # from the register anyway.
                 #
                 # Do NOT add `User` or `UserRole`: MFA toggles and admin role grants must take effect immediately.
                 second_level_cache:
@@ -77,7 +77,7 @@ doctrine:
                                 type: pool
                                 pool: cache.app
                 dql:
-                    # Registered on this manager alone: no query on the ledger uses them.
+                    # Registered on this manager alone: no query on the register uses them.
                     string_functions:
                         UNACCENT: App\Doctrine\Functions\Unaccent
                     numeric_functions:
@@ -100,11 +100,11 @@ doctrine:
                         is_bundle: false
                         dir: '%kernel.project_dir%/src/Entity/Career'
                         prefix: 'App\Entity\Career'
-                    Decision:
+                    Association:
                         type: attribute
                         is_bundle: false
-                        dir: '%kernel.project_dir%/src/Entity/Decision'
-                        prefix: 'App\Entity\Decision'
+                        dir: '%kernel.project_dir%/src/Entity/Association'
+                        prefix: 'App\Entity\Association'
                     Education:
                         type: attribute
                         is_bundle: false
@@ -130,9 +130,9 @@ when@test:
     doctrine:
         dbal:
             connections:
-                # Both databases move aside, or a test run writes over the development ledger or the projection of
-                # the ledger. "TEST_TOKEN" is typically set by ParaTest.
-                database:
+                # Both databases move aside, or a test run writes over the development register or the projection of
+                # the register. "TEST_TOKEN" is typically set by ParaTest.
+                register:
                     dbname_suffix: '_test%env(default::TEST_TOKEN)%'
                 application:
                     dbname_suffix: '_test%env(default::TEST_TOKEN)%'
@@ -143,7 +143,7 @@ when@prod:
             # Both managers parse DQL and both serve pages, so both get the pools. Sharing them is safe: the ORM salts
             # a query cache key with the platform behind the query.
             entity_managers:
-                database:
+                register:
                     query_cache_driver:
                         type: pool
                         pool: doctrine.system_cache_pool

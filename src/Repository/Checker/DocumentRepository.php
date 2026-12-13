@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\Meeting;
-use App\Entity\Database\SubDecision\Financial\Budget;
-use App\Entity\Database\SubDecision\OrganRegulation;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\Financial\Budget;
+use App\Entity\Register\SubDecision\OrganRegulation;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 

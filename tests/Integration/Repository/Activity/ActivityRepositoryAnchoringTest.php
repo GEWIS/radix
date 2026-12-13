@@ -6,8 +6,8 @@ namespace App\Tests\Integration\Repository\Activity;
 
 use App\Entity\Activity\Activity;
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Member;
+use App\Entity\Association\Organ;
 use App\Repository\Activity\ActivityRepository;
 use App\Tests\Integration\DatabaseTestCase;
 

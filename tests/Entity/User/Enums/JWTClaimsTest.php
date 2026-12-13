@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\User\Enums;
 
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\JWTClaims;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;

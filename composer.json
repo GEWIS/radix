@@ -125,7 +125,7 @@
     "autoload": {
         "psr-4": {
             "App\\": "src/",
-            "Database\\Migrations\\": "migrations/database/"
+            "Register\\Migrations\\": "migrations/register/"
         }
     },
     "autoload-dev": {

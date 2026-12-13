@@ -14,7 +14,7 @@ use App\Entity\Activity\Signup;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\AssociationYear;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Service\Activity\DrawManager;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;

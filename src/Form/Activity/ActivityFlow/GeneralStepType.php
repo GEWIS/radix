@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Form\Activity\ActivityFlow;
 
 use App\Entity\Activity\Enums\ActivityCategories;
+use App\Entity\Association\Organ;
 use App\Entity\Career\Company;
-use App\Entity\Decision\Organ;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Form\Application\BuildsLabelChoicesTrait;
 use App\Repository\Activity\ActivityLabelRepository;
 use App\Repository\Application\LabelRepositoryInterface;
+use App\Repository\Association\OrganRepository;
 use App\Repository\Career\CompanyRepository;
-use App\Repository\Decision\OrganRepository;
 use Override;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\AbstractType;

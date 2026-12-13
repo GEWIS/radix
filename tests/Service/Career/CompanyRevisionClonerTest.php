@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Service\Career;
 
 use App\Entity\Application\Enums\RevisionStatus;
+use App\Entity\Association\Member;
 use App\Entity\Career\CareerLocalisedText;
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyRevision;
-use App\Entity\Decision\Member;
 use App\Service\Career\CompanyRevisionCloner;
 use Override;
 use PHPUnit\Framework\TestCase;

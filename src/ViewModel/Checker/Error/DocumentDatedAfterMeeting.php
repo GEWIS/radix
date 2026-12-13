@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\SubDecision;
-use App\Entity\Database\SubDecision\Financial\Budget as BudgetModel;
-use App\Entity\Database\SubDecision\Financial\Statement as StatementModel;
-use App\Entity\Database\SubDecision\OrganRegulation as OrganRegulationModel;
+use App\Entity\Register\SubDecision;
+use App\Entity\Register\SubDecision\Financial\Budget as BudgetModel;
+use App\Entity\Register\SubDecision\Financial\Statement as StatementModel;
+use App\Entity\Register\SubDecision\OrganRegulation as OrganRegulationModel;
 use App\ViewModel\Checker\Error;
 use Override;
 

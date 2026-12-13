@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\User;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use App\Entity\User\Enums\ApiPermissions;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -48,7 +48,7 @@ class ApiPrincipalFixture extends Fixture implements FixtureGroupInterface
     public function load(ObjectManager $manager): void
     {
         if (!$manager instanceof EntityManagerInterface) {
-            throw new LogicException('The ledger fixtures need the ORM to seed a principal\'s token.');
+            throw new LogicException('The register fixtures need the ORM to seed a principal\'s token.');
         }
 
         $metadata = $manager->getClassMetadata(ApiPrincipal::class);
@@ -83,6 +83,6 @@ class ApiPrincipalFixture extends Fixture implements FixtureGroupInterface
     #[Override]
     public static function getGroups(): array
     {
-        return ['ledger'];
+        return ['register'];
     }
 }

@@ -10,7 +10,7 @@ use App\Entity\Activity\SignupField;
 use App\Entity\Activity\SignupList as SignupListEntity;
 use App\Entity\Activity\SignupOption;
 use App\Entity\Activity\UserSignup;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Repository\Activity\UserSignupRepository;
 use App\Tests\Integration\DatabaseTestCase;

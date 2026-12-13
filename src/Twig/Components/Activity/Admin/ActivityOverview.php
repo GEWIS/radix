@@ -6,7 +6,7 @@ namespace App\Twig\Components\Activity\Admin;
 
 use App\Attribute\Application\ReadOnlySafe;
 use App\Entity\Activity\Activity;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Activity\ActivityRepository;

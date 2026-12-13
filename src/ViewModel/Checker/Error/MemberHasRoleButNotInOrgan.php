@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\Member as MemberModel;
-use App\Entity\Database\SubDecision\Foundation as FoundationModel;
-use App\Entity\Database\SubDecision\Installation as InstallationModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\Member as MemberModel;
+use App\Entity\Register\SubDecision\Foundation as FoundationModel;
+use App\Entity\Register\SubDecision\Installation as InstallationModel;
 use App\ViewModel\Checker\Error;
 use Override;
 

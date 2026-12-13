@@ -11,7 +11,7 @@ use App\Entity\Activity\Enums\ProposalStatus;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Repository\Activity\ActivityProposalRepository;
 use App\Repository\User\UserRepository;

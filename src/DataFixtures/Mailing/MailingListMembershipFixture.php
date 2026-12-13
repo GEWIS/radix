@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\DataFixtures\Mailing;
 
 use App\DataFixtures\Member\MemberFixture;
-use App\Entity\Database\MailingList;
-use App\Entity\Database\MailingListMember;
-use App\Entity\Database\Member as MemberModel;
+use App\Entity\Register\MailingList;
+use App\Entity\Register\MailingListMember;
+use App\Entity\Register\Member as MemberModel;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -109,6 +109,6 @@ class MailingListMembershipFixture extends Fixture implements DependentFixtureIn
     #[Override]
     public static function getGroups(): array
     {
-        return ['ledger'];
+        return ['register'];
     }
 }

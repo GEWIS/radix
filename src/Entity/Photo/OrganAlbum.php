@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Photo;
 
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 
 /**
  * All photos tagged with an organ.

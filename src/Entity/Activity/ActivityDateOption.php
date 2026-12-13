@@ -7,7 +7,7 @@ namespace App\Entity\Activity;
 use App\Entity\Activity\Enums\DateOptionStatus;
 use App\Entity\Activity\Enums\TimeOfDay;
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Repository\Activity\ActivityDateOptionRepository;
 use DateTimeImmutable;
 use DateTimeInterface;

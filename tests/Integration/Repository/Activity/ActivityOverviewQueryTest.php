@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Repository\Activity;
 
 use App\Entity\Activity\Activity;
-use App\Entity\Decision\AssociationYear;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Organ;
 use App\Repository\Activity\ActivityRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;

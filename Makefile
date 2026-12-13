@@ -44,7 +44,7 @@ seed: ## Reset the development databases: drop the schemas, migrate them back up
 	@$(SYMFONY) doctrine:schema:drop --force --full-database
 	@$(SYMFONY) doctrine:schema:drop --force --full-database --em=application
 	@$(MAKE) migrate MIGRATE_FLAGS=--no-interaction
-	@# One command for all of it: the ledger, then the replay into the projection, then the application fixtures
+	@# One command for all of it: the register, then the replay into the projection, then the application fixtures
 	@# that depend on it. The projection is never seeded directly, so there is nothing to regenerate afterwards.
 	@$(SYMFONY) app:fixtures:load --no-interaction
 	@$(MAKE) preparemailman
@@ -116,13 +116,13 @@ test-coverage: ## Print the coverage of src/, which is the number CI compares ag
 
 # The schemas are built from the mapping metadata rather than by the migrations: what the tests run against is what
 # the entities say, and the migrations are checked separately by the migration workflow. The projection is filled by
-# replaying the ledger, exactly as `seed` does, because its listeners stand down while fixtures load.
+# replaying the register, exactly as `seed` does, because its listeners stand down while fixtures load.
 test-prepare: ## Prepare the isolated test databases: (re)build both schemas and load the seed. Run once, and again after a schema or fixture change (the tests roll back their own writes, so the seed survives a run)
 	@$(SYMFONY_TEST) doctrine:database:create --if-not-exists
 	@$(SYMFONY_TEST) doctrine:database:create --if-not-exists --connection=application
 	@$(SYMFONY_TEST) doctrine:schema:drop --force --full-database
 	@$(SYMFONY_TEST) doctrine:schema:drop --force --full-database --em=application
-	@$(SYMFONY_TEST) doctrine:migrations:migrate --no-interaction $(DATABASE_MIGRATIONS)
+	@$(SYMFONY_TEST) doctrine:migrations:migrate --no-interaction $(REGISTER_MIGRATIONS)
 	@$(SYMFONY_TEST) doctrine:migrations:migrate --no-interaction $(APPLICATION_MIGRATIONS)
 	@$(SYMFONY_TEST) app:fixtures:load --no-interaction
 	@$(SYMFONY_TEST) app:decision:generate --no-interaction
@@ -188,7 +188,7 @@ cc: sf
 
 ## -- Doctrine -----------------------------------------------------------------
 # One set per database, each naming its own connection; without --configuration a command finds no migrations.
-DATABASE_MIGRATIONS    := --configuration=config/packages/migrations/database.yaml
+REGISTER_MIGRATIONS    := --configuration=config/packages/migrations/register.yaml
 APPLICATION_MIGRATIONS := --configuration=config/packages/migrations/application.yaml
 
 # MIGRATE_FLAGS is what `seed` passes --no-interaction through; on its own this target still asks before it changes
@@ -196,7 +196,7 @@ APPLICATION_MIGRATIONS := --configuration=config/packages/migrations/application
 MIGRATE_FLAGS ?=
 
 migrate: ## Run the migrations on both entity managers
-	@$(SYMFONY) doctrine:migrations:migrate $(DATABASE_MIGRATIONS) $(MIGRATE_FLAGS)
+	@$(SYMFONY) doctrine:migrations:migrate $(REGISTER_MIGRATIONS) $(MIGRATE_FLAGS)
 	@$(SYMFONY) doctrine:migrations:migrate $(APPLICATION_MIGRATIONS) $(MIGRATE_FLAGS)
 
 migrate-to: ## Migrate one entity manager to a given version
@@ -205,7 +205,7 @@ migrate-to: ## Migrate one entity manager to a given version
 migration-diff: ## Generate migrations for both entity managers from the current entities
 	@set -e; \
 	echo "Generating migrations for database..."; \
-	$(SYMFONY) doctrine:migrations:diff --allow-empty-diff $(DATABASE_MIGRATIONS); \
+	$(SYMFONY) doctrine:migrations:diff --allow-empty-diff $(REGISTER_MIGRATIONS); \
 	echo "Generating migrations for application..."; \
 	$(SYMFONY) doctrine:migrations:diff --allow-empty-diff $(APPLICATION_MIGRATIONS)
 	@$(DOCKER) cp "$$($(DOCKER_COMP) ps -q app)":/app/migrations ./

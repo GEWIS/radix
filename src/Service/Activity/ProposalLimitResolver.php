@@ -7,7 +7,7 @@ namespace App\Service\Activity;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\ProposalLimitSource;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Repository\Activity\ActivityProposalRepository;
 use App\Repository\Activity\PeriodProposalLimitRepository;
 use App\Repository\Activity\ProposalLimitRepository;

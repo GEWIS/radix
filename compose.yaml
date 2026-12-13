@@ -39,11 +39,11 @@ x-app-environment: &app_environment
     LOG_NAME: "${LOG_NAME:-app}"
     # The domain the mailing lists are created under on Mailman, which is what it reports when asked for a list.
 
-    # The ledger, on PostgreSQL: the `database` connection. `role` is not a driver parameter:
+    # The register, on PostgreSQL: the `register` connection. `role` is not a driver parameter:
     # App\Doctrine\Middleware\SetRoleDriver reads it from the parsed DSN and issues `SET ROLE` with it, so the
     # application runs as a least-privileged role rather than as the owner of the schema it reads.
     DATABASE_DSN: "postgresql://${POSTGRESQL_USER:?POSTGRESQL_USER must be set}:${POSTGRESQL_PASSWORD:?POSTGRESQL_PASSWORD must be set}@${POSTGRESQL_HOST:?POSTGRESQL_HOST must be set}:${POSTGRESQL_PORT:?POSTGRESQL_PORT must be set}/${POSTGRESQL_DATABASE:?POSTGRESQL_DATABASE must be set}?serverVersion=${POSTGRES_VERSION:?POSTGRES_VERSION must be set}&charset=utf8&sslmode=${POSTGRESQL_SSLMODE:?POSTGRESQL_SSLMODE must be set}&role=${POSTGRESQL_ROLE:?POSTGRESQL_ROLE must be set}"
-    # The website's own database, on PostgreSQL: the `application` connection. Shares the ledger's credentials and
+    # The website's own database, on PostgreSQL: the `application` connection. Shares the register's credentials and
     # role, differs only in the database it names. The entrypoint skips everything needing it while the variable is
     # unset, so an old deployment keeps its current behaviour.
     APPLICATION_DSN: "postgresql://${POSTGRESQL_USER:?POSTGRESQL_USER must be set}:${POSTGRESQL_PASSWORD:?POSTGRESQL_PASSWORD must be set}@${POSTGRESQL_HOST:?POSTGRESQL_HOST must be set}:${POSTGRESQL_PORT:?POSTGRESQL_PORT must be set}/${POSTGRESQL_APPLICATION_DATABASE:?POSTGRESQL_APPLICATION_DATABASE must be set}?serverVersion=${POSTGRES_VERSION:?POSTGRES_VERSION must be set}&charset=utf8&sslmode=${POSTGRESQL_SSLMODE:?POSTGRESQL_SSLMODE must be set}&role=${POSTGRESQL_ROLE:?POSTGRESQL_ROLE must be set}"
@@ -119,7 +119,7 @@ x-app-environment: &app_environment
     # The entrypoint migrates on boot unless SKIP_MIGRATIONS is set; compose passes the variable through so an
     # operator can name it, and the CI migration check sets it to drive the migrations itself.
     SKIP_MIGRATIONS: "${SKIP_MIGRATIONS:-}"
-    # The subnets `ROLE_DATABASE_ADMIN` and `ROLE_DATABASE_READ_ONLY` are granted on, comma separated, CIDR notation.
+    # The subnets `ROLE_REGISTER_ADMIN` and `ROLE_REGISTER_READ_ONLY` are granted on, comma separated, CIDR notation.
     # Never the same list as TUE_IP_RANGES above: that one is as wide as a university, and a value that wide restricts
     # nothing here. Addresses in SYMFONY_TRUSTED_PROXIES are refused whatever this says. Empty restricts nothing.
     REGISTER_IP_RANGES: "${REGISTER_IP_RANGES:-}"
@@ -349,7 +349,7 @@ services:
         environment:
             <<: *app_environment
             LOG_NAME: maintenance-worker
-        # Twice the short-job workers' `--memory-limit`, because the projection rebuild loads the ledger it replays.
+        # Twice the short-job workers' `--memory-limit`, because the projection rebuild loads the register it replays.
         deploy:
             <<: *worker_deploy
             replicas: ${MAINTENANCE_WORKER_REPLICAS:-2}

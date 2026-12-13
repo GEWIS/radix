@@ -9,7 +9,7 @@ use App\Entity\Activity\Enums\ProposalLimitSource;
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Activity\PeriodProposalLimit;
 use App\Entity\Activity\ProposalLimit;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Service\Activity\ProposalLimitResolver;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;

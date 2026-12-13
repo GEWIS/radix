@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\MessageHandler\User;
 
+use App\Entity\Association\Member;
 use App\Entity\Career\Company;
-use App\Entity\Decision\Member;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\SecurityEventType;
 use App\Entity\User\Enums\UserTypes;
@@ -14,7 +14,7 @@ use App\Entity\User\SecurityLog;
 use App\Message\User\PasswordResetRequestEmail;
 use App\MessageHandler\User\PasswordResetRequestEmailHandler;
 use App\Monolog\Processor\RequestIdProcessor;
-use App\Repository\Decision\MemberRepository;
+use App\Repository\Association\MemberRepository;
 use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\PasswordResetRepository;
 use App\Repository\User\SecurityLogRepository;

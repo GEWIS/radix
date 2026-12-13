@@ -7,7 +7,7 @@ namespace App\Service\Activity;
 use App\Entity\Activity\Activity;
 use App\Entity\Activity\ActivityRevision;
 use App\Entity\Activity\SignupList;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Message\Activity\RenderActivityShareImageMessage;
 use App\Service\Application\EditLockService;

@@ -20,7 +20,7 @@ use function count;
  * The attribute is deliberately not inherited: PHP does not inherit attributes, and this class does not check the
  * parent chain to make up for it. A class is queryable only when it declares the attribute itself, which is why every
  * concrete subdecision declares the attribute in addition to its parent, and why an entity added under
- * App\Entity\Decision later is out of the console's reach until it is annotated on purpose.
+ * App\Entity\Association later is out of the console's reach until it is annotated on purpose.
  */
 #[Attribute(flags: Attribute::TARGET_CLASS)]
 final class Queryable

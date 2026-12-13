@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\Mailing;
 
-use App\Entity\Database\ListmonkMailingList;
-use App\Entity\Database\MailingList;
-use App\Entity\Database\MailmanMailingList;
+use App\Entity\Register\ListmonkMailingList;
+use App\Entity\Register\MailingList;
+use App\Entity\Register\MailmanMailingList;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -133,6 +133,6 @@ class MailingListFixture extends Fixture implements FixtureGroupInterface
     #[Override]
     public static function getGroups(): array
     {
-        return ['ledger'];
+        return ['register'];
     }
 }

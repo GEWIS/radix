@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Activity\Enums;
 
 use App\Entity\Application\PriorityTierInterface;
-use App\Entity\Database\Enums\MembershipTypes;
+use App\Entity\Register\Enums\MembershipTypes;
 use Override;
 use Symfony\Contracts\Translation\TranslatorInterface;
 

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Service\Checker;
 
 use App\Entity\Application\AssociationYear;
-use App\Entity\Database\Enums\InstallationFunctions;
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\Enums\OrganTypes;
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision as SubDecisionModel;
+use App\Entity\Register\Enums\InstallationFunctions;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision as SubDecisionModel;
 use App\Service\Checker\Annulment as AnnulmentService;
 use App\Service\Checker\Document as DocumentService;
 use App\Service\Checker\Installation as InstallationService;
@@ -98,7 +98,7 @@ class Checker
         $message = new TemplatedEmail()
             ->to(new Address($this->mailToCheckerResultAddress, $this->mailToCheckerResultName))
             ->subject('Database Checker Report')
-            ->textTemplate('database/checker/report.txt.twig')
+            ->textTemplate('register/checker/report.txt.twig')
             ->context(['reports' => $reports]);
 
         $this->mailer->send($message);
@@ -108,7 +108,7 @@ class Checker
      * Check whether there are members in organs that no longer exist: the organ may have been disbanded while
      * members were still installed in it, or the decision that founded it may have been annulled.
      *
-     * @param MeetingModel $meeting The meeting after which the ledger state is checked.
+     * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
@@ -143,7 +143,7 @@ class Checker
     /**
      * Check whether there are members that have expired but are still in an organ.
      *
-     * @param MeetingModel $meeting The meeting after which the ledger state is checked.
+     * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
@@ -175,7 +175,7 @@ class Checker
      * Check whether members still have a role in an organ without being a member of it, or whether inactive
      * members still have roles.
      *
-     * @param MeetingModel $meeting The meeting after which the ledger state is checked.
+     * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
@@ -243,7 +243,7 @@ class Checker
      * Check that organs are founded at the correct meeting type; for example, ALV committees may only be founded
      * at an ALV.
      *
-     * @param MeetingModel $meeting The meeting after which the ledger state is checked.
+     * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
@@ -405,7 +405,7 @@ class Checker
      * Checks that the organs that exist are made up the way the Articles of Association and the Internal Regulations
      * require, i.e. that they have a chair, enough members, and no inactive members where the type does not have those.
      *
-     * @param MeetingModel $meeting The meeting after which the ledger state is checked.
+     * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
@@ -476,7 +476,7 @@ class Checker
      *
      * These are rejected when a decision is entered, so anything found here predates that or was entered by hand.
      *
-     * @param MeetingModel $meeting The meeting after which the ledger state is checked.
+     * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */

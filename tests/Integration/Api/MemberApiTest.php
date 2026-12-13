@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\ApiResource\Decision\Member;
+use App\ApiResource\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Serializer\Api\MemberSerializationGroups;
-use App\State\Decision\MemberProvider;
+use App\State\Association\MemberProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;

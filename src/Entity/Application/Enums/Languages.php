@@ -16,7 +16,7 @@ use function array_merge;
 /**
  * The languages the website supports.
  *
- * These are directly related to the contents of decisions in the ledger: a change here has to be made there too.
+ * These are directly related to the contents of decisions in the register: a change here has to be made there too.
  *
  * LangParam is the format compatible with $translator->translate(locale: $langparam).
  * Locale should be compatible with dates.

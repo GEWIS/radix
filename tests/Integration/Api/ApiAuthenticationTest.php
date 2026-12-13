@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Repository\User\ApiPrincipalRepository;
 use App\Security\Api\ApiTokenAuthenticator;
@@ -85,7 +85,7 @@ final class ApiAuthenticationTest extends ApiTestCase
         $token = $this->principalWith([ApiPermissions::HealthR]);
         $principal = $this->principalFor($token);
         $principal->expiresAt = new DateTimeImmutable('yesterday');
-        $this->saveLedger();
+        $this->saveRegister();
 
         self::assertSame(
             Response::HTTP_UNAUTHORIZED,
@@ -101,7 +101,7 @@ final class ApiAuthenticationTest extends ApiTestCase
         $token = $this->principalWith([ApiPermissions::HealthR]);
         $principal = $this->principalFor($token);
         $principal->expiresAt = new DateTimeImmutable('today');
-        $this->saveLedger();
+        $this->saveRegister();
 
         self::assertSame(
             Response::HTTP_OK,
@@ -117,7 +117,7 @@ final class ApiAuthenticationTest extends ApiTestCase
         $token = $this->principalWith([ApiPermissions::HealthR]);
         $principal = $this->principalFor($token);
         $principal->revoke();
-        $this->saveLedger();
+        $this->saveRegister();
 
         self::assertSame(
             Response::HTTP_UNAUTHORIZED,

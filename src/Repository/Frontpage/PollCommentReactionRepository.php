@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Frontpage;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Frontpage\Poll;
 use App\Entity\Frontpage\PollComment;
 use App\Entity\Frontpage\PollCommentReaction;

@@ -10,7 +10,7 @@ use App\Entity\Activity\Signup;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Message\Activity\OrganiserAnnouncementEmail;
 use App\Tests\Integration\DatabaseTestCase;

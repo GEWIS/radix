@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ViewModel\Register;
+
+use DateTimeImmutable;
+
+/**
+ * One decision in the decision list, with its content already escaped for LaTeX.
+ */
+final readonly class ExportedDecision
+{
+    public function __construct(
+        public string $hash,
+        public DateTimeImmutable $date,
+        public string $content,
+    ) {
+    }
+}

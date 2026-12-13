@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Form\DataTransformer;
 
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\SubDecision;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\SubDecision;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Component\Form\DataTransformerInterface;

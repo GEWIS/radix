@@ -10,7 +10,7 @@ use App\Entity\Activity\ActivityRevision;
 use App\Entity\Activity\Enums\ActivityCategories;
 use App\Entity\Activity\SignupList;
 use App\Entity\Application\Enums\Languages;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Service\Activity\ActivityShareImageRenderer;
 use App\Service\Application\ImageManagerProvider;
 use DateTimeImmutable;

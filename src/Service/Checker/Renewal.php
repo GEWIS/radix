@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Service\Checker;
 
 use App\Entity\Application\Enums\Languages;
-use App\Entity\Database\RenewalLink as RenewalLinkModel;
-use App\Entity\Decision\OrganMember as OrganMemberModel;
+use App\Entity\Association\OrganMember as OrganMemberModel;
+use App\Entity\Register\RenewalLink as RenewalLinkModel;
+use App\Repository\Association\MemberRepository as ProjectionMemberRepository;
 use App\Repository\Checker\MemberRepository;
-use App\Repository\Database\ActionLinkRepository;
-use App\Repository\Decision\MemberRepository as DecisionMemberRepository;
+use App\Repository\Register\ActionLinkRepository;
 use App\Service\Application\Email as EmailService;
 use DateInterval;
 use DateTimeImmutable;
@@ -25,7 +25,7 @@ class Renewal
     public function __construct(
         private readonly ActionLinkRepository $actionLinkRepository,
         private readonly MemberRepository $memberRepository,
-        private readonly DecisionMemberRepository $decisionMemberRepository,
+        private readonly ProjectionMemberRepository $projectionMemberRepository,
         private readonly EmailService $emailService,
         private readonly UrlGeneratorInterface $urlGenerator,
     ) {
@@ -61,15 +61,15 @@ class Renewal
 
     private function sendRenewalEmail(RenewalLinkModel $link): void
     {
-        $decisionMember = $this->decisionMemberRepository->findSimple($link->member->lidnr);
-        $isInstalled = !$decisionMember->getOrganInstallations()
+        $projectionMember = $this->projectionMemberRepository->findSimple($link->member->lidnr);
+        $isInstalled = !$projectionMember->getOrganInstallations()
             ->filter(static fn (OrganMemberModel $member) => $member->isCurrent())
             ->isEmpty();
 
         $this->emailService->send(
             $link->member->getEmailRecipient(),
             'Graduate Renewal (' . $link->member->lidnr . ')',
-            'database/email/graduate-renewal.html.twig',
+            'register/email/graduate-renewal.html.twig',
             [
                 'firstName' => $link->member->firstName,
                 'isInstalled' => $isInstalled,
@@ -99,7 +99,7 @@ class Renewal
         $this->emailService->send(
             $link->member->getEmailRecipient(),
             'Graduate Renewal (' . $link->member->lidnr . ')',
-            'database/email/graduate-renewal-success.html.twig',
+            'register/email/graduate-renewal-success.html.twig',
             [
                 'firstName' => $link->member->firstName,
                 'oldExpiration' => $link->currentExpiration,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Entity\Application;
 
 use App\Entity\Activity\ActivityRevision;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use PHPUnit\Framework\TestCase;

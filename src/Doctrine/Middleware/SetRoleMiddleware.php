@@ -16,7 +16,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(tags: [
     [
         'name' => 'doctrine.middleware',
-        'connection' => 'database',
+        'connection' => 'register',
     ],
     [
         'name' => 'doctrine.middleware',

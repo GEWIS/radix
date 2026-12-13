@@ -7,7 +7,7 @@ namespace App\Tests\Integration\Controller\Activity;
 use App\Controller\Activity\AdminProposalLimitController;
 use App\Entity\Activity\ProposalLimit;
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;

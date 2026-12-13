@@ -6,10 +6,10 @@ localised_routes:
     exclude:
         - '../src/Controller/Application/ApplicationController.php'
         - '../src/Controller/Application/HealthController.php'
-        - '../src/Controller/Database/'
+        - '../src/Controller/Register/'
         - '../src/Controller/Photo/ApiController.php'
         - '../src/Controller/Api/'
-        - '../src/Controller/Decision/QueryController.php'
+        - '../src/Controller/Association/QueryController.php'
         - '../src/Controller/User/ApiPrincipalController.php'
     type: attribute
     prefix:
@@ -29,9 +29,9 @@ localised_routes:
 # but have no `#[Route]` of their own: an attribute here would be given the prefix, so those actions are given their
 # paths in this file instead.
 database_routes:
-    resource: '../src/Controller/Database/'
+    resource: '../src/Controller/Register/'
     # The checkout return and webhook addresses are Stripe's, not ours to move; they are imported unprefixed below.
-    exclude: '../src/Controller/Database/CheckoutController.php'
+    exclude: '../src/Controller/Register/CheckoutController.php'
     type: attribute
     prefix: '/{_locale}/admin'
     # A URL built outside a request (an e-mail sent from a console command or a message handler) has no locale in the
@@ -63,7 +63,7 @@ application_routes:
 
 # Saved queries over the register.
 database_query_routes:
-    resource: '../src/Controller/Decision/QueryController.php'
+    resource: '../src/Controller/Association/QueryController.php'
     type: attribute
     prefix: '/{_locale}/admin'
     defaults:
@@ -117,7 +117,7 @@ api_routes:
 # language like every other page; the webhook does not, because no user reads it and its address is
 # configured in Stripe's dashboard.
 join_checkout_routes:
-    resource: '../src/Controller/Database/CheckoutController.php'
+    resource: '../src/Controller/Register/CheckoutController.php'
     type: attribute
 
 # Where those pages used to be served, in both spellings: the sign-up host exposes the short one and rewrites it onto
@@ -186,7 +186,7 @@ join_checkout_restart_legacy:
 # used to be served at are kept below, because they are on posters and in mailboxes and we do not get to move them.
 join_index:
     path: '/{_locale}/join'
-    controller: App\Controller\Database\ProspectiveMemberController::subscribe
+    controller: App\Controller\Register\ProspectiveMemberController::subscribe
     requirements:
         _locale: '%app.locales%'
     methods: [GET, POST]
@@ -195,7 +195,7 @@ join_index:
 # they are already reading the site in.
 join_index_short:
     path: /join
-    controller: App\Controller\Database\ProspectiveMemberController::subscribeUnlocalised
+    controller: App\Controller\Register\ProspectiveMemberController::subscribeUnlocalised
     methods: [GET]
 
 # Where signing up used to be served, kept because it is printed on posters and is in mailboxes. GET only: a redirect in
@@ -212,7 +212,7 @@ join_subscribe_legacy:
 # before the language moved into the path is handled below as well.
 join_renew_claim:
     path: '/{_locale}/renew/{token}'
-    controller: App\Controller\Database\ProspectiveMemberController::renewClaim
+    controller: App\Controller\Register\ProspectiveMemberController::renewClaim
     requirements:
         _locale: '%app.locales%'
         token: '[0-9a-f]{32}\.[0-9a-f]{96}'
@@ -224,7 +224,7 @@ join_renew_claim:
 # address above. The form submits to this same address, so the session cookie is sent with it.
 join_renew:
     path: '/{_locale}/renew'
-    controller: App\Controller\Database\ProspectiveMemberController::renew
+    controller: App\Controller\Register\ProspectiveMemberController::renew
     requirements:
         _locale: '%app.locales%'
     defaults:

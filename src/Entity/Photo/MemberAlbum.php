@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Photo;
 
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 
 /**
  * All photos tagged with a member.

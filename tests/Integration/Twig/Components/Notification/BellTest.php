@@ -340,7 +340,7 @@ final class BellTest extends DatabaseTestCase
             'main',
             [
                 'ROLE_USER',
-                'ROLE_DATABASE_ADMIN',
+                'ROLE_REGISTER_ADMIN',
             ],
         ));
 

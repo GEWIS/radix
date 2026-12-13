@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Entity\User;
 
 use Ambta\DoctrineEncryptBundle\Configuration\Encrypted;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\ColourVision;
 use App\Entity\User\Enums\PhotoVisibility;
 use App\Entity\User\Enums\UserRoles;
@@ -188,9 +188,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     private const array MFA_PROTECTED_ROLES = [
         UserRoles::Admin->value,
         UserRoles::Board->value,
-        UserRoles::DatabaseAdmin->value,
-        UserRoles::DatabaseReadOnly->value,
-        UserRoles::DatabaseMemberReadOnly->value,
+        UserRoles::RegisterAdmin->value,
+        UserRoles::RegisterReadOnly->value,
+        UserRoles::RegisterMemberReadOnly->value,
     ];
 
     /**
@@ -225,16 +225,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         // roles above are derived from `Member` state rather than `UserRole` rows.
         if ($member->isBoardMember()) {
             $roles[] = UserRoles::Board->value;
-            $roles[] = UserRoles::DatabaseMemberReadOnly->value;
+            $roles[] = UserRoles::RegisterMemberReadOnly->value;
         }
 
         // The register's own rights, granted for as long as a member is the secretary rather than written down
         // against their account. A serving secretary administers it; one who has been relieved but whose year is not
         // yet discharged keeps reading it, so the questions their report raises can still be answered.
         if ($member->isServingSecretary()) {
-            $roles[] = UserRoles::DatabaseAdmin->value;
+            $roles[] = UserRoles::RegisterAdmin->value;
         } elseif ($member->isReleasedButUndischargedSecretary()) {
-            $roles[] = UserRoles::DatabaseReadOnly->value;
+            $roles[] = UserRoles::RegisterReadOnly->value;
         }
 
         // When MFA enforcement is on and this user is in scope (admin, current board member, or having either of

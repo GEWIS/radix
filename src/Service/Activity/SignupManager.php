@@ -12,7 +12,7 @@ use App\Entity\Activity\Signup;
 use App\Entity\Activity\SignupFieldValue;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Message\Activity\ExternalSignupTokenEmail;
 use App\Repository\Activity\ExternalSignupRepository;
 use App\Repository\Activity\ExternalSignupVerificationRepository;

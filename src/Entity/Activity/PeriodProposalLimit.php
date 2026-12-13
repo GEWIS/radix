@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Activity;
 
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Organ;
 use App\Repository\Activity\PeriodProposalLimitRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;

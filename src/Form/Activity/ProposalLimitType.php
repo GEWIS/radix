@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Form\Activity;
 
 use App\Entity\Activity\ProposalLimit;
-use App\Entity\Decision\Organ;
-use App\Repository\Decision\OrganRepository;
+use App\Entity\Association\Organ;
+use App\Repository\Association\OrganRepository;
 use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;

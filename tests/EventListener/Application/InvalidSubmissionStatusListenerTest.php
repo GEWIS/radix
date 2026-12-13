@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\EventListener\Application;
 
-use App\Controller\Database\DecisionController;
+use App\Controller\Register\DecisionController;
 use App\EventListener\Application\InvalidSubmissionStatusListener;
 use App\Service\Application\LiveComponentAction;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;

@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Entity\Register\SubDecision;
+
+use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Register\Decision;
+use App\Entity\Register\SubDecision;
+use App\Repository\Register\SubDecision\AnnulmentRepository;
+use Doctrine\ORM\Mapping\Entity;
+use Doctrine\ORM\Mapping\JoinColumn;
+use Doctrine\ORM\Mapping\OneToOne;
+use Override;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/**
+ * Annulling a decision.
+ *
+ * This decision references another decision, which is annulled as if it never existed: if an installation was
+ * annulled, someone was never an active member.
+ *
+ * Annulling a decision that annuls is undefined behaviour.
+ */
+#[Entity(repositoryClass: AnnulmentRepository::class)]
+class Annulment extends SubDecision
+{
+    /**
+     * Reference to the annulment of a decision.
+     */
+    #[OneToOne(
+        targetEntity: Decision::class,
+        inversedBy: 'annulledBy',
+    )]
+    #[JoinColumn(
+        name: 'r_meeting_type',
+        referencedColumnName: 'meeting_type',
+    )]
+    #[JoinColumn(
+        name: 'r_meeting_number',
+        referencedColumnName: 'meeting_number',
+    )]
+    #[JoinColumn(
+        name: 'r_decision_point',
+        referencedColumnName: 'point',
+    )]
+    #[JoinColumn(
+        name: 'r_decision_number',
+        referencedColumnName: 'number',
+    )]
+    public Decision $target;
+
+    #[Override]
+    protected function getTranslatedTemplate(
+        TranslatorInterface $translator,
+        AppLanguages $language,
+    ): string {
+        return $translator->trans(
+            'Besluit %DECISION_HASH% wordt nietig verklaard. Het besluit luidde: "%DECISION_CONTENT%"',
+            locale: $language->getLangParam(),
+        );
+    }
+
+    #[Override]
+    public function getTranslatedContent(
+        TranslatorInterface $translator,
+        AppLanguages $language,
+    ): string {
+        $replacements = [
+            '%DECISION_HASH%' => $this->target->getHash(), // We do not provide an alternative to the hash.
+            '%DECISION_CONTENT%' => $this->target->getTranslatedContent(
+                $translator,
+                $language,
+            ),
+        ];
+
+        return $this->replaceContentPlaceholders(
+            $this->getTranslatedTemplate(
+                $translator,
+                $language,
+            ),
+            $replacements,
+        );
+    }
+}

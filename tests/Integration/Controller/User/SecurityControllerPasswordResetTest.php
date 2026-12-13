@@ -6,7 +6,7 @@ namespace App\Tests\Integration\Controller\User;
 
 use App\Controller\User\CompanyUserController;
 use App\Controller\User\UserController;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\PasswordReset;
 use App\Entity\User\User;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\SubDecision;
-use App\Entity\Database\SubDecision\Annulment;
+use App\Entity\Register\SubDecision;
+use App\Entity\Register\SubDecision\Annulment;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Contracts\Service\ResetInterface;

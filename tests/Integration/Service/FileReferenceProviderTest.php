@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
+use App\Entity\Association\OrganInformation;
+use App\Entity\Association\OrganInformationRevision;
 use App\Entity\Career\CompanyBannerPackage;
 use App\Entity\Career\CompanyRevision;
-use App\Entity\Decision\OrganInformation;
-use App\Entity\Decision\OrganInformationRevision;
 use App\Service\Application\FileStorage;
+use App\Service\Association\OrganImageReferenceProvider;
 use App\Service\Career\CompanyBannerReferenceProvider;
 use App\Service\Career\CompanyLogoReferenceProvider;
-use App\Service\Decision\OrganImageReferenceProvider;
 use App\Tests\Integration\DatabaseTestCase;
 
 /**

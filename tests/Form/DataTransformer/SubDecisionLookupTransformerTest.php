@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Form\DataTransformer;
 
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\SubDecision;
-use App\Entity\Database\SubDecision\Foundation;
-use App\Entity\Database\SubDecision\Other;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\SubDecision;
+use App\Entity\Register\SubDecision\Foundation;
+use App\Entity\Register\SubDecision\Other;
 use App\Form\DataTransformer\SubDecisionLookupTransformer;
 use App\Tests\Integration\DatabaseTestCase;
-use App\Tests\Support\LedgerBuilder;
+use App\Tests\Support\RegisterBuilder;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -24,21 +24,21 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
 #[CoversClass(SubDecisionLookupTransformer::class)]
 final class SubDecisionLookupTransformerTest extends DatabaseTestCase
 {
-    private LedgerBuilder $build;
+    private RegisterBuilder $build;
 
     #[Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $entityManager = self::getContainer()->get('doctrine')->getManager('database');
+        $entityManager = self::getContainer()->get('doctrine')->getManager('register');
         self::assertInstanceOf(
             EntityManagerInterface::class,
             $entityManager,
         );
 
         $this->entityManager = $entityManager;
-        $this->build = new LedgerBuilder($this->entityManager);
+        $this->build = new RegisterBuilder($this->entityManager);
     }
 
     public function testNothingIsWrittenOutForNoSubDecision(): void

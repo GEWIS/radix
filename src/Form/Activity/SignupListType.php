@@ -12,7 +12,7 @@ use App\Entity\Activity\Enums\MembershipTier;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\SignupRole;
 use App\Entity\Application\PriorityTierInterface;
-use App\Entity\Database\Enums\ProgramType;
+use App\Entity\Register\Enums\ProgramType;
 use App\Form\Activity\Enums\SignupListSection;
 use App\Form\Application\LocalisedTextType;
 use App\Form\DisablesFieldsTrait;
