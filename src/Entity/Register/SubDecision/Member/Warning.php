@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision\Member;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Member;
 use App\Entity\Register\NamesMember;
 use App\Entity\Register\SubDecision;
@@ -39,7 +39,7 @@ class Warning extends SubDecision implements NamesMember
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             'Het bestuur deelt een officiële waarschuwing uit aan %MEMBER%.',
@@ -50,7 +50,7 @@ class Warning extends SubDecision implements NamesMember
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = ['%MEMBER%' => $this->getMember()->getFullName()];
 

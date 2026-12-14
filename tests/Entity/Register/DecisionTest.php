@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Decision;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Tests\Support\BuildsDecisions;
@@ -120,14 +120,14 @@ class DecisionTest extends TestCase
             'Er wordt een taart gekocht.',
             $decision->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
         self::assertSame(
             'If you are reading this, the secretary has not done their job.',
             $decision->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }

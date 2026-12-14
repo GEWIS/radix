@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\SubDecision\Minutes;
 use App\Repository\Register\MeetingRepository;
@@ -176,10 +176,10 @@ class Meeting
     public function getNumberAsOrdinal(?string $locale): string
     {
         if (null === $locale) {
-            $locale = AppLanguages::Dutch->getLocale();
+            $locale = Languages::Dutch->getLocale();
         }
 
-        if (AppLanguages::English->getLocale() === $locale) {
+        if (Languages::English->getLocale() === $locale) {
             return new NumberFormatter($locale, NumberFormatter::ORDINAL)->format($this->getNumber());
         }
 

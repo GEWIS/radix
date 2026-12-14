@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision\Member;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\Traits\FormattableDateTrait;
 use App\Entity\Register\Member;
 use App\Entity\Register\NamesMember;
@@ -59,7 +59,7 @@ class Suspension extends SubDecision implements NamesMember
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             '%MEMBER% wordt geschorst van %SINCE% tot en met %UNTIL%.',
@@ -70,7 +70,7 @@ class Suspension extends SubDecision implements NamesMember
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%MEMBER%' => $this->getMember()->getFullName(),

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\Traits\FormattableDateTrait;
 use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Member;
@@ -80,7 +80,7 @@ class OrganRegulation extends SubDecision implements NamesMember
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             'Het %DOCUMENTTYPE% van %NAME% door %AUTHOR%, versie %VERSION% van %DATE% wordt %APPROVAL%%CHANGES%.',
@@ -91,7 +91,7 @@ class OrganRegulation extends SubDecision implements NamesMember
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         if (
             OrganTypes::Committee === $this->organType

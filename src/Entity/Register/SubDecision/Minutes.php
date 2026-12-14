@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Meeting;
 use App\Entity\Register\Member;
@@ -88,7 +88,7 @@ class Minutes extends SubDecision implements NamesMember
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             'De notulen van de %NUMBERORDINAL% %TYPE%%AUTHOR% worden %APPROVAL%%THANK%%CHANGES%.',
@@ -99,7 +99,7 @@ class Minutes extends SubDecision implements NamesMember
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%TYPE%' => $this->getTarget()->type->value,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision\Financial;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Repository\Register\SubDecision\Financial\StatementRepository;
 use Doctrine\ORM\Mapping\Entity;
 use Override;
@@ -16,7 +16,7 @@ class Statement extends Budget
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             'De afrekening %NAME% van %AUTHOR%, versie %VERSION% van %DATE% wordt %APPROVAL%%CHANGES%.',

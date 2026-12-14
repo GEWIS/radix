@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\SubDecision\Abrogation;
 use App\Entity\Register\SubDecision\Annulment;
@@ -227,7 +227,7 @@ abstract class SubDecision
      */
     abstract protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string;
 
     /**
@@ -253,7 +253,7 @@ abstract class SubDecision
      */
     final public function getContent(TranslatorInterface $translator): string
     {
-        $language = AppLanguages::fromLangParam($translator->getLocale());
+        $language = Languages::fromLangParam($translator->getLocale());
 
         return $this->getTranslatedContent(
             $translator,
@@ -266,6 +266,6 @@ abstract class SubDecision
      */
     abstract public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string;
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Application\Traits;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use DateTimeImmutable;
 use IntlDateFormatter;
 
@@ -18,7 +18,7 @@ trait FormattableDateTrait
      */
     private function formatDate(
         DateTimeImmutable $date,
-        AppLanguages $language = AppLanguages::Dutch,
+        Languages $language = Languages::Dutch,
     ): string {
         $formatter = new IntlDateFormatter(
             $language->getLocale(),

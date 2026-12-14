@@ -11,9 +11,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * The languages the website supports.
- *
- * These are directly related to the contents of decisions in the register: a change here has to be made there too.
+ * The languages the website supports, and the languages the decisions in the register are recorded in.
  *
  * LangParam is the format compatible with $translator->translate(locale: $langparam).
  * Locale should be compatible with dates.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Association;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Association\Decision as ProjectionDecision;
 use App\Entity\Association\Meeting as ProjectionMeeting;
 use App\Entity\Association\Member as ProjectionMember;
@@ -251,11 +251,11 @@ class MeetingService
             $this->subDecisionService->generateRelated($projectionSubDecision);
             $contentNL[] = $subdecision->getTranslatedContent(
                 $this->translator,
-                AppLanguages::Dutch,
+                Languages::Dutch,
             );
             $contentEN[] = $subdecision->getTranslatedContent(
                 $this->translator,
-                AppLanguages::English,
+                Languages::English,
             );
         }
 
@@ -290,11 +290,11 @@ class MeetingService
         foreach ($decision->getSubdecisions() as $subdecision) {
             $contentNL[] = $subdecision->getTranslatedContent(
                 $this->translator,
-                AppLanguages::Dutch,
+                Languages::Dutch,
             );
             $contentEN[] = $subdecision->getTranslatedContent(
                 $this->translator,
-                AppLanguages::English,
+                Languages::English,
             );
         }
 
@@ -524,11 +524,11 @@ class MeetingService
 
         $projectionSubDecision->contentNL = $subdecision->getTranslatedContent(
             $this->translator,
-            AppLanguages::Dutch,
+            Languages::Dutch,
         );
         $projectionSubDecision->contentEN = $subdecision->getTranslatedContent(
             $this->translator,
-            AppLanguages::English,
+            Languages::English,
         );
         $this->emWeb->persist($projectionSubDecision);
 

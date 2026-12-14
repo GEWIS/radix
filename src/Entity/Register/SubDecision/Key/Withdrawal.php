@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision\Key;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\Traits\FormattableDateTrait;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\Key\WithdrawalRepository;
@@ -60,7 +60,7 @@ class Withdrawal extends SubDecision
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             'De sleutelcode van %GRANTEE% van GEWIS wordt ingetrokken vanaf %WITHDRAWAL%.',
@@ -71,7 +71,7 @@ class Withdrawal extends SubDecision
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%GRANTEE%' => $this->granting->getMember()->getFullName(),

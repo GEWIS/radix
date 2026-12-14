@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Decision;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Enums\OrganTypes;
@@ -29,7 +29,7 @@ class FoundationTest extends TestCase
             'Commissie Taartcommissie met afkorting TC wordt opgericht.',
             $foundation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -50,7 +50,7 @@ class FoundationTest extends TestCase
             'De stemcommissie voor de verkiezing van het bestuur van de 42e ALV met afkorting SC wordt opgericht.',
             $foundation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }

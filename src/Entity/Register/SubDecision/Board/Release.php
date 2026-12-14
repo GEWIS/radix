@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision\Board;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\Traits\FormattableDateTrait;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\Board\ReleaseRepository;
@@ -65,7 +65,7 @@ class Release extends SubDecision
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             '%MEMBER% wordt per %DATE% ontheven uit de functie van %FUNCTION% der s.v. GEWIS.',
@@ -76,7 +76,7 @@ class Release extends SubDecision
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%MEMBER%' => $this->installation->getMember()->getFullName(),

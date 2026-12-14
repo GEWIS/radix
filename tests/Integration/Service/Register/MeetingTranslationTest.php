@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Register;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\SubDecision\Other;
 use App\Service\Register\Meeting;
@@ -81,14 +81,14 @@ class MeetingTranslationTest extends KernelTestCase
             'Het bestuur besluit een taart te kopen.',
             $other->getTranslatedContent(
                 $this->translator,
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
         self::assertSame(
             'The board decides to buy a cake.',
             $other->getTranslatedContent(
                 $this->translator,
-                AppLanguages::English,
+                Languages::English,
             ),
         );
         self::assertFalse(in_array(

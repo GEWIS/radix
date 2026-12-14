@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\FoundationReferenceRepository;
 use Doctrine\ORM\Mapping\Entity;
@@ -55,7 +55,7 @@ abstract class FoundationReference extends SubDecision
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%ORGAN_TYPE%' => $this->foundation->organType->trans(

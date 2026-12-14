@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\SubDecision\Annulment;
 use App\Repository\Register\DecisionRepository;
@@ -324,7 +324,7 @@ class Decision
     ): string {
         return $this->getTranslatedContent(
             $translator,
-            AppLanguages::Dutch,
+            Languages::Dutch,
             $escapeCharacters,
         );
     }
@@ -334,7 +334,7 @@ class Decision
      */
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
         bool $escapeCharacters = false,
     ): string {
         $content = [];

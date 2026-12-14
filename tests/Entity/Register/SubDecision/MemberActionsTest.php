@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Member;
 use App\Entity\Register\SubDecision\Member\Suspension;
 use App\Entity\Register\SubDecision\Member\Warning;
@@ -30,7 +30,7 @@ final class MemberActionsTest extends TestCase
             'Het bestuur deelt een officiële waarschuwing uit aan Test Lid.',
             $warning->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
         self::assertSame(
@@ -55,7 +55,7 @@ final class MemberActionsTest extends TestCase
             'Test Lid wordt geschorst van 1 februari 2026 tot en met 1 maart 2026.',
             $suspension->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -73,7 +73,7 @@ final class MemberActionsTest extends TestCase
             'Test Lid wordt geschorst van 1 February 2026 tot en met 1 March 2026.',
             $suspension->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }

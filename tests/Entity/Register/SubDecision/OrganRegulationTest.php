@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Member;
 use App\Entity\Register\SubDecision\OrganRegulation;
@@ -29,21 +29,21 @@ final class OrganRegulationTest extends TestCase
             'Het commissiereglement van TC door Test Lid, versie 2.0 van 1 maart 2026 wordt goedgekeurd.',
             $this->regulation(OrganTypes::Committee)->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
         self::assertSame(
             'Het commissiereglement van KCC door Test Lid, versie 2.0 van 1 maart 2026 wordt goedgekeurd.',
             $this->regulation(OrganTypes::KCC)->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
         self::assertSame(
             'Het dispuutsreglement van DZ door Test Lid, versie 2.0 van 1 maart 2026 wordt goedgekeurd.',
             $this->regulation(OrganTypes::Fraternity)->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -58,7 +58,7 @@ final class OrganRegulationTest extends TestCase
 
         $this->regulation(OrganTypes::SC)->getTranslatedContent(
             $this->translator(),
-            AppLanguages::Dutch,
+            Languages::Dutch,
         );
     }
 
@@ -72,7 +72,7 @@ final class OrganRegulationTest extends TestCase
             'Het commissiereglement van TC door Test Lid, versie 2.0 van 1 maart 2026 wordt afgekeurd.',
             $regulation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -87,7 +87,7 @@ final class OrganRegulationTest extends TestCase
             . 'genoemde wijzigingen.',
             $regulation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -101,7 +101,7 @@ final class OrganRegulationTest extends TestCase
             'Het commissiereglement van TC door Test Lid, versie 2.0 van 1 March 2026 wordt goedgekeurd.',
             $this->regulation(OrganTypes::Committee)->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }

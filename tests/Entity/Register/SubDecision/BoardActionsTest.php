@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\BoardFunctions;
 use App\Entity\Register\Member;
 use App\Entity\Register\SubDecision\Board\Candidacy;
@@ -40,7 +40,7 @@ final class BoardActionsTest extends TestCase
             'Het bestuur stelt, op constitutievolgorde, de volgende kandidaten voor het bestuur 2026 - 2027:',
             $candidacy->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
 
@@ -53,7 +53,7 @@ final class BoardActionsTest extends TestCase
             'Test Lid.',
             $candidate->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -71,7 +71,7 @@ final class BoardActionsTest extends TestCase
             'Test Lid wordt per 1 september 2026 geïnstalleerd als Voorzitter der s.v. GEWIS.',
             $installation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
 
@@ -85,7 +85,7 @@ final class BoardActionsTest extends TestCase
             'Test Lid wordt per 1 september 2027 ontheven uit de functie van Voorzitter der s.v. GEWIS.',
             $release->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -101,7 +101,7 @@ final class BoardActionsTest extends TestCase
             'Test Lid wordt gedechargeerd als Voorzitter der s.v. GEWIS.',
             $discharge->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -115,7 +115,7 @@ final class BoardActionsTest extends TestCase
             'Test Lid wordt per 1 September 2026 geïnstalleerd als Voorzitter der s.v. GEWIS.',
             $installation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }

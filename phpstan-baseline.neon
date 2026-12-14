@@ -163,7 +163,7 @@ parameters:
 			path: src/Entity/Register/RenewalLink.php
 
 		-
-			message: '#^Parameter \#1 \$langParam of static method App\\Entity\\Application\\Enums\\AppLanguages\:\:fromLangParam\(\) expects ''en''\|''nl'', string given\.$#'
+			message: '#^Parameter \#1 \$langParam of static method App\\Entity\\Application\\Enums\\Languages\:\:fromLangParam\(\) expects ''en''\|''nl'', string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Entity/Register/SubDecision.php

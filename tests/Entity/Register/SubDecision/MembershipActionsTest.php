@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Enums\OrganTypes;
@@ -53,7 +53,7 @@ final class MembershipActionsTest extends TestCase
             'Commissie TC mag blijven voortbestaan.',
             $continuation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
 
@@ -66,7 +66,7 @@ final class MembershipActionsTest extends TestCase
             'Commissie TC wordt opgeheven.',
             $abrogation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -88,7 +88,7 @@ final class MembershipActionsTest extends TestCase
             'Test Lid wordt herbenoemd als Voorzitter van TC.',
             $reappointment->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
 
@@ -96,7 +96,7 @@ final class MembershipActionsTest extends TestCase
             'Test Lid wordt geïnstalleerd als Voorzitter van TC.',
             $installation->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
 
@@ -109,7 +109,7 @@ final class MembershipActionsTest extends TestCase
             'Test Lid wordt gedechargeerd als Voorzitter van TC.',
             $discharge->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -130,7 +130,7 @@ final class MembershipActionsTest extends TestCase
             'Test Lid krijgt een sleutelcode van GEWIS tot en met 1 december 2026.',
             $granting->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
 
@@ -144,7 +144,7 @@ final class MembershipActionsTest extends TestCase
             'De sleutelcode van Test Lid van GEWIS wordt ingetrokken vanaf 1 november 2026.',
             $withdrawal->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -170,7 +170,7 @@ final class MembershipActionsTest extends TestCase
             'De notulen van de 12e BV worden goedgekeurd met dank aan de notulist.',
             $minutes->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
 
@@ -190,7 +190,7 @@ final class MembershipActionsTest extends TestCase
             'De notulen van de 42e ALV door Test Lid worden goedgekeurd met genoemde wijzigingen.',
             $minutes->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -212,7 +212,7 @@ final class MembershipActionsTest extends TestCase
             'De notulen van de 42nd ALV door Test Lid worden goedgekeurd.',
             $minutes->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }

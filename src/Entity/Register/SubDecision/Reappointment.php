@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\ReappointmentRepository;
 use Doctrine\ORM\Mapping\Entity;
@@ -53,7 +53,7 @@ class Reappointment extends SubDecision
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             '%MEMBER% wordt herbenoemd als %FUNCTION% van %ORGAN_ABBR%.',
@@ -64,7 +64,7 @@ class Reappointment extends SubDecision
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $installation = $this->installation;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Member;
 use App\Entity\Register\NamesMember;
@@ -110,7 +110,7 @@ class Installation extends FoundationReference implements NamesMember
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             '%MEMBER% wordt geïnstalleerd als %FUNCTION% van %ORGAN_ABBR%.',
@@ -121,7 +121,7 @@ class Installation extends FoundationReference implements NamesMember
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%MEMBER%' => $this->getMember()->getFullName(),

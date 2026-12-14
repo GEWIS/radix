@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\SubDecision\Other;
 use App\Tests\Support\BuildsDecisions;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -28,14 +28,14 @@ class OtherTest extends TestCase
             'Er wordt een taart gekocht.',
             $other->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
         self::assertSame(
             'A cake is bought.',
             $other->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }
@@ -52,14 +52,14 @@ class OtherTest extends TestCase
             'Er wordt een taart gekocht.',
             $other->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
         self::assertSame(
             'If you are reading this, the secretary has not done their job.',
             $other->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }
@@ -80,7 +80,7 @@ class OtherTest extends TestCase
             'A cake is bought.',
             $other->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }

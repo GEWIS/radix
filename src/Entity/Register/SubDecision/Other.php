@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\OtherRepository;
 use Doctrine\DBAL\Types\Types;
@@ -33,7 +33,7 @@ class Other extends SubDecision
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         throw new RuntimeException('Not implemented');
     }
@@ -41,10 +41,10 @@ class Other extends SubDecision
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         // The stored content is the (statutory) Dutch text, there is nothing to translate.
-        if (AppLanguages::Dutch === $language) {
+        if (Languages::Dutch === $language) {
             return $this->contentNL;
         }
 

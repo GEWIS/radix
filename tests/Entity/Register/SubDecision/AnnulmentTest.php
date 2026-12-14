@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Decision;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Meeting;
@@ -43,7 +43,7 @@ class AnnulmentTest extends TestCase
             'Besluit ALV 42.5.1 wordt nietig verklaard. Het besluit luidde: "Er wordt een taart gekocht."',
             $annulment->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -69,7 +69,7 @@ class AnnulmentTest extends TestCase
         $content = $this->annulmentOf($target)
             ->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             );
 
         self::assertStringContainsString(

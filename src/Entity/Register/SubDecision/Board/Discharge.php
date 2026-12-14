@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision\Board;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\Board\DischargeRepository;
 use Doctrine\ORM\Mapping\Entity;
@@ -53,7 +53,7 @@ class Discharge extends SubDecision
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             '%MEMBER% wordt gedechargeerd als %FUNCTION% der s.v. GEWIS.',
@@ -64,7 +64,7 @@ class Discharge extends SubDecision
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%MEMBER%' => $this->installation->getMember()->getFullName(),

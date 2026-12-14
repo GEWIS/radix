@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\SubDecision;
@@ -98,7 +98,7 @@ class Foundation extends SubDecision
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         if (OrganTypes::SC !== $this->organType) {
             return $translator->trans(
@@ -116,7 +116,7 @@ class Foundation extends SubDecision
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%ORGAN_ABBR%' => $this->abbr,

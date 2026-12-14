@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision\Board;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\Board\CandidacyRepository;
 use Doctrine\DBAL\Types\Types;
@@ -33,7 +33,7 @@ class Candidacy extends SubDecision
     #[Override]
     protected function getTranslatedTemplate(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         return $translator->trans(
             'Het bestuur stelt, op constitutievolgorde, de volgende kandidaten voor het bestuur %BOARD_YEAR%:',
@@ -44,7 +44,7 @@ class Candidacy extends SubDecision
     #[Override]
     public function getTranslatedContent(
         TranslatorInterface $translator,
-        AppLanguages $language,
+        Languages $language,
     ): string {
         $replacements = [
             '%BOARD_YEAR%' => sprintf(

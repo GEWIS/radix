@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Register\SubDecision;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Member;
 use App\Entity\Register\SubDecision\Financial\Budget;
 use App\Entity\Register\SubDecision\Financial\Statement;
@@ -30,7 +30,7 @@ final class FinancialTest extends TestCase
             . 'wijzigingen.',
             $this->document(new Budget())->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
 
@@ -42,7 +42,7 @@ final class FinancialTest extends TestCase
                 'Jaarrekening 2026',
             )->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -62,7 +62,7 @@ final class FinancialTest extends TestCase
             . 'wijzigingen.',
             $budget->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -80,7 +80,7 @@ final class FinancialTest extends TestCase
             'De begroting Begroting 2027 van Test Lid, versie 1.2 van 1 maart 2026 wordt afgekeurd.',
             $budget->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::Dutch,
+                Languages::Dutch,
             ),
         );
     }
@@ -92,7 +92,7 @@ final class FinancialTest extends TestCase
             . 'wijzigingen.',
             $this->document(new Budget())->getTranslatedContent(
                 $this->translator(),
-                AppLanguages::English,
+                Languages::English,
             ),
         );
     }

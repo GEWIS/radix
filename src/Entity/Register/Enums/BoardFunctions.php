@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\Enums;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use Override;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -130,13 +130,13 @@ enum BoardFunctions: string implements TranslatableInterface
                 static function ($func) use ($translator) {
                     return [
                         'translations' => [
-                            AppLanguages::English->getLangParam() => $func->trans(
+                            Languages::English->getLangParam() => $func->trans(
                                 $translator,
-                                AppLanguages::English->getLangParam(),
+                                Languages::English->getLangParam(),
                             ),
-                            AppLanguages::Dutch->getLangParam() => $func->trans(
+                            Languages::Dutch->getLangParam() => $func->trans(
                                 $translator,
-                                AppLanguages::Dutch->getLangParam(),
+                                Languages::Dutch->getLangParam(),
                             ),
                         ],
                         'isLegacy' => $func->isLegacy(),

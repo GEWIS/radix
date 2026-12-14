@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Register;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Decision as DecisionModel;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Meeting as MeetingModel;
@@ -306,11 +306,11 @@ class Meeting
             $decision->getMeetingNumber(),
             $this->getCopyContent($decision),
             array_map(
-                fn (AppLanguages $language): string => $decision->getTranslatedContent(
+                fn (Languages $language): string => $decision->getTranslatedContent(
                     $this->translator,
                     $language,
                 ),
-                AppLanguages::cases(),
+                Languages::cases(),
             ),
             $warnings,
         );
@@ -814,12 +814,12 @@ class Meeting
             '\decision[%s]{%s}',
             $decision->getTranslatedContent(
                 $this->translator,
-                AppLanguages::English,
+                Languages::English,
                 true,
             ),
             $decision->getTranslatedContent(
                 $this->translator,
-                AppLanguages::Dutch,
+                Languages::Dutch,
                 true,
             ),
         );

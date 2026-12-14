@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Register;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Meeting as MeetingModel;
@@ -203,7 +203,7 @@ final class MeetingDecisionTest extends DatabaseTestCase
             $recorded->meetingNumber,
         );
         self::assertCount(
-            count(AppLanguages::cases()),
+            count(Languages::cases()),
             $recorded->contents,
         );
         self::assertSame(
