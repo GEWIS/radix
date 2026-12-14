@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\EventListener\User;
 
 use App\Entity\User\Enums\SecurityEventType;
+use App\Entity\User\Session;
 use App\Repository\User\SessionRepository;
 use App\Security\User\CredentialsSignature;
 use App\Security\User\Firewall;
@@ -101,22 +102,14 @@ final class StaleSessionGuardListener
 
         if (null === $series) {
             $orphan = $this->repository->findOneByPhpSessionId($phpSessionId);
-            if (null !== $orphan) {
-                $this->entityManager->remove($orphan);
-                $this->entityManager->flush();
-            }
 
-            $this->securityEvents->record(
+            $this->endSession(
+                $event,
+                $firewall,
                 SecurityEventType::SessionEndedWithoutCookie,
                 $orphan->userIdentifier ?? $this->signedInUser()?->getUserIdentifier(),
-                $firewall,
                 ['managedSessionFound' => null !== $orphan],
-                $request,
-            );
-
-            $this->forceLogout(
-                $firewall,
-                $event,
+                $orphan,
             );
 
             return;
@@ -125,17 +118,12 @@ final class StaleSessionGuardListener
         $managedSession = $this->repository->findOneBySeries($series);
 
         if (null === $managedSession) {
-            $this->securityEvents->record(
+            $this->endSession(
+                $event,
+                $firewall,
                 SecurityEventType::SessionEndedUnknownSeries,
                 $this->signedInUser()?->getUserIdentifier(),
-                $firewall,
                 ['series' => $series],
-                $request,
-            );
-
-            $this->forceLogout(
-                $firewall,
-                $event,
             );
 
             return;
@@ -169,18 +157,13 @@ final class StaleSessionGuardListener
                 $user,
             )
         ) {
-            $this->securityEvents->record(
+            $this->endSession(
+                $event,
+                $firewall,
                 SecurityEventType::SessionEndedCredentialsChanged,
                 $managedSession->userIdentifier,
-                $firewall,
                 ['series' => $series],
-                $request,
-            );
-            $this->entityManager->remove($managedSession);
-            $this->entityManager->flush();
-            $this->forceLogout(
-                $firewall,
-                $event,
+                $managedSession,
             );
 
             return;
@@ -202,10 +185,11 @@ final class StaleSessionGuardListener
             $browserMismatch
             || $osMismatch
         ) {
-            $this->securityEvents->record(
+            $this->endSession(
+                $event,
+                $firewall,
                 SecurityEventType::SessionEndedDeviceChanged,
                 $managedSession->userIdentifier,
-                $firewall,
                 [
                     'series' => $series,
                     'storedBrowser' => $managedSession->browser,
@@ -213,13 +197,7 @@ final class StaleSessionGuardListener
                     'storedOperatingSystem' => $managedSession->operatingSystem,
                     'currentOperatingSystem' => $currentMeta['operatingSystem'],
                 ],
-                $request,
-            );
-            $this->entityManager->remove($managedSession);
-            $this->entityManager->flush();
-            $this->forceLogout(
-                $firewall,
-                $event,
+                $managedSession,
             );
 
             return;
@@ -238,8 +216,8 @@ final class StaleSessionGuardListener
         // rotations.
         $now = new DateTimeImmutable();
         $staleAfter = $now->modify('-' . $this->lastUsedThreshold . ' seconds');
-        $inUse = $managedSession->lastUsedAt < $staleAfter;
-        if ($inUse) {
+        $throttleElapsed = $managedSession->lastUsedAt < $staleAfter;
+        if ($throttleElapsed) {
             $managedSession->lastUsedAt = $now;
             $changed = true;
         }
@@ -248,7 +226,7 @@ final class StaleSessionGuardListener
             $this->entityManager->flush();
         }
 
-        if (!$inUse) {
+        if (!$throttleElapsed) {
             return;
         }
 
@@ -276,6 +254,40 @@ final class StaleSessionGuardListener
         }
 
         return $token?->getUser();
+    }
+
+    /**
+     * Records why the session ends, drops the managed-session row when there is one, and tears the session down.
+     * The cross-firewall case does not reach this method: the rejection is recorded and the request is left to
+     * fall through unauthenticated.
+     *
+     * @param array<string, scalar|null> $context
+     */
+    private function endSession(
+        RequestEvent $event,
+        string $firewall,
+        SecurityEventType $type,
+        ?string $userIdentifier,
+        array $context,
+        ?Session $managedSession = null,
+    ): void {
+        $this->securityEvents->record(
+            $type,
+            $userIdentifier,
+            $firewall,
+            $context,
+            $event->getRequest(),
+        );
+
+        if (null !== $managedSession) {
+            $this->entityManager->remove($managedSession);
+            $this->entityManager->flush();
+        }
+
+        $this->forceLogout(
+            $firewall,
+            $event,
+        );
     }
 
     private function forceLogout(
