@@ -12,8 +12,10 @@ use App\Repository\Career\CompanyPackageRepository;
 use App\Repository\User\SecurityLogRepository;
 use App\Security\User\SudoMode;
 use App\Security\User\UserAgentParser;
+use App\Service\Application\RealtimeRevoker;
 use App\Service\User\CompanyUserAccessPolicy;
 use App\Service\User\SecurityEventLogger;
+use App\Service\User\SessionEnd;
 use App\Tests\Support\BuildsSudoMode;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
@@ -58,10 +60,14 @@ final class CompanyAccessGuardListenerTest extends TestCase
         $request = $this->request();
         $event = $this->event($request);
 
+        $realtime = self::createMock(RealtimeRevoker::class);
+        $realtime->expects(self::once())->method('revoke');
+
         $listener = $this->listener(
             $request,
             $this->companyUser(),
             allowed: false,
+            realtime: $realtime,
         );
         $this->sudoMode->grant();
 
@@ -157,6 +163,7 @@ final class CompanyAccessGuardListenerTest extends TestCase
         ?CompanyUser $user,
         bool $allowed,
         string $firewall = 'company',
+        ?RealtimeRevoker $realtime = null,
     ): CompanyAccessGuardListener {
         $this->tokenStorage = new TokenStorage();
         $this->tokenStorage->setToken(new UsernamePasswordToken(
@@ -197,6 +204,8 @@ final class CompanyAccessGuardListenerTest extends TestCase
             $firewall,
         );
 
+        $realtime ??= self::createStub(RealtimeRevoker::class);
+
         $requestStack = new RequestStack();
         $requestStack->push($request);
         $this->log = new TestHandler();
@@ -204,11 +213,7 @@ final class CompanyAccessGuardListenerTest extends TestCase
         return new CompanyAccessGuardListener(
             new CompanyUserAccessPolicy($packages),
             new Security($container),
-            $this->tokenStorage,
-            $urlGenerator,
-            $translator,
             $firewallMap,
-            $this->sudoMode,
             new SecurityEventLogger(
                 self::createStub(SecurityLogRepository::class),
                 $requestStack,
@@ -220,6 +225,13 @@ final class CompanyAccessGuardListenerTest extends TestCase
                     'security',
                     [$this->log],
                 ),
+            ),
+            new SessionEnd(
+                $this->tokenStorage,
+                $this->sudoMode,
+                $realtime,
+                $urlGenerator,
+                $translator,
             ),
         );
     }

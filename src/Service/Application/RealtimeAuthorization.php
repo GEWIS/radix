@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 /**
  * What the browser making this request may receive over Mercure, and the single cookie that grants it.
  */
-final class RealtimeAuthorization
+final class RealtimeAuthorization implements RealtimeRevoker
 {
     public function __construct(
         private readonly Security $security,

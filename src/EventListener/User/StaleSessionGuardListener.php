@@ -9,27 +9,20 @@ use App\Repository\User\SessionRepository;
 use App\Security\User\CredentialsSignature;
 use App\Security\User\Firewall;
 use App\Security\User\HandlerRegistry;
-use App\Security\User\SudoMode;
 use App\Security\User\UserAgentParser;
-use App\Service\Application\RealtimeAuthorization;
 use App\Service\User\KnownDeviceRegistry;
 use App\Service\User\SecurityEventLogger;
+use App\Service\User\SessionEnd;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
-
-use function assert;
 
 /**
  * For every authenticated request:
@@ -60,8 +53,6 @@ final class StaleSessionGuardListener
         private readonly HandlerRegistry $registry,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private readonly EntityManagerInterface $entityManager,
-        private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly TranslatorInterface $translator,
         private readonly Security $security,
         #[Autowire(service: 'security.firewall.map')]
         private readonly FirewallMap $firewallMap,
@@ -69,9 +60,8 @@ final class StaleSessionGuardListener
         private readonly TokenStorageInterface $tokenStorage,
         private readonly KnownDeviceRegistry $knownDevices,
         private readonly CredentialsSignature $credentials,
-        private readonly RealtimeAuthorization $realtime,
-        private readonly SudoMode $sudoMode,
         private readonly SecurityEventLogger $securityEvents,
+        private readonly SessionEnd $sessionEnd,
         #[Autowire(param: 'app.session_last_used_threshold')]
         private readonly int $lastUsedThreshold,
     ) {
@@ -292,30 +282,10 @@ final class StaleSessionGuardListener
         string $firewall,
         RequestEvent $event,
     ): void {
-        // Clear the in-memory security token BEFORE invalidating the session. Otherwise Symfony's ContextListener
-        // writes the still-active token back to the freshly-created PHP session on kernel.response, the next request
-        // is silently re-authenticated, and this listener fires again in an infinite redirect loop.
-        $this->tokenStorage->setToken(null);
-        // Before the invalidation, which replaces the session ID the grant is keyed by.
-        $this->sudoMode->revoke();
-        $event->getRequest()->getSession()->invalidate();
-
-        $this->realtime->revoke();
-
-        $loginRoute = Firewall::tryFrom($firewall)?->loginRoute();
-        if (null === $loginRoute) {
-            return;
-        }
-
-        $session = $event->getRequest()->getSession();
-        assert($session instanceof Session);
-        $session->getFlashBag()->add(
-            'warning',
-            $this->translator->trans('Your session was ended for security reasons. Please sign in again.'),
+        $this->sessionEnd->end(
+            $event,
+            Firewall::tryFrom($firewall)?->loginRoute(),
+            'Your session was ended for security reasons. Please sign in again.',
         );
-
-        $event->setResponse(new RedirectResponse(
-            $this->urlGenerator->generate($loginRoute),
-        ));
     }
 }
