@@ -26,7 +26,7 @@ class Continuation extends FoundationReference
         Languages $language,
     ): string {
         return $translator->trans(
-            '%ORGAN_TYPE% %ORGAN_ABBR% mag blijven voortbestaan.',
+            '%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.',
             locale: $language->getLangParam(),
         );
     }

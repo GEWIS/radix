@@ -64,7 +64,7 @@ class ActivityFlowType extends AbstractStepperFlowType
                 [
                     'schedule_locked' => $options['schedule_locked'],
                     'company_editable' => $options['company_editable'],
-                    'bound_organ_id' => $options['bound_organ_id'],
+                    'bound_body_id' => $options['bound_body_id'],
                     'current_label_ids' => $data instanceof ActivityData ? $data->labelIds : [],
                 ],
             )
@@ -135,7 +135,7 @@ class ActivityFlowType extends AbstractStepperFlowType
             'finish_from' => ActivityData::STEP_SIGNUP_LISTS,
             'schedule_locked' => false,
             'company_editable' => true,
-            'bound_organ_id' => null,
+            'bound_body_id' => null,
             'revision' => null,
             'lists' => true,
         ]);
@@ -210,7 +210,7 @@ class ActivityFlowType extends AbstractStepperFlowType
             'bool',
         );
         $resolver->setAllowedTypes(
-            'bound_organ_id',
+            'bound_body_id',
             [
                 'int',
                 'null',

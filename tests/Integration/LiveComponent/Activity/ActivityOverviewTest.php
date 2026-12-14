@@ -220,7 +220,7 @@ final class ActivityOverviewTest extends DatabaseTestCase
         $total = $unfiltered->getTotalCount();
 
         $dropped = $this->overview(crossYear: true);
-        $dropped->organFilter = 999999;
+        $dropped->bodyFilter = 999999;
         self::assertSame(
             $total,
             $dropped->getTotalCount(),
@@ -234,12 +234,12 @@ final class ActivityOverviewTest extends DatabaseTestCase
         );
 
         $narrowed = $this->overview(crossYear: true);
-        $narrowed->organFilter = $offered->id;
+        $narrowed->bodyFilter = $offered->id;
 
         foreach ($narrowed->getActivities() as $activity) {
             self::assertSame(
                 $offered->id,
-                $activity->getOrgan()?->id,
+                $activity->getBody()?->id,
             );
         }
 

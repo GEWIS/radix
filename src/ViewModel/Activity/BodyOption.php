@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Activity;
 
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 
 use function sprintf;
 
@@ -23,35 +23,35 @@ final readonly class BodyOption
     }
 
     /**
-     * @param Organ[] $organs
+     * @param Body[] $bodies
      *
      * @return list<self>
      */
-    public static function fromOrgans(array $organs): array
+    public static function fromBodies(array $bodies): array
     {
         $perAbbreviation = [];
-        foreach ($organs as $organ) {
-            $perAbbreviation[$organ->abbr] = ($perAbbreviation[$organ->abbr] ?? 0) + 1;
+        foreach ($bodies as $body) {
+            $perAbbreviation[$body->abbr] = ($perAbbreviation[$body->abbr] ?? 0) + 1;
         }
 
         $options = [];
-        foreach ($organs as $organ) {
-            $abrogated = $organ->isAbrogated();
-            $label = $organ->abbr;
+        foreach ($bodies as $body) {
+            $abrogated = $body->isAbrogated();
+            $label = $body->abbr;
 
             if (
                 $abrogated
-                && $perAbbreviation[$organ->abbr] > 1
+                && $perAbbreviation[$body->abbr] > 1
             ) {
                 $label .= sprintf(
                     ' (%s - %s)',
-                    $organ->foundationDate->format('Y'),
-                    $organ->abrogationDate?->format('Y'),
+                    $body->foundationDate->format('Y'),
+                    $body->abrogationDate?->format('Y'),
                 );
             }
 
             $options[] = new self(
-                (int) $organ->id,
+                (int) $body->id,
                 $label,
                 $abrogated,
             );

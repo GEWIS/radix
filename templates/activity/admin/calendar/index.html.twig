@@ -85,7 +85,7 @@
                                                         {{ proposal.name }}
                                                     </a>
                                                 </td>
-                                                <td>{{ proposal.organ ? proposal.organ.abbr : 'The board'|trans }}</td>
+                                                <td>{{ proposal.body ? proposal.body.abbr : 'The board'|trans }}</td>
                                                 <td>
                                                     {% for option in proposal.dateOptions %}
                                                         <span class="badge text-bg-light">
@@ -115,17 +115,17 @@
                     <h3 class="mb-0">{{ 'What you may still claim'|trans }}</h3>
                 </div>
                 <div class="panel-body">
-                    {% if openPeriods is empty or organs is empty %}
+                    {% if openPeriods is empty or bodies is empty %}
                         <p class="text-muted mb-0">
                             {{ 'Nothing to claim right now.'|trans }}
                         </p>
                     {% else %}
                         <ul class="list-unstyled mb-0">
-                            {% for organ in organs %}
-                                {% set allowance = allowances[organ.id]|default(null) %}
+                            {% for body in bodies %}
+                                {% set allowance = allowances[body.id]|default(null) %}
                                 {% if allowance is not null %}
                                     <li class="mb-3">
-                                        <strong>{{ organ.abbr }}</strong>
+                                        <strong>{{ body.abbr }}</strong>
                                         <div class="small">
                                             {{ '%remaining% of %maximum% left'|trans({
                                                 '%remaining%': allowance.remaining,

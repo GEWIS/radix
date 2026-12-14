@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Entity\Register\SubDecision;
 
 use App\Entity\Application\Enums\Languages;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\FoundationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -19,25 +19,25 @@ use Override;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Foundation of an organ.
+ * Foundation of a body.
  */
 #[Entity(repositoryClass: FoundationRepository::class)]
 class Foundation extends SubDecision
 {
     /**
-     * Abbreviation (only set when an organ is founded)
+     * Abbreviation (only set when a body is founded)
      */
     #[Column(type: Types::STRING)]
     public string $abbr;
 
     /**
-     * Name (only set when an organ is founded)
+     * Name (only set when a body is founded)
      */
     #[Column(type: Types::STRING)]
     public string $name;
 
     /**
-     * Purpose (only set when an organ is founded)
+     * Purpose (only set when a body is founded)
      */
     #[Column(
         type: Types::STRING,
@@ -46,15 +46,16 @@ class Foundation extends SubDecision
     private ?string $purpose = null;
 
     /**
-     * Type of the organ.
+     * Type of the body.
      */
     #[Column(
-        enumType: OrganTypes::class,
+        name: 'bodyType',
+        enumType: BodyTypes::class,
     )]
-    public OrganTypes $organType;
+    public BodyTypes $bodyType;
 
     /**
-     * References from other subdecisions to this organ.
+     * References from other subdecisions to this body.
      *
      * @var Collection<array-key, FoundationReference>
      */
@@ -100,15 +101,15 @@ class Foundation extends SubDecision
         TranslatorInterface $translator,
         Languages $language,
     ): string {
-        if (OrganTypes::SC !== $this->organType) {
+        if (BodyTypes::SC !== $this->bodyType) {
             return $translator->trans(
-                '%ORGAN_TYPE% %ORGAN_NAME% met afkorting %ORGAN_ABBR% wordt opgericht.',
+                '%BODY_TYPE% %BODY_NAME% met afkorting %BODY_ABBR% wordt opgericht.',
                 locale: $language->getLangParam(),
             );
         }
 
         return $translator->trans(
-            'De stemcommissie voor %ORGAN_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %ORGAN_ABBR% wordt opgericht.', // phpcs:ignore -- user-visible strings should not be split
+            'De stemcommissie voor %BODY_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %BODY_ABBR% wordt opgericht.', // phpcs:ignore -- user-visible strings should not be split
             locale: $language->getLangParam(),
         );
     }
@@ -119,16 +120,16 @@ class Foundation extends SubDecision
         Languages $language,
     ): string {
         $replacements = [
-            '%ORGAN_ABBR%' => $this->abbr,
+            '%BODY_ABBR%' => $this->abbr,
         ];
 
-        if (OrganTypes::SC !== $this->organType) {
+        if (BodyTypes::SC !== $this->bodyType) {
             $replacements += [
-                '%ORGAN_TYPE%' => $this->organType->trans(
+                '%BODY_TYPE%' => $this->bodyType->trans(
                     $translator,
                     $language->getLangParam(),
                 ),
-                '%ORGAN_NAME%' => $this->name,
+                '%BODY_NAME%' => $this->name,
             ];
         } else {
             $replacements += [
@@ -137,7 +138,7 @@ class Foundation extends SubDecision
                     $language->getLangParam(),
                 ),
                 '%MEETING_NUMBER%' => $this->getMeetingNumber(),
-                '%ORGAN_PURPOSE%' => $this->getPurpose(),
+                '%BODY_PURPOSE%' => $this->getPurpose(),
             ];
         }
 
@@ -165,7 +166,7 @@ class Foundation extends SubDecision
      *     name: string,
      *     abbr: string,
      *     purpose: string|null,
-     *     organtype: OrganTypes,
+     *     bodytype: BodyTypes,
      * }
      */
     public function toArray(): array
@@ -181,7 +182,7 @@ class Foundation extends SubDecision
             'name' => $this->name,
             'abbr' => $this->abbr,
             'purpose' => $this->getPurpose(),
-            'organtype' => $this->organType,
+            'bodytype' => $this->bodyType,
         ];
     }
 }

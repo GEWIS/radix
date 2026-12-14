@@ -46,10 +46,10 @@ final class ActivityRevisionDescriber extends AbstractRevisionDescriber
                 t('General information'),
                 [
                     $this->field(
-                        t('Organising organ'),
+                        t('Organising body'),
                         RevisionFieldKind::Reference,
-                        $previous?->organ?->abbr,
-                        $revision->organ?->abbr,
+                        $previous?->body?->abbr,
+                        $revision->body?->abbr,
                         $comparable,
                         ['width' => 'half'],
                         emptyLabel: t('None'),

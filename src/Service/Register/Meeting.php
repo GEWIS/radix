@@ -54,7 +54,7 @@ class Meeting
     /**
      * For how many minutes the export is paused after a decision was entered.
      *
-     * A meeting is minuted decision by decision, and a member's organ membership is only right again once the last of
+     * A meeting is minuted decision by decision, and a member's body membership is only right again once the last of
      * them is in; syncing in between would publish states that never existed.
      */
     private const int SYNC_PAUSE_AFTER_DECISION = 15;
@@ -568,27 +568,27 @@ class Meeting
     }
 
     /**
-     * Search for organs by name.
+     * Search for bodies by name.
      *
-     * An organ is the decision that founded it, and it is only an organ for as long as that decision stands.
+     * A body is the decision that founded it, and it is only a body for as long as that decision stands.
      *
      * @return FoundationModel[]
      */
-    public function findOrgans(string $query): array
+    public function findBodies(string $query): array
     {
-        return $this->foundationRepository->organSearch($query);
+        return $this->foundationRepository->bodySearch($query);
     }
 
     /**
-     * Search for organs by name.
+     * Search for bodies by name.
      *
      * @return array<array-key, array<string, mixed>>
      */
-    public function searchOrgans(string $query): array
+    public function searchBodies(string $query): array
     {
         return array_map(
             static fn (FoundationModel $foundation): array => $foundation->toArray(),
-            $this->findOrgans($query),
+            $this->findBodies($query),
         );
     }
 
@@ -645,18 +645,18 @@ class Meeting
     }
 
     /**
-     * Get an organ and everyone currently installed in it.
+     * Get a body and everyone currently installed in it.
      *
      * @return array<string, mixed>|null
      */
-    public function getOrganInfo(
+    public function getBodyInfo(
         MeetingTypes $meetingType,
         int $meetingNumber,
         int $decisionPoint,
         int $decisionNumber,
         int $sequence,
     ): ?array {
-        $foundation = $this->foundationRepository->findOrgan(
+        $foundation = $this->foundationRepository->findBody(
             $meetingType,
             $meetingNumber,
             $decisionPoint,

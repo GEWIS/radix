@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Association;
 
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganMember;
 use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\User;
 use DateTimeImmutable;
@@ -310,16 +310,16 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find all organs of this member.
+     * Find all bodies of this member.
      *
-     * @return Organ[]
+     * @return Body[]
      */
-    public function findOrgans(Member $member): array
+    public function findBodies(Member $member): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
         $qb->select('DISTINCT o')
             ->from(
-                Organ::class,
+                Body::class,
                 'o',
             )
             ->join(
@@ -355,18 +355,18 @@ class MemberRepository extends ServiceEntityRepository
     /**
      * Find all active installations of a member.
      *
-     * @return OrganMember[]
+     * @return BodyMember[]
      */
     public function findCurrentInstallations(Member $member): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
         $qb->select('om')
             ->from(
-                OrganMember::class,
+                BodyMember::class,
                 'om',
             )
             ->leftJoin(
-                'om.organ',
+                'om.body',
                 'o',
             )
             ->where('om.member = :member')
@@ -395,18 +395,18 @@ class MemberRepository extends ServiceEntityRepository
     /**
      * Find all past installations of a member.
      *
-     * @return OrganMember[]
+     * @return BodyMember[]
      */
     public function findHistoricalInstallations(Member $member): array
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
         $qb->select('om')
             ->from(
-                OrganMember::class,
+                BodyMember::class,
                 'om',
             )
             ->leftJoin(
-                'om.organ',
+                'om.body',
                 'o',
             )
             ->where('om.member = :member')
@@ -468,7 +468,7 @@ class MemberRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('m');
         $qb->distinct()
             ->leftJoin(
-                OrganMember::class,
+                BodyMember::class,
                 'om',
                 Join::ON,
                 'm.lidnr = om.member',
@@ -621,7 +621,7 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Loads the organ and board installations of the given members, so that {@see Member::isActive()} and
+     * Loads the body and board installations of the given members, so that {@see Member::isActive()} and
      * {@see Member::isBoardMember()} do not each trigger a lazy load per member.
      *
      * Two queries rather than one: both associations are to-many, and joining them together multiplies the rows by
@@ -640,7 +640,7 @@ class MemberRepository extends ServiceEntityRepository
             $members,
         );
 
-        foreach (['organInstallations', 'boardInstallations'] as $association) {
+        foreach (['bodyInstallations', 'boardInstallations'] as $association) {
             $this->createQueryBuilder('m')
                 ->addSelect('i')
                 ->leftJoin(

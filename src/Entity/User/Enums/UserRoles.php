@@ -94,7 +94,7 @@ enum UserRoles: string implements TranslatableInterface
             self::User->value => $translator->trans('User - Authenticated member or graduate'),
             self::Member->value => $translator->trans('Member - Authenticated member'),
             self::Graduate->value => $translator->trans('Graduate - Authenticated graduate'),
-            self::ActiveMember->value => $translator->trans('Active Member - Authenticated member and in an organ'),
+            self::ActiveMember->value => $translator->trans('Active Member - Authenticated member and in a body'),
             self::CompanyAdmin->value => $translator->trans('Company Admin - C4 members'),
             self::Board->value => $translator->trans('Admin - Board'),
             self::Admin->value => $translator->trans('Admin - Tom'),

@@ -17,7 +17,7 @@ trait AnswersActivityForm
     {
         $data = new ActivityData();
         $data->step = $step;
-        $data->organId = ActivityData::NONE;
+        $data->bodyId = ActivityData::NONE;
         $data->companyId = ActivityData::NONE;
         $data->beginTime = new DateTimeImmutable('2030-06-01 18:00');
         $data->endTime = new DateTimeImmutable('2030-06-01 22:00');

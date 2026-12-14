@@ -8,10 +8,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Association\BodySummary;
 use App\ApiResource\Association\MemberBody as MemberBodyResource;
-use App\Entity\Association\OrganMember;
+use App\Entity\Association\BodyMember;
 use App\Entity\User\Enums\ApiPermissions;
+use App\Repository\Association\BodyMemberRepository;
 use App\Repository\Association\MemberRepository;
-use App\Repository\Association\OrganMemberRepository;
 use App\State\Api\CollectionPagination;
 use App\Util\Application\QueryValue;
 use DateTimeInterface;
@@ -30,7 +30,7 @@ final readonly class MemberBodyProvider implements ProviderInterface
 {
     public function __construct(
         private MemberRepository $memberRepository,
-        private OrganMemberRepository $organMemberRepository,
+        private BodyMemberRepository $bodyMemberRepository,
         private CollectionPagination $pagination,
         private AuthorizationCheckerInterface $authorizationChecker,
     ) {
@@ -75,7 +75,7 @@ final readonly class MemberBodyProvider implements ProviderInterface
 
         $request = $context['request'] ?? null;
 
-        $paginator = $this->organMemberRepository->paginateByMember(
+        $paginator = $this->bodyMemberRepository->paginateByMember(
             $member->lidnr,
             QueryValue::isSet(
                 $request instanceof Request ? $request : null,
@@ -99,7 +99,7 @@ final readonly class MemberBodyProvider implements ProviderInterface
     }
 
     /**
-     * @param iterable<array-key, OrganMember> $installations
+     * @param iterable<array-key, BodyMember> $installations
      *
      * @return list<MemberBodyResource>
      */
@@ -108,7 +108,7 @@ final readonly class MemberBodyProvider implements ProviderInterface
         $resources = [];
 
         foreach ($installations as $installation) {
-            $body = $installation->organ;
+            $body = $installation->body;
             $id = $body->id;
             assert(null !== $id);
 

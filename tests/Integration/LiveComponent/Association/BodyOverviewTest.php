@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\LiveComponent\Association;
 
-use App\Entity\Association\Organ;
-use App\Entity\Register\Enums\OrganTypes;
-use App\Repository\Association\OrganRepository;
+use App\Entity\Association\Body;
+use App\Entity\Register\Enums\BodyTypes;
+use App\Repository\Association\BodyRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Association\BodyOverview;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,23 +27,23 @@ final class BodyOverviewTest extends DatabaseTestCase
 {
     public function testTheCommitteeOverviewOffersItsLabels(): void
     {
-        $overview = $this->overview(OrganTypes::Committee);
+        $overview = $this->overview(BodyTypes::Committee);
 
         self::assertNotEmpty($overview->getLabels());
-        self::assertNotEmpty($overview->getOrgans());
+        self::assertNotEmpty($overview->getBodies());
         self::assertLessThanOrEqual(
             $overview->getTotalCount(),
-            count($overview->getOrgans()),
+            count($overview->getBodies()),
         );
         self::assertSame(
-            $overview->getTotalCount() > count($overview->getOrgans()),
+            $overview->getTotalCount() > count($overview->getBodies()),
             $overview->hasMore(),
         );
     }
 
     public function testAnOverviewOfAnotherKindOfBodyOffersNoLabels(): void
     {
-        $overview = $this->overview(OrganTypes::Fraternity);
+        $overview = $this->overview(BodyTypes::Fraternity);
         // A reader can arrive with a label filter in the address, but the panel cannot show it, so it is not applied.
         $overview->labelFilters = [
             1,
@@ -57,23 +57,23 @@ final class BodyOverviewTest extends DatabaseTestCase
 
         self::assertLessThanOrEqual(
             $overview->getTotalCount(),
-            count($overview->getOrgans()),
+            count($overview->getBodies()),
         );
     }
 
     public function testTheAbrogatedListIsTheOtherHalf(): void
     {
-        $installed = $this->overview(OrganTypes::Committee);
-        $abrogated = $this->overview(OrganTypes::Committee);
+        $installed = $this->overview(BodyTypes::Committee);
+        $abrogated = $this->overview(BodyTypes::Committee);
         $abrogated->abrogated = true;
 
         $installedIds = array_map(
-            static fn (Organ $organ): ?int => $organ->id,
-            $installed->getOrgans(),
+            static fn (Body $body): ?int => $body->id,
+            $installed->getBodies(),
         );
         $abrogatedIds = array_map(
-            static fn (Organ $organ): ?int => $organ->id,
-            $abrogated->getOrgans(),
+            static fn (Body $body): ?int => $body->id,
+            $abrogated->getBodies(),
         );
 
         foreach ($abrogatedIds as $id) {
@@ -83,36 +83,36 @@ final class BodyOverviewTest extends DatabaseTestCase
             );
         }
 
-        foreach ($abrogated->getOrgans() as $organ) {
-            self::assertNotNull($organ->abrogationDate);
+        foreach ($abrogated->getBodies() as $body) {
+            self::assertNotNull($body->abrogationDate);
         }
 
-        foreach ($installed->getOrgans() as $organ) {
-            self::assertNull($organ->abrogationDate);
+        foreach ($installed->getBodies() as $body) {
+            self::assertNull($body->abrogationDate);
         }
     }
 
     public function testASearchNarrowsByNameOrAbbreviation(): void
     {
-        $all = $this->overview(OrganTypes::Committee);
-        $any = $all->getOrgans()[0] ?? null;
+        $all = $this->overview(BodyTypes::Committee);
+        $any = $all->getBodies()[0] ?? null;
         self::assertInstanceOf(
-            Organ::class,
+            Body::class,
             $any,
         );
 
-        $searching = $this->overview(OrganTypes::Committee);
+        $searching = $this->overview(BodyTypes::Committee);
         $searching->search = $any->abbr;
 
-        $found = $searching->getOrgans();
+        $found = $searching->getBodies();
 
         self::assertNotEmpty($found);
         $needle = strtolower($any->abbr);
-        foreach ($found as $organ) {
+        foreach ($found as $body) {
             self::assertTrue(
-                $needle === strtolower($organ->abbr)
+                $needle === strtolower($body->abbr)
                 || str_contains(
-                    strtolower($organ->name),
+                    strtolower($body->name),
                     $needle,
                 ),
             );
@@ -126,10 +126,10 @@ final class BodyOverviewTest extends DatabaseTestCase
 
     public function testALabelFilterNarrowsToTheBodiesCarryingIt(): void
     {
-        $overview = $this->overview(OrganTypes::Committee);
+        $overview = $this->overview(BodyTypes::Committee);
         $label = null;
-        foreach ($overview->getOrgans() as $organ) {
-            $carried = $organ->organInformation?->getLiveRevision()?->getLabels()->first();
+        foreach ($overview->getBodies() as $body) {
+            $carried = $body->bodyInformation?->getLiveRevision()?->getLabels()->first();
             if (
                 false === $carried
                 || null === $carried
@@ -147,22 +147,22 @@ final class BodyOverviewTest extends DatabaseTestCase
             'The seed gives a committee page a label.',
         );
 
-        $expected = self::getContainer()->get(OrganRepository::class)->findOverviewIds(
-            OrganTypes::Committee,
+        $expected = self::getContainer()->get(BodyRepository::class)->findOverviewIds(
+            BodyTypes::Committee,
             false,
             '',
             [(int) $label->id],
         );
         self::assertNotEmpty($expected);
 
-        $filtered = $this->overview(OrganTypes::Committee);
+        $filtered = $this->overview(BodyTypes::Committee);
         $filtered->labelFilters = [(int) $label->id];
 
         self::assertSame(
             $expected,
             array_map(
-                static fn (Organ $organ): ?int => $organ->id,
-                $filtered->getOrgans(),
+                static fn (Body $body): ?int => $body->id,
+                $filtered->getBodies(),
             ),
         );
         self::assertSame(
@@ -175,7 +175,7 @@ final class BodyOverviewTest extends DatabaseTestCase
     {
         $offered = array_map(
             static fn ($label): int => (int) $label->id,
-            $this->overview(OrganTypes::Committee)->getLabels(),
+            $this->overview(BodyTypes::Committee)->getLabels(),
         );
         self::assertNotEmpty($offered);
 
@@ -183,7 +183,7 @@ final class BodyOverviewTest extends DatabaseTestCase
         $request->setSession(self::getContainer()->get('session.factory')->createSession());
         self::getContainer()->get('request_stack')->push($request);
 
-        $overview = $this->overview(OrganTypes::Committee);
+        $overview = $this->overview(BodyTypes::Committee);
         $overview->mount();
 
         self::assertSame(
@@ -194,36 +194,36 @@ final class BodyOverviewTest extends DatabaseTestCase
 
     public function testTheDrawnOrderIsKeptForAsLongAsTheVisitorStays(): void
     {
-        $overview = $this->overview(OrganTypes::Fraternity);
+        $overview = $this->overview(BodyTypes::Fraternity);
         $overview->shuffle = true;
         $overview->seed = 424242;
 
         $first = array_map(
-            static fn (Organ $organ): ?int => $organ->id,
-            $overview->getOrgans(),
+            static fn (Body $body): ?int => $body->id,
+            $overview->getBodies(),
         );
 
-        $same = $this->overview(OrganTypes::Fraternity);
+        $same = $this->overview(BodyTypes::Fraternity);
         $same->shuffle = true;
         $same->seed = 424242;
 
         self::assertSame(
             $first,
             array_map(
-                static fn (Organ $organ): ?int => $organ->id,
-                $same->getOrgans(),
+                static fn (Body $body): ?int => $body->id,
+                $same->getBodies(),
             ),
         );
     }
 
     public function testAskingForMoreGrowsTheWindowInsteadOfReshuffling(): void
     {
-        $overview = $this->overview(OrganTypes::Committee);
+        $overview = $this->overview(BodyTypes::Committee);
         $overview->shuffle = true;
         $seed = $overview->seed;
         $first = array_map(
-            static fn (Organ $organ): ?int => $organ->id,
-            $overview->getOrgans(),
+            static fn (Body $body): ?int => $body->id,
+            $overview->getBodies(),
         );
 
         $overview->loadMore();
@@ -236,8 +236,8 @@ final class BodyOverviewTest extends DatabaseTestCase
             $first,
             array_slice(
                 array_map(
-                    static fn (Organ $organ): ?int => $organ->id,
-                    $overview->getOrgans(),
+                    static fn (Body $body): ?int => $body->id,
+                    $overview->getBodies(),
                 ),
                 0,
                 count($first),
@@ -251,8 +251,8 @@ final class BodyOverviewTest extends DatabaseTestCase
      */
     public function testTheAbrogatedListKeepsItsSearchToItself(): void
     {
-        $installed = $this->overview(OrganTypes::Committee);
-        $abrogated = $this->overview(OrganTypes::Committee);
+        $installed = $this->overview(BodyTypes::Committee);
+        $abrogated = $this->overview(BodyTypes::Committee);
         $abrogated->abrogated = true;
 
         self::assertFalse(
@@ -271,7 +271,7 @@ final class BodyOverviewTest extends DatabaseTestCase
         );
     }
 
-    private function overview(OrganTypes $type): BodyOverview
+    private function overview(BodyTypes $type): BodyOverview
     {
         $overview = self::getContainer()->get(BodyOverview::class);
         $overview->type = $type->value;

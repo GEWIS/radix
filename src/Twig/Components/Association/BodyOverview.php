@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Twig\Components\Association;
 
 use App\Entity\Application\LabelInterface;
-use App\Entity\Association\Organ;
-use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Association\Body;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Repository\Application\LabelRepositoryInterface;
-use App\Repository\Association\OrganLabelRepository;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyLabelRepository;
+use App\Repository\Association\BodyRepository;
 use App\Twig\Components\Application\AbstractInfiniteScrollOverview;
 use App\Twig\Components\Application\FiltersLabelsTrait;
 use App\Twig\Components\Application\SeededShuffleTrait;
@@ -84,12 +84,12 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
     /** @var int[]|null */
     private ?array $ids = null;
 
-    /** @var Organ[]|null */
-    private ?array $organs = null;
+    /** @var Body[]|null */
+    private ?array $bodies = null;
 
     public function __construct(
-        private readonly OrganRepository $organRepository,
-        private readonly OrganLabelRepository $organLabelRepository,
+        private readonly BodyRepository $bodyRepository,
+        private readonly BodyLabelRepository $bodyLabelRepository,
         private readonly RequestStack $requestStack,
     ) {
     }
@@ -115,11 +115,11 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
     }
 
     /**
-     * @return Organ[]
+     * @return Body[]
      */
-    public function getOrgans(): array
+    public function getBodies(): array
     {
-        return $this->organs ??= $this->organRepository->findOverviewByIds(array_slice(
+        return $this->bodies ??= $this->bodyRepository->findOverviewByIds(array_slice(
             $this->orderedIds(),
             0,
             $this->limit,
@@ -134,7 +134,7 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
     #[Override]
     public function hasMore(): bool
     {
-        return $this->getTotalCount() > count($this->getOrgans());
+        return $this->getTotalCount() > count($this->getBodies());
     }
 
     /**
@@ -151,7 +151,7 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
 
     protected function labelRepository(): LabelRepositoryInterface
     {
-        return $this->organLabelRepository;
+        return $this->bodyLabelRepository;
     }
 
     /**
@@ -162,7 +162,7 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
      */
     protected function offeredLabels(): array
     {
-        if (!OrganTypes::from($this->type)->allowsLabels()) {
+        if (!BodyTypes::from($this->type)->allowsLabels()) {
             return [];
         }
 
@@ -182,9 +182,9 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
      */
     private function matchingIds(): array
     {
-        $type = OrganTypes::from($this->type);
+        $type = BodyTypes::from($this->type);
 
-        return $this->ids ??= $this->organRepository->findOverviewIds(
+        return $this->ids ??= $this->bodyRepository->findOverviewIds(
             $type,
             $this->abrogated,
             $this->search,

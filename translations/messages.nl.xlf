@@ -37,21 +37,21 @@
         <source>%MEMBER% wordt gedechargeerd als %FUNCTION% der s.v. GEWIS.</source>
         <target state="translated">%MEMBER% wordt gedechargeerd als %FUNCTION% der s.v. GEWIS.</target>
       </trans-unit>
-      <trans-unit id="dqOql01" resname="%MEMBER% wordt gedechargeerd als %FUNCTION% van %ORGAN_ABBR%.">
-        <source>%MEMBER% wordt gedechargeerd als %FUNCTION% van %ORGAN_ABBR%.</source>
-        <target state="translated">%MEMBER% wordt gedechargeerd als %FUNCTION% van %ORGAN_ABBR%.</target>
+      <trans-unit id="dqOql01" resname="%MEMBER% wordt gedechargeerd als %FUNCTION% van %BODY_ABBR%.">
+        <source>%MEMBER% wordt gedechargeerd als %FUNCTION% van %BODY_ABBR%.</source>
+        <target state="translated">%MEMBER% wordt gedechargeerd als %FUNCTION% van %BODY_ABBR%.</target>
       </trans-unit>
       <trans-unit id="m43S9_g" resname="%MEMBER% wordt geschorst van %SINCE% tot en met %UNTIL%.">
         <source>%MEMBER% wordt geschorst van %SINCE% tot en met %UNTIL%.</source>
         <target state="translated">%MEMBER% wordt geschorst van %SINCE% tot en met %UNTIL%.</target>
       </trans-unit>
-      <trans-unit id="ud5TMBu" resname="%MEMBER% wordt geïnstalleerd als %FUNCTION% van %ORGAN_ABBR%.">
-        <source>%MEMBER% wordt geïnstalleerd als %FUNCTION% van %ORGAN_ABBR%.</source>
-        <target state="translated">%MEMBER% wordt geïnstalleerd als %FUNCTION% van %ORGAN_ABBR%.</target>
+      <trans-unit id="ud5TMBu" resname="%MEMBER% wordt geïnstalleerd als %FUNCTION% van %BODY_ABBR%.">
+        <source>%MEMBER% wordt geïnstalleerd als %FUNCTION% van %BODY_ABBR%.</source>
+        <target state="translated">%MEMBER% wordt geïnstalleerd als %FUNCTION% van %BODY_ABBR%.</target>
       </trans-unit>
-      <trans-unit id="yQpt.uI" resname="%MEMBER% wordt herbenoemd als %FUNCTION% van %ORGAN_ABBR%.">
-        <source>%MEMBER% wordt herbenoemd als %FUNCTION% van %ORGAN_ABBR%.</source>
-        <target state="translated">%MEMBER% wordt herbenoemd als %FUNCTION% van %ORGAN_ABBR%.</target>
+      <trans-unit id="yQpt.uI" resname="%MEMBER% wordt herbenoemd als %FUNCTION% van %BODY_ABBR%.">
+        <source>%MEMBER% wordt herbenoemd als %FUNCTION% van %BODY_ABBR%.</source>
+        <target state="translated">%MEMBER% wordt herbenoemd als %FUNCTION% van %BODY_ABBR%.</target>
       </trans-unit>
       <trans-unit id="fWxfWpe" resname="%MEMBER% wordt per %DATE% geïnstalleerd als %FUNCTION% der s.v. GEWIS.">
         <source>%MEMBER% wordt per %DATE% geïnstalleerd als %FUNCTION% der s.v. GEWIS.</source>
@@ -65,17 +65,17 @@
         <source>%MEMBER%.</source>
         <target state="translated">%MEMBER%.</target>
       </trans-unit>
-      <trans-unit id="QBX9Cwt" resname="%ORGAN_TYPE% %ORGAN_ABBR% mag blijven voortbestaan.">
-        <source>%ORGAN_TYPE% %ORGAN_ABBR% mag blijven voortbestaan.</source>
-        <target state="translated">%ORGAN_TYPE% %ORGAN_ABBR% mag blijven voortbestaan.</target>
+      <trans-unit id="QBX9Cwt" resname="%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.">
+        <source>%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.</source>
+        <target state="translated">%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.</target>
       </trans-unit>
-      <trans-unit id="3i5Tv.K" resname="%ORGAN_TYPE% %ORGAN_ABBR% wordt opgeheven.">
-        <source>%ORGAN_TYPE% %ORGAN_ABBR% wordt opgeheven.</source>
-        <target state="translated">%ORGAN_TYPE% %ORGAN_ABBR% wordt opgeheven.</target>
+      <trans-unit id="3i5Tv.K" resname="%BODY_TYPE% %BODY_ABBR% wordt opgeheven.">
+        <source>%BODY_TYPE% %BODY_ABBR% wordt opgeheven.</source>
+        <target state="translated">%BODY_TYPE% %BODY_ABBR% wordt opgeheven.</target>
       </trans-unit>
-      <trans-unit id="GKm_U.x" resname="%ORGAN_TYPE% %ORGAN_NAME% met afkorting %ORGAN_ABBR% wordt opgericht.">
-        <source>%ORGAN_TYPE% %ORGAN_NAME% met afkorting %ORGAN_ABBR% wordt opgericht.</source>
-        <target state="translated">%ORGAN_TYPE% %ORGAN_NAME% met afkorting %ORGAN_ABBR% wordt opgericht.</target>
+      <trans-unit id="GKm_U.x" resname="%BODY_TYPE% %BODY_NAME% met afkorting %BODY_ABBR% wordt opgericht.">
+        <source>%BODY_TYPE% %BODY_NAME% met afkorting %BODY_ABBR% wordt opgericht.</source>
+        <target state="translated">%BODY_TYPE% %BODY_NAME% met afkorting %BODY_ABBR% wordt opgericht.</target>
       </trans-unit>
       <trans-unit id="Mm3I3tM" resname="%abbr% likes to keep their existence a mystery">
         <source>%abbr% likes to keep their existence a mystery</source>
@@ -933,8 +933,8 @@
         <source>Active Member</source>
         <target state="translated">Actief lid</target>
       </trans-unit>
-      <trans-unit id="l8mGZWD" resname="Active Member - Authenticated member and in an organ">
-        <source>Active Member - Authenticated member and in an organ</source>
+      <trans-unit id="vN9zvIr" resname="Active Member - Authenticated member and in a body">
+        <source>Active Member - Authenticated member and in a body</source>
         <target state="translated">Actief lid - Geauthenticeerd lid en in een orgaan</target>
       </trans-unit>
       <trans-unit id="l0bDq89" resname="Active Sessions">
@@ -2025,6 +2025,10 @@
         <source>Body labels</source>
         <target>Organlabels</target>
       </trans-unit>
+      <trans-unit id="2loAITo" resname="Body mutations">
+        <source>Body mutations</source>
+        <target state="translated">Orgaanmutaties</target>
+      </trans-unit>
       <trans-unit id="bka63xN" resname="Books via GEWIS">
         <source>Books via GEWIS</source>
         <target state="translated">Boeken via GEWIS</target>
@@ -2961,9 +2965,9 @@
         <source>De sleutelcode van %GRANTEE% van GEWIS wordt ingetrokken vanaf %WITHDRAWAL%.</source>
         <target state="translated">De sleutelcode van %GRANTEE% van GEWIS wordt ingetrokken vanaf %WITHDRAWAL%.</target>
       </trans-unit>
-      <trans-unit id="LQRPIfw" resname="De stemcommissie voor %ORGAN_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %ORGAN_ABBR% wordt opgericht.">
-        <source>De stemcommissie voor %ORGAN_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %ORGAN_ABBR% wordt opgericht.</source>
-        <target state="translated">De stemcommissie voor %ORGAN_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %ORGAN_ABBR% wordt opgericht.</target>
+      <trans-unit id="LQRPIfw" resname="De stemcommissie voor %BODY_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %BODY_ABBR% wordt opgericht.">
+        <source>De stemcommissie voor %BODY_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %BODY_ABBR% wordt opgericht.</source>
+        <target state="translated">De stemcommissie voor %BODY_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %BODY_ABBR% wordt opgericht.</target>
       </trans-unit>
       <trans-unit id="ThUAcoN" resname="Decide">
         <source>Decide</source>
@@ -7077,14 +7081,6 @@
         <source>Ordinary member without student number</source>
         <target state="translated">Gewoon lid zonder studentnummer</target>
       </trans-unit>
-      <trans-unit id="w4JtsHz" resname="Organ">
-        <source>Organ</source>
-        <target state="translated">Orgaan</target>
-      </trans-unit>
-      <trans-unit id="RFDrDEV" resname="Organ mutations">
-        <source>Organ mutations</source>
-        <target state="translated">Orgaanmutaties</target>
-      </trans-unit>
       <trans-unit id="C9njVXL" resname="Organise">
         <source>Organise</source>
         <target state="translated">Organiseren</target>
@@ -7116,10 +7112,6 @@
       <trans-unit id="xer5g4K" resname="Organising company">
         <source>Organising company</source>
         <target state="translated">Organiserend bedrijf</target>
-      </trans-unit>
-      <trans-unit id="PK.ewBR" resname="Organising organ">
-        <source>Organising organ</source>
-        <target state="translated">Organiserend orgaan</target>
       </trans-unit>
       <trans-unit id="zvvKAKp" resname="Organising party">
         <source>Organising party</source>
@@ -9949,14 +9941,6 @@
         <source>The draft was discarded and the live version restored.</source>
         <target state="translated">Het concept is verworpen en de online versie is hersteld.</target>
       </trans-unit>
-      <trans-unit id="T.hL_h2" resname="The draft was discarded and your live profile restored.">
-        <source>The draft was discarded and your live profile restored.</source>
-        <target>Het concept is verwijderd en je gepubliceerde profiel is hersteld.</target>
-      </trans-unit>
-      <trans-unit id="UmzOsYI" resname="The draft was discarded and your live vacancy restored.">
-        <source>The draft was discarded and your live vacancy restored.</source>
-        <target state="translated">Het concept is verworpen en je online vacature is hersteld.</target>
-      </trans-unit>
       <trans-unit id="WTE8eK4" resname="The draw can be run once sign-up has closed.">
         <source>The draw can be run once sign-up has closed.</source>
         <target>De loting kan worden uitgevoerd zodra de inschrijving is gesloten.</target>
@@ -12117,10 +12101,6 @@
         <source>You cannot restore this comment.</source>
         <target state="translated">Je kunt deze reactie niet herstellen.</target>
       </trans-unit>
-      <trans-unit id="ewDvGAp" resname="You cannot sign in to this account at this moment. Contact the board for more information.">
-        <source>You cannot sign in to this account at this moment. Contact the board for more information.</source>
-        <target state="translated">Je kunt je op dit moment niet aanmelden met dit account. Neem contact op met het bestuur voor meer informatie.</target>
-      </trans-unit>
       <trans-unit id="cqfqny6" resname="You cannot withdraw this comment.">
         <source>You cannot withdraw this comment.</source>
         <target state="translated">Je kunt deze reactie niet intrekken.</target>
@@ -12713,8 +12693,8 @@
         <source>member address</source>
         <target state="translated">lid-adres</target>
       </trans-unit>
-      <trans-unit id="tR4eWgA" resname="members were installed in the organ after it was abolished">
-        <source>members were installed in the organ after it was abolished</source>
+      <trans-unit id="eIlNIDU" resname="members were installed in the body after it was abolished">
+        <source>members were installed in the body after it was abolished</source>
         <target state="translated">er zijn leden in het orgaan geïnstalleerd nadat het is opgeheven</target>
       </trans-unit>
       <trans-unit id="UVdY9pn" resname="membership expiration date">
@@ -12845,6 +12825,14 @@
         <source>the board member was released after being installed</source>
         <target state="translated">het bestuurslid is na de installatie ontheven</target>
       </trans-unit>
+      <trans-unit id="3tSJ2Hw" resname="the body is still referenced by other decisions">
+        <source>the body is still referenced by other decisions</source>
+        <target state="translated">er verwijzen nog andere besluiten naar het orgaan</target>
+      </trans-unit>
+      <trans-unit id="vlxUFST" resname="the body was also abolished by another decision">
+        <source>the body was also abolished by another decision</source>
+        <target state="translated">het orgaan is ook door een ander besluit opgeheven</target>
+      </trans-unit>
       <trans-unit id="osh78PS" resname="the installation was prolonged after it was made">
         <source>the installation was prolonged after it was made</source>
         <target state="translated">de installatie is na het besluit verlengd</target>
@@ -12880,14 +12868,6 @@
       <trans-unit id="LvZbUrg" resname="the number the board set for this period">
         <source>the number the board set for this period</source>
         <target state="translated">het aantal dat het bestuur voor deze ronde heeft gezet</target>
-      </trans-unit>
-      <trans-unit id="CxkBXXR" resname="the organ is still referenced by other decisions">
-        <source>the organ is still referenced by other decisions</source>
-        <target state="translated">er verwijzen nog andere besluiten naar het orgaan</target>
-      </trans-unit>
-      <trans-unit id="v0WO_g1" resname="the organ was also abolished by another decision">
-        <source>the organ was also abolished by another decision</source>
-        <target state="translated">het orgaan is ook door een ander besluit opgeheven</target>
       </trans-unit>
       <trans-unit id="q7soSeR" resname="the secretary of GEWIS">
         <source>the secretary of GEWIS</source>

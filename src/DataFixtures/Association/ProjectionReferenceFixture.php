@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\DataFixtures\Association;
 
 use App\DataFixtures\Register\MeetingScheduleFixture;
+use App\Entity\Association\Body;
 use App\Entity\Association\Meeting;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use App\Entity\Register\Enums\MeetingTypes;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -38,14 +38,14 @@ final class ProjectionReferenceFixture extends Fixture implements FixtureGroupIn
     /**
      * The bodies the application fixtures need, by the abbreviation their founding decision gave them.
      *
-     * A mapping rather than a definition: rename one in {@see \App\DataFixtures\Register\OrganDecisionFixture} and
+     * A mapping rather than a definition: rename one in {@see \App\DataFixtures\Register\BodyDecisionFixture} and
      * this is where it has to be followed.
      */
-    private const array ORGANS = [
-        'organ-getest' => 'GETÉST',
-        'organ-keur' => 'KEUR',
-        'organ-kcc' => 'KCC',
-        'organ-bac' => 'BAC',
+    private const array BODIES = [
+        'body-getest' => 'GETÉST',
+        'body-keur' => 'KEUR',
+        'body-kcc' => 'KCC',
+        'body-bac' => 'BAC',
     ];
 
     // Members whose number the register draws from a sequence, so the seeds name them by what stays the same.
@@ -58,7 +58,7 @@ final class ProjectionReferenceFixture extends Fixture implements FixtureGroupIn
     public function load(ObjectManager $manager): void
     {
         $this->members($manager);
-        $this->organs($manager);
+        $this->bodies($manager);
         $this->meetings($manager);
     }
 
@@ -101,19 +101,19 @@ final class ProjectionReferenceFixture extends Fixture implements FixtureGroupIn
      * the fixtures that need a "former" body rely on, so they are told apart by whether the replay gave them an
      * abrogation date.
      */
-    private function organs(ObjectManager $manager): void
+    private function bodies(ObjectManager $manager): void
     {
-        $repository = $manager->getRepository(Organ::class);
+        $repository = $manager->getRepository(Body::class);
 
-        foreach (self::ORGANS as $reference => $abbreviation) {
+        foreach (self::BODIES as $reference => $abbreviation) {
             $standing = null;
             $abrogated = null;
 
-            foreach ($repository->findBy(['abbr' => $abbreviation]) as $organ) {
-                if (null === $organ->abrogationDate) {
-                    $standing = $organ;
+            foreach ($repository->findBy(['abbr' => $abbreviation]) as $body) {
+                if (null === $body->abrogationDate) {
+                    $standing = $body;
                 } else {
-                    $abrogated = $organ;
+                    $abrogated = $body;
                 }
             }
 

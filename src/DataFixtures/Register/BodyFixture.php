@@ -6,9 +6,9 @@ namespace App\DataFixtures\Register;
 
 use App\DataFixtures\Member\MemberPopulationFixture;
 use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Meeting;
 use App\Entity\Register\Member;
 use App\Entity\Register\SubDecision\Abrogation;
@@ -45,7 +45,7 @@ use function sprintf;
  * @phpstan-type BodySpec array{
  *     abbr: string,
  *     name: string,
- *     type: OrganTypes,
+ *     type: BodyTypes,
  *     foundedYearsAgo: int,
  *     abrogatedYearsAgo: int|null,
  *     members: int,
@@ -70,7 +70,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'SUD',
             'name' => 'Studiereis Commissie',
-            'type' => OrganTypes::Committee,
+            'type' => BodyTypes::Committee,
             'foundedYearsAgo' => 6,
             'abrogatedYearsAgo' => 2,
             'members' => 8060,
@@ -80,7 +80,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'BAC',
             'name' => 'Bacchus Commissie',
-            'type' => OrganTypes::Committee,
+            'type' => BodyTypes::Committee,
             'foundedYearsAgo' => 4,
             'abrogatedYearsAgo' => null,
             'members' => 8064,
@@ -90,7 +90,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'VIER',
             'name' => 'Dispuut Vierkant',
-            'type' => OrganTypes::Fraternity,
+            'type' => BodyTypes::Fraternity,
             'foundedYearsAgo' => 5,
             'abrogatedYearsAgo' => 1,
             'members' => 8070,
@@ -100,7 +100,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'KELD',
             'name' => 'Dispuut Kelder',
-            'type' => OrganTypes::Fraternity,
+            'type' => BodyTypes::Fraternity,
             'foundedYearsAgo' => 4,
             'abrogatedYearsAgo' => null,
             'members' => 8092,
@@ -111,7 +111,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'RVA',
             'name' => 'Raad van Advies',
-            'type' => OrganTypes::RvA,
+            'type' => BodyTypes::RvA,
             'foundedYearsAgo' => 5,
             'abrogatedYearsAgo' => null,
             'members' => 8073,
@@ -121,7 +121,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'KCC',
             'name' => 'Kascontrolecommissie',
-            'type' => OrganTypes::KCC,
+            'type' => BodyTypes::KCC,
             'foundedYearsAgo' => 3,
             'abrogatedYearsAgo' => null,
             'members' => 8076,
@@ -130,7 +130,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'AVC',
             'name' => 'ALV Commissie',
-            'type' => OrganTypes::AVC,
+            'type' => BodyTypes::AVC,
             'foundedYearsAgo' => 4,
             'abrogatedYearsAgo' => 2,
             'members' => 8079,
@@ -139,7 +139,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'AVW',
             'name' => 'ALV Werkgroep',
-            'type' => OrganTypes::AVW,
+            'type' => BodyTypes::AVW,
             'foundedYearsAgo' => 2,
             'abrogatedYearsAgo' => null,
             'members' => 8082,
@@ -151,7 +151,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'HIST',
             'name' => 'Historische Commissie',
-            'type' => OrganTypes::Committee,
+            'type' => BodyTypes::Committee,
             'foundedYearsAgo' => 5,
             'abrogatedYearsAgo' => 3,
             'members' => MemberPopulationFixture::DELETED,
@@ -160,7 +160,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         [
             'abbr' => 'STEM',
             'name' => 'Stemcommissie',
-            'type' => OrganTypes::SC,
+            'type' => BodyTypes::SC,
             'foundedYearsAgo' => 3,
             'abrogatedYearsAgo' => null,
             'members' => 8086,
@@ -211,7 +211,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
             $manager,
             $this->yearsAgo($body['foundedYearsAgo']),
             // A fraternity may only be founded at a general members' meeting; everything else is the board's to found.
-            OrganTypes::Fraternity === $body['type'] ? MeetingTypes::ALV : MeetingTypes::BV,
+            BodyTypes::Fraternity === $body['type'] ? MeetingTypes::ALV : MeetingTypes::BV,
         );
 
         $foundation = $this->found(
@@ -283,7 +283,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
 
         // Only an Advisory Board's members serve a term that can be extended, so it is the only body whose membership
         // is prolonged rather than granted again from scratch.
-        if (OrganTypes::RvA === $body['type']) {
+        if (BodyTypes::RvA === $body['type']) {
             $this->reappoint(
                 $manager,
                 $this->meeting(
@@ -304,7 +304,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         $closing = $this->meeting(
             $manager,
             $this->yearsAgo($body['abrogatedYearsAgo']),
-            OrganTypes::Fraternity === $body['type'] ? MeetingTypes::ALV : MeetingTypes::BV,
+            BodyTypes::Fraternity === $body['type'] ? MeetingTypes::ALV : MeetingTypes::BV,
         );
 
         foreach ($installations as $installation) {
@@ -335,7 +335,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
 
         if (
             0 === $wanted
-            || OrganTypes::Fraternity !== $body['type']
+            || BodyTypes::Fraternity !== $body['type']
         ) {
             return [];
         }
@@ -369,7 +369,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
             $founding,
             'NUL',
             'Commissie Nietigheid',
-            OrganTypes::Committee,
+            BodyTypes::Committee,
         );
 
         // An installation that was annulled: this member reads as installed until the annulment is replayed, and is
@@ -425,7 +425,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         Meeting $meeting,
         string $abbreviation,
         string $name,
-        OrganTypes $type,
+        BodyTypes $type,
     ): Foundation {
         $decision = $this->decision(
             $manager,
@@ -435,7 +435,7 @@ final class BodyFixture extends Fixture implements DependentFixtureInterface, Fi
         $foundation = new Foundation();
         $foundation->abbr = $abbreviation;
         $foundation->name = $name;
-        $foundation->organType = $type;
+        $foundation->bodyType = $type;
         $foundation->sequence = 1;
         $foundation->setDecision($decision);
         $decision->addSubdecision($foundation);

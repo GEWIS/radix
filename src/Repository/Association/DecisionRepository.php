@@ -128,7 +128,7 @@ class DecisionRepository extends ServiceEntityRepository
         if ([] !== $textParts) {
             if (null === $search->meeting) {
                 // A virtual decision that names the decision it belongs to is a repeat of that decision, and showing
-                // both is what made the same organ membership appear twice. The one taken in a real meeting is the one
+                // both is what made the same body membership appear twice. The one taken in a real meeting is the one
                 // that is returned, so the other is left out of the text match. Added inside this branch, because on
                 // its own it would match every decision there is; a prompt that specifies a meeting, either by naming
                 // it or by filtering on it, is a request for what that meeting decided, and that is returned.

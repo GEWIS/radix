@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form\Register;
 
-use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Form\Register\DataMapper\FoundationMapper;
 use Override;
 use Symfony\Component\Form\AbstractType;
@@ -40,7 +40,7 @@ class FoundationType extends AbstractType
                 EnumType::class,
                 [
                     'label' => t('Type'),
-                    'class' => OrganTypes::class,
+                    'class' => BodyTypes::class,
                     'expanded' => true,
                     'placeholder' => false,
                     'constraints' => [new NotNull()],

@@ -16,9 +16,9 @@ use App\Entity\Activity\SignupOption;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\RevisionInterface;
+use App\Entity\Association\BodyInformation;
+use App\Entity\Association\BodyInformationRevision;
 use App\Entity\Association\Member;
-use App\Entity\Association\OrganInformation;
-use App\Entity\Association\OrganInformationRevision;
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\Vacancy;
@@ -341,22 +341,22 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
     public function testReclaimsEveryImageAnAbandonedBodyPageNamed(): void
     {
         $paths = [
-            'organs/images/abandoned-banner-source.png',
-            'organs/images/abandoned-banner.png',
-            'organs/images/abandoned-logo-source.png',
-            'organs/images/abandoned-logo.png',
+            'bodies/images/abandoned-banner-source.png',
+            'bodies/images/abandoned-banner.png',
+            'bodies/images/abandoned-logo-source.png',
+            'bodies/images/abandoned-logo.png',
         ];
 
-        $page = $this->anApprovedOrganPage();
+        $page = $this->anApprovedBodyPage();
         $live = $page->getCurrentRevision();
         self::assertInstanceOf(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $live,
         );
 
         $draft = $this->cloneAsDraft($live);
         self::assertInstanceOf(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $draft,
         );
         $draft->bannerSource = $paths[0];
@@ -366,7 +366,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
         $this->entityManager->flush();
         $draftId = (int) $draft->id;
         $this->backdate(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $draftId,
             ['updatedAt' => new DateTimeImmutable('-40 days')],
         );
@@ -382,7 +382,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
         $this->executeCommand();
 
         self::assertNull(
-            $this->entityManager->getRepository(OrganInformationRevision::class)->find($draftId),
+            $this->entityManager->getRepository(BodyInformationRevision::class)->find($draftId),
         );
 
         foreach ($paths as $path) {
@@ -786,12 +786,12 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
         return $company;
     }
 
-    private function anApprovedOrganPage(): OrganInformation
+    private function anApprovedBodyPage(): BodyInformation
     {
         $page = $this->entityManager->createQueryBuilder()
             ->select('o')
             ->from(
-                OrganInformation::class,
+                BodyInformation::class,
                 'o',
             )
             ->where('o.currentRevision = o.liveRevision')
@@ -799,7 +799,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
             ->getQuery()
             ->getOneOrNullResult();
         self::assertInstanceOf(
-            OrganInformation::class,
+            BodyInformation::class,
             $page,
             'The seed is expected to contain an approved body page.',
         );

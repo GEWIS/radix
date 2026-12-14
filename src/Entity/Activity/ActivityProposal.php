@@ -9,8 +9,8 @@ use App\Entity\Activity\Enums\DateOptionStatus;
 use App\Entity\Activity\Enums\ProposalStatus;
 use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Application\Traits\TimestampableTrait;
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use App\Repository\Activity\ActivityProposalRepository;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -44,9 +44,8 @@ use function sprintf;
 #[Index(
     fields: [
         'period',
-        'organ',
+        'body',
     ],
-    name: 'activity_proposal_period_organ',
 )]
 class ActivityProposal
 {
@@ -76,12 +75,12 @@ class ActivityProposal
      * The body hosting the activity, or null when the board is hosting it itself. The board is not a body, so it
      * cannot be named here, and no proposal limit applies to it either.
      */
-    #[ManyToOne(targetEntity: Organ::class)]
+    #[ManyToOne(targetEntity: Body::class)]
     #[JoinColumn(
         referencedColumnName: 'id',
         nullable: true,
     )]
-    public ?Organ $organ = null;
+    public ?Body $body = null;
 
     /**
      * A working title. Everyone reads it on the calendar, so it has to say what the activity is.

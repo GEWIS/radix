@@ -11,7 +11,7 @@
         {% for proposal in proposals %}
             <li>
                 {{ proposal.name }}
-                ({{ proposal.organ ? proposal.organ.abbr : 'the board' }})
+                ({{ proposal.body ? proposal.body.abbr : 'the board' }})
                 {% if proposal.chosenOption %}
                     on {{ proposal.chosenOption.beginsAt|date('j F Y') }}
                 {% endif %}

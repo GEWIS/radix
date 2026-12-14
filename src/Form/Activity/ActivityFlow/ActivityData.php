@@ -19,7 +19,7 @@ use function Symfony\Component\Translation\t;
 use function trim;
 
 /**
- * The activity form's fields. The organ, the company and the labels are identifiers rather than records: they are
+ * The activity form's fields. The body, the company and the labels are identifiers rather than records: they are
  * kept in the session between the steps, which a detached entity does not survive. The sign-up lists are edited on
  * the revision itself, on the last step.
  */
@@ -41,7 +41,7 @@ final class ActivityData
         message: 'Choose an organising body, or say there is none.',
         groups: [self::STEP_GENERAL],
     )]
-    public ?string $organId = null;
+    public ?string $bodyId = null;
 
     /**
      * Attaching an organising company is C4/board-only. Everybody else is shown the field read-only and cannot fill
@@ -113,7 +113,7 @@ final class ActivityData
         $data = new self();
         $data->scheduleLocked = $scheduleLocked;
         // A saved revision has both identifiers set, so nothing is left unanswered on an edit.
-        $data->organId = self::identifier($revision->organ?->id);
+        $data->bodyId = self::identifier($revision->body?->id);
         $data->companyId = self::identifier($revision->company?->id);
         $data->beginTime = $revision->beginTime;
         $data->endTime = $revision->endTime;

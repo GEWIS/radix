@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\Checker;
 
 use App\Entity\Register\Meeting as MeetingModel;
+use App\Service\Checker\Body;
 use App\Service\Checker\Installation;
 use App\Service\Checker\Meeting;
-use App\Service\Checker\Organ;
 use App\Tests\Integration\DatabaseTestCase;
 
 use function array_keys;
 use function array_values;
 
 /**
- * The three register views the checker reads: the meetings themselves, the organs that exist after one, and who is
- * installed in them. The organ and installation sets span the whole register up to a meeting, so each is memoised for
+ * The three register views the checker reads: the meetings themselves, the bodies that exist after one, and who is
+ * installed in them. The body and installation sets span the whole register up to a meeting, so each is memoised for
  * the meeting it was computed for and dropped again when the checker moves on.
  */
 final class CheckerServicesTest extends DatabaseTestCase
@@ -38,28 +38,28 @@ final class CheckerServicesTest extends DatabaseTestCase
         );
     }
 
-    public function testTheOrgansOfAMeetingAreComputedOnceAndCanBeForgotten(): void
+    public function testTheBodiesOfAMeetingAreComputedOnceAndCanBeForgotten(): void
     {
-        $organs = self::getContainer()->get(Organ::class);
+        $bodies = self::getContainer()->get(Body::class);
         $meeting = $this->lastMeeting();
 
-        $foundations = $organs->getAllOrganFoundations($meeting);
+        $foundations = $bodies->getAllBodyFoundations($meeting);
         // A memo for the same meeting is returned without querying again.
         self::assertSame(
             $foundations,
-            $organs->getAllOrganFoundations($meeting),
+            $bodies->getAllBodyFoundations($meeting),
         );
 
         self::assertSame(
             array_keys($foundations),
-            $organs->getAllOrgans($meeting),
+            $bodies->getAllBodies($meeting),
         );
-        self::assertIsArray($organs->getOrgansCreatedAtMeeting($meeting));
+        self::assertIsArray($bodies->getBodiesCreatedAtMeeting($meeting));
 
-        $organs->reset();
+        $bodies->reset();
         self::assertSame(
             $foundations,
-            $organs->getAllOrganFoundations($meeting),
+            $bodies->getAllBodyFoundations($meeting),
         );
     }
 
@@ -74,13 +74,13 @@ final class CheckerServicesTest extends DatabaseTestCase
             $installations->getAllInstallations($meeting),
         );
 
-        $roles = $installations->getCurrentRolesPerOrgan($meeting);
+        $roles = $installations->getCurrentRolesPerBody($meeting);
         self::assertNotEmpty($roles);
         foreach ($roles as $perMember) {
             self::assertNotEmpty($perMember);
         }
 
-        // Every installation counted once, under its organ, member and function.
+        // Every installation counted once, under its body, member and function.
         self::assertSame(
             array_values($installed),
             $this->flatten($roles),

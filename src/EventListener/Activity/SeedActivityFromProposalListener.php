@@ -74,7 +74,7 @@ final readonly class SeedActivityFromProposalListener
             return;
         }
 
-        $revision->organ = $proposal->organ;
+        $revision->body = $proposal->body;
         $revision->name = new ActivityLocalisedText(
             $proposal->name,
             $proposal->name,

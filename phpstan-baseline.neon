@@ -19,16 +19,16 @@ parameters:
 			path: src/Command/Register/MailingListSyncCommand.php
 
 		-
-			message: '#^Method App\\Controller\\Register\\DecisionController\:\:memberFunctionForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/Register/DecisionController.php
-
-		-
 			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
 			identifier: ternary.shortNotAllowed
 			count: 1
 			path: src/Controller/Association/QueryController.php
+
+		-
+			message: '#^Method App\\Controller\\Register\\DecisionController\:\:memberFunctionForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Register/DecisionController.php
 
 		-
 			message: '#^Property App\\Entity\\Activity\\UserSignup\:\:\$user type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
@@ -47,6 +47,162 @@ parameters:
 			identifier: doctrine.associationType
 			count: 1
 			path: src/Entity/Career/CompanyPackage.php
+
+		-
+			message: '#^Property App\\Entity\\Photo\\BodyTag\:\:\$body type mapping mismatch\: database can contain App\\Entity\\Association\\Body\|null but property expects App\\Entity\\Association\\Body\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Photo/BodyTag.php
+
+		-
+			message: '#^Property App\\Entity\\Photo\\MemberTag\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Photo/MemberTag.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Authorization\:\:\$authorizer type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Authorization.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Authorization\:\:\$recipient type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Authorization.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\BoardMember\:\:\$installationDec type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/BoardMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Body\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Foundation\|null but property expects App\\Entity\\Association\\SubDecision\\Foundation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Body.php
+
+		-
+			message: '#^Method App\\Entity\\Association\\BodyMember\:\:toArray\(\) should return array\{body\: array\{id\: int, abbreviation\: string\}, function\: string, installDate\: string, dischargeDate\: string\|null, current\: bool\} but returns array\{body\: array\{id\: int\|null, abbreviation\: string\}, function\: ''Inactief Lid''\|''Inkoper''\|''Lid''\|''Opperhoofd''\|''Penningmeester''\|''PR\-Functionaris''\|''Secretaris''\|''Tafelvoetbalcoordin…''\|''Vice\-Voorzitter''\|''Voorzitter'', installDate\: non\-falsy\-string, dischargeDate\: non\-falsy\-string\|null, current\: bool\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Association/BodyMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\BodyMember\:\:\$body type mapping mismatch\: database can contain App\\Entity\\Association\\Body\|null but property expects App\\Entity\\Association\\Body\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/BodyMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\BodyMember\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/BodyMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\BodyMember\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/BodyMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Keyholder\:\:\$grantingDec type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Association\\SubDecision\\Key\\Granting\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Keyholder.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Meeting\:\:\$minutes is never written, only read\.$#'
+			identifier: property.onlyRead
+			count: 1
+			path: src/Entity/Association/Meeting.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Meeting\:\:\$minutes type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Minutes\|null but property expects App\\Entity\\Association\\SubDecision\\Minutes\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Meeting.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\:\:\$decision type mapping mismatch\: database can contain App\\Entity\\Association\\Decision\|null but property expects App\\Entity\\Association\\Decision\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Annulment\:\:\$target type mapping mismatch\: database can contain App\\Entity\\Association\\Decision\|null but property expects App\\Entity\\Association\\Decision\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Annulment.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Board/Discharge.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Installation\:\:\$boardMember type mapping mismatch\: database can contain App\\Entity\\Association\\BoardMember\|null but property expects App\\Entity\\Association\\BoardMember\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Board/Installation.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Release\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Board/Release.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Discharge.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Foundation\:\:\$body type mapping mismatch\: database can contain App\\Entity\\Association\\Body\|null but property expects App\\Entity\\Association\\Body\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Foundation.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\FoundationReference\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Foundation\|null but property expects App\\Entity\\Association\\SubDecision\\Foundation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/FoundationReference.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Installation\:\:\$bodyMember type mapping mismatch\: database can contain App\\Entity\\Association\\BodyMember\|null but property expects App\\Entity\\Association\\BodyMember\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Installation.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Key\\Granting\:\:\$keyholder type mapping mismatch\: database can contain App\\Entity\\Association\\Keyholder\|null but property expects App\\Entity\\Association\\Keyholder\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Key/Granting.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Key\\Withdrawal\:\:\$granting type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Association\\SubDecision\\Key\\Granting\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Key/Withdrawal.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Minutes\:\:\$meeting type mapping mismatch\: database can contain App\\Entity\\Association\\Meeting\|null but property expects App\\Entity\\Association\\Meeting\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Minutes.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Reappointment\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Reappointment.php
 
 		-
 			message: '#^Property App\\Entity\\Register\\AuditMailingListMembership\:\:\$mailingList type mapping mismatch\: database can contain App\\Entity\\Register\\MailingList\|null but property expects App\\Entity\\Register\\MailingList\.$#'
@@ -199,6 +355,12 @@ parameters:
 			path: src/Entity/Register/SubDecision/Board/Release.php
 
 		-
+			message: '#^Method App\\Entity\\Register\\SubDecision\\BodyRegulation\:\:getMember\(\) should return App\\Entity\\Register\\Member but returns App\\Entity\\Register\\Member\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Register/SubDecision/BodyRegulation.php
+
+		-
 			message: '#^Property App\\Entity\\Register\\SubDecision\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Installation\|null but property expects App\\Entity\\Register\\SubDecision\\Installation\.$#'
 			identifier: doctrine.associationType
 			count: 1
@@ -247,179 +409,52 @@ parameters:
 			path: src/Entity/Register/SubDecision/Minutes.php
 
 		-
-			message: '#^Method App\\Entity\\Register\\SubDecision\\OrganRegulation\:\:getMember\(\) should return App\\Entity\\Register\\Member but returns App\\Entity\\Register\\Member\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Register/SubDecision/OrganRegulation.php
-
-		-
 			message: '#^Property App\\Entity\\Register\\SubDecision\\Reappointment\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Installation\|null but property expects App\\Entity\\Register\\SubDecision\\Installation\.$#'
 			identifier: doctrine.associationType
 			count: 1
 			path: src/Entity/Register/SubDecision/Reappointment.php
 
 		-
-			message: '#^Property App\\Entity\\Association\\Authorization\:\:\$authorizer type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
-			identifier: doctrine.associationType
+			message: '#^Property App\\Entity\\Register\\User\\ApiPrincipal\:\:\$permissions type mapping mismatch\: backing type string of enum App\\Entity\\User\\Enums\\ApiPermissions does not match value type mixed of the database type array\|bool\|float\|int\|JsonSerializable\|stdClass\|string\|null\.$#'
+			identifier: doctrine.enumType
 			count: 1
-			path: src/Entity/Association/Authorization.php
+			path: src/Entity/Register/User/ApiPrincipal.php
 
 		-
-			message: '#^Property App\\Entity\\Association\\Authorization\:\:\$recipient type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
-			identifier: doctrine.associationType
+			message: '#^Property App\\Entity\\User\\ExternalApp\:\:\$claims type mapping mismatch\: backing type string of enum App\\Entity\\User\\Enums\\JWTClaims does not match value type mixed of the database type array\|bool\|float\|int\|JsonSerializable\|stdClass\|string\|null\.$#'
+			identifier: doctrine.enumType
 			count: 1
-			path: src/Entity/Association/Authorization.php
+			path: src/Entity/User/ExternalApp.php
 
 		-
-			message: '#^Property App\\Entity\\Association\\BoardMember\:\:\$installationDec type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
-			identifier: doctrine.associationType
+			message: '#^Property App\\Entity\\User\\ExternalApp\:\:\$claims type mapping mismatch\: database can contain array\<App\\Entity\\User\\Enums\\JWTClaims\>\|null but property expects array\<App\\Entity\\User\\Enums\\JWTClaims\>\.$#'
+			identifier: doctrine.columnType
 			count: 1
-			path: src/Entity/Association/BoardMember.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\Keyholder\:\:\$grantingDec type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Association\\SubDecision\\Key\\Granting\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/Keyholder.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\Meeting\:\:\$minutes is never written, only read\.$#'
-			identifier: property.onlyRead
-			count: 1
-			path: src/Entity/Association/Meeting.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\Meeting\:\:\$minutes type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Minutes\|null but property expects App\\Entity\\Association\\SubDecision\\Minutes\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/Meeting.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\Organ\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Foundation\|null but property expects App\\Entity\\Association\\SubDecision\\Foundation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/Organ.php
-
-		-
-			message: '#^Method App\\Entity\\Association\\OrganMember\:\:toArray\(\) should return array\{organ\: array\{id\: int, abbreviation\: string\}, function\: string, installDate\: string, dischargeDate\: string\|null, current\: bool\} but returns array\{organ\: array\{id\: int\|null, abbreviation\: string\}, function\: ''Inactief Lid''\|''Inkoper''\|''Lid''\|''Opperhoofd''\|''Penningmeester''\|''PR\-Functionaris''\|''Secretaris''\|''Tafelvoetbalcoordin…''\|''Vice\-Voorzitter''\|''Voorzitter'', installDate\: non\-falsy\-string, dischargeDate\: non\-falsy\-string\|null, current\: bool\}\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Association/OrganMember.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\OrganMember\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/OrganMember.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\OrganMember\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/OrganMember.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\OrganMember\:\:\$organ type mapping mismatch\: database can contain App\\Entity\\Association\\Organ\|null but property expects App\\Entity\\Association\\Organ\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/OrganMember.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\:\:\$decision type mapping mismatch\: database can contain App\\Entity\\Association\\Decision\|null but property expects App\\Entity\\Association\\Decision\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Annulment\:\:\$target type mapping mismatch\: database can contain App\\Entity\\Association\\Decision\|null but property expects App\\Entity\\Association\\Decision\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Annulment.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Board/Discharge.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Installation\:\:\$boardMember type mapping mismatch\: database can contain App\\Entity\\Association\\BoardMember\|null but property expects App\\Entity\\Association\\BoardMember\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Board/Installation.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Release\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Board/Release.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Discharge.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Foundation\:\:\$organ type mapping mismatch\: database can contain App\\Entity\\Association\\Organ\|null but property expects App\\Entity\\Association\\Organ\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Foundation.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\FoundationReference\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Foundation\|null but property expects App\\Entity\\Association\\SubDecision\\Foundation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/FoundationReference.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Installation\:\:\$organMember type mapping mismatch\: database can contain App\\Entity\\Association\\OrganMember\|null but property expects App\\Entity\\Association\\OrganMember\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Installation.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Key\\Granting\:\:\$keyholder type mapping mismatch\: database can contain App\\Entity\\Association\\Keyholder\|null but property expects App\\Entity\\Association\\Keyholder\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Key/Granting.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Key\\Withdrawal\:\:\$granting type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Association\\SubDecision\\Key\\Granting\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Key/Withdrawal.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Minutes\:\:\$meeting type mapping mismatch\: database can contain App\\Entity\\Association\\Meeting\|null but property expects App\\Entity\\Association\\Meeting\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Minutes.php
-
-		-
-			message: '#^Property App\\Entity\\Association\\SubDecision\\Reappointment\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Association/SubDecision/Reappointment.php
-
-		-
-			message: '#^Property App\\Entity\\Photo\\MemberTag\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Photo/MemberTag.php
-
-		-
-			message: '#^Property App\\Entity\\Photo\\OrganTag\:\:\$organ type mapping mismatch\: database can contain App\\Entity\\Association\\Organ\|null but property expects App\\Entity\\Association\\Organ\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Photo/OrganTag.php
-
+			path: src/Entity/User/ExternalApp.php
 
 		-
 			message: '#^Method App\\Form\\DataTransformer\\SubDecisionLookupTransformer\:\:reverseTransform\(\) should return T of App\\Entity\\Register\\SubDecision but returns App\\Entity\\Register\\SubDecision\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Form/DataTransformer/SubDecisionLookupTransformer.php
+
+		-
+			message: '#^Class App\\Form\\Association\\QueryExportType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Association/QueryExportType.php
+
+		-
+			message: '#^Class App\\Form\\Association\\QuerySaveType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Association/QuerySaveType.php
+
+		-
+			message: '#^Class App\\Form\\Association\\QueryType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Association/QueryType.php
 
 		-
 			message: '#^Class App\\Form\\Register\\AbolishType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -468,6 +503,12 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Register/Board/ReleaseType.php
+
+		-
+			message: '#^Class App\\Form\\Register\\BodyRegulationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Register/BodyRegulationType.php
 
 		-
 			message: '#^Class App\\Form\\Register\\BudgetType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
@@ -536,6 +577,12 @@ parameters:
 			path: src/Form/Register/DataMapper/Board/ReleaseMapper.php
 
 		-
+			message: '#^Method App\\Form\\Register\\DataMapper\\BodyRegulationMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Register/DataMapper/BodyRegulationMapper.php
+
+		-
 			message: '#^Method App\\Form\\Register\\DataMapper\\BudgetMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -570,12 +617,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Register/DataMapper/MinutesMapper.php
-
-		-
-			message: '#^Method App\\Form\\Register\\DataMapper\\OrganRegulationMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Register/DataMapper/OrganRegulationMapper.php
 
 		-
 			message: '#^Method App\\Form\\Register\\DataMapper\\OtherMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
@@ -698,12 +739,6 @@ parameters:
 			path: src/Form/Register/MinutesType.php
 
 		-
-			message: '#^Class App\\Form\\Register\\OrganRegulationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Register/OrganRegulationType.php
-
-		-
 			message: '#^Class App\\Form\\Register\\OtherType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -714,24 +749,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/Register/SubDecisionType.php
-
-		-
-			message: '#^Class App\\Form\\Association\\QueryExportType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Association/QueryExportType.php
-
-		-
-			message: '#^Class App\\Form\\Association\\QuerySaveType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Association/QuerySaveType.php
-
-		-
-			message: '#^Class App\\Form\\Association\\QueryType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Association/QueryType.php
 
 		-
 			message: '#^Method App\\Form\\SubmitButtons\:\:clicked\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
@@ -755,13 +772,31 @@ parameters:
 			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Abrogation\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Abrogation\>\.$#'
 			identifier: varTag.type
 			count: 1
-			path: src/Repository/Checker/OrganRepository.php
+			path: src/Repository/Checker/BodyRepository.php
 
 		-
 			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Foundation\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Foundation\>\.$#'
 			identifier: varTag.type
 			count: 1
-			path: src/Repository/Checker/OrganRepository.php
+			path: src/Repository/Checker/BodyRepository.php
+
+		-
+			message: '''
+				#^QueryBuilder\: \[Syntax Error\] line 0, col 16\: Error\: Expected known function, got 'YEAR'
+				DQL\: SELECT DISTINCT YEAR\(newsItem\.date\) AS y, MONTH\(newsItem\.date\) AS m FROM App\\Entity\\Frontpage\\NewsItem newsItem$#
+			'''
+			identifier: doctrine.dql
+			count: 1
+			path: src/Repository/Frontpage/NewsItemRepository.php
+
+		-
+			message: '''
+				#^QueryBuilder\: \[Syntax Error\] line 0, col 78\: Error\: Expected known function, got 'RAND'
+				DQL\: SELECT p FROM App\\Entity\\Photo\\Photo p WHERE p\.album IN \(\:album_ids\) ORDER BY RAND\(\) ASC$#
+			'''
+			identifier: doctrine.dql
+			count: 1
+			path: src/Repository/Photo/PhotoRepository.php
 
 		-
 			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\MailingListMember\> is not subtype of type list\<App\\Entity\\Register\\MailingListMember\>\.$#'
@@ -786,26 +821,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Repository/Register/MeetingRepository.php
-
-
-
-		-
-			message: '''
-				#^QueryBuilder\: \[Syntax Error\] line 0, col 16\: Error\: Expected known function, got 'YEAR'
-				DQL\: SELECT DISTINCT YEAR\(newsItem\.date\) AS y, MONTH\(newsItem\.date\) AS m FROM App\\Entity\\Frontpage\\NewsItem newsItem$#
-			'''
-			identifier: doctrine.dql
-			count: 1
-			path: src/Repository/Frontpage/NewsItemRepository.php
-
-		-
-			message: '''
-				#^QueryBuilder\: \[Syntax Error\] line 0, col 78\: Error\: Expected known function, got 'RAND'
-				DQL\: SELECT p FROM App\\Entity\\Photo\\Photo p WHERE p\.album IN \(\:album_ids\) ORDER BY RAND\(\) ASC$#
-			'''
-			identifier: doctrine.dql
-			count: 1
-			path: src/Repository/Photo/PhotoRepository.php
 
 		-
 			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\User\\ApiPrincipal\> is not subtype of type list\<App\\Entity\\Register\\User\\ApiPrincipal\>\.$#'
@@ -832,6 +847,18 @@ parameters:
 			path: src/Security/Api/ApiTokenAuthenticator.php
 
 		-
+			message: '#^Parameter \#1 \$given of class App\\Exception\\Api\\VersionFormat constructor expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Api/ApiService.php
+
+		-
+			message: '#^Parameter \#1 \$version of class PHLAK\\SemVer\\Version constructor expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Api/ApiService.php
+
+		-
 			message: '#^Method App\\Service\\Application\\RegisterStatusService\:\:getStatus\(\) should return array\{members\: int, graduates\: int, expired\: int, prospectives\: array\{total\: int, paid\: int\}, syncPaused\: bool, syncPausedUntil\: DateTimeImmutable\|null, totalCount\: int, mailmanLastFetch\: DateTimeImmutable\|null, \.\.\.\} but returns array\<string, mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -839,6 +866,18 @@ parameters:
 
 		-
 			message: '#^Method App\\Service\\Checker\\Checker\:\:checkAnnulments\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Checker/Checker.php
+
+		-
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkBodyComposition\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Checker/Checker.php
+
+		-
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkBodyFoundationMeetingType\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Checker/Checker.php
@@ -856,37 +895,25 @@ parameters:
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersExpiredButStillInOrgan\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersExpiredButStillInBody\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersHaveRolesButInactiveOrNotInOrgan\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersHaveRolesButInactiveOrNotInBody\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersInNonExistingOrgans\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersInNonExistingBodies\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkOrganComposition\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Checker/Checker.php
-
-		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkOrganFoundationMeetingType\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Checker/Checker.php
-
-		-
-			message: '#^Parameter \#1 \$meeting of method App\\Service\\Checker\\Checker\:\:checkMembersInNonExistingOrgans\(\) expects App\\Entity\\Register\\Meeting, App\\Entity\\Register\\Meeting\|null given\.$#'
+			message: '#^Parameter \#1 \$meeting of method App\\Service\\Checker\\Checker\:\:checkMembersInNonExistingBodies\(\) expects App\\Entity\\Register\\Meeting, App\\Entity\\Register\\Meeting\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Service/Checker/Checker.php
@@ -898,7 +925,7 @@ parameters:
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Cannot call method getOrganInstallations\(\) on App\\Entity\\Association\\Member\|null\.$#'
+			message: '#^Cannot call method getBodyInstallations\(\) on App\\Entity\\Association\\Member\|null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: src/Service/Checker/Renewal.php
@@ -920,6 +947,42 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: src/Service/Checker/Renewal.php
+
+		-
+			message: '#^Cannot call method getSubdecisions\(\) on App\\Entity\\Association\\Decision\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/Association/MeetingService.php
+
+		-
+			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:remove\(\) expects object, App\\Entity\\Association\\Decision\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Association/MeetingService.php
+
+		-
+			message: '#^Cannot access property \$lidnr on App\\Entity\\Register\\Member\|null\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: src/Service/Association/MemberService.php
+
+		-
+			message: '#^Cannot access property \$lidnr on App\\Entity\\Register\\Member\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/Service/Association/MiscService.php
+
+		-
+			message: '#^Only booleans are allowed in an if condition, int\|false given\.$#'
+			identifier: if.condNotBoolean
+			count: 1
+			path: src/Service/Association/QueryService.php
+
+		-
+			message: '#^Parameter \#2 \$property of class ReflectionProperty constructor expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Association/SubDecisionService.php
 
 		-
 			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
@@ -1108,12 +1171,6 @@ parameters:
 			path: src/Service/Register/Member.php
 
 		-
-			message: '#^Method App\\Service\\Register\\Member\:\:saveAddress\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Register/Member.php
-
-		-
 			message: '#^Method App\\Service\\Register\\Member\:\:addAuditNote\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -1127,6 +1184,12 @@ parameters:
 
 		-
 			message: '#^Method App\\Service\\Register\\Member\:\:membership\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Method App\\Service\\Register\\Member\:\:saveAddress\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Register/Member.php
@@ -1160,68 +1223,3 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: src/Service/Register/StripeService.php
-
-		-
-			message: '#^Parameter \#1 \$given of class App\\Exception\\Api\\VersionFormat constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Api/ApiService.php
-
-		-
-			message: '#^Parameter \#1 \$version of class PHLAK\\SemVer\\Version constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Api/ApiService.php
-
-		-
-			message: '#^Cannot call method getSubdecisions\(\) on App\\Entity\\Association\\Decision\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Association/MeetingService.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:remove\(\) expects object, App\\Entity\\Association\\Decision\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Association/MeetingService.php
-
-		-
-			message: '#^Cannot access property \$lidnr on App\\Entity\\Register\\Member\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: src/Service/Association/MemberService.php
-
-		-
-			message: '#^Cannot access property \$lidnr on App\\Entity\\Register\\Member\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Service/Association/MiscService.php
-
-		-
-			message: '#^Only booleans are allowed in an if condition, int\|false given\.$#'
-			identifier: if.condNotBoolean
-			count: 1
-			path: src/Service/Association/QueryService.php
-
-		-
-			message: '#^Parameter \#2 \$property of class ReflectionProperty constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Association/SubDecisionService.php
-		-
-			message: '#Property App\\Entity\\Register\\User\\ApiPrincipal::\$permissions type mapping mismatch#'
-			identifier: doctrine.enumType
-			count: 1
-			path: src/Entity/Register/User/ApiPrincipal.php
-
-		-
-			message: '#Property App\\Entity\\User\\ExternalApp::\$claims type mapping mismatch: backing type string#'
-			identifier: doctrine.enumType
-			count: 1
-			path: src/Entity/User/ExternalApp.php
-
-		-
-			message: '#Property App\\Entity\\User\\ExternalApp::\$claims type mapping mismatch: database can contain#'
-			identifier: doctrine.columnType
-			count: 1
-			path: src/Entity/User/ExternalApp.php

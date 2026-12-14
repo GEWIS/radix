@@ -9,8 +9,8 @@ use App\Entity\Activity\ActivityRevision;
 use App\Entity\Activity\Enums\ActivityCategories;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use App\Entity\Career\Company;
 use App\Repository\Activity\ActivityRepository;
 use App\Tests\Integration\DatabaseTestCase;
@@ -202,24 +202,24 @@ final class ActivityRepositoryQueryTest extends DatabaseTestCase
         }
     }
 
-    public function testFindUpcomingByOrganNarrowsToThatBody(): void
+    public function testFindUpcomingByBodyNarrowsToThatBody(): void
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy(['abbr' => 'KEUR']);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy(['abbr' => 'KEUR']);
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
-        $activities = $this->repository->findUpcomingByOrgan(
-            $organ,
+        $activities = $this->repository->findUpcomingByBody(
+            $body,
             100,
         );
 
         self::assertNotEmpty($activities);
         foreach ($activities as $activity) {
             self::assertSame(
-                $organ->id,
-                $activity->getOrgan()?->id,
+                $body->id,
+                $activity->getBody()?->id,
             );
             self::assertNull(
                 $activity->unpublishedAt,
@@ -336,36 +336,36 @@ final class ActivityRepositoryQueryTest extends DatabaseTestCase
         $this->repository->primeLabels([]);
     }
 
-    public function testFindOrganisingOrgansOffersOnlyBodiesWithAPublishedActivityInTheWindow(): void
+    public function testFindOrganisingBodiesOffersOnlyBodiesWithAPublishedActivityInTheWindow(): void
     {
-        $organs = $this->repository->findOrganisingOrgans(
+        $bodies = $this->repository->findOrganisingBodies(
             null,
             null,
             null,
         );
 
-        self::assertNotEmpty($organs);
+        self::assertNotEmpty($bodies);
         self::assertContains(
             'KEUR',
             array_map(
-                static fn (Organ $organ): string => $organ->abbr,
-                $organs,
+                static fn (Body $body): string => $body->abbr,
+                $bodies,
             ),
         );
 
         $previous = '';
-        foreach ($organs as $organ) {
+        foreach ($bodies as $body) {
             self::assertGreaterThanOrEqual(
                 $previous,
-                $organ->abbr,
+                $body->abbr,
             );
-            $previous = $organ->abbr;
+            $previous = $body->abbr;
         }
 
         // A window with nothing in it offers nothing.
         self::assertSame(
             [],
-            $this->repository->findOrganisingOrgans(
+            $this->repository->findOrganisingBodies(
                 false,
                 new DateTimeImmutable('+50 years'),
                 new DateTimeImmutable('+51 years'),

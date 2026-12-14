@@ -41,7 +41,7 @@ final class OrganiserAnnouncementEmailHandlerTest extends TestCase
             'Subject',
             'Body',
             'Activity',
-            'organ@example.org',
+            'body@example.org',
             [
                 [
                     'email' => 'first@example.org',
@@ -94,7 +94,7 @@ final class OrganiserAnnouncementEmailHandlerTest extends TestCase
             'A message for {{COMPANY_NAME}}',
             'We have reserved a table for {{COMPANY_NAME}}.',
             'Activity',
-            'organ@example.org',
+            'body@example.org',
             [
                 [
                     'email' => 'first@example.org',

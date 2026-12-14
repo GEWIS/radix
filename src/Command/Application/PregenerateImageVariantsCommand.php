@@ -54,7 +54,7 @@ final class PregenerateImageVariantsCommand extends LockingCommand
         'photos/albums',
         'photos/covers',
         'photos/weekly',
-        'organs/images',
+        'bodies/images',
         'pages/images',
     ];
 

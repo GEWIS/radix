@@ -9,8 +9,8 @@ use App\Entity\Application\RevisionInterface;
 use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Application\Traits\RevisableTrait;
 use App\Entity\Application\Traits\TimestampableTrait;
+use App\Entity\Association\Body as BodyModel;
 use App\Entity\Association\Member as MemberModel;
-use App\Entity\Association\Organ as OrganModel;
 use App\Entity\Career\Enums\VacancyCategories;
 use App\Entity\User\Enums\UserRoles;
 use App\Repository\Career\VacancyRepository;
@@ -286,10 +286,10 @@ class Vacancy implements RevisableInterface
     }
 
     /**
-     * Vacancies are not owned by an organ.
+     * Vacancies are not owned by a body.
      */
     #[Override]
-    public function getResourceOrgan(): ?OrganModel
+    public function getResourceBody(): ?BodyModel
     {
         return null;
     }

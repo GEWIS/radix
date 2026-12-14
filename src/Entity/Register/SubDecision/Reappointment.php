@@ -56,7 +56,7 @@ class Reappointment extends SubDecision
         Languages $language,
     ): string {
         return $translator->trans(
-            '%MEMBER% wordt herbenoemd als %FUNCTION% van %ORGAN_ABBR%.',
+            '%MEMBER% wordt herbenoemd als %FUNCTION% van %BODY_ABBR%.',
             locale: $language->getLangParam(),
         );
     }
@@ -74,7 +74,7 @@ class Reappointment extends SubDecision
                 $translator,
                 $language->getLangParam(),
             ),
-            '%ORGAN_ABBR%' => $installation->foundation->abbr,
+            '%BODY_ABBR%' => $installation->foundation->abbr,
         ];
 
         return $this->replaceContentPlaceholders(

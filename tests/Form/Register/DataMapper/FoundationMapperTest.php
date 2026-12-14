@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Form\Register\DataMapper;
 
 use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\SubDecision\Foundation;
 use App\Entity\Register\SubDecision\Installation;
 use App\Form\Register\DataMapper\FoundationMapper;
@@ -25,13 +25,13 @@ final class FoundationMapperTest extends TestCase
     use MapsDecisions;
 
     private const array FOUNDING = [
-        'type' => OrganTypes::Committee,
+        'type' => BodyTypes::Committee,
         'name' => 'Taartcommissie',
         'abbr' => 'TC',
         'members' => [],
     ];
 
-    public function testFoundsAnOrdinaryOrganWithTheNameAndAbbreviationGiven(): void
+    public function testFoundsAnOrdinaryBodyWithTheNameAndAbbreviationGiven(): void
     {
         $decision = $this->mapDecision(
             new FoundationMapper(),
@@ -47,8 +47,8 @@ final class FoundationMapperTest extends TestCase
             $foundation->sequence,
         );
         self::assertSame(
-            OrganTypes::Committee,
-            $foundation->organType,
+            BodyTypes::Committee,
+            $foundation->bodyType,
         );
         self::assertSame(
             'Taartcommissie',
@@ -70,7 +70,7 @@ final class FoundationMapperTest extends TestCase
         $decision = $this->mapDecision(
             new FoundationMapper(),
             [
-                'type' => OrganTypes::SC,
+                'type' => BodyTypes::SC,
                 'name' => 'de verkiezing van het bestuur',
                 'abbr' => 'VK',
                 'members' => [],
@@ -96,7 +96,7 @@ final class FoundationMapperTest extends TestCase
     }
 
     /**
-     * A function in an organ does not make someone a member: the membership installation is written once, before the
+     * A function in a body does not make someone a member: the membership installation is written once, before the
      * functions, and only for a real function.
      */
     public function testEachFoundingMemberIsInstalledOncePlusTheirFunctions(): void

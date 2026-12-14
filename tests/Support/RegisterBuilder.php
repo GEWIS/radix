@@ -6,10 +6,10 @@ namespace App\Tests\Support;
 
 use App\Entity\Register\Decision;
 use App\Entity\Register\Enums\BoardFunctions;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Enums\MembershipTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Meeting;
 use App\Entity\Register\Member;
 use App\Entity\Register\Membership;
@@ -17,13 +17,13 @@ use App\Entity\Register\SubDecision\Abrogation;
 use App\Entity\Register\SubDecision\Annulment;
 use App\Entity\Register\SubDecision\Board\Installation as BoardInstallation;
 use App\Entity\Register\SubDecision\Board\Release as BoardRelease;
+use App\Entity\Register\SubDecision\BodyRegulation;
 use App\Entity\Register\SubDecision\Discharge;
 use App\Entity\Register\SubDecision\Financial\Budget;
 use App\Entity\Register\SubDecision\Foundation;
 use App\Entity\Register\SubDecision\Installation;
 use App\Entity\Register\SubDecision\Key\Granting;
 use App\Entity\Register\SubDecision\Key\Withdrawal;
-use App\Entity\Register\SubDecision\OrganRegulation;
 use App\Entity\Register\SubDecision\Other;
 use App\Entity\Register\SubDecision\Reappointment;
 use DateTimeImmutable;
@@ -110,16 +110,16 @@ final class RegisterBuilder
         return $member;
     }
 
-    public function foundOrgan(
+    public function foundBody(
         Meeting $meeting,
         string $abbreviation = 'TC',
         string $name = 'Taartcommissie',
-        OrganTypes $type = OrganTypes::Committee,
+        BodyTypes $type = BodyTypes::Committee,
     ): Foundation {
         $foundation = new Foundation();
         $foundation->abbr = $abbreviation;
         $foundation->name = $name;
-        $foundation->organType = $type;
+        $foundation->bodyType = $type;
         $foundation->sequence = 1;
         $foundation->setDecision($this->decision($meeting));
 
@@ -127,7 +127,7 @@ final class RegisterBuilder
     }
 
     /**
-     * Install someone in an organ. Several functions land in one decision, as they do in a real one.
+     * Install someone in a body. Several functions land in one decision, as they do in a real one.
      *
      * @return Installation the installation for the first function given
      */
@@ -288,14 +288,14 @@ final class RegisterBuilder
     /**
      * A body regulation approved by a meeting, with the same distinction between its own date and the meeting's.
      */
-    public function approveOrganRegulation(
+    public function approveBodyRegulation(
         Meeting $meeting,
         string $date,
         string $abbreviation = 'TC',
-    ): OrganRegulation {
-        $regulation = new OrganRegulation();
+    ): BodyRegulation {
+        $regulation = new BodyRegulation();
         $regulation->abbr = $abbreviation;
-        $regulation->organType = OrganTypes::Committee;
+        $regulation->bodyType = BodyTypes::Committee;
         $regulation->version = '1.0';
         $regulation->date = new DateTimeImmutable($date);
         $regulation->approval = true;

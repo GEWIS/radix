@@ -18,8 +18,8 @@ use App\Entity\Activity\Enums\TimeOfDay;
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Activity\PeriodProposalLimit;
 use App\Entity\Activity\ProposalLimit;
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -72,12 +72,12 @@ class OptionCalendarFixture extends Fixture implements DependentFixtureInterface
     public function load(ObjectManager $manager): void
     {
         $getest = $this->getReference(
-            'organ-getest',
-            Organ::class,
+            'body-getest',
+            Body::class,
         );
         $keur = $this->getReference(
-            'organ-keur',
-            Organ::class,
+            'body-keur',
+            Body::class,
         );
         // 8010 is in GETÉST, 8025 in KEUR (and on the board), 8026 is the board member who decides.
         $getestMember = $this->getReference(
@@ -136,14 +136,14 @@ class OptionCalendarFixture extends Fixture implements DependentFixtureInterface
 
         // KEUR is a small body and the board limits it to two activities a quartile, every quartile.
         $standing = new ProposalLimit();
-        $standing->organ = $keur;
+        $standing->body = $keur;
         $standing->maxProposals = 2;
         $manager->persist($standing);
 
         // GETÉST is limited to two in the round that is open alone, because that quartile is already busy.
         $override = new PeriodProposalLimit();
         $override->period = $open;
-        $override->organ = $getest;
+        $override->body = $getest;
         $override->maxProposals = 2;
         $manager->persist($override);
 
@@ -446,7 +446,7 @@ class OptionCalendarFixture extends Fixture implements DependentFixtureInterface
     {
         return [
             ProjectionReferenceFixture::class,
-            // Proposals name the body hosting the activity, so the organs must be seeded first.
+            // Proposals name the body hosting the activity, so the bodies must be seeded first.
             ProjectionReferenceFixture::class,
             // A reserved date starts an activity off, and the tests that look up a seeded activity by its id expect
             // the ordinary ones to be numbered first, so this has to seed after them.
@@ -473,7 +473,7 @@ class OptionCalendarFixture extends Fixture implements DependentFixtureInterface
 
     private function proposal(
         OptionPeriod $period,
-        ?Organ $organ,
+        ?Body $body,
         Member $createdBy,
         string $name,
         ?string $description,
@@ -481,7 +481,7 @@ class OptionCalendarFixture extends Fixture implements DependentFixtureInterface
     ): ActivityProposal {
         $proposal = new ActivityProposal();
         $proposal->period = $period;
-        $proposal->organ = $organ;
+        $proposal->body = $body;
         $proposal->setCreatedBy($createdBy);
         $proposal->name = $name;
         $proposal->description = $description;
@@ -554,7 +554,7 @@ class OptionCalendarFixture extends Fixture implements DependentFixtureInterface
     private function draftActivity(
         ObjectManager $manager,
         Member $creator,
-        Organ $organ,
+        Body $body,
         string $name,
         ActivityDateOption $option,
     ): Activity {
@@ -563,7 +563,7 @@ class OptionCalendarFixture extends Fixture implements DependentFixtureInterface
 
         $revision = new ActivityRevision();
         $revision->setAuthor($creator);
-        $revision->organ = $organ;
+        $revision->body = $body;
         $revision->name = new ActivityLocalisedText(
             $name,
             $name,

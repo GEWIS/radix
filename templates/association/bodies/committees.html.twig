@@ -1,6 +1,6 @@
 {% extends 'layout.html.twig' %}
 
-{% set plural = enum('App\\Entity\\Register\\Enums\\OrganTypes').Committee.pluralLabel|trans %}
+{% set plural = enum('App\\Entity\\Register\\Enums\\BodyTypes').Committee.pluralLabel|trans %}
 
 {% block page_title %}{{ plural|page_title }}{{ parent() }}{% endblock %}
 {% block meta_description %}{{ 'GEWIS has many different committees, learn more about them below!'|trans }}{% endblock %}
@@ -37,7 +37,7 @@
     </div>
 
     {{ component('Association:BodyOverview', {
-        type: enum('App\\Entity\\Register\\Enums\\OrganTypes').Committee.value,
+        type: enum('App\\Entity\\Register\\Enums\\BodyTypes').Committee.value,
         emptyMessage: 'There are currently no committees installed.'|trans,
     }) }}
 {% endblock %}

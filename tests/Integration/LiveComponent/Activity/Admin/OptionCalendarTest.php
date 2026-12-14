@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\LiveComponent\Activity\Admin;
 
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\User;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Activity\Admin\OptionCalendar;
 use DateTimeImmutable;
@@ -79,26 +79,26 @@ final class OptionCalendarTest extends DatabaseTestCase
 
     public function testTheGridCanBeNarrowedToOneBody(): void
     {
-        $organs = self::getContainer()->get(OrganRepository::class)->findActive();
-        self::assertNotEmpty($organs);
-        $organ = $organs[0];
+        $bodies = self::getContainer()->get(BodyRepository::class)->findActive();
+        self::assertNotEmpty($bodies);
+        $body = $bodies[0];
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
         $component = $this->calendar(
             new DateTimeImmutable('today')->format('Y-m'),
-            $organ->id,
+            $body->id,
         );
 
         self::assertSame(
-            $organ,
-            $component->getSelectedOrgan(),
+            $body,
+            $component->getSelectedBody(),
         );
         self::assertContains(
-            $organ,
-            $component->getOrgans(),
+            $body,
+            $component->getBodies(),
         );
     }
 
@@ -109,7 +109,7 @@ final class OptionCalendarTest extends DatabaseTestCase
             999999,
         );
 
-        self::assertNull($component->getSelectedOrgan());
+        self::assertNull($component->getSelectedBody());
     }
 
     public function testSomebodyWhoIsNeitherAMemberNorOnTheBoardCannotMoveTheCalendar(): void
@@ -123,7 +123,7 @@ final class OptionCalendarTest extends DatabaseTestCase
 
     private function calendar(
         string $month,
-        ?int $organ = null,
+        ?int $body = null,
     ): OptionCalendar {
         $user = $this->entityManager->getRepository(User::class)->find(8030);
         self::assertInstanceOf(
@@ -138,7 +138,7 @@ final class OptionCalendarTest extends DatabaseTestCase
 
         $component = self::getContainer()->get(OptionCalendar::class);
         $component->month = $month;
-        $component->organ = $organ;
+        $component->body = $body;
 
         return $component;
     }

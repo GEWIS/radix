@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controller\Association;
 
-use App\Entity\Association\Organ;
-use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Association\Body;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\User\Enums\UserRoles;
 use App\Repository\Activity\ActivityRepository;
-use App\Repository\Association\OrganRepository;
-use App\Service\Association\OrganMemberService;
+use App\Repository\Association\BodyRepository;
+use App\Service\Association\BodyMemberService;
 use App\ViewModel\Association\BodyIteration;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,9 +34,9 @@ class BodyController extends AbstractController
     private const int UPCOMING_ACTIVITIES = 5;
 
     public function __construct(
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly ActivityRepository $activityRepository,
-        private readonly OrganMemberService $organMembers,
+        private readonly BodyMemberService $bodyMembers,
     ) {
     }
 
@@ -73,7 +73,7 @@ class BodyController extends AbstractController
     )]
     public function gmmCommittees(): Response
     {
-        return $this->gmmBodies(OrganTypes::AVC);
+        return $this->gmmBodies(BodyTypes::AVC);
     }
 
     #[Route(
@@ -82,7 +82,7 @@ class BodyController extends AbstractController
     )]
     public function gmmTaskforces(): Response
     {
-        return $this->gmmBodies(OrganTypes::AVW);
+        return $this->gmmBodies(BodyTypes::AVW);
     }
 
     #[Route(
@@ -91,7 +91,7 @@ class BodyController extends AbstractController
     )]
     public function financialAuditCommittees(): Response
     {
-        return $this->gmmBodies(OrganTypes::KCC);
+        return $this->gmmBodies(BodyTypes::KCC);
     }
 
     #[Route(
@@ -100,7 +100,7 @@ class BodyController extends AbstractController
     )]
     public function advisoryBoards(): Response
     {
-        return $this->gmmBodies(OrganTypes::RvA);
+        return $this->gmmBodies(BodyTypes::RvA);
     }
 
     #[Route(
@@ -109,7 +109,7 @@ class BodyController extends AbstractController
     )]
     public function votingCommittees(): Response
     {
-        return $this->gmmBodies(OrganTypes::SC);
+        return $this->gmmBodies(BodyTypes::SC);
     }
 
     /**
@@ -132,37 +132,37 @@ class BodyController extends AbstractController
         string $abbr,
         ?string $founded = null,
     ): Response {
-        $iterations = $this->organRepository->findAllByAbbr(
+        $iterations = $this->bodyRepository->findAllByAbbr(
             $abbr,
-            OrganTypes::from($type),
+            BodyTypes::from($type),
         );
         if ([] === $iterations) {
             throw $this->createNotFoundException();
         }
 
-        $organ = $this->pick(
+        $body = $this->pick(
             $iterations,
             $founded,
         );
-        if (null === $organ) {
+        if (null === $body) {
             throw $this->createNotFoundException();
         }
 
         return $this->render(
             'association/bodies/body.html.twig',
             [
-                'organ' => $organ,
-                'information' => $organ->organInformation,
-                'members' => $this->organMembers->membersOf($organ),
-                'activities' => $organ->isAbrogated()
+                'body' => $body,
+                'information' => $body->bodyInformation,
+                'members' => $this->bodyMembers->membersOf($body),
+                'activities' => $body->isAbrogated()
                     ? []
-                    : $this->activityRepository->findUpcomingByOrgan(
-                        $organ,
+                    : $this->activityRepository->findUpcomingByBody(
+                        $body,
                         self::UPCOMING_ACTIVITIES,
                     ),
-                'iterations' => BodyIteration::fromOrgans(
+                'iterations' => BodyIteration::fromBodies(
                     $iterations,
-                    $organ,
+                    $body,
                 ),
             ],
         );
@@ -173,15 +173,15 @@ class BodyController extends AbstractController
      */
     #[IsGranted(UserRoles::User->value)]
     #[Route(
-        path: '/organs',
-        name: 'organs/index',
+        path: '/bodies',
+        name: 'bodies/index',
     )]
-    public function organs(): Response
+    public function bodies(): Response
     {
         return $this->render(
-            'association/bodies/organs.html.twig',
+            'association/bodies/bodies.html.twig',
             [
-                'organs' => $this->organRepository->findActive(),
+                'bodies' => $this->bodyRepository->findActive(),
                 'historical' => false,
             ],
         );
@@ -189,15 +189,15 @@ class BodyController extends AbstractController
 
     #[IsGranted(UserRoles::User->value)]
     #[Route(
-        path: '/organs/history',
-        name: 'organs/history',
+        path: '/bodies/history',
+        name: 'bodies/history',
     )]
-    public function organsHistory(): Response
+    public function bodiesHistory(): Response
     {
         return $this->render(
-            'association/bodies/organs.html.twig',
+            'association/bodies/bodies.html.twig',
             [
-                'organs' => $this->organRepository->findAbrogated(),
+                'bodies' => $this->bodyRepository->findAbrogated(),
                 'historical' => true,
             ],
         );
@@ -208,26 +208,26 @@ class BodyController extends AbstractController
      */
     #[IsGranted(UserRoles::User->value)]
     #[Route(
-        path: '/organs/{organ}',
-        name: 'organs/view',
-        requirements: ['organ' => '\d+'],
+        path: '/bodies/{body}',
+        name: 'bodies/view',
+        requirements: ['body' => '\d+'],
     )]
-    public function organ(Organ $organ): Response
+    public function bodyById(Body $body): Response
     {
         return $this->render(
-            'association/bodies/organ.html.twig',
+            'association/bodies/body-decisions.html.twig',
             [
-                'organ' => $organ,
-                'members' => $this->organMembers->membersOf($organ),
+                'body' => $body,
+                'members' => $this->bodyMembers->membersOf($body),
             ],
         );
     }
 
-    private function gmmBodies(OrganTypes $type): Response
+    private function gmmBodies(BodyTypes $type): Response
     {
         return $this->render(
             'association/bodies/gmm-bodies.html.twig',
-            ['organType' => $type],
+            ['bodyType' => $type],
         );
     }
 
@@ -236,18 +236,18 @@ class BodyController extends AbstractController
      * bookmark and a search result expect. A year means the newest one founded in it: two bodies founded in the same
      * year are told apart by their whole founding date instead, which is what {@see BodyIteration} links them by.
      *
-     * @param Organ[] $iterations newest first
+     * @param Body[] $iterations newest first
      */
     private function pick(
         array $iterations,
         ?string $founded,
-    ): ?Organ {
+    ): ?Body {
         if (null === $founded) {
             return $iterations[0];
         }
 
-        foreach ($iterations as $organ) {
-            $date = $organ->foundationDate;
+        foreach ($iterations as $body) {
+            $date = $body->foundationDate;
             $matches = 4 === strlen($founded)
                 ? $date->format('Y') === $founded
                 : $date->format('Y-m-d') === $founded;
@@ -256,7 +256,7 @@ class BodyController extends AbstractController
                 continue;
             }
 
-            return $organ;
+            return $body;
         }
 
         return null;

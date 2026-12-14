@@ -313,7 +313,7 @@ final class MemberRepositoryTest extends DatabaseTestCase
     public function testFindAttentionExpiringSplitsActiveFromInactiveMembers(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan(
+        $body = $this->build->foundBody(
             $meeting,
             'AIN',
             'Actieve aandacht testcommissie',
@@ -325,7 +325,7 @@ final class MemberRepositoryTest extends DatabaseTestCase
         );
         $this->build->install(
             $meeting,
-            $organ,
+            $body,
             $active,
             InstallationFunctions::Member,
         );
@@ -375,7 +375,7 @@ final class MemberRepositoryTest extends DatabaseTestCase
     public function testCanRemoveOnlyWithoutSubDecisionsThatNameTheMember(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
         $plain = $this->build->member();
         $installed = $this->build->member();
         $this->build->install(

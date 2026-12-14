@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Service\Checker;
 
 use App\Entity\Application\AssociationYear;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Meeting as MeetingModel;
 use App\Entity\Register\SubDecision as SubDecisionModel;
 use App\Service\Checker\Annulment as AnnulmentService;
+use App\Service\Checker\Body as BodyService;
 use App\Service\Checker\Document as DocumentService;
 use App\Service\Checker\Installation as InstallationService;
 use App\Service\Checker\Key as KeyService;
 use App\Service\Checker\Meeting as MeetingService;
-use App\Service\Checker\Organ as OrganService;
 use App\ViewModel\Checker\Error as ErrorModel;
 use DateInterval;
 use DateTimeImmutable;
@@ -35,7 +35,7 @@ class Checker
         private readonly InstallationService $installationService,
         private readonly KeyService $keyService,
         private readonly MeetingService $meetingService,
-        private readonly OrganService $organService,
+        private readonly BodyService $bodyService,
         private readonly MailerInterface $mailer,
         private readonly string $mailToCheckerResultAddress,
         private readonly string $mailToCheckerResultName,
@@ -52,13 +52,13 @@ class Checker
         $reports = [];
         foreach ($meetings as $meeting) {
             $errors = array_merge(
-                $this->checkMembersHaveRolesButInactiveOrNotInOrgan($meeting),
-                $this->checkMembersInNonExistingOrgans($meeting),
-                $this->checkMembersExpiredButStillInOrgan($meeting),
-                $this->checkOrganFoundationMeetingType($meeting),
+                $this->checkMembersHaveRolesButInactiveOrNotInBody($meeting),
+                $this->checkMembersInNonExistingBodies($meeting),
+                $this->checkMembersExpiredButStillInBody($meeting),
+                $this->checkBodyFoundationMeetingType($meeting),
                 $this->checkKeyGrantingDuration($meeting),
                 $this->checkKeyWithdrawalTime($meeting),
-                $this->checkOrganComposition($meeting),
+                $this->checkBodyComposition($meeting),
                 $this->checkAnnulments($meeting),
                 $this->checkDocumentDates($meeting),
             );
@@ -73,7 +73,7 @@ class Checker
     }
 
     /**
-     * Check the last meeting (and all previous meetings) for members who are still installed in an organ that was
+     * Check the last meeting (and all previous meetings) for members who are still installed in a body that was
      * abrogated, meaning they were never discharged.
      */
     public function checkDischarges(): void
@@ -83,7 +83,7 @@ class Checker
         $this->sendMail([
             [
                 'meeting' => $meeting,
-                'errors' => $this->checkMembersInNonExistingOrgans($meeting),
+                'errors' => $this->checkMembersInNonExistingBodies($meeting),
             ],
         ]);
     }
@@ -105,33 +105,33 @@ class Checker
     }
 
     /**
-     * Check whether there are members in organs that no longer exist: the organ may have been disbanded while
+     * Check whether there are members in bodies that no longer exist: the body may have been disbanded while
      * members were still installed in it, or the decision that founded it may have been annulled.
      *
      * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
-    public function checkMembersInNonExistingOrgans(MeetingModel $meeting): array
+    public function checkMembersInNonExistingBodies(MeetingModel $meeting): array
     {
         $errors = [];
-        $organs = $this->organService->getAllOrgans($meeting);
+        $bodies = $this->bodyService->getAllBodies($meeting);
         $installations = $this->installationService->getAllInstallations($meeting);
 
         foreach ($installations as $installation) {
-            $installationToOrganFoundation = $installation->foundation->getHash();
+            $installationToBodyFoundation = $installation->foundation->getHash();
 
             if (
                 in_array(
-                    $installationToOrganFoundation,
-                    $organs,
+                    $installationToBodyFoundation,
+                    $bodies,
                     true,
                 )
             ) {
                 continue;
             }
 
-            $errors[] = new ErrorModel\MemberInNonExistingOrgan(
+            $errors[] = new ErrorModel\MemberInNonExistingBody(
                 $meeting,
                 $installation,
             );
@@ -141,13 +141,13 @@ class Checker
     }
 
     /**
-     * Check whether there are members that have expired but are still in an organ.
+     * Check whether there are members that have expired but are still in a body.
      *
      * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
-    public function checkMembersExpiredButStillInOrgan(MeetingModel $meeting): array
+    public function checkMembersExpiredButStillInBody(MeetingModel $meeting): array
     {
         $errors = [];
         $installations = $this->installationService->getAllInstallations($meeting);
@@ -162,7 +162,7 @@ class Checker
                 continue;
             }
 
-            $errors[] = new ErrorModel\MemberExpiredButStillInOrgan(
+            $errors[] = new ErrorModel\MemberExpiredButStillInBody(
                 $meeting,
                 $installation,
             );
@@ -172,35 +172,35 @@ class Checker
     }
 
     /**
-     * Check whether members still have a role in an organ without being a member of it, or whether inactive
+     * Check whether members still have a role in a body without being a member of it, or whether inactive
      * members still have roles.
      *
      * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
-    public function checkMembersHaveRolesButInactiveOrNotInOrgan(MeetingModel $meeting): array
+    public function checkMembersHaveRolesButInactiveOrNotInBody(MeetingModel $meeting): array
     {
         $errors = [];
-        $organs = $this->installationService->getCurrentRolesPerOrgan($meeting);
+        $bodies = $this->installationService->getCurrentRolesPerBody($meeting);
 
         // Match on the enum's value: the roles are keyed by it, not by the Dutch string.
         $active = InstallationFunctions::Member->value;
         $inactive = InstallationFunctions::InactiveMember->value;
 
-        foreach ($organs as $organMembers) {
-            foreach ($organMembers as $memberRoles) {
+        foreach ($bodies as $bodyMembers) {
+            foreach ($bodyMembers as $memberRoles) {
                 if (
                     isset($memberRoles[$active])
                     && isset($memberRoles[$inactive])
                 ) {
                     if (count($memberRoles) > 2) {
-                        $errors[] = new ErrorModel\MemberActiveWithRoleAndInactiveInOrgan(
+                        $errors[] = new ErrorModel\MemberActiveWithRoleAndInactiveInBody(
                             $meeting,
                             $memberRoles[$inactive],
                         );
                     } else {
-                        $errors[] = new ErrorModel\MemberActiveAndInactiveInOrgan(
+                        $errors[] = new ErrorModel\MemberActiveAndInactiveInBody(
                             $meeting,
                             $memberRoles[$active],
                         );
@@ -215,7 +215,7 @@ class Checker
                             continue;
                         }
 
-                        $errors[] = new ErrorModel\MemberInactiveInOrganButHasOtherRole(
+                        $errors[] = new ErrorModel\MemberInactiveInBodyButHasOtherRole(
                             $meeting,
                             $installation,
                             $role,
@@ -226,7 +226,7 @@ class Checker
                     && !isset($memberRoles[$inactive])
                 ) {
                     foreach ($memberRoles as $role => $installation) {
-                        $errors[] = new ErrorModel\MemberHasRoleButNotInOrgan(
+                        $errors[] = new ErrorModel\MemberHasRoleButNotInBody(
                             $meeting,
                             $installation,
                             $role,
@@ -240,24 +240,24 @@ class Checker
     }
 
     /**
-     * Check that organs are founded at the correct meeting type; for example, ALV committees may only be founded
+     * Check that bodies are founded at the correct meeting type; for example, ALV committees may only be founded
      * at an ALV.
      *
      * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
-    public function checkOrganFoundationMeetingType(MeetingModel $meeting): array
+    public function checkBodyFoundationMeetingType(MeetingModel $meeting): array
     {
         $errors = [];
-        $organs = $this->organService->getOrgansCreatedAtMeeting($meeting);
+        $bodies = $this->bodyService->getBodiesCreatedAtMeeting($meeting);
 
-        foreach ($organs as $organ) {
-            $organType = $organ->organType;
-            $meetingType = $organ->decision->meeting->type;
+        foreach ($bodies as $body) {
+            $bodyType = $body->bodyType;
+            $meetingType = $body->decision->meeting->type;
 
-            // Chair's Meetings (VV) cannot be used to found an organ. During General Members Meetings (ALV) only
-            // specific organs can be founded: AVC, AVW, KCC, Fraternity, RvA and SC, and these can only be founded
+            // Chair's Meetings (VV) cannot be used to found a body. During General Members Meetings (ALV) only
+            // specific bodies can be founded: AVC, AVW, KCC, Fraternity, RvA and SC, and these can only be founded
             // at an ALV, not at any other meeting (except virtual meetings).
             //
             // This only applies after October 7, 2021, when the Internal Regulations of the association were updated
@@ -267,16 +267,16 @@ class Checker
                 || (
                     MeetingTypes::ALV === $meetingType
                     && (
-                        OrganTypes::AVC !== $organType
-                        && OrganTypes::AVW !== $organType
-                        && OrganTypes::Fraternity !== $organType
-                        && OrganTypes::KCC !== $organType
-                        && OrganTypes::RvA !== $organType
-                        && OrganTypes::SC !== $organType
+                        BodyTypes::AVC !== $bodyType
+                        && BodyTypes::AVW !== $bodyType
+                        && BodyTypes::Fraternity !== $bodyType
+                        && BodyTypes::KCC !== $bodyType
+                        && BodyTypes::RvA !== $bodyType
+                        && BodyTypes::SC !== $bodyType
                     )
                 )
             ) {
-                $errors[] = new ErrorModel\OrganMeetingType($organ);
+                $errors[] = new ErrorModel\BodyMeetingType($body);
                 continue;
             }
 
@@ -286,26 +286,26 @@ class Checker
                 MeetingTypes::ALV === $meetingType
                 || MeetingTypes::VIRT === $meetingType
                 || (
-                    OrganTypes::AVC !== $organType
-                    && OrganTypes::AVW !== $organType
-                    && OrganTypes::Fraternity !== $organType
-                    && OrganTypes::KCC !== $organType
-                    && OrganTypes::RvA !== $organType
-                    && OrganTypes::SC !== $organType
+                    BodyTypes::AVC !== $bodyType
+                    && BodyTypes::AVW !== $bodyType
+                    && BodyTypes::Fraternity !== $bodyType
+                    && BodyTypes::KCC !== $bodyType
+                    && BodyTypes::RvA !== $bodyType
+                    && BodyTypes::SC !== $bodyType
                 )
             ) {
                 continue;
             }
 
             if (
-                OrganTypes::Fraternity === $organType
+                BodyTypes::Fraternity === $bodyType
                 && MeetingTypes::BV === $meetingType
-                && $organ->decision->meeting->date <= new DateTimeImmutable('2021-10-06')
+                && $body->decision->meeting->date <= new DateTimeImmutable('2021-10-06')
             ) {
                 continue;
             }
 
-            $errors[] = new ErrorModel\OrganMeetingType($organ);
+            $errors[] = new ErrorModel\BodyMeetingType($body);
         }
 
         return $errors;
@@ -368,7 +368,7 @@ class Checker
         $errors = [];
         $documents = array_merge(
             $this->documentService->getBudgetsDuringMeeting($meeting),
-            $this->documentService->getOrganRegulationsDuringMeeting($meeting),
+            $this->documentService->getBodyRegulationsDuringMeeting($meeting),
         );
 
         foreach ($documents as $document) {
@@ -402,25 +402,25 @@ class Checker
     }
 
     /**
-     * Checks that the organs that exist are made up the way the Articles of Association and the Internal Regulations
+     * Checks that the bodies that exist are made up the way the Articles of Association and the Internal Regulations
      * require, i.e. that they have a chair, enough members, and no inactive members where the type does not have those.
      *
      * @param MeetingModel $meeting The meeting after which the register state is checked.
      *
      * @return ErrorModel[]
      */
-    public function checkOrganComposition(MeetingModel $meeting): array
+    public function checkBodyComposition(MeetingModel $meeting): array
     {
         $errors = [];
-        $organs = $this->organService->getAllOrganFoundations($meeting);
+        $bodies = $this->bodyService->getAllBodyFoundations($meeting);
         $installations = [];
 
         foreach ($this->installationService->getAllInstallations($meeting) as $installation) {
             $installations[$installation->foundation->getHash()][] = $installation;
         }
 
-        foreach ($organs as $hash => $organ) {
-            $type = $organ->organType;
+        foreach ($bodies as $hash => $body) {
+            $type = $body->bodyType;
             $members = [];
             $chairs = [];
 
@@ -443,27 +443,27 @@ class Checker
                     continue;
                 }
 
-                $errors[] = new ErrorModel\MemberInactiveInOrganWithoutInactiveMembers(
+                $errors[] = new ErrorModel\MemberInactiveInBodyWithoutInactiveMembers(
                     $meeting,
                     $installation,
                 );
             }
 
             if (count($members) < $type->getMinimumMembers()) {
-                $errors[] = new ErrorModel\OrganTooSmall(
+                $errors[] = new ErrorModel\BodyTooSmall(
                     $meeting,
-                    $organ,
+                    $body,
                     count($members),
                 );
             } elseif (
                 $type->requiresChair()
                 && [] === $chairs
             ) {
-                // An organ that is too small is already reported as such, so a missing chair is only reported when
-                // the organ has enough members.
-                $errors[] = new ErrorModel\OrganWithoutChair(
+                // A body that is too small is already reported as such, so a missing chair is only reported when
+                // the body has enough members.
+                $errors[] = new ErrorModel\BodyWithoutChair(
                     $meeting,
-                    $organ,
+                    $body,
                 );
             }
         }

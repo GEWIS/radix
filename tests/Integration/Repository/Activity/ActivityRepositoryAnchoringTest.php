@@ -6,8 +6,8 @@ namespace App\Tests\Integration\Repository\Activity;
 
 use App\Entity\Activity\Activity;
 use App\Entity\Application\Enums\RevisionStatus;
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use App\Repository\Activity\ActivityRepository;
 use App\Tests\Integration\DatabaseTestCase;
 
@@ -20,7 +20,7 @@ use function sprintf;
  * These pin the anchors against the seed: the public overview surfaces only activities with a live (approved)
  * revision, the admin "pending" list anchors on the WORKING revision's status, and the admin "approved" list returns
  * only approved working revisions. Visibility scoping is covered too: by the member's own work, and by the working
- * revision's organ (the seed assigns the workflow examples to GETÉST and the disjoint KEUR, so organ scope can be
+ * revision's body (the seed assigns the workflow examples to GETÉST and the disjoint KEUR, so body scope can be
  * shown to be specific).
  *
  * The parallel Vacancy/Company repositories share this anchoring but the career domain has no fixtures yet, so they
@@ -115,12 +115,12 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         ));
     }
 
-    public function testFindPendingForAdminScopedByOrganShowsThatOrgansDraftsToANonAuthorMember(): void
+    public function testFindPendingForAdminScopedByBodyShowsThatBodiesDraftsToANonAuthorMember(): void
     {
-        $getest = $this->organId('GETÉST');
+        $getest = $this->bodyId('GETÉST');
 
         // Member 8005 is in GETÉST but creates/authors nothing non-approved, so every pending activity they see is
-        // there purely via the organ scope: exactly GETÉST's non-approved work.
+        // there purely via the body scope: exactly GETÉST's non-approved work.
         $pending = $this->repository()->findPendingForAdmin(
             $this->member(8005),
             [$getest],
@@ -130,15 +130,15 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         );
 
         self::assertEqualsCanonicalizing(
-            $this->nonApprovedActivityIdsForOrgan($getest),
+            $this->nonApprovedActivityIdsForBody($getest),
             $this->ids($pending),
         );
     }
 
-    public function testOrganScopeIsSpecificToTheGivenOrgan(): void
+    public function testBodyScopeIsSpecificToTheGivenBody(): void
     {
-        $getest = $this->organId('GETÉST');
-        $keur = $this->organId('KEUR');
+        $getest = $this->bodyId('GETÉST');
+        $keur = $this->bodyId('KEUR');
 
         $viaGetest = $this->ids($this->repository()->findPendingForAdmin(
             $this->member(8005),
@@ -155,25 +155,25 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
             100,
         ));
 
-        // Each organ's member sees their own organ's drafts.
+        // Each body's member sees their own body's drafts.
         self::assertEqualsCanonicalizing(
-            $this->nonApprovedActivityIdsForOrgan($getest),
+            $this->nonApprovedActivityIdsForBody($getest),
             $viaGetest,
         );
         self::assertEqualsCanonicalizing(
-            $this->nonApprovedActivityIdsForOrgan($keur),
+            $this->nonApprovedActivityIdsForBody($keur),
             $viaKeur,
         );
-        // Never the other organ's (organ scope is not "any organ I am in sees everything").
+        // Never the other body's (body scope is not "any body I am in sees everything").
         self::assertEmpty(array_intersect(
             $viaGetest,
-            $this->nonApprovedActivityIdsForOrgan($keur),
+            $this->nonApprovedActivityIdsForBody($keur),
         ));
     }
 
-    public function testWithoutOrganScopeOrganMembershipGrantsNothing(): void
+    public function testWithoutBodyScopeBodyMembershipGrantsNothing(): void
     {
-        // Same member as the organ-scoped test, but with no organ passed: membership alone grants no visibility, and
+        // Same member as the body-scoped test, but with no body passed: membership alone grants no visibility, and
         // 8005 created/authored nothing non-approved, so the pending list is empty.
         self::assertEmpty($this->ids($this->repository()->findPendingForAdmin(
             $this->member(8005),
@@ -234,12 +234,12 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
     }
 
     /**
-     * The ids of the non-approved activities whose WORKING revision is organised by the given organ, to compare the
-     * repository's organ scoping against.
+     * The ids of the non-approved activities whose WORKING revision is organised by the given body, to compare the
+     * repository's body scoping against.
      *
      * @return int[]
      */
-    private function nonApprovedActivityIdsForOrgan(int $organId): array
+    private function nonApprovedActivityIdsForBody(int $bodyId): array
     {
         $activities = $this->entityManager->createQueryBuilder()
             ->select('a')
@@ -252,14 +252,14 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
                 'cr',
             )
             ->where('cr.status <> :approved')
-            ->andWhere('IDENTITY(cr.organ) = :organId')
+            ->andWhere('IDENTITY(cr.body) = :bodyId')
             ->setParameter(
                 'approved',
                 RevisionStatus::Approved->value,
             )
             ->setParameter(
-                'organId',
-                $organId,
+                'bodyId',
+                $bodyId,
             )
             ->getQuery()
             ->getResult();
@@ -267,19 +267,19 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         return $this->ids($activities);
     }
 
-    private function organId(string $abbr): int
+    private function bodyId(string $abbr): int
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy(['abbr' => $abbr]);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy(['abbr' => $abbr]);
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
             sprintf(
-                'The seed is expected to contain the %s organ.',
+                'The seed is expected to contain the %s body.',
                 $abbr,
             ),
         );
 
-        return (int) $organ->id;
+        return (int) $body->id;
     }
 
     private function nonApprovedActivityIdByCreator(int $lidnr): int

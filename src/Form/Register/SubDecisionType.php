@@ -18,10 +18,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use function is_subclass_of;
 
 /**
- * Refers to an existing subdecision, such as the foundation an organ is installed into.
+ * Refers to an existing subdecision, such as the foundation a body is installed into.
  *
  * The data of this type is the subdecision itself. Set `subdecision_class` to the kind of subdecision the embedding
- * form points at (the foundation of an organ, the installation being discharged, the key code being withdrawn, ...);
+ * form points at (the foundation of a body, the installation being discharged, the key code being withdrawn, ...);
  * it is what the lookup is narrowed to.
  */
 class SubDecisionType extends AbstractType

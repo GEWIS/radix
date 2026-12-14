@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\LiveComponent\Association\Admin;
 
 use App\Entity\User\User;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Association\Admin\BodyPageOverview;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -28,8 +28,8 @@ final class BodyPageOverviewTest extends DatabaseTestCase
             8000,
             ['ROLE_REGISTER_ADMIN'],
         );
-        $organs = self::getContainer()->get(OrganRepository::class);
-        $all = $organs->findAll();
+        $bodies = self::getContainer()->get(BodyRepository::class);
+        $all = $bodies->findAll();
 
         $overview->pageSize = 100;
         $overview->onPageSizeUpdated();
@@ -51,7 +51,7 @@ final class BodyPageOverviewTest extends DatabaseTestCase
             8025,
             ['ROLE_BOARD'],
         );
-        $active = self::getContainer()->get(OrganRepository::class)->findActive();
+        $active = self::getContainer()->get(BodyRepository::class)->findActive();
 
         $overview->pageSize = 100;
         $overview->onPageSizeUpdated();
@@ -61,7 +61,7 @@ final class BodyPageOverviewTest extends DatabaseTestCase
             $overview->getTotalCount(),
         );
         foreach ($overview->getBodies() as $row) {
-            self::assertNull($row->organ->abrogationDate);
+            self::assertNull($row->body->abrogationDate);
         }
     }
 
@@ -70,8 +70,8 @@ final class BodyPageOverviewTest extends DatabaseTestCase
         $lidnr = $this->memberWithInstallations();
         $user = $this->user($lidnr);
         $abbrs = array_map(
-            static fn ($installation): string => $installation->organ->abbr,
-            $user->member->getCurrentOrganInstallations()->toArray(),
+            static fn ($installation): string => $installation->body->abbr,
+            $user->member->getCurrentBodyInstallations()->toArray(),
         );
 
         $overview = $this->overviewAs(
@@ -79,7 +79,7 @@ final class BodyPageOverviewTest extends DatabaseTestCase
             ['ROLE_ACTIVE_MEMBER'],
         );
         $listed = array_map(
-            static fn ($row): string => $row->organ->abbr,
+            static fn ($row): string => $row->body->abbr,
             $overview->getBodies(),
         );
 
@@ -123,7 +123,7 @@ final class BodyPageOverviewTest extends DatabaseTestCase
     private function memberWithInstallations(): int
     {
         foreach ($this->entityManager->getRepository(User::class)->findAll() as $user) {
-            if ([] !== $user->member->getCurrentOrganInstallations()) {
+            if ([] !== $user->member->getCurrentBodyInstallations()) {
                 return $user->lidnr;
             }
         }

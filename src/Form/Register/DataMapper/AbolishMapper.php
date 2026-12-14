@@ -15,7 +15,7 @@ use Symfony\Component\Form\FormInterface;
 use function array_reverse;
 
 /**
- * Abolishing an organ discharges everyone still installed in it and then abrogates its foundation.
+ * Abolishing a body discharges everyone still installed in it and then abrogates its foundation.
  */
 class AbolishMapper extends AbstractDecisionMapper
 {
@@ -46,7 +46,7 @@ class AbolishMapper extends AbstractDecisionMapper
             $installations[] = $reference;
         }
 
-        // Members leave the organ in the reverse of the order they joined it.
+        // Members leave the body in the reverse of the order they joined it.
         $installations = array_reverse($installations);
 
         $sequence = 1;

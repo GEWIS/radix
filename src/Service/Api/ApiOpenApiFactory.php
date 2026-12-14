@@ -468,9 +468,9 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
 
         foreach (
             [
-                '/api/organFunctions' => [
-                    'operationId' => 'getOrganFunctions',
-                    'permission' => ApiPermissions::OrganFunctionsListR,
+                '/api/bodyFunctions' => [
+                    'operationId' => 'getBodyFunctions',
+                    'permission' => ApiPermissions::BodyFunctionsListR,
                     'summary' => 'Get body functions',
                     'description' => 'Every function a member can be installed in, with its Dutch and English name.',
                 ],

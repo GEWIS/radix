@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Entity\Register\SubDecision;
 
 use App\Entity\Application\Enums\Languages;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Meeting;
 use App\Entity\Register\Member;
 use App\Entity\Register\SubDecision\Abrogation;
@@ -72,7 +72,7 @@ final class MembershipActionsTest extends TestCase
     }
 
     /**
-     * Reappointment, installation and discharge all refer to an installation, so the member, function and organ come
+     * Reappointment, installation and discharge all refer to an installation, so the member, function and body come
      * from it rather than from the sub-decision.
      */
     public function testAppointmentChangesReadFromTheInstallation(): void
@@ -238,7 +238,7 @@ final class MembershipActionsTest extends TestCase
         $foundation = new Foundation();
         $foundation->abbr = 'TC';
         $foundation->name = 'Taartcommissie';
-        $foundation->organType = OrganTypes::Committee;
+        $foundation->bodyType = BodyTypes::Committee;
         $foundation->sequence = 1;
         $foundation->setDecision($this->decision());
 

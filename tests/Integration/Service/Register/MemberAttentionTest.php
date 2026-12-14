@@ -156,10 +156,10 @@ final class MemberAttentionTest extends DatabaseTestCase
         );
     }
 
-    public function testAnOrdinaryMemberInAnOrganIsActiveInsteadOfNonActive(): void
+    public function testAnOrdinaryMemberInAnBodyIsActiveInsteadOfNonActive(): void
     {
         $meeting = $this->build->meeting(date: '-1 month');
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
 
         $active = $this->withCompleteProfile(
             $this->build->member(
@@ -211,10 +211,10 @@ final class MemberAttentionTest extends DatabaseTestCase
         );
     }
 
-    public function testAGraduateInAnOrganIsListedForConversion(): void
+    public function testAGraduateInAnBodyIsListedForConversion(): void
     {
         $meeting = $this->build->meeting(date: '-1 month');
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
 
         $member = $this->withCompleteProfile(
             $this->build->member(
@@ -360,7 +360,7 @@ final class MemberAttentionTest extends DatabaseTestCase
     public function testShortcutsHoldEachMemberOnce(): void
     {
         $meeting = $this->build->meeting(date: '-1 month');
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
 
         $active = $this->withCompleteProfile(
             $this->build->member(
@@ -406,7 +406,7 @@ final class MemberAttentionTest extends DatabaseTestCase
     private function makeActive(MemberModel $member): void
     {
         $meeting = $this->build->meeting(date: '-1 month');
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
         $this->build->install(
             $meeting,
             $foundation,

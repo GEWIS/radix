@@ -149,7 +149,7 @@ final class NotificationTypePresentationTest extends TestCase
         );
         self::assertSame(
             NotificationCategory::BodyReviews,
-            NotificationType::OrganInformationRevisionAwaitingReview->category(),
+            NotificationType::BodyInformationRevisionAwaitingReview->category(),
         );
         self::assertSame(
             NotificationCategory::PollReviews,
@@ -208,7 +208,7 @@ final class NotificationTypePresentationTest extends TestCase
                 NotificationType::ActivityAwaitingReview,
                 NotificationType::CompanyRevisionAwaitingReview,
                 NotificationType::VacancyRevisionAwaitingReview,
-                NotificationType::OrganInformationRevisionAwaitingReview,
+                NotificationType::BodyInformationRevisionAwaitingReview,
                 NotificationType::PollRevisionAwaitingReview,
             ] as $type
         ) {

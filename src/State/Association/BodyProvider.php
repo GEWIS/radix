@@ -7,9 +7,9 @@ namespace App\State\Association;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Association\Body as BodyResource;
-use App\Entity\Association\Organ;
-use App\Entity\Register\Enums\OrganTypes;
-use App\Repository\Association\OrganRepository;
+use App\Entity\Association\Body;
+use App\Entity\Register\Enums\BodyTypes;
+use App\Repository\Association\BodyRepository;
 use App\State\Api\CollectionPagination;
 use App\Util\Application\QueryValue;
 use DateTimeInterface;
@@ -26,7 +26,7 @@ use function iterator_to_array;
 final readonly class BodyProvider implements ProviderInterface
 {
     public function __construct(
-        private OrganRepository $organRepository,
+        private BodyRepository $bodyRepository,
         private CollectionPagination $pagination,
     ) {
     }
@@ -47,7 +47,7 @@ final readonly class BodyProvider implements ProviderInterface
             BodyResource::OPERATION_COLLECTION => $this->all(
                 $operation,
                 $context,
-                OrganTypes::tryFrom(QueryValue::text(
+                BodyTypes::tryFrom(QueryValue::text(
                     $request instanceof Request ? $request : null,
                     'type',
                 )),
@@ -68,7 +68,7 @@ final readonly class BodyProvider implements ProviderInterface
     private function all(
         Operation $operation,
         array $context,
-        ?OrganTypes $type,
+        ?BodyTypes $type,
         bool $includeAbrogated,
     ): iterable {
         $window = $this->pagination->window(
@@ -78,7 +78,7 @@ final readonly class BodyProvider implements ProviderInterface
         $page = $window[0];
         $limit = $window[2];
 
-        $paginator = $this->organRepository->paginateBodies(
+        $paginator = $this->bodyRepository->paginateBodies(
             $type,
             $includeAbrogated,
             $page,
@@ -109,7 +109,7 @@ final readonly class BodyProvider implements ProviderInterface
             return null;
         }
 
-        $body = $this->organRepository->find((int) $id);
+        $body = $this->bodyRepository->find((int) $id);
 
         if (null === $body) {
             return null;
@@ -119,7 +119,7 @@ final readonly class BodyProvider implements ProviderInterface
     }
 
     /**
-     * @param iterable<array-key, Organ> $bodies
+     * @param iterable<array-key, Body> $bodies
      *
      * @return list<BodyResource>
      */
@@ -134,7 +134,7 @@ final readonly class BodyProvider implements ProviderInterface
         return $resources;
     }
 
-    private function resource(Organ $body): BodyResource
+    private function resource(Body $body): BodyResource
     {
         $id = $body->id;
         assert(null !== $id);

@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\OneToOne;
 
 /**
- * Discharge from organ.
+ * Discharge from body.
  *
  * This decision references an installation, which the discharge undoes.
  */

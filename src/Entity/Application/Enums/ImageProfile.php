@@ -20,10 +20,10 @@ enum ImageProfile: string
     case AlbumCover = 'album-cover';
 
     /**
-     * Organ images: the width-fit ladder, because a body chooses the crop itself and what is stored already has the
+     * Body images: the width-fit ladder, because a body chooses the crop itself and what is stored already has the
      * shape it will be shown in. The same ladder serves the uploaded original, which the crop is chosen on.
      */
-    case OrganImage = 'organ-image';
+    case BodyImage = 'body-image';
 
     /** Company logos: small renditions at near-lossless quality (flat colour/text smears under lossy). */
     case CompanyLogo = 'company-logo';
@@ -71,7 +71,7 @@ enum ImageProfile: string
                 ImageVariant::Cover,
                 ImageVariant::Cover2x,
             ],
-            self::OrganImage => [
+            self::BodyImage => [
                 ImageVariant::W320,
                 ImageVariant::W640,
                 ImageVariant::W960,

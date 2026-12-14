@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Activity;
 
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Repository\Activity\ProposalLimitRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -28,23 +28,22 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  */
 #[Entity(repositoryClass: ProposalLimitRepository::class)]
 #[UniqueConstraint(
-    name: 'proposal_limit_organ_uniq',
-    columns: ['organ_id'],
+    fields: ['body'],
 )]
 #[UniqueEntity(
-    fields: ['organ'],
+    fields: ['body'],
     message: 'This body already has a standing limit.',
 )]
 class ProposalLimit
 {
     use IdentifiableTrait;
 
-    #[ManyToOne(targetEntity: Organ::class)]
+    #[ManyToOne(targetEntity: Body::class)]
     #[JoinColumn(
         referencedColumnName: 'id',
         nullable: false,
     )]
-    public Organ $organ;
+    public Body $body;
 
     /**
      * How many activities this body may propose in a period. Zero is a real value here, and the only way a body ends up

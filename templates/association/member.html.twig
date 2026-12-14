@@ -184,7 +184,7 @@
                                 <div class="profile-membership-label">{{ 'Currently a member of'|trans }}</div>
                                 {% for committee in committees.current %}
                                     <div class="profile-membership">
-                                        <span class="profile-membership-name" title="{{ committee.organ.name }}">{{ committee.organ.abbr }}</span>
+                                        <span class="profile-membership-name" title="{{ committee.body.name }}">{{ committee.body.abbr }}</span>
                                         {% if committee.functions is not empty %}
                                             <span class="text-muted">{{ committee.functions|join(', ') }}</span>
                                         {% endif %}
@@ -197,7 +197,7 @@
                                 <div class="profile-membership-label">{{ 'Previously a member of'|trans }}</div>
                                 {% for committee in committees.historical %}
                                     <div class="profile-membership">
-                                        <span class="profile-membership-name profile-membership-past" title="{{ committee.organ.name }}">{{ committee.organ.abbr }}</span>
+                                        <span class="profile-membership-name profile-membership-past" title="{{ committee.body.name }}">{{ committee.body.abbr }}</span>
                                         {% if committee.functions is not empty %}
                                             <span class="text-muted">{{ committee.functions|join(', ') }}</span>
                                         {% endif %}

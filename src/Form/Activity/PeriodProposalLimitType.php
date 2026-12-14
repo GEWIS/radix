@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Form\Activity;
 
 use App\Entity\Activity\PeriodProposalLimit;
-use App\Entity\Association\Organ;
-use App\Repository\Association\OrganRepository;
+use App\Entity\Association\Body;
+use App\Repository\Association\BodyRepository;
 use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -27,7 +27,7 @@ use function Symfony\Component\Translation\t;
  */
 class PeriodProposalLimitType extends AbstractType
 {
-    public function __construct(private readonly OrganRepository $organRepository)
+    public function __construct(private readonly BodyRepository $bodyRepository)
     {
     }
 
@@ -38,12 +38,12 @@ class PeriodProposalLimitType extends AbstractType
     ): void {
         $builder
             ->add(
-                'organ',
+                'body',
                 EntityType::class,
                 [
                     'label' => t('Body'),
-                    'class' => Organ::class,
-                    'choices' => $this->organRepository->findActive(),
+                    'class' => Body::class,
+                    'choices' => $this->bodyRepository->findActive(),
                     'choice_label' => 'abbr',
                     'autocomplete' => true,
                     'placeholder' => t('Select a body'),

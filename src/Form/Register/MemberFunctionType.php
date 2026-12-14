@@ -20,7 +20,7 @@ use function Symfony\Component\Translation\t;
  * A single member together with the function they are given, picked from a list.
  *
  * Legacy functions are never offered; they describe past installations only. Ordinary and inactive membership of an
- * organ are left out where the page adds those itself, in which case there is no sensible pre-selection either. The
+ * body are left out where the page adds those itself, in which case there is no sensible pre-selection either. The
  * data of this type is a plain array, keyed `member` and `function`.
  */
 class MemberFunctionType extends AbstractType

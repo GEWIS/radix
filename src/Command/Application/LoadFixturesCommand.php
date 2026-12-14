@@ -141,7 +141,7 @@ final class LoadFixturesCommand extends Command
     }
 
     /**
-     * Emptied before the replay: a purge after it would delete the organs, board and keyholders the replay
+     * Emptied before the replay: a purge after it would delete the bodies, board and keyholders the replay
      * derived.
      *
      * Foreign key checks are lifted because this schema lacks explicit CASCADEs and the dependency-ordered purge

@@ -84,7 +84,7 @@ final readonly class MemberBody
         #[SerializedName('function')]
         #[ApiProperty(
             description: 'The function the member has in the body. It is in Dutch because that is the language the '
-                . 'decision was made in and the register stores it verbatim; `/organFunctions` lists every value '
+                . 'decision was made in and the register stores it verbatim; `/bodyFunctions` lists every value '
                 . 'and its translations.',
         )]
         public string $function,

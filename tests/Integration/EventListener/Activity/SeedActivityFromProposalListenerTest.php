@@ -57,8 +57,8 @@ final class SeedActivityFromProposalListenerTest extends DatabaseTestCase
             $revision->name->getValueEN(),
         );
         self::assertSame(
-            $proposal->organ,
-            $revision->organ,
+            $proposal->body,
+            $revision->body,
         );
         self::assertSame(
             $chosen->beginsAt->format('Y-m-d'),

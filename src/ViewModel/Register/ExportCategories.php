@@ -11,7 +11,7 @@ final readonly class ExportCategories
 {
     /**
      * @param ExportedDecision[] $financial budgets and statements
-     * @param ExportedDecision[] $install   everything that founds an organ or changes who is in it
+     * @param ExportedDecision[] $install   everything that founds a body or changes who is in it
      * @param ExportedDecision[] $other
      */
     public function __construct(

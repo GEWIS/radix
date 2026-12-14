@@ -59,9 +59,9 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
      */
     public const int ADMIN = 8000;
     public const int COMPANY_ADMIN = 8003;
-    public const int ORGAN_ORDINARY = 8005;
-    public const int ORGAN_EXTERNAL = 8015;
-    public const int ORGAN_DISCHARGED = 8020;
+    public const int BODY_ORDINARY = 8005;
+    public const int BODY_EXTERNAL = 8015;
+    public const int BODY_DISCHARGED = 8020;
     public const int BOARD = 8025;
     public const int ORDINARY = 8030;
     public const int EXTERNAL = 8100;
@@ -242,7 +242,7 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
         $this->block(
             $manager,
             self::COMPANY_ADMIN,
-            self::ORGAN_ORDINARY - 1,
+            self::BODY_ORDINARY - 1,
             MembershipTypes::Ordinary,
             'ÇOMPANY',
         );
@@ -251,21 +251,21 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
         // therefore reads as a former member of it.
         $this->block(
             $manager,
-            self::ORGAN_ORDINARY,
-            self::ORGAN_EXTERNAL - 1,
+            self::BODY_ORDINARY,
+            self::BODY_EXTERNAL - 1,
             MembershipTypes::Ordinary,
             'BÖDY',
         );
         $this->block(
             $manager,
-            self::ORGAN_EXTERNAL,
-            self::ORGAN_DISCHARGED - 1,
+            self::BODY_EXTERNAL,
+            self::BODY_DISCHARGED - 1,
             MembershipTypes::External,
             'BÖDY-EXTERNAL',
         );
         $this->block(
             $manager,
-            self::ORGAN_DISCHARGED,
+            self::BODY_DISCHARGED,
             self::BOARD - 1,
             MembershipTypes::Ordinary,
             'DÏSCHARGED',

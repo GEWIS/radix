@@ -93,18 +93,18 @@ final class SignupTiers
      */
     public static function organisingCommittee(SignupList $list): array
     {
-        $organ = $list->getActivity()->getOrgan();
-        if (null === $organ) {
+        $body = $list->getActivity()->getBody();
+        if (null === $body) {
             return [];
         }
 
         $members = [];
-        foreach ($organ->getMembers() as $organMember) {
-            if (!$organMember->isCurrent()) {
+        foreach ($body->getMembers() as $bodyMember) {
+            if (!$bodyMember->isCurrent()) {
                 continue;
             }
 
-            $members[$organMember->member->lidnr] = true;
+            $members[$bodyMember->member->lidnr] = true;
         }
 
         return $members;

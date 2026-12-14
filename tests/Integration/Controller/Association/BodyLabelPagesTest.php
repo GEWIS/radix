@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Controller\Association;
 
 use App\Controller\Association\AdminBodyController;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\User;
-use App\Repository\Association\OrganLabelRepository;
+use App\Repository\Association\BodyLabelRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Tests\Support\SignsInThroughTheKernel;
 use Symfony\Component\DomCrawler\Crawler;
@@ -40,7 +40,7 @@ final class BodyLabelPagesTest extends DatabaseTestCase
     {
         $crawler = $this->crawl('/en/association/committees');
 
-        $card = $crawler->filter('.organ-card')->reduce(
+        $card = $crawler->filter('.body-card')->reduce(
             static fn (Crawler $card): bool => str_contains(
                 $card->text(),
                 'BAC',
@@ -80,7 +80,7 @@ final class BodyLabelPagesTest extends DatabaseTestCase
         self::assertCount(
             0,
             $this->crawl('/en/association/gmm-bodies/financial-audit-committees')
-                ->filter('.organ-card .badge.badge-tag'),
+                ->filter('.body-card .badge.badge-tag'),
         );
     }
 
@@ -226,15 +226,15 @@ final class BodyLabelPagesTest extends DatabaseTestCase
      * Revising the approved page starts a draft. The test renders the first step through the controller, with the
      * flow in the query as the redirect would have it.
      */
-    private function draftEditContent(int $organId): string
+    private function draftEditContent(int $bodyId): string
     {
-        $organ = $this->entityManager->find(
-            Organ::class,
-            $organId,
+        $body = $this->entityManager->find(
+            Body::class,
+            $bodyId,
         );
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
         $controller = self::getContainer()->get(AdminBodyController::class);
@@ -247,7 +247,7 @@ final class BodyLabelPagesTest extends DatabaseTestCase
         $this->authenticate($user);
 
         $response = $controller->revise(
-            $organ,
+            $body,
             $user,
         );
         self::assertInstanceOf(
@@ -255,7 +255,7 @@ final class BodyLabelPagesTest extends DatabaseTestCase
             $response,
         );
         self::assertStringContainsString(
-            '/en/admin/bodies/' . $organId . '/edit',
+            '/en/admin/bodies/' . $bodyId . '/edit',
             $response->getTargetUrl(),
         );
 
@@ -266,7 +266,7 @@ final class BodyLabelPagesTest extends DatabaseTestCase
 
         $edit = $controller->edit(
             $request,
-            $organ,
+            $body,
             $user,
         );
 
@@ -361,8 +361,8 @@ final class BodyLabelPagesTest extends DatabaseTestCase
         ));
     }
 
-    private function labels(): OrganLabelRepository
+    private function labels(): BodyLabelRepository
     {
-        return self::getContainer()->get(OrganLabelRepository::class);
+        return self::getContainer()->get(BodyLabelRepository::class);
     }
 }

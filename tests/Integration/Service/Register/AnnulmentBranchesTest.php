@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\Register;
 
 use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Meeting;
 use App\Entity\Register\SubDecision\Board\Discharge as BoardDischarge;
 use App\Entity\Register\SubDecision\Board\Installation as BoardInstallation;
@@ -96,9 +96,9 @@ final class AnnulmentBranchesTest extends DatabaseTestCase
         }
     }
 
-    public function testAnOrganThatWasAbolishedTwiceCannotHaveTheFirstAbolitionAnnulled(): void
+    public function testAnBodyThatWasAbolishedTwiceCannotHaveTheFirstAbolitionAnnulled(): void
     {
-        $foundation = $this->build->foundOrgan($this->build->meeting());
+        $foundation = $this->build->foundBody($this->build->meeting());
         $first = $this->build->abrogate(
             $this->build->meeting(date: '2027-01-01'),
             $foundation,
@@ -183,7 +183,7 @@ final class AnnulmentBranchesTest extends DatabaseTestCase
         $foundation = new Foundation();
         $foundation->abbr = 'SIB';
         $foundation->name = 'Siblingcommissie';
-        $foundation->organType = OrganTypes::Committee;
+        $foundation->bodyType = BodyTypes::Committee;
         $foundation->sequence = 1;
         $foundation->setDecision($decision);
         $this->register->persist($foundation);
@@ -207,7 +207,7 @@ final class AnnulmentBranchesTest extends DatabaseTestCase
     {
         $installation = $this->build->install(
             $this->build->meeting(),
-            $this->build->foundOrgan($this->build->meeting()),
+            $this->build->foundBody($this->build->meeting()),
             $this->build->member(),
             InstallationFunctions::Member,
         );
@@ -236,7 +236,7 @@ final class AnnulmentBranchesTest extends DatabaseTestCase
     {
         $installation = $this->build->install(
             $this->build->meeting(),
-            $this->build->foundOrgan($this->build->meeting()),
+            $this->build->foundBody($this->build->meeting()),
             $this->build->member(),
             InstallationFunctions::Member,
         );
@@ -287,7 +287,7 @@ final class AnnulmentBranchesTest extends DatabaseTestCase
     {
         $installation = $this->build->install(
             $this->build->meeting(),
-            $this->build->foundOrgan($this->build->meeting()),
+            $this->build->foundBody($this->build->meeting()),
             $this->build->member(),
             InstallationFunctions::Member,
         );

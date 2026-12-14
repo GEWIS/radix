@@ -407,7 +407,7 @@ final class MeetingRepositoryTest extends DatabaseTestCase
     public function testFindReferencingSubDecisionsFindsWhatPointsAtTheInstallation(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
         $member = $this->build->member();
         $installation = $this->build->install(
             $meeting,
@@ -433,7 +433,7 @@ final class MeetingRepositoryTest extends DatabaseTestCase
     public function testFindReferencingSubDecisionsWithoutReferentsIsEmpty(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
         $member = $this->build->member();
         $installation = $this->build->install(
             $meeting,

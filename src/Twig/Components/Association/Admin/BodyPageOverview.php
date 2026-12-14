@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Twig\Components\Association\Admin;
 
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Twig\Components\Application\AbstractPaginatedOverview;
 use App\ViewModel\Application\ResultPage;
 use App\ViewModel\Association\BodyPageRow;
@@ -45,7 +45,7 @@ use function ksort;
 final class BodyPageOverview extends AbstractPaginatedOverview
 {
     public function __construct(
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly Security $security,
     ) {
     }
@@ -66,35 +66,35 @@ final class BodyPageOverview extends AbstractPaginatedOverview
         int $page,
         int $pageSize,
     ): ResultPage {
-        $organs = $this->listableOrgans();
+        $bodies = $this->listableBodies();
         $window = array_slice(
-            $organs,
+            $bodies,
             ($page - 1) * $pageSize,
             $pageSize,
         );
 
         // Only the page being shown is warmed; the rest would be a query per body that is not on screen.
-        $this->organRepository->warmPageAssociations($window);
+        $this->bodyRepository->warmPageAssociations($window);
 
         return new ResultPage(
-            BodyPageRow::fromOrgans($window),
-            count($organs),
+            BodyPageRow::fromBodies($window),
+            count($bodies),
         );
     }
 
     /**
-     * @return list<Organ>
+     * @return list<Body>
      */
-    private function listableOrgans(): array
+    private function listableBodies(): array
     {
         // A user who administers the register reads this page as the list of bodies rather than as the list of pages
         // they may write, and that list includes the ones that have been abrogated.
         if ($this->security->isGranted(UserRoles::RegisterReadOnly->value)) {
-            return array_values($this->organRepository->findAll());
+            return array_values($this->bodyRepository->findAll());
         }
 
         if ($this->security->isGranted(UserRoles::Board->value)) {
-            return array_values($this->organRepository->findActive());
+            return array_values($this->bodyRepository->findActive());
         }
 
         $user = $this->security->getUser();
@@ -102,13 +102,13 @@ final class BodyPageOverview extends AbstractPaginatedOverview
             return [];
         }
 
-        $organs = [];
-        foreach ($user->member->getCurrentOrganInstallations() as $installation) {
-            $organs[$installation->organ->abbr] = $installation->organ;
+        $bodies = [];
+        foreach ($user->member->getCurrentBodyInstallations() as $installation) {
+            $bodies[$installation->body->abbr] = $installation->body;
         }
 
-        ksort($organs);
+        ksort($bodies);
 
-        return array_values($organs);
+        return array_values($bodies);
     }
 }

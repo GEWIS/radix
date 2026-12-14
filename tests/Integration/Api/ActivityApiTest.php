@@ -6,7 +6,7 @@ namespace App\Tests\Integration\Api;
 
 use App\ApiResource\Activity\Activity as ActivityResource;
 use App\Entity\Activity\Activity as ActivityEntity;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\Enums\ApiPermissions;
 use App\State\Activity\ActivityProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -36,7 +36,7 @@ final class ActivityApiTest extends ApiTestCase
         'beginTime',
         'endTime',
         'category',
-        'organ',
+        'body',
         'company',
         'requireGEFLITST',
         'requireZettle',
@@ -395,10 +395,10 @@ final class ActivityApiTest extends ApiTestCase
         );
     }
 
-    public function testTheOrganParameterNarrowsToTheOrganisingBodyAndIsIgnoredWhenItIsNotANumber(): void
+    public function testTheBodyParameterNarrowsToTheOrganisingBodyAndIsIgnoredWhenItIsNotANumber(): void
     {
         $token = $this->principalWith([ApiPermissions::ActivitiesR]);
-        $organ = $this->anyBodyId();
+        $body = $this->anyBodyId();
 
         $everything = $this->json($this->everything(
             $token,
@@ -406,17 +406,17 @@ final class ActivityApiTest extends ApiTestCase
         ));
         $narrowed = $this->json($this->everything(
             $token,
-            ['organ' => $organ],
+            ['body' => $body],
         ));
         $unreadable = $this->json($this->everything(
             $token,
-            ['organ' => 'not-a-number'],
+            ['body' => 'not-a-number'],
         ));
 
         foreach ($narrowed['data'] as $row) {
             self::assertSame(
-                $organ,
-                $row['organ']['id'],
+                $body,
+                $row['body']['id'],
             );
         }
 
@@ -627,7 +627,7 @@ final class ActivityApiTest extends ApiTestCase
 
     private function anyBodyId(): int
     {
-        return (int) $this->scalar('SELECT o.id FROM ' . Organ::class . ' o ORDER BY o.id ASC');
+        return (int) $this->scalar('SELECT o.id FROM ' . Body::class . ' o ORDER BY o.id ASC');
     }
 
     private function scalar(string $dql): mixed

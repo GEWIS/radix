@@ -9,7 +9,7 @@ use App\Entity\Activity\Enums\ProposalLimitSource;
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Activity\PeriodProposalLimit;
 use App\Entity\Activity\ProposalLimit;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Service\Activity\ProposalLimitResolver;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -68,14 +68,14 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
         $this->entityManager->persist($period);
         $this->entityManager->flush();
 
-        $organs = $this->allBodies();
+        $bodies = $this->allBodies();
         $allowances = $this->resolver()->allowancesFor(
-            $organs,
+            $bodies,
             $period,
         );
 
         self::assertCount(
-            count($organs),
+            count($bodies),
             $allowances,
         );
 
@@ -130,7 +130,7 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
 
         $override = new PeriodProposalLimit();
         $override->period = $period;
-        $override->organ = $keur;
+        $override->body = $keur;
         $override->maxProposals = 5;
 
         $this->entityManager->persist($override);
@@ -202,7 +202,7 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
         $period = $this->openPeriod();
         $getest = $this->body('GETÉST');
 
-        $proposals = $this->entityManager->getRepository(ActivityProposal::class)->findForOrgansInPeriod(
+        $proposals = $this->entityManager->getRepository(ActivityProposal::class)->findForBodiesInPeriod(
             $period,
             [$getest],
         );
@@ -226,7 +226,7 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
     public function testTheBatchAnswerMatchesTheSingleAnswer(): void
     {
         $period = $this->openPeriod();
-        $organs = [
+        $bodies = [
             $this->body('GETÉST'),
             $this->body('KEUR'),
             $this->bodyWithoutAnyLimit(),
@@ -234,30 +234,30 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
 
         $resolver = $this->resolver();
         $batch = $resolver->allowancesFor(
-            $organs,
+            $bodies,
             $period,
         );
 
-        foreach ($organs as $organ) {
-            $organId = $organ->id;
-            self::assertNotNull($organId);
+        foreach ($bodies as $body) {
+            $bodyId = $body->id;
+            self::assertNotNull($bodyId);
 
             $single = $resolver->allowanceFor(
-                $organ,
+                $body,
                 $period,
             );
 
             self::assertSame(
                 $single->maximum,
-                $batch[$organId]->maximum,
+                $batch[$bodyId]->maximum,
             );
             self::assertSame(
                 $single->used,
-                $batch[$organId]->used,
+                $batch[$bodyId]->used,
             );
             self::assertSame(
                 $single->source,
-                $batch[$organId]->source,
+                $batch[$bodyId]->source,
             );
         }
     }
@@ -288,41 +288,41 @@ final class ProposalLimitResolverTest extends DatabaseTestCase
         return $periods[0];
     }
 
-    private function body(string $abbr): Organ
+    private function body(string $abbr): Body
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy(['abbr' => $abbr]);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy(['abbr' => $abbr]);
 
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
-        return $organ;
+        return $body;
     }
 
     /**
-     * @return Organ[]
+     * @return Body[]
      */
     private function allBodies(): array
     {
-        return $this->entityManager->getRepository(Organ::class)->findAll();
+        return $this->entityManager->getRepository(Body::class)->findAll();
     }
 
     /**
      * A seeded body that no limit row mentions, which is the ordinary case the calendar has to get right.
      */
-    private function bodyWithoutAnyLimit(): Organ
+    private function bodyWithoutAnyLimit(): Body
     {
-        foreach ($this->allBodies() as $organ) {
+        foreach ($this->allBodies() as $body) {
             if (
-                null !== $this->entityManager->getRepository(ProposalLimit::class)->findOneBy(['organ' => $organ])
+                null !== $this->entityManager->getRepository(ProposalLimit::class)->findOneBy(['body' => $body])
                 || null !== $this->entityManager->getRepository(PeriodProposalLimit::class)
-                    ->findOneBy(['organ' => $organ])
+                    ->findOneBy(['body' => $body])
             ) {
                 continue;
             }
 
-            return $organ;
+            return $body;
         }
 
         self::fail('The seed is expected to contain a body that no limit row mentions.');

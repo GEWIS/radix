@@ -43,8 +43,8 @@ enum StorageNamespace: string
     /** Vacancy attachments (PDFs), scoped per company (public). */
     case CompanyAttachment = 'company-attachment';
 
-    /** Organ cover and thumbnail images (public). */
-    case OrganImage = 'organ-image';
+    /** Body cover and thumbnail images (public). */
+    case BodyImage = 'body-image';
 
     /** The share cards drawn for activities (public). */
     case ActivityShareImage = 'activity-share-image';
@@ -102,9 +102,9 @@ enum StorageNamespace: string
                 $scope,
                 'photos/weekly',
             ),
-            self::OrganImage => $this->rejectScope(
+            self::BodyImage => $this->rejectScope(
                 $scope,
-                'organs/images',
+                'bodies/images',
             ),
             self::ActivityShareImage => $this->rejectScope(
                 $scope,
@@ -181,7 +181,7 @@ enum StorageNamespace: string
     /**
      * Whether serving a file from this namespace requires an authenticated, signature-validated request. Album photos
      * and their generated covers are member-only (a cover is a mosaic of members-only photos), as are all meeting
-     * files; the weekly photo copy, career, organ and page assets are public and immutably cacheable.
+     * files; the weekly photo copy, career, body and page assets are public and immutably cacheable.
      *
      * Everything under education is private, and the three of them are never served through the image route at all:
      * an uploaded course document and its rendered pages only ever leave the server as a freshly watermarked download.

@@ -2,7 +2,7 @@
 
 {% import 'partials/application/form-flow.html.twig' as flow %}
 
-{% block page_title %}{{ 'Edit'|trans|page_title }}{{ organ.abbr|page_title }}{{ 'Bodies'|trans|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ 'Edit'|trans|page_title }}{{ body.abbr|page_title }}{{ 'Bodies'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -14,7 +14,7 @@
         <a href="{{ path('admin/bodies/index') }}">{{ 'Bodies'|trans }}</a>
     </li>
     <li class="breadcrumb-item">
-        <a href="{{ path('admin/bodies/view', {'organ': organ.id}) }}">{{ organ.abbr }}</a>
+        <a href="{{ path('admin/bodies/view', {'body': body.id}) }}">{{ body.abbr }}</a>
     </li>
     <li class="breadcrumb-item active" aria-current="page">{{ 'Edit'|trans }}</li>
 {% endblock %}
@@ -25,7 +25,7 @@
 
     <div class="row mb-3">
         <div class="col-md-12">
-            <h2 class="mb-1">{{ organ.name }} <small class="text-muted">({{ organ.abbr }})</small></h2>
+            <h2 class="mb-1">{{ body.name }} <small class="text-muted">({{ body.abbr }})</small></h2>
             <p class="text-muted mb-0">
                 {{ 'Saving keeps this as a draft. It only reaches the website once the board approves it.'|trans }}
             </p>
@@ -35,8 +35,8 @@
     <div class="row">
         <div class="col-md-12">
             <div data-controller="edit-lock"
-                 data-edit-lock-ping-url-value="{{ path('admin/bodies/edit_ping', {'organ': organ.id}) }}"
-                 data-edit-lock-release-url-value="{{ path('admin/bodies/edit_release', {'organ': organ.id}) }}"
+                 data-edit-lock-ping-url-value="{{ path('admin/bodies/edit_ping', {'body': body.id}) }}"
+                 data-edit-lock-release-url-value="{{ path('admin/bodies/edit_release', {'body': body.id}) }}"
                  data-edit-lock-csrf-token-value="{{ csrf_token('body_edit_lock') }}"
                  data-edit-lock-lost-message-value="{{ 'You no longer hold the edit lock; it was taken over or expired. Reload the page to continue editing.'|trans }}">
                 {{ form_start(form) }}
@@ -102,7 +102,7 @@
                         </div>
                     </div>
 
-                    {% if organ.type.allowsLabels %}
+                    {% if body.type.allowsLabels %}
                         <div class="panel">
                             <div class="panel-heading">
                                 <h3>{{ 'Labels'|trans }}</h3>
@@ -144,14 +144,14 @@
                                     <p class="text-muted">
                                         {{ 'What your body is recognised by on an overview card.'|trans }}
                                     </p>
-                                    {% include 'partials/decision/organ-image-field.html.twig' with {
+                                    {% include 'partials/decision/body-image-field.html.twig' with {
                                         'fileField': fields.logoFile,
                                         'cropField': fields.logoCropData,
                                         'source': revision.logoSource,
                                         'crop': revision.logoCrop,
                                         'live': live ? live.logoPath : null,
                                         'sourceWidth': logoSourceWidth,
-                                        'ratio': constant('App\\Form\\Association\\OrganPage\\ImagesStepType::LOGO_RATIO'),
+                                        'ratio': constant('App\\Form\\Association\\BodyPage\\ImagesStepType::LOGO_RATIO'),
                                         'shape': 'logo',
                                     } only %}
                                 </div>
@@ -166,14 +166,14 @@
                                     <p class="text-muted">
                                         {{ 'The wide strip your own page leads with, much wider than it is tall.'|trans }}
                                     </p>
-                                    {% include 'partials/decision/organ-image-field.html.twig' with {
+                                    {% include 'partials/decision/body-image-field.html.twig' with {
                                         'fileField': fields.bannerFile,
                                         'cropField': fields.bannerCropData,
                                         'source': revision.bannerSource,
                                         'crop': revision.bannerCrop,
                                         'live': live ? live.bannerPath : null,
                                         'sourceWidth': bannerSourceWidth,
-                                        'ratio': constant('App\\Form\\Association\\OrganPage\\ImagesStepType::BANNER_RATIO'),
+                                        'ratio': constant('App\\Form\\Association\\BodyPage\\ImagesStepType::BANNER_RATIO'),
                                         'shape': 'banner',
                                     } only %}
                                 </div>
@@ -182,7 +182,7 @@
                     </div>
                 {% endif %}
 
-                {{ flow.navigation(form, path('admin/bodies/view', {'organ': organ.id})) }}
+                {{ flow.navigation(form, path('admin/bodies/view', {'body': body.id})) }}
                 {{ form_end(form) }}
             </div>
         </div>

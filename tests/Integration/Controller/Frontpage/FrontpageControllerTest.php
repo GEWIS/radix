@@ -94,7 +94,7 @@ final class FrontpageControllerTest extends DatabaseTestCase
             $content,
         );
         self::assertStringNotContainsString(
-            'ORGAN_ORDINARY',
+            'BODY_ORDINARY',
             $content,
         );
     }

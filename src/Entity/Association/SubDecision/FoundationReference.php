@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 
 /**
- * Reference to organ foundation.
+ * Reference to body foundation.
  *
  * Not for direct use; it is in the inheritance map only so it can be used as a mappable entity.
  */
@@ -21,7 +21,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 abstract class FoundationReference extends SubDecision
 {
     /**
-     * Reference to foundation of organ.
+     * Reference to foundation of body.
      */
     #[ManyToOne(
         targetEntity: Foundation::class,

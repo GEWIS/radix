@@ -19,7 +19,7 @@
 
 {% block contents %}
     {% embed 'partials/application/review-screen.html.twig' with {
-        'subjectName': organ.name ~ ' (' ~ organ.abbr ~ ')',
+        'subjectName': body.name ~ ' (' ~ body.abbr ~ ')',
         'revision': revision,
         'previous': previous,
         'baseline': baseline,
@@ -40,10 +40,10 @@
         'discardAction': path('admin/bodies/approvals/discard', {'revision': revision.id}),
         'discardToken': csrf_token('body_discard-' ~ revision.id),
         'discardBody': 'The changes in this draft will be lost and the live version restored.'|trans,
-        'organ': organ,
+        'body': body,
     } only %}
         {% block review_header_actions %}
-            <a href="{{ path('admin/bodies/view', {'organ': organ.id}) }}"
+            <a href="{{ path('admin/bodies/view', {'body': body.id}) }}"
                class="btn btn-sm btn-outline-secondary">
                 <span class="fas fa-sitemap" aria-hidden="true"></span> {{ 'Go to the body'|trans }}
             </a>

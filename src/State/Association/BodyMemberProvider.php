@@ -7,10 +7,10 @@ namespace App\State\Association;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Association\BodyMember as BodyMemberResource;
-use App\Entity\Association\OrganMember;
+use App\Entity\Association\BodyMember;
 use App\Entity\User\Enums\ApiPermissions;
-use App\Repository\Association\OrganMemberRepository;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyMemberRepository;
+use App\Repository\Association\BodyRepository;
 use App\State\Api\CollectionPagination;
 use App\Util\Application\QueryValue;
 use DateTimeInterface;
@@ -27,8 +27,8 @@ use function iterator_to_array;
 final readonly class BodyMemberProvider implements ProviderInterface
 {
     public function __construct(
-        private OrganRepository $organRepository,
-        private OrganMemberRepository $organMemberRepository,
+        private BodyRepository $bodyRepository,
+        private BodyMemberRepository $bodyMemberRepository,
         private CollectionPagination $pagination,
         private AuthorizationCheckerInterface $authorizationChecker,
     ) {
@@ -54,7 +54,7 @@ final readonly class BodyMemberProvider implements ProviderInterface
 
         $body = (int) $id;
 
-        if (null === $this->organRepository->find($body)) {
+        if (null === $this->bodyRepository->find($body)) {
             return null;
         }
 
@@ -67,7 +67,7 @@ final readonly class BodyMemberProvider implements ProviderInterface
 
         $request = $context['request'] ?? null;
 
-        $paginator = $this->organMemberRepository->paginateByBody(
+        $paginator = $this->bodyMemberRepository->paginateByBody(
             $body,
             QueryValue::isSet(
                 $request instanceof Request ? $request : null,
@@ -92,7 +92,7 @@ final readonly class BodyMemberProvider implements ProviderInterface
     }
 
     /**
-     * @param iterable<array-key, OrganMember> $installations
+     * @param iterable<array-key, BodyMember> $installations
      *
      * @return list<BodyMemberResource>
      */

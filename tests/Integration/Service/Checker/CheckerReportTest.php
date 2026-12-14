@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\Checker;
 
 use App\Service\Checker\Annulment;
+use App\Service\Checker\Body;
 use App\Service\Checker\Checker;
 use App\Service\Checker\Document;
 use App\Service\Checker\Installation;
 use App\Service\Checker\Key;
 use App\Service\Checker\Meeting;
-use App\Service\Checker\Organ;
 use App\Tests\Integration\DatabaseTestCase;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -85,7 +85,7 @@ final class CheckerReportTest extends DatabaseTestCase
             self::getContainer()->get(Installation::class),
             self::getContainer()->get(Key::class),
             self::getContainer()->get(Meeting::class),
-            self::getContainer()->get(Organ::class),
+            self::getContainer()->get(Body::class),
             $mailer,
             'secretary@gewis.nl',
             'Secretary',

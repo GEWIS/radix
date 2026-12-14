@@ -6,8 +6,8 @@ namespace App\Tests\Entity\Register\SubDecision;
 
 use App\Entity\Application\Enums\Languages;
 use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\SubDecision\Foundation;
 use App\Tests\Support\BuildsDecisions;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -18,10 +18,10 @@ class FoundationTest extends TestCase
 {
     use BuildsDecisions;
 
-    public function testFoundsAnOrganUnderItsTypeNameAndAbbreviation(): void
+    public function testFoundsAnBodyUnderItsTypeNameAndAbbreviation(): void
     {
         $foundation = $this->foundation($this->decision());
-        $foundation->organType = OrganTypes::Committee;
+        $foundation->bodyType = BodyTypes::Committee;
         $foundation->name = 'Taartcommissie';
         $foundation->abbr = 'TC';
 
@@ -36,12 +36,12 @@ class FoundationTest extends TestCase
 
     /**
      * A ballot committee is founded for one meeting, so it is named after that meeting and its purpose rather than
-     * after an organ type and a name.
+     * after a body type and a name.
      */
     public function testFoundsABallotCommitteeAfterTheMeetingItServes(): void
     {
         $foundation = $this->foundation($this->decision($this->meeting(MeetingTypes::ALV, 42)));
-        $foundation->organType = OrganTypes::SC;
+        $foundation->bodyType = BodyTypes::SC;
         $foundation->name = 'Stemcommissie';
         $foundation->setPurpose('de verkiezing van het bestuur');
         $foundation->abbr = 'SC';

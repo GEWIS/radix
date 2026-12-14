@@ -7,11 +7,11 @@ namespace App\Form\Activity;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\TimeOfDay;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Activity\OptionPeriodRepository;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Service\Activity\ProposalLimitResolver;
 use DateTimeImmutable;
 use Override;
@@ -60,7 +60,7 @@ class ActivityProposalType extends AbstractType
 {
     public function __construct(
         private readonly Security $security,
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly OptionPeriodRepository $optionPeriodRepository,
         private readonly ProposalLimitResolver $limitResolver,
         private readonly TranslatorInterface $translator,
@@ -72,17 +72,17 @@ class ActivityProposalType extends AbstractType
         FormBuilderInterface $builder,
         array $options,
     ): void {
-        $selectableOrgans = $this->selectableOrgans();
+        $selectableBodies = $this->selectableBodies();
         $isBoard = $this->security->isGranted(UserRoles::Board->value);
 
         $builder
             ->add(
-                'organ',
+                'body',
                 EntityType::class,
                 [
                     'label' => t('Body'),
-                    'class' => Organ::class,
-                    'choices' => $selectableOrgans,
+                    'class' => Body::class,
+                    'choices' => $selectableBodies,
                     'choice_label' => 'abbr',
                     'autocomplete' => true,
                     // Only the board may leave this empty, which is how it proposes an activity it hosts itself.
@@ -158,10 +158,10 @@ class ActivityProposalType extends AbstractType
 
         $builder->addEventListener(
             FormEvents::POST_SUBMIT,
-            function (FormEvent $event) use ($selectableOrgans, $isBoard): void {
+            function (FormEvent $event) use ($selectableBodies, $isBoard): void {
                 $this->validateProposal(
                     $event,
-                    $selectableOrgans,
+                    $selectableBodies,
                     $isBoard,
                 );
             },
@@ -175,11 +175,11 @@ class ActivityProposalType extends AbstractType
     }
 
     /**
-     * @param Organ[] $selectableOrgans
+     * @param Body[] $selectableBodies
      */
     private function validateProposal(
         FormEvent $event,
-        array $selectableOrgans,
+        array $selectableBodies,
         bool $isBoard,
     ): void {
         $proposal = $event->getData();
@@ -208,10 +208,10 @@ class ActivityProposalType extends AbstractType
             $period,
             $isBoard,
         );
-        $this->guardOrgan(
+        $this->guardBody(
             $form,
             $proposal,
-            $selectableOrgans,
+            $selectableBodies,
             $isBoard,
         );
         $this->guardAllowance(
@@ -255,17 +255,17 @@ class ActivityProposalType extends AbstractType
      * afterwards, so it is checked again here.
      *
      * @param FormInterface<mixed> $form
-     * @param Organ[]              $selectableOrgans
+     * @param Body[]               $selectableBodies
      */
-    private function guardOrgan(
+    private function guardBody(
         FormInterface $form,
         ActivityProposal $proposal,
-        array $selectableOrgans,
+        array $selectableBodies,
         bool $isBoard,
     ): void {
-        $organ = $proposal->organ;
+        $body = $proposal->body;
 
-        if (null === $organ) {
+        if (null === $body) {
             if ($isBoard) {
                 return;
             }
@@ -275,13 +275,13 @@ class ActivityProposalType extends AbstractType
         }
 
         $allowed = [];
-        foreach ($selectableOrgans as $selectable) {
+        foreach ($selectableBodies as $selectable) {
             $allowed[] = intval($selectable->id);
         }
 
         if (
             in_array(
-                intval($organ->id),
+                intval($body->id),
                 $allowed,
                 true,
             )
@@ -289,7 +289,7 @@ class ActivityProposalType extends AbstractType
             return;
         }
 
-        $form->get('organ')->addError(new FormError(
+        $form->get('body')->addError(new FormError(
             $this->translator->trans(
                 'You cannot propose an activity for this body.',
                 [],
@@ -307,15 +307,15 @@ class ActivityProposalType extends AbstractType
         OptionPeriod $period,
         bool $isBoard,
     ): void {
-        $organ = $proposal->organ;
+        $body = $proposal->body;
 
         // No limit applies to an activity the board hosts itself.
-        if (null === $organ) {
+        if (null === $body) {
             return;
         }
 
         $allowance = $this->limitResolver->allowanceFor(
-            $organ,
+            $body,
             $period,
             $proposal,
         );
@@ -324,7 +324,7 @@ class ActivityProposalType extends AbstractType
             return;
         }
 
-        $form->get('organ')->addError(new FormError(
+        $form->get('body')->addError(new FormError(
             $this->translator->trans(
                 'This body has already put forward everything it may in this round.',
                 [],
@@ -337,7 +337,7 @@ class ActivityProposalType extends AbstractType
         }
 
         // The board may exceed its own limits, so tell it what it is overriding rather than only that it cannot.
-        $form->get('organ')->addError(new FormError($this->translator->trans(
+        $form->get('body')->addError(new FormError($this->translator->trans(
             'The limit is %maximum% and %used% have been used.',
             [
                 '%maximum%' => $allowance->maximum,
@@ -426,12 +426,12 @@ class ActivityProposalType extends AbstractType
      * The bodies the person may put an activity forward for: every active body for the board, otherwise the bodies
      * they are currently installed in, mirroring {@see \App\Security\Activity\ActivityProposalVoter}.
      *
-     * @return Organ[]
+     * @return Body[]
      */
-    private function selectableOrgans(): array
+    private function selectableBodies(): array
     {
         if ($this->security->isGranted(UserRoles::Board->value)) {
-            return $this->organRepository->findActive();
+            return $this->bodyRepository->findActive();
         }
 
         $user = $this->security->getUser();
@@ -440,13 +440,13 @@ class ActivityProposalType extends AbstractType
             return [];
         }
 
-        $organs = [];
-        foreach ($user->member->getCurrentOrganInstallations() as $installation) {
-            $organ = $installation->organ;
-            $organs[intval($organ->id)] = $organ;
+        $bodies = [];
+        foreach ($user->member->getCurrentBodyInstallations() as $installation) {
+            $body = $installation->body;
+            $bodies[intval($body->id)] = $body;
         }
 
-        return array_values($organs);
+        return array_values($bodies);
     }
 
     /**

@@ -38,7 +38,7 @@
         </div>
     </div>
 
-    {% if this.organs is empty %}
+    {% if this.bodies is empty %}
         <p class="text-muted text-center py-4">
             {{ this.search is empty and this.labelFilters is empty
                 ? this.emptyMessage
@@ -46,9 +46,9 @@
         </p>
     {% else %}
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
-            {% for organ in this.organs %}
-                {% include 'partials/decision/organ-card.html.twig' with {
-                    'organ': organ,
+            {% for body in this.bodies %}
+                {% include 'partials/decision/body-card.html.twig' with {
+                    'body': body,
                     'dated': this.dated,
                 } only %}
             {% endfor %}

@@ -1,12 +1,12 @@
 {# Picking the fraternity fills in the hidden reference to its foundation. #}
-{# The organ-info address is generated with a valid meeting type and zeroes; see install.html.twig for why the
+{# The body-info address is generated with a valid meeting type and zeroes; see install.html.twig for why the
    controller substitutes its last five segments rather than named placeholders. #}
 {{ form_start(form, {
     'action': path('decision_decision_form', {'form': 'continuation'}),
     'attr': {
         'data-controller': 'body-lookup',
-        'data-body-lookup-url-value': path('decision_organ_search'),
-        'data-body-lookup-info-url-value': path('decision_organ_info', {
+        'data-body-lookup-url-value': path('decision_body_search'),
+        'data-body-lookup-info-url-value': path('decision_body_info', {
             'type': enum('App\\Entity\\Register\\Enums\\MeetingTypes').ALV.value,
             'number': 0,
             'point': 0,

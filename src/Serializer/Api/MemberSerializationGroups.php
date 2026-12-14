@@ -16,7 +16,7 @@ use function in_array;
 final readonly class MemberSerializationGroups
 {
     private const array PROPERTY_GROUPS = [
-        ApiPermissions::OrgansMembershipR->value => Member::GROUP_ORGANS,
+        ApiPermissions::MemberBodiesR->value => Member::GROUP_BODIES,
         ApiPermissions::MembersPropertyEmail->value => Member::GROUP_EMAIL,
         ApiPermissions::MembersPropertyBirthDate->value => Member::GROUP_BIRTHDATE,
         ApiPermissions::MembersPropertyAge16->value => Member::GROUP_AGE_16,
@@ -47,8 +47,8 @@ final readonly class MemberSerializationGroups
             }
 
             if (
-                Member::GROUP_ORGANS === $group
-                && !$this->includesOrgans(
+                Member::GROUP_BODIES === $group
+                && !$this->includesBodies(
                     $request,
                     $operation,
                 )
@@ -76,7 +76,7 @@ final readonly class MemberSerializationGroups
         );
     }
 
-    private function includesOrgans(
+    private function includesBodies(
         ?Request $request,
         ?Operation $operation,
     ): bool {
@@ -86,7 +86,7 @@ final readonly class MemberSerializationGroups
 
         return QueryValue::isSet(
             $request,
-            'includeOrgans',
+            'includeBodies',
         );
     }
 }

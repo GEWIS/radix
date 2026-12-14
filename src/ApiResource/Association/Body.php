@@ -17,10 +17,9 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 #[ApiResource(
     shortName: 'Body',
-    description: 'A body of the association: a committee, a fraternity, an advisory board, or any other organ a '
-        . 'decision founded. The register calls it an organ; the API calls it a body. An abbreviation is '
-        . 'reused when a body is founded again years later, so the identifier is the only stable handle on '
-        . 'one.',
+    description: 'A body of the association: a committee, a fraternity, an advisory board, or any other body a '
+        . 'decision founded. An abbreviation is reused when a body is founded again years later, so the '
+        . 'identifier is the only stable handle on one.',
     operations: [
         new GetCollection(
             uriTemplate: '/bodies',

@@ -50,7 +50,7 @@ final class NotificationTypeTest extends TestCase
                 NotificationType::CompanyRevisionAwaitingReview,
                 NotificationType::VacancyRevisionAwaitingReview,
                 NotificationType::CompanyBannerAwaitingReview,
-                NotificationType::OrganInformationRevisionAwaitingReview,
+                NotificationType::BodyInformationRevisionAwaitingReview,
                 NotificationType::PollRevisionAwaitingReview,
                 NotificationType::ActivityProposalAwaitingDecision,
             ],

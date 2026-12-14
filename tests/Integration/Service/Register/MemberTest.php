@@ -113,7 +113,7 @@ class MemberTest extends KernelTestCase
         $member = $this->build->member();
         $this->build->install(
             $meeting,
-            $this->build->foundOrgan(
+            $this->build->foundBody(
                 $meeting,
                 'KTC',
             ),

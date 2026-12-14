@@ -83,7 +83,7 @@ How the projection is maintained, migration commands and caching: `src/Entity/AG
 
 ## Layout
 
-Classes are grouped by the role they play, then by domain. The entity domains are **Activity**, **Application**, **Career**, **Register** (the source of truth), **Association** (the register's mirror), **Education**, **Frontpage**, **Photo** and **User**. `Api` and `Checker` are machinery without entities: `Api` is the API contract (versioning, the envelope, the OpenAPI document, the hand-written endpoints), `Checker` enforces consistency over the register, `Application` is what is shared. A member, a meeting or an organ is an entity *in* a domain, never a domain of its own.
+Classes are grouped by the role they play, then by domain. The entity domains are **Activity**, **Application**, **Career**, **Register** (the source of truth), **Association** (the register's mirror), **Education**, **Frontpage**, **Photo** and **User**. `Api` and `Checker` are machinery without entities: `Api` is the API contract (versioning, the envelope, the OpenAPI document, the hand-written endpoints), `Checker` enforces consistency over the register, `Application` is what is shared. A member, a meeting or a body is an entity *in* a domain, never a domain of its own.
 
 ```
 src/

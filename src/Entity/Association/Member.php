@@ -231,15 +231,15 @@ class Member
     private Collection $mailingListMemberships;
 
     /**
-     * Organ memberships.
+     * Body memberships.
      *
-     * @var Collection<array-key, OrganMember>
+     * @var Collection<array-key, BodyMember>
      */
     #[OneToMany(
-        targetEntity: OrganMember::class,
+        targetEntity: BodyMember::class,
         mappedBy: 'member',
     )]
-    private Collection $organInstallations;
+    private Collection $bodyInstallations;
 
     /**
      * Board memberships.
@@ -293,7 +293,7 @@ class Member
     {
         $this->addresses = new ArrayCollection();
         $this->installations = new ArrayCollection();
-        $this->organInstallations = new ArrayCollection();
+        $this->bodyInstallations = new ArrayCollection();
         $this->boardInstallations = new ArrayCollection();
         $this->keyGrantings = new ArrayCollection();
         $this->mailingListMemberships = new ArrayCollection();
@@ -326,13 +326,13 @@ class Member
     }
 
     /**
-     * Get the organ installations.
+     * Get the body installations.
      *
-     * @return Collection<array-key, OrganMember>
+     * @return Collection<array-key, BodyMember>
      */
-    public function getOrganInstallations(): Collection
+    public function getBodyInstallations(): Collection
     {
-        return $this->organInstallations;
+        return $this->bodyInstallations;
     }
 
     /**
@@ -508,24 +508,24 @@ class Member
     }
 
     /**
-     * Get the organ installations of organs that the member is currently part of.
+     * Get the body installations of bodies that the member is currently part of.
      *
-     * @return Collection<array-key, OrganMember>
+     * @return Collection<array-key, BodyMember>
      */
-    public function getCurrentOrganInstallations(
+    public function getCurrentBodyInstallations(
         bool $includeInactive = true,
     ): Collection {
-        if ($this->getOrganInstallations()->isEmpty()) {
+        if ($this->getBodyInstallations()->isEmpty()) {
             return new ArrayCollection();
         }
 
         $today = new DateTimeImmutable();
 
-        return $this->getOrganInstallations()->filter(
-            static function (OrganMember $organMember) use ($today, $includeInactive) {
-                $dischargeDate = $organMember->dischargeDate;
+        return $this->getBodyInstallations()->filter(
+            static function (BodyMember $bodyMember) use ($today, $includeInactive) {
+                $dischargeDate = $bodyMember->dischargeDate;
 
-                $isCurrentlyInstalled = $organMember->installDate <= $today
+                $isCurrentlyInstalled = $bodyMember->installDate <= $today
                     && (
                         null === $dischargeDate
                         || $dischargeDate > $today
@@ -536,17 +536,17 @@ class Member
                 }
 
                 return $includeInactive
-                    || InstallationFunctions::InactiveMember !== $organMember->function;
+                    || InstallationFunctions::InactiveMember !== $bodyMember->function;
             },
         );
     }
 
     /**
-     * Returns whether the member is currently part of any organs.
+     * Returns whether the member is currently part of any bodies.
      */
     public function isActive(): bool
     {
-        return !$this->getCurrentOrganInstallations(false)->isEmpty();
+        return !$this->getCurrentBodyInstallations(false)->isEmpty();
     }
 
     /**

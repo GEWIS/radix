@@ -6,10 +6,10 @@ namespace App\Repository\Photo;
 
 use App\Entity\Association\Member;
 use App\Entity\Photo\Album;
+use App\Entity\Photo\BodyAlbum;
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberAlbum;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganAlbum;
-use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -71,17 +71,17 @@ class PhotoRepository extends ServiceEntityRepository
                     'p.dateTime',
                     SortDirection::Descending,
                 );
-        } elseif ($album instanceof OrganAlbum) {
-            // Organ tags are their own subtype as well; join it so a body album is the photos that organ is tagged in.
+        } elseif ($album instanceof BodyAlbum) {
+            // Body tags are their own subtype as well; join it so a body album is the photos that body is tagged in.
             $qb->innerJoin(
-                OrganTag::class,
+                BodyTag::class,
                 't',
                 'ON',
-                't.photo = p AND t.organ = :organ',
+                't.photo = p AND t.body = :body',
             )
                 ->setParameter(
-                    'organ',
-                    $album->getOrgan(),
+                    'body',
+                    $album->getBody(),
                 );
             $qb->setFirstResult($start)
                 ->orderBy(

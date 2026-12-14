@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository\Association;
 
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Enums\MembershipTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\User\User;
 use App\Repository\Association\MemberRepository;
 use App\Tests\Integration\DatabaseTestCase;
@@ -273,14 +273,14 @@ final class MemberRepositoryTest extends DatabaseTestCase
         }
     }
 
-    public function testOrganInstallationsMoveFromCurrentToHistoricalOnDischarge(): void
+    public function testBodyInstallationsMoveFromCurrentToHistoricalOnDischarge(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan($meeting);
+        $body = $this->build->foundBody($meeting);
         $registerMember = $this->build->member();
         $installation = $this->build->install(
             $meeting,
-            $organ,
+            $body,
             $registerMember,
             InstallationFunctions::Member,
         );
@@ -288,8 +288,8 @@ final class MemberRepositoryTest extends DatabaseTestCase
         $member = $this->projectedMember($registerMember->lidnr);
 
         self::assertContains(
-            $organ->abbr,
-            $this->organAbbreviations($this->repository->findOrgans($member)),
+            $body->abbr,
+            $this->bodyAbbreviations($this->repository->findBodies($member)),
         );
         self::assertNotEmpty($this->repository->findCurrentInstallations($member));
         self::assertSame(
@@ -349,12 +349,12 @@ final class MemberRepositoryTest extends DatabaseTestCase
     public function testPaginateActiveHonoursDeletedAndInactiveFraternitySwitches(): void
     {
         $meeting = $this->build->meeting();
-        $committee = $this->build->foundOrgan($meeting);
-        $fraternity = $this->build->foundOrgan(
+        $committee = $this->build->foundBody($meeting);
+        $fraternity = $this->build->foundBody(
             $meeting,
             'FRT',
             'Testdispuut',
-            OrganTypes::Fraternity,
+            BodyTypes::Fraternity,
         );
 
         $deleted = $this->build->member();
@@ -523,11 +523,11 @@ final class MemberRepositoryTest extends DatabaseTestCase
     public function testWarmInstallationsLoadsTheCollectionsInOneGo(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan($meeting);
+        $body = $this->build->foundBody($meeting);
         $registerMember = $this->build->member();
         $this->build->install(
             $meeting,
-            $organ,
+            $body,
             $registerMember,
             InstallationFunctions::Member,
         );
@@ -537,7 +537,7 @@ final class MemberRepositoryTest extends DatabaseTestCase
 
         $this->repository->warmInstallations([$member]);
 
-        $installations = $member->getOrganInstallations();
+        $installations = $member->getBodyInstallations();
         self::assertInstanceOf(
             PersistentCollection::class,
             $installations,
@@ -564,15 +564,15 @@ final class MemberRepositoryTest extends DatabaseTestCase
     }
 
     /**
-     * @param array<Organ> $organs
+     * @param array<Body> $bodies
      *
      * @return list<string>
      */
-    private function organAbbreviations(array $organs): array
+    private function bodyAbbreviations(array $bodies): array
     {
         $abbrs = [];
-        foreach ($organs as $organ) {
-            $abbrs[] = $organ->abbr;
+        foreach ($bodies as $body) {
+            $abbrs[] = $body->abbr;
         }
 
         return $abbrs;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Repository\Checker;
 
 use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\BodyRegulation;
 use App\Entity\Register\SubDecision\Financial\Budget;
-use App\Entity\Register\SubDecision\OrganRegulation;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -48,13 +48,13 @@ class DocumentRepository
     /**
      * Returns all the body regulations decided on in a meeting.
      *
-     * @return OrganRegulation[]
+     * @return BodyRegulation[]
      */
-    public function findOrganRegulationsDuringMeeting(Meeting $meeting): array
+    public function findBodyRegulationsDuringMeeting(Meeting $meeting): array
     {
-        $qb = $this->em->getRepository(OrganRegulation::class)->createQueryBuilder('s');
+        $qb = $this->em->getRepository(BodyRegulation::class)->createQueryBuilder('s');
 
-        /** @var OrganRegulation[] $result */
+        /** @var BodyRegulation[] $result */
         $result = $this->duringMeeting(
             $qb,
             's',

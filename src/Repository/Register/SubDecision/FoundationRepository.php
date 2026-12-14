@@ -21,7 +21,7 @@ use SortDirection;
 use function strtolower;
 
 /**
- * Organs are not an entity of their own: an organ is the Foundation subdecision that created it, optionally undone by
+ * Bodies are not an entity of their own: a body is the Foundation subdecision that created it, optionally undone by
  * an Abrogation. This repository is therefore over Foundation.
  *
  * @extends ServiceEntityRepository<Foundation>
@@ -39,11 +39,11 @@ class FoundationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find an organ. Also calculate which are its current members.
+     * Find a body. Also calculate which are its current members.
      *
      * Not named find(), because EntityRepository::find() takes an identifier and cannot be narrowed.
      */
-    public function findOrgan(
+    public function findBody(
         MeetingTypes $meetingType,
         int $meetingNumber,
         int $decisionPoint,
@@ -205,11 +205,11 @@ class FoundationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Search for organ decisions.
+     * Search for body decisions.
      *
      * @return Foundation[]
      */
-    public function organSearch(
+    public function bodySearch(
         string $query,
         bool $includeAbrogated = false,
     ): array {
@@ -346,7 +346,7 @@ class FoundationRepository extends ServiceEntityRepository
      *
      * Has manual joins because of limitations with composite primary keys and Doctrine.
      *
-     * @param bool         $inActiveIsActive Whether to include members that are inactive organ members.
+     * @param bool         $inActiveIsActive Whether to include members that are inactive body members.
      * @param QueryBuilder $qb               The qb to use. Parameters will be set on this query builder.
      *
      * @return QueryBuilder A sub query builder that selects all member IDs that were active within the given timeframe.

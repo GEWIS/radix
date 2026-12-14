@@ -265,7 +265,7 @@ class MemberController extends AbstractController
             'association/member.html.twig',
             [
                 'member' => $member,
-                'committees' => $this->memberInfoService->getOrganMemberships($member),
+                'committees' => $this->memberInfoService->getBodyMemberships($member),
                 'board' => $this->memberInfoService->getBoardMemberships($member),
                 'profilePhoto' => $profilePhoto?->photo,
                 'canSeeYearOfBirth' => $this->privacyService->canSeeYearOfBirth($member),

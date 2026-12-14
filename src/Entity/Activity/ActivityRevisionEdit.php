@@ -50,7 +50,7 @@ class ActivityRevisionEdit
     public DateTimeImmutable $editedAt;
 
     /**
-     * The names of the revision fields that changed in this save (e.g. ['organ', 'name', 'beginTime']).
+     * The names of the revision fields that changed in this save (e.g. ['body', 'name', 'beginTime']).
      *
      * @var string[]
      */

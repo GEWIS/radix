@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\ViewModel\Association;
 
-use App\Entity\Association\Organ;
-use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Association\Body;
+use App\Entity\Register\Enums\BodyTypes;
 use App\ViewModel\Association\BodyIteration;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -26,32 +26,32 @@ final class BodyIterationTest extends TestCase
      */
     public function testOneBodyUnderAnAbbreviationIsNotWorthListing(): void
     {
-        $organ = $this->organ(
+        $body = $this->body(
             2026,
             null,
         );
 
         self::assertSame(
             [],
-            BodyIteration::fromOrgans(
-                [$organ],
-                $organ,
+            BodyIteration::fromBodies(
+                [$body],
+                $body,
             ),
         );
     }
 
     public function testEveryBodyUnderTheAbbreviationIsListedWithItsYears(): void
     {
-        $current = $this->organ(
+        $current = $this->body(
             2026,
             null,
         );
-        $former = $this->organ(
+        $former = $this->body(
             2017,
             2020,
         );
 
-        $iterations = BodyIteration::fromOrgans(
+        $iterations = BodyIteration::fromBodies(
             [
                 $current,
                 $former,
@@ -87,18 +87,18 @@ final class BodyIterationTest extends TestCase
      */
     public function testTwoBodiesFoundedInTheSameYearAreAddressedByTheirWholeDate(): void
     {
-        $spring = $this->organ(
+        $spring = $this->body(
             2017,
             2017,
             '03-08',
         );
-        $autumn = $this->organ(
+        $autumn = $this->body(
             2017,
             null,
             '11-14',
         );
 
-        $iterations = BodyIteration::fromOrgans(
+        $iterations = BodyIteration::fromBodies(
             [
                 $autumn,
                 $spring,
@@ -133,11 +133,11 @@ final class BodyIterationTest extends TestCase
      */
     public function testABodyWhoseYearIsItsOwnIsAddressedByThatYear(): void
     {
-        $current = $this->organ(
+        $current = $this->body(
             2026,
             null,
         );
-        $former = $this->organ(
+        $former = $this->body(
             2017,
             2020,
         );
@@ -149,7 +149,7 @@ final class BodyIterationTest extends TestCase
             ],
             array_map(
                 static fn (BodyIteration $iteration): string => $iteration->key,
-                BodyIteration::fromOrgans(
+                BodyIteration::fromBodies(
                     [
                         $current,
                         $former,
@@ -165,16 +165,16 @@ final class BodyIterationTest extends TestCase
      */
     public function testOnlyTheBodyBeingReadIsMarkedAsCurrent(): void
     {
-        $current = $this->organ(
+        $current = $this->body(
             2026,
             null,
         );
-        $former = $this->organ(
+        $former = $this->body(
             2017,
             2020,
         );
 
-        $iterations = BodyIteration::fromOrgans(
+        $iterations = BodyIteration::fromBodies(
             [
                 $current,
                 $former,
@@ -194,28 +194,28 @@ final class BodyIterationTest extends TestCase
         );
     }
 
-    private function organ(
+    private function body(
         int $foundedIn,
         ?int $abrogatedIn,
         string $foundedOn = '05-19',
-    ): Organ {
-        $organ = new Organ();
-        $organ->abbr = 'GETÉST';
-        $organ->name = 'A committee';
-        $organ->type = OrganTypes::Committee;
-        $organ->foundationDate = new DateTimeImmutable($foundedIn . '-' . $foundedOn);
+    ): Body {
+        $body = new Body();
+        $body->abbr = 'GETÉST';
+        $body->name = 'A committee';
+        $body->type = BodyTypes::Committee;
+        $body->foundationDate = new DateTimeImmutable($foundedIn . '-' . $foundedOn);
 
         if (null !== $abrogatedIn) {
-            $organ->abrogationDate = new DateTimeImmutable($abrogatedIn . '-12-31');
+            $body->abrogationDate = new DateTimeImmutable($abrogatedIn . '-12-31');
         }
 
         // Two bodies are told apart by id, which a fresh entity has none of; the seed is what gives them one, so the
         // test does the same by hand. By reflection, because the identifier is Doctrine's to assign.
         new ReflectionProperty(
-            Organ::class,
+            Body::class,
             'id',
         )->setValue(
-            $organ,
+            $body,
             (int) ($foundedIn . str_replace(
                 '-',
                 '',
@@ -223,6 +223,6 @@ final class BodyIterationTest extends TestCase
             )),
         );
 
-        return $organ;
+        return $body;
     }
 }

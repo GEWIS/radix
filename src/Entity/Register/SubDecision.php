@@ -13,6 +13,7 @@ use App\Entity\Register\SubDecision\Board\Candidate as BoardCandidate;
 use App\Entity\Register\SubDecision\Board\Discharge as BoardDischarge;
 use App\Entity\Register\SubDecision\Board\Installation as BoardInstallation;
 use App\Entity\Register\SubDecision\Board\Release as BoardRelease;
+use App\Entity\Register\SubDecision\BodyRegulation;
 use App\Entity\Register\SubDecision\Continuation;
 use App\Entity\Register\SubDecision\Discharge;
 use App\Entity\Register\SubDecision\Financial\Budget;
@@ -25,7 +26,6 @@ use App\Entity\Register\SubDecision\Key\Withdrawal as KeyWithdrawal;
 use App\Entity\Register\SubDecision\Member\Suspension as MemberSuspension;
 use App\Entity\Register\SubDecision\Member\Warning as MemberWarning;
 use App\Entity\Register\SubDecision\Minutes;
-use App\Entity\Register\SubDecision\OrganRegulation;
 use App\Entity\Register\SubDecision\Other;
 use App\Entity\Register\SubDecision\Reappointment;
 use App\Repository\Register\SubDecisionRepository;
@@ -55,7 +55,7 @@ use function str_replace;
 )]
 #[DiscriminatorMap(
     value: [
-        'organ_regulation' => OrganRegulation::class,
+        'body_regulation' => BodyRegulation::class,
         'foundation' => Foundation::class,
         'abrogation' => Abrogation::class,
         'continuation' => Continuation::class,

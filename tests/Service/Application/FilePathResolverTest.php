@@ -30,8 +30,8 @@ final class FilePathResolverTest extends TestCase
             $resolver->namespaceForPath('photos/covers/x.webp'),
         );
         self::assertSame(
-            StorageNamespace::OrganImage,
-            $resolver->namespaceForPath('organs/images/x.jpg'),
+            StorageNamespace::BodyImage,
+            $resolver->namespaceForPath('bodies/images/x.jpg'),
         );
         self::assertSame(
             StorageNamespace::PageImage,
@@ -112,7 +112,7 @@ final class FilePathResolverTest extends TestCase
         );
     }
 
-    public function testPhotoAndOrganProfilesResolve(): void
+    public function testPhotoAndBodyProfilesResolve(): void
     {
         $resolver = new FilePathResolver();
 
@@ -124,9 +124,9 @@ final class FilePathResolverTest extends TestCase
             ),
         );
         self::assertSame(
-            ImageProfile::OrganImage,
+            ImageProfile::BodyImage,
             $resolver->profileForPath(
-                'organs/images/x.jpg',
+                'bodies/images/x.jpg',
                 ImageVariant::Square,
             ),
         );

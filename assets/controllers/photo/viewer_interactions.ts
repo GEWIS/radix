@@ -7,9 +7,9 @@ interface MemberTag {
     canRemove: boolean;
 }
 
-interface OrganTag {
+interface BodyTag {
     id: number;
-    organId: number;
+    bodyId: number;
     name: string;
     abbr: string;
     x: number | null;
@@ -32,7 +32,7 @@ interface Exif {
 
 interface Details {
     memberTags: MemberTag[];
-    organTags: OrganTag[];
+    bodyTags: BodyTag[];
     canTag: boolean;
     canVote: boolean;
     voted: boolean;
@@ -42,7 +42,7 @@ interface Details {
     exif: Exif;
 }
 
-interface Organ {
+interface Body {
     id: number;
     abbr: string;
     name: string;
@@ -50,7 +50,7 @@ interface Organ {
 
 // A member or body picked from the tag search, before it is committed as a tag.
 interface Candidate {
-    type: 'member' | 'organ';
+    type: 'member' | 'body';
     id: number;
     name: string;
     // Bodies display their abbreviation; the full name is shown as a hover title.
@@ -65,7 +65,7 @@ interface ViewerConfig {
     voteUrlTemplate: string;
     profileUrlTemplate: string;
     memberSearchUrl: string;
-    organsUrl: string;
+    bodiesUrl: string;
     memberUrlTemplate: string;
     iconSpriteUrl: string;
     labels: Record<string, string>;
@@ -107,7 +107,7 @@ export class ViewerInteractions {
     private static readonly tagCollapseThreshold = 6;
 
     private details: Details | null = null;
-    private organs: Organ[] | null = null;
+    private bodies: Body[] | null = null;
     // Details keyed by photo id, so a photo already visited (or prefetched as a neighbour) renders instantly on swipe.
     private readonly detailsCache = new Map<number, Details>();
 
@@ -123,7 +123,7 @@ export class ViewerInteractions {
     private activeSuggestion = -1;
     private pendingRow: HTMLElement | null = null;
     // The candidate picked from the suggestions but not yet committed (awaiting a Tag or Place action).
-    private activeType: 'member' | 'organ' = 'member';
+    private activeType: 'member' | 'body' = 'member';
     private pending: Candidate | null = null;
     // Whether the collapsible tag list is expanded; a photo with many tags starts collapsed
     // so the chips do not cover it.
@@ -427,7 +427,7 @@ export class ViewerInteractions {
         toggle.className = 'pswp__photo-tag-toggle';
         toggle.setAttribute('role', 'tablist');
         this.memberTab = this.typeTab('member', this.label('member'));
-        this.bodyTab = this.typeTab('organ', this.label('body'));
+        this.bodyTab = this.typeTab('body', this.label('body'));
         toggle.append(this.memberTab, this.bodyTab);
         toggle.addEventListener('keydown', (event: KeyboardEvent): void => this.onToggleKeydown(event));
         this.selectType(this.activeType, false);
@@ -465,7 +465,7 @@ export class ViewerInteractions {
     }
 
     private typeTab(
-        type: 'member' | 'organ',
+        type: 'member' | 'body',
         label: string,
     ): HTMLElement {
         const tab = document.createElement('button');
@@ -484,18 +484,18 @@ export class ViewerInteractions {
         }
 
         event.preventDefault();
-        const type = 'member' === this.activeType ? 'organ' : 'member';
+        const type = 'member' === this.activeType ? 'body' : 'member';
         this.selectType(type, false);
         ('member' === type ? this.memberTab : this.bodyTab)?.focus();
     }
 
     private selectType(
-        type: 'member' | 'organ',
+        type: 'member' | 'body',
         focusSearch = true,
     ): void {
         this.activeType = type;
 
-        for (const [tab, tabType] of [[this.memberTab, 'member'], [this.bodyTab, 'organ']] as const) {
+        for (const [tab, tabType] of [[this.memberTab, 'member'], [this.bodyTab, 'body']] as const) {
             const active = tabType === type;
             tab?.classList.toggle('active', active);
             tab?.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -514,12 +514,12 @@ export class ViewerInteractions {
         this.clearSuggestions();
         this.clearPending();
         // Bodies are filtered client-side, so make sure they are loaded before the first search.
-        if ('organ' === type) {
-            void this.loadOrgans();
+        if ('body' === type) {
+            void this.loadBodies();
         }
     }
 
-    private typeIcon(type: 'member' | 'organ'): HTMLElement {
+    private typeIcon(type: 'member' | 'body'): HTMLElement {
         return this.icon('member' === type ? 'fa-user' : 'fa-users');
     }
 
@@ -644,11 +644,11 @@ export class ViewerInteractions {
 
         const chips = [
             ...details.memberTags.map((tag) => this.memberChip(tag)),
-            ...details.organTags.map((tag) => this.organChip(tag)),
+            ...details.bodyTags.map((tag) => this.bodyChip(tag)),
         ];
         this.list.replaceChildren(...chips);
 
-        this.renderTagsHeader(details.memberTags.length + details.organTags.length);
+        this.renderTagsHeader(details.memberTags.length + details.bodyTags.length);
 
         // Hide the add form when the viewer may not tag; keep it in the DOM so the search field survives slide changes.
         this.form.hidden = !details.canTag;
@@ -729,8 +729,8 @@ export class ViewerInteractions {
         this.list.hidden = !expanded;
     }
 
-    private taggedOrganIds(): Set<number> {
-        return new Set((this.details?.organTags ?? []).map((tag) => tag.organId));
+    private taggedBodyIds(): Set<number> {
+        return new Set((this.details?.bodyTags ?? []).map((tag) => tag.bodyId));
     }
 
     private taggedLidnrs(): Set<number> {
@@ -753,9 +753,9 @@ export class ViewerInteractions {
         return chip;
     }
 
-    private organChip(tag: OrganTag): HTMLElement {
+    private bodyChip(tag: BodyTag): HTMLElement {
         const chip = document.createElement('span');
-        chip.className = 'pswp__photo-tag pswp__photo-tag--organ';
+        chip.className = 'pswp__photo-tag pswp__photo-tag--body';
         chip.title = tag.name;
         // A group icon marks this as a body tag; unlike a member tag it is plain text, not a link.
         chip.append(this.icon('fa-users'), this.textSpan(tag.abbr, 'pswp__photo-tag-name'));
@@ -767,7 +767,7 @@ export class ViewerInteractions {
 
     private decorateChip(
         chip: HTMLElement,
-        tag: MemberTag | OrganTag,
+        tag: MemberTag | BodyTag,
     ): void {
         if (null !== tag.x && null !== tag.y) {
             const placed = document.createElement('span');
@@ -828,7 +828,7 @@ export class ViewerInteractions {
         if ('member' === type) {
             candidates = await this.searchMembers(query);
         } else {
-            await this.loadOrgans();
+            await this.loadBodies();
             candidates = this.searchBodies(query);
         }
 
@@ -861,18 +861,18 @@ export class ViewerInteractions {
 
     private searchBodies(query: string): Candidate[] {
         const needle = query.toLowerCase();
-        const tagged = this.taggedOrganIds();
+        const tagged = this.taggedBodyIds();
 
-        return (this.organs ?? [])
-            .filter((organ) =>
-                !tagged.has(organ.id)
-                && (organ.name.toLowerCase().includes(needle) || organ.abbr.toLowerCase().includes(needle)))
+        return (this.bodies ?? [])
+            .filter((body) =>
+                !tagged.has(body.id)
+                && (body.name.toLowerCase().includes(needle) || body.abbr.toLowerCase().includes(needle)))
             .slice(0, 6)
-            .map((organ) => ({
-                type: 'organ',
-                id: organ.id,
-                name: organ.abbr,
-                title: organ.name,
+            .map((body) => ({
+                type: 'body',
+                id: body.id,
+                name: body.abbr,
+                title: body.name,
             }));
     }
 
@@ -1078,16 +1078,16 @@ export class ViewerInteractions {
         this.startPlacing();
     }
 
-    private async loadOrgans(): Promise<Organ[]> {
-        if (null === this.organs) {
-            this.organs = await this.fetchJson<Organ[]>(this.config.organsUrl) ?? [];
+    private async loadBodies(): Promise<Body[]> {
+        if (null === this.bodies) {
+            this.bodies = await this.fetchJson<Body[]>(this.config.bodiesUrl) ?? [];
         }
 
-        return this.organs;
+        return this.bodies;
     }
 
     private async addTag(
-        type: 'member' | 'organ',
+        type: 'member' | 'body',
         id: number,
     ): Promise<void> {
         const pid = this.currentPid();
@@ -1121,9 +1121,9 @@ export class ViewerInteractions {
             }
         }
 
-        for (const tag of details.organTags) {
+        for (const tag of details.bodyTags) {
             if (null !== tag.x && null !== tag.y) {
-                markers.push(this.marker(tag.x, tag.y, tag.abbr, 'organ'));
+                markers.push(this.marker(tag.x, tag.y, tag.abbr, 'body'));
             }
         }
 
@@ -1210,7 +1210,7 @@ export class ViewerInteractions {
         x: number,
         y: number,
         label: string,
-        kind: 'member' | 'organ' | 'pending',
+        kind: 'member' | 'body' | 'pending',
     ): HTMLElement {
         const pending = 'pending' === kind;
 
@@ -1228,7 +1228,7 @@ export class ViewerInteractions {
             border: '2px solid #fff',
             boxShadow: '0 0 0 1px rgba(0, 0, 0, 0.45)',
             // One neutral, translucent marker for every tag type; the white border and dark halo keep it legible on
-            // any background, so members and organs are not distinguished by colour.
+            // any background, so members and bodies are not distinguished by colour.
             background: 'rgba(255, 255, 255, 0.5)',
             // Existing tags are faint and brighten on hover/tap; the one being placed stays prominent.
             opacity: pending ? '0.95' : '0.45',

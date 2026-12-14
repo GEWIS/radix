@@ -11,12 +11,12 @@ use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\Register\Member;
 use App\Entity\Register\Membership;
 use App\Entity\Register\SubDecision\Board\Installation as BoardInstallation;
+use App\Entity\Register\SubDecision\BodyRegulation;
 use App\Entity\Register\SubDecision\Financial\Budget;
 use App\Entity\Register\SubDecision\Financial\Statement;
 use App\Entity\Register\SubDecision\Installation;
 use App\Entity\Register\SubDecision\Key\Granting as KeyGranting;
 use App\Entity\Register\SubDecision\Minutes;
-use App\Entity\Register\SubDecision\OrganRegulation;
 use App\Repository\Register\SubDecision\FoundationRepository;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -315,7 +315,7 @@ class MemberRepository extends ServiceEntityRepository
     /**
      * Find members who are expiring soon (active or nonactive) (of a specific type, if specified).
      *
-     * @param bool     $inActiveIsActive  Also includes inactive organ members.
+     * @param bool     $inActiveIsActive  Also includes inactive body members.
      * @param int      $maxExpiredDays    Max number of days member can have been expired
      * @param int|null $expiresWithinDays Max number of days member can expire within
      *
@@ -408,7 +408,7 @@ class MemberRepository extends ServiceEntityRepository
                 BoardInstallation::class,
                 KeyGranting::class,
                 Minutes::class,
-                OrganRegulation::class,
+                BodyRegulation::class,
             ] as $subDecision
         ) {
             $qb = $this->getEntityManager()->createQueryBuilder();

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Entity\Association\SubDecision;
 
 use App\Doctrine\Query\Queryable;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\Association\SubDecision;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Repository\Association\SubDecision\FoundationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -21,26 +21,26 @@ use Doctrine\ORM\Mapping\OneToOne;
 use function sprintf;
 
 /**
- * Foundation of an organ.
+ * Foundation of a body.
  */
 #[Entity(repositoryClass: FoundationRepository::class)]
 #[Queryable]
 class Foundation extends SubDecision
 {
     /**
-     * Abbreviation (only for when organs are created).
+     * Abbreviation (only for when bodies are created).
      */
     #[Column(type: Types::STRING)]
     public string $abbr;
 
     /**
-     * Name (only for when organs are created).
+     * Name (only for when bodies are created).
      */
     #[Column(type: Types::STRING)]
     public string $name;
 
     /**
-     * Purpose (only for when organs are created).
+     * Purpose (only for when bodies are created).
      */
     #[Column(
         type: Types::STRING,
@@ -49,16 +49,17 @@ class Foundation extends SubDecision
     public ?string $purpose = null;
 
     /**
-     * Type of the organ.
+     * Type of the body.
      */
     #[Column(
         type: Types::STRING,
-        enumType: OrganTypes::class,
+        name: 'bodyType',
+        enumType: BodyTypes::class,
     )]
-    public OrganTypes $organType;
+    public BodyTypes $bodyType;
 
     /**
-     * References from other subdecisions to this organ.
+     * References from other subdecisions to this body.
      *
      * @var Collection<array-key, FoundationReference>
      */
@@ -69,13 +70,13 @@ class Foundation extends SubDecision
     private Collection $references;
 
     /**
-     * Organ entry for this organ.
+     * Body entry for this body.
      */
     #[OneToOne(
-        targetEntity: Organ::class,
+        targetEntity: Body::class,
         mappedBy: 'foundation',
     )]
-    final public Organ $organ;
+    final public Body $body;
 
     public function __construct()
     {
@@ -97,13 +98,13 @@ class Foundation extends SubDecision
      *
      * Leaves the property uninitialised again, which is how the rest of the code recognises that there is nothing.
      */
-    public function clearOrgan(): void
+    public function clearBody(): void
     {
-        unset($this->organ);
+        unset($this->body);
     }
 
     /**
-     * Get a unique identifier for this foundation. It is used to distinguish between organs that share the same name
+     * Get a unique identifier for this foundation. It is used to distinguish between bodies that share the same name
      * but are actually distinct.
      */
     public function getHash(): string
@@ -131,7 +132,7 @@ class Foundation extends SubDecision
      *     subdecision_sequence: int,
      *     abbr: string,
      *     name: string,
-     *     organtype: OrganTypes,
+     *     bodytype: BodyTypes,
      * }
      */
     public function toArray(): array
@@ -146,7 +147,7 @@ class Foundation extends SubDecision
             'subdecision_sequence' => $this->sequence,
             'abbr' => $this->abbr,
             'name' => $this->name,
-            'organtype' => $this->organType,
+            'bodytype' => $this->bodyType,
         ];
     }
 }

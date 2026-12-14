@@ -76,7 +76,7 @@ class GenerateCommand extends LockingCommand
             );
 
             // Replaying the meetings builds the decision tables and, along with them, everything derived from those
-            // decisions: organs and their members, board members, and keyholders.
+            // decisions: bodies and their members, board members, and keyholders.
             $output->writeln('replaying meetings and decisions');
             $this->withProgressBar(
                 $output,

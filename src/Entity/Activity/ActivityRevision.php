@@ -9,7 +9,7 @@ use App\Entity\Application\AbstractRevision;
 use App\Entity\Application\AbstractRevisionComment;
 use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\RevisableInterface;
-use App\Entity\Association\Organ as OrganModel;
+use App\Entity\Association\Body as BodyModel;
 use App\Entity\Career\Company as CompanyModel;
 use App\Repository\Activity\ActivityRevisionRepository;
 use DateTimeImmutable;
@@ -35,7 +35,7 @@ use function trim;
  * An immutable snapshot of an {@see Activity}'s revisable content for one point in its revision chain.
  *
  * The stable {@see Activity} owns only the identity and the (immutable) creator; everything that may be revised and
- * reviewed (the organising organ and company, the labels, the localised texts, the schedule, the category, the facility
+ * reviewed (the organising body and company, the labels, the localised texts, the schedule, the category, the facility
  * flags and the sign-up lists) is on this entity.
  */
 #[Entity(repositoryClass: ActivityRevisionRepository::class)]
@@ -166,14 +166,14 @@ class ActivityRevision extends AbstractRevision
     private Collection $signupLists;
 
     /**
-     * The organ organising this revision of the activity.
+     * The body organising this revision of the activity.
      */
-    #[ManyToOne(targetEntity: OrganModel::class)]
+    #[ManyToOne(targetEntity: BodyModel::class)]
     #[JoinColumn(
         referencedColumnName: 'id',
         nullable: true,
     )]
-    public ?OrganModel $organ = null;
+    public ?BodyModel $body = null;
 
     /**
      * The company organising this revision of the activity.

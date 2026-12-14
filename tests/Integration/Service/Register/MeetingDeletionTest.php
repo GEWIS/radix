@@ -42,7 +42,7 @@ class MeetingDeletionTest extends KernelTestCase
     public function testRefusesToDeleteADecisionThatNamesADeletedMember(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
 
         $member = $this->build->member();
         $member->deleted = true;
@@ -73,7 +73,7 @@ class MeetingDeletionTest extends KernelTestCase
     public function testDeletesADecisionThatNamesAMemberWhoIsNotDeleted(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
 
         $installation = $this->build->install(
             $this->build->meeting(date: '2026-10-01'),

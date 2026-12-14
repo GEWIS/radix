@@ -79,7 +79,7 @@ class AdminProposalLimitController extends AbstractController
             'activity/admin/calendar/limits/index.html.twig',
             [
                 'form' => $form,
-                'limits' => $this->proposalLimitRepository->findAllWithOrgan(),
+                'limits' => $this->proposalLimitRepository->findAllWithBody(),
                 'defaultMaxProposals' => $this->defaultMaxProposals,
             ],
         );

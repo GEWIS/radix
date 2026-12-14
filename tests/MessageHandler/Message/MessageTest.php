@@ -90,7 +90,7 @@ final class MessageTest extends TestCase
             'Subject',
             'Body',
             'Gala',
-            'organ@example.org',
+            'body@example.org',
             [
                 [
                     'email' => 'ada@example.org',
@@ -113,7 +113,7 @@ final class MessageTest extends TestCase
             $message->getActivityName(),
         );
         self::assertSame(
-            'organ@example.org',
+            'body@example.org',
             $message->getReplyTo(),
         );
         self::assertSame(

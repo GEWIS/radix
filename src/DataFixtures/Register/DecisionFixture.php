@@ -6,15 +6,15 @@ namespace App\DataFixtures\Register;
 
 use App\DataFixtures\Member\MemberFixture;
 use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Meeting;
 use App\Entity\Register\Member as MemberModel;
+use App\Entity\Register\SubDecision\BodyRegulation;
 use App\Entity\Register\SubDecision\Discharge;
 use App\Entity\Register\SubDecision\Foundation;
 use App\Entity\Register\SubDecision\Installation;
-use App\Entity\Register\SubDecision\OrganRegulation;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -24,7 +24,7 @@ use Doctrine\Persistence\ObjectManager;
 use Override;
 
 /**
- * Founds the bodies and installs the members that have to count as active organ members.
+ * Founds the bodies and installs the members that have to count as active body members.
  *
  * The meetings are created here rather than in {@see MeetingFixture} because a decision's identity is derived from
  * its meeting, and Doctrine can only resolve that derived identity when the meeting is created and flushed in the
@@ -32,8 +32,8 @@ use Override;
  */
 class DecisionFixture extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
-    public const string REF_ORGAN_COMMITTEE = 'organ-att';
-    public const string REF_ORGAN_FRATERNITY = 'organ-dis';
+    public const string REF_BODY_COMMITTEE = 'body-att';
+    public const string REF_BODY_FRATERNITY = 'body-dis';
 
     #[Override]
     public function load(ObjectManager $manager): void
@@ -84,47 +84,47 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
         Meeting $founding,
         Meeting $discharge,
     ): void {
-        $organ = $this->foundOrgan(
+        $body = $this->foundBody(
             $manager,
             $founding,
             1,
             'ATT',
             'Attention Test Committee',
-            OrganTypes::Committee,
+            BodyTypes::Committee,
         );
         $this->addReference(
-            self::REF_ORGAN_COMMITTEE,
-            $organ,
+            self::REF_BODY_COMMITTEE,
+            $body,
         );
 
         $chair = $this->getReference(
             MemberFixture::REF_MEMBER_ATTN_ORDINARY_ACTIVE,
             MemberModel::class,
         );
-        $this->regulateOrgan(
+        $this->regulateBody(
             $manager,
             $founding,
             2,
-            $organ,
+            $body,
             $chair,
         );
 
-        // A member with a function in an organ is one of its members as well, and is installed as a member first.
-        $this->installInOrgan(
+        // A member with a function in a body is one of its members as well, and is installed as a member first.
+        $this->installInBody(
             $manager,
             $founding,
             3,
-            $organ,
+            $body,
             $chair,
             InstallationFunctions::Member,
             InstallationFunctions::Chair,
         );
 
-        $this->installInOrgan(
+        $this->installInBody(
             $manager,
             $founding,
             4,
-            $organ,
+            $body,
             $this->getReference(
                 MemberFixture::REF_MEMBER_ATTN_EXTERNAL_ACTIVE,
                 MemberModel::class,
@@ -134,18 +134,18 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
 
         // Installed on founding, discharged ten days ago. Their membership had already expired thirty days ago, so at
         // the end of it they were still active, but activity is read as of today, which files them as non-active.
-        $misclassified = $this->installInOrgan(
+        $misclassified = $this->installInBody(
             $manager,
             $founding,
             5,
-            $organ,
+            $body,
             $this->getReference(
                 MemberFixture::REF_MEMBER_ATTN_MISCLASSIFIED,
                 MemberModel::class,
             ),
             InstallationFunctions::Member,
         );
-        $this->dischargeFromOrgan(
+        $this->dischargeFromBody(
             $manager,
             $discharge,
             1,
@@ -162,46 +162,46 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
         ObjectManager $manager,
         Meeting $founding,
     ): void {
-        $organ = $this->foundOrgan(
+        $body = $this->foundBody(
             $manager,
             $founding,
             1,
             'DIS',
             'Dispuut Testgezelschap',
-            OrganTypes::Fraternity,
+            BodyTypes::Fraternity,
         );
         $this->addReference(
-            self::REF_ORGAN_FRATERNITY,
-            $organ,
+            self::REF_BODY_FRATERNITY,
+            $body,
         );
 
         $chair = $this->getReference(
             MemberFixture::REF_MEMBER_ATTN_ORDINARY_ACTIVE,
             MemberModel::class,
         );
-        $this->regulateOrgan(
+        $this->regulateBody(
             $manager,
             $founding,
             2,
-            $organ,
+            $body,
             $chair,
         );
 
-        $this->installInOrgan(
+        $this->installInBody(
             $manager,
             $founding,
             3,
-            $organ,
+            $body,
             $chair,
             InstallationFunctions::Member,
             InstallationFunctions::Chair,
         );
 
-        $this->installInOrgan(
+        $this->installInBody(
             $manager,
             $founding,
             4,
-            $organ,
+            $body,
             $this->getReference(
                 MemberFixture::REF_MEMBER_ATTN_EXTERNAL_ACTIVE,
                 MemberModel::class,
@@ -209,13 +209,13 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
             InstallationFunctions::Member,
         );
 
-        // A member from outside the attention matrix, so that making them an active organ member does not change what
+        // A member from outside the attention matrix, so that making them an active body member does not change what
         // any of those members are there to demonstrate.
-        $this->installInOrgan(
+        $this->installInBody(
             $manager,
             $founding,
             5,
-            $organ,
+            $body,
             $this->getReference(
                 MemberFixture::REF_MEMBER_STUDENT,
                 MemberModel::class,
@@ -223,14 +223,14 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
             InstallationFunctions::Member,
         );
 
-        // The graduate the "requiring attention" overview shows, because the finder counts an inactive organ member
+        // The graduate the "requiring attention" overview shows, because the finder counts an inactive body member
         // as active. This is the installation that has to be in a fraternity: in a committee the checker rejects it,
         // and rightly, because committees discharge members who are no longer part of them.
-        $this->installInOrgan(
+        $this->installInBody(
             $manager,
             $founding,
             6,
-            $organ,
+            $body,
             $this->getReference(
                 MemberFixture::REF_MEMBER_ATTN_GRADUATE_ACTIVE,
                 MemberModel::class,
@@ -239,41 +239,41 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
         );
     }
 
-    private function foundOrgan(
+    private function foundBody(
         ObjectManager $manager,
         Meeting $meeting,
         int $point,
         string $abbreviation,
         string $name,
-        OrganTypes $type,
+        BodyTypes $type,
     ): Foundation {
         $decision = new Decision();
         $decision->setMeeting($meeting);
         $decision->point = $point;
         $decision->number = 1;
 
-        $organ = new Foundation();
-        $organ->abbr = $abbreviation;
-        $organ->name = $name;
-        $organ->organType = $type;
-        $organ->sequence = 1;
-        $organ->setDecision($decision);
-        $decision->addSubdecision($organ);
+        $body = new Foundation();
+        $body->abbr = $abbreviation;
+        $body->name = $name;
+        $body->bodyType = $type;
+        $body->sequence = 1;
+        $body->setDecision($decision);
+        $decision->addSubdecision($body);
 
         $manager->persist($decision);
-        $manager->persist($organ);
+        $manager->persist($body);
 
-        return $organ;
+        return $body;
     }
 
     /**
      * Approve the regulations of a body, authored by its chair.
      */
-    private function regulateOrgan(
+    private function regulateBody(
         ObjectManager $manager,
         Meeting $meeting,
         int $point,
-        Foundation $organ,
+        Foundation $body,
         MemberModel $chair,
     ): void {
         $decision = new Decision();
@@ -281,9 +281,9 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
         $decision->point = $point;
         $decision->number = 1;
 
-        $regulation = new OrganRegulation();
-        $regulation->abbr = $organ->abbr;
-        $regulation->organType = $organ->organType;
+        $regulation = new BodyRegulation();
+        $regulation->abbr = $body->abbr;
+        $regulation->bodyType = $body->bodyType;
         $regulation->version = '1.0';
         $regulation->date = $meeting->date;
         $regulation->approval = true;
@@ -305,11 +305,11 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
      *
      * @return Installation the installation for the first of the given functions
      */
-    private function installInOrgan(
+    private function installInBody(
         ObjectManager $manager,
         Meeting $meeting,
         int $point,
-        Foundation $organ,
+        Foundation $body,
         MemberModel $member,
         InstallationFunctions ...$functions,
     ): Installation {
@@ -324,7 +324,7 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
 
         foreach ($functions as $function) {
             $installation = new Installation();
-            $installation->foundation = $organ;
+            $installation->foundation = $body;
             $installation->setMember($member);
             $installation->function = $function;
             $installation->sequence = $sequence++;
@@ -339,7 +339,7 @@ class DecisionFixture extends Fixture implements DependentFixtureInterface, Fixt
         return $installations[0];
     }
 
-    private function dischargeFromOrgan(
+    private function dischargeFromBody(
         ObjectManager $manager,
         Meeting $meeting,
         int $point,

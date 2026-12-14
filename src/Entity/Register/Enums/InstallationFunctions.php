@@ -17,7 +17,7 @@ use function array_values;
 use function in_array;
 
 /**
- * Enum with organ functions
+ * Enum with body functions
  * The values are in Dutch, because decisions are made in Dutch and thus the value is guaranteed not to change
  */
 enum InstallationFunctions: string implements TranslatableInterface

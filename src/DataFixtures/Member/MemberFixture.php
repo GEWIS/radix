@@ -45,7 +45,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
 
     /**
      * Members crafted to appear on the "members requiring attention" overview. The ones that have to count as active
-     * organ members are referenced so {@see \App\DataFixtures\Register\DecisionFixture} can install them.
+     * body members are referenced so {@see \App\DataFixtures\Register\DecisionFixture} can install them.
      */
     public const string REF_MEMBER_ATTN_ORDINARY_ACTIVE = 'attn-ordinary-active';
     public const string REF_MEMBER_ATTN_EXTERNAL_ACTIVE = 'attn-external-active';
@@ -299,7 +299,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
             ),
         );
 
-        // B1: ordinary, active in an organ, expiring (the one with a renewal button).
+        // B1: ordinary, active in a body, expiring (the one with a renewal button).
         $this->addReference(
             self::REF_MEMBER_ATTN_ORDINARY_ACTIVE,
             $this->makeAttentionMember(
@@ -375,7 +375,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
             ),
         );
 
-        // B5: a graduate who is an inactive member of a fraternity. The graduate finder counts inactive organ members
+        // B5: a graduate who is an inactive member of a fraternity. The graduate finder counts inactive body members
         // as active, which is the whole point of this one.
         $this->addReference(
             self::REF_MEMBER_ATTN_GRADUATE_ACTIVE,
@@ -505,7 +505,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
             ),
         );
 
-        // D1: expired 30 days ago, active in an organ at that point, discharged 10 days ago. The finder reads activity
+        // D1: expired 30 days ago, active in a body at that point, discharged 10 days ago. The finder reads activity
         // as of today and therefore counts them as non-active.
         $this->addReference(
             self::REF_MEMBER_ATTN_MISCLASSIFIED,

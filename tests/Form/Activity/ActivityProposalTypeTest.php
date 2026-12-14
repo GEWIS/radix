@@ -7,7 +7,7 @@ namespace App\Tests\Form\Activity;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\TimeOfDay;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\User;
 use App\Form\Activity\ActivityProposalType;
 use App\Tests\Integration\DatabaseTestCase;
@@ -182,7 +182,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
             $this->member(8010),
             [$this->day(80)],
             $this->period('Q4 last year'),
-            $this->organ('GETÉST'),
+            $this->body('GETÉST'),
         );
 
         // The round is not among the ones a member may pick, so naming it anyway is a choice the form does not have.
@@ -216,14 +216,14 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
             $this->member(8010),
             [$this->day(80)],
             null,
-            $this->organ('KEUR'),
+            $this->body('KEUR'),
         );
 
         // GETÉST is the only body this member is in, so KEUR is not one of the form's choices.
         self::assertFalse($form->isValid());
         self::assertNotCount(
             0,
-            $form->get('organ')->getErrors(),
+            $form->get('body')->getErrors(),
         );
     }
 
@@ -233,7 +233,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
             $this->member(8010),
             [$this->day(80)],
             null,
-            $this->organ('GETÉST'),
+            $this->body('GETÉST'),
         );
 
         self::assertStringContainsString(
@@ -251,7 +251,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
             $this->board(),
             [$this->day(80)],
             null,
-            $this->organ('GETÉST'),
+            $this->body('GETÉST'),
         );
 
         self::assertStringContainsString(
@@ -266,7 +266,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
             $this->member(8025),
             [$this->day(80)],
             null,
-            $this->organ('KEUR'),
+            $this->body('KEUR'),
         );
 
         self::assertTrue(
@@ -275,7 +275,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
         );
         self::assertSame(
             'KEUR',
-            $this->data($form)->organ?->abbr,
+            $this->data($form)->body?->abbr,
         );
     }
 
@@ -292,7 +292,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
             $form->isValid(),
             (string) $form->getErrors(true),
         );
-        self::assertNull($this->data($form)->organ);
+        self::assertNull($this->data($form)->body);
     }
 
     public function testAnOrdinaryMemberMustNameABody(): void
@@ -331,7 +331,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
         User $user,
         array $days,
         ?OptionPeriod $period = null,
-        ?Organ $organ = null,
+        ?Body $body = null,
     ): FormInterface {
         $this->authenticate($user);
 
@@ -348,7 +348,7 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
         );
 
         $form->submit([
-            'organ' => null === $organ ? null : (string) $organ->id,
+            'body' => null === $body ? null : (string) $body->id,
             'period' => (string) ($period ?? $this->period('Q2 this year'))->id,
             'name' => 'Bowlingavond',
             'description' => null,
@@ -389,16 +389,16 @@ final class ActivityProposalTypeTest extends DatabaseTestCase
         return $period;
     }
 
-    private function organ(string $abbr): Organ
+    private function body(string $abbr): Body
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy(['abbr' => $abbr]);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy(['abbr' => $abbr]);
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
             'The seed is expected to contain the body "' . $abbr . '".',
         );
 
-        return $organ;
+        return $body;
     }
 
     private function board(): User

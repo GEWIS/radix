@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\EventListener\Association;
 
+use App\Entity\Association\Body as ProjectionBody;
+use App\Entity\Association\BodyMember as ProjectionBodyMember;
 use App\Entity\Association\Decision as ProjectionDecision;
 use App\Entity\Association\Meeting as ProjectionMeeting;
 use App\Entity\Association\Member as ProjectionMember;
-use App\Entity\Association\Organ as ProjectionOrgan;
-use App\Entity\Association\OrganMember as ProjectionOrganMember;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\Studies;
 use App\Entity\Register\SubDecision\Other;
@@ -103,31 +103,31 @@ class ProjectionTest extends KernelTestCase
     }
 
     /**
-     * A foundation is not projected as a subdecision alone: the organ it founds is derived from it, and that is the
+     * A foundation is not projected as a subdecision alone: the body it founds is derived from it, and that is the
      * table the site reads to know which bodies exist.
      */
-    public function testFoundingAnOrganDerivesTheOrgan(): void
+    public function testFoundingAnBodyDerivesTheBody(): void
     {
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $this->build->meeting(),
             'TTC',
             'Testtaartcommissie',
         );
 
-        $organ = $this->organOf($foundation->abbr);
+        $body = $this->bodyOf($foundation->abbr);
 
-        self::assertNotNull($organ);
+        self::assertNotNull($body);
         self::assertSame(
             'Testtaartcommissie',
-            $organ->name,
+            $body->name,
         );
-        self::assertNull($organ->abrogationDate);
+        self::assertNull($body->abrogationDate);
     }
 
-    public function testAbrogatingAnOrganDatesItRatherThanRemovingIt(): void
+    public function testAbrogatingAnBodyDatesItRatherThanRemovingIt(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'ATC',
         );
@@ -136,22 +136,22 @@ class ProjectionTest extends KernelTestCase
             $foundation,
         );
 
-        $organ = $this->organOf('ATC');
+        $body = $this->bodyOf('ATC');
 
-        self::assertNotNull($organ);
+        self::assertNotNull($body);
         self::assertSame(
             '2027-08-20',
-            $organ->abrogationDate?->format('Y-m-d'),
+            $body->abrogationDate?->format('Y-m-d'),
         );
     }
 
     /**
      * The membership of a body, which is what the API returns and what a member's page shows.
      */
-    public function testInstallingSomeoneDerivesTheirOrganMembership(): void
+    public function testInstallingSomeoneDerivesTheirBodyMembership(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'ITC',
         );
@@ -163,24 +163,24 @@ class ProjectionTest extends KernelTestCase
             InstallationFunctions::Member,
         );
 
-        $organMember = $this->organMemberOf('ITC');
+        $bodyMember = $this->bodyMemberOf('ITC');
 
-        self::assertNotNull($organMember);
+        self::assertNotNull($bodyMember);
         self::assertSame(
             $member->lidnr,
-            $organMember->member->lidnr,
+            $bodyMember->member->lidnr,
         );
         self::assertSame(
             InstallationFunctions::Member,
-            $organMember->function,
+            $bodyMember->function,
         );
-        self::assertNull($organMember->dischargeDate);
+        self::assertNull($bodyMember->dischargeDate);
     }
 
-    public function testDischargingSomeoneEndsTheOrganMembershipInPlace(): void
+    public function testDischargingSomeoneEndsTheBodyMembershipInPlace(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'DTC',
         );
@@ -195,12 +195,12 @@ class ProjectionTest extends KernelTestCase
             $installation,
         );
 
-        $organMember = $this->organMemberOf('DTC');
+        $bodyMember = $this->bodyMemberOf('DTC');
 
-        self::assertNotNull($organMember);
+        self::assertNotNull($bodyMember);
         self::assertSame(
             '2027-02-01',
-            $organMember->dischargeDate?->format('Y-m-d'),
+            $bodyMember->dischargeDate?->format('Y-m-d'),
         );
     }
 
@@ -210,17 +210,17 @@ class ProjectionTest extends KernelTestCase
     public function testRemovingADecisionRemovesWhatWasDerivedFromIt(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'RTC',
         );
 
-        self::assertNotNull($this->organOf('RTC'));
+        self::assertNotNull($this->bodyOf('RTC'));
 
         $this->register->remove($foundation->decision);
         $this->register->flush();
 
-        self::assertNull($this->organOf('RTC'));
+        self::assertNull($this->bodyOf('RTC'));
     }
 
     public function testTranslatingAFreeTextDecisionRewritesWhatTheDecisionReadsAs(): void
@@ -264,17 +264,17 @@ class ProjectionTest extends KernelTestCase
         ]);
     }
 
-    private function organOf(string $abbreviation): ?ProjectionOrgan
+    private function bodyOf(string $abbreviation): ?ProjectionBody
     {
-        return $this->projection->getRepository(ProjectionOrgan::class)->findOneBy(['abbr' => $abbreviation]);
+        return $this->projection->getRepository(ProjectionBody::class)->findOneBy(['abbr' => $abbreviation]);
     }
 
-    private function organMemberOf(string $abbreviation): ?ProjectionOrganMember
+    private function bodyMemberOf(string $abbreviation): ?ProjectionBodyMember
     {
-        $organ = $this->organOf($abbreviation);
+        $body = $this->bodyOf($abbreviation);
 
-        self::assertNotNull($organ);
+        self::assertNotNull($body);
 
-        return $this->projection->getRepository(ProjectionOrganMember::class)->findOneBy(['organ' => $organ]);
+        return $this->projection->getRepository(ProjectionBodyMember::class)->findOneBy(['body' => $body]);
     }
 }

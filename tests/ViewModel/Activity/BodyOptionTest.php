@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\ViewModel\Activity;
 
-use App\Entity\Association\Organ;
-use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Association\Body;
+use App\Entity\Register\Enums\BodyTypes;
 use App\ViewModel\Activity\BodyOption;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -21,7 +21,7 @@ final class BodyOptionTest extends TestCase
 {
     public function testAUniqueAbbreviationIsTheWholeLabel(): void
     {
-        $options = BodyOption::fromOrgans([
+        $options = BodyOption::fromBodies([
             $this->body(
                 1,
                 'KEUR',
@@ -49,7 +49,7 @@ final class BodyOptionTest extends TestCase
 
     public function testAFormerBodyUnderAReusedAbbreviationIsLabelledWithItsYears(): void
     {
-        $options = BodyOption::fromOrgans([
+        $options = BodyOption::fromBodies([
             $this->body(
                 1,
                 'GETÉST',
@@ -88,7 +88,7 @@ final class BodyOptionTest extends TestCase
      */
     public function testABodyAbrogatedInTheFutureIsStillActive(): void
     {
-        $options = BodyOption::fromOrgans([
+        $options = BodyOption::fromBodies([
             $this->body(
                 1,
                 'GETÉST',
@@ -131,26 +131,26 @@ final class BodyOptionTest extends TestCase
         string $abbreviation,
         int $foundedIn,
         ?int $abrogatedIn,
-    ): Organ {
-        $organ = new Organ();
-        $organ->abbr = $abbreviation;
-        $organ->name = 'A committee';
-        $organ->type = OrganTypes::Committee;
-        $organ->foundationDate = new DateTimeImmutable($foundedIn . '-05-19');
+    ): Body {
+        $body = new Body();
+        $body->abbr = $abbreviation;
+        $body->name = 'A committee';
+        $body->type = BodyTypes::Committee;
+        $body->foundationDate = new DateTimeImmutable($foundedIn . '-05-19');
 
         if (null !== $abrogatedIn) {
-            $organ->abrogationDate = new DateTimeImmutable($abrogatedIn . '-12-31');
+            $body->abrogationDate = new DateTimeImmutable($abrogatedIn . '-12-31');
         }
 
         // The identifier is assigned by Doctrine, so a fresh entity has none.
         new ReflectionProperty(
-            Organ::class,
+            Body::class,
             'id',
         )->setValue(
-            $organ,
+            $body,
             $id,
         );
 
-        return $organ;
+        return $body;
     }
 }

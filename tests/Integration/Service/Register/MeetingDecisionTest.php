@@ -232,7 +232,7 @@ final class MeetingDecisionTest extends DatabaseTestCase
 
     public function testRecordingAnAnnulmentOfSomethingAlreadyAnnulledIsRefused(): void
     {
-        $target = $this->build->foundOrgan($this->build->meeting());
+        $target = $this->build->foundBody($this->build->meeting());
         $annulment = $this->build->annul(
             $this->build->meeting(date: '2026-09-01'),
             $target->decision,
@@ -282,7 +282,7 @@ final class MeetingDecisionTest extends DatabaseTestCase
     public function testDeletingADecisionThatSomethingElseRefersToIsRefused(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
         $this->build->install(
             $this->build->meeting(date: '2026-09-01'),
             $foundation,
@@ -306,7 +306,7 @@ final class MeetingDecisionTest extends DatabaseTestCase
         $meeting = $this->build->meeting();
         $installation = $this->build->install(
             $meeting,
-            $this->build->foundOrgan($meeting),
+            $this->build->foundBody($meeting),
             $this->build->member(),
             InstallationFunctions::Member,
         );
@@ -366,7 +366,7 @@ final class MeetingDecisionTest extends DatabaseTestCase
             $meeting,
             '2026-01-01',
         );
-        $this->build->foundOrgan($meeting);
+        $this->build->foundBody($meeting);
         $this->build->decideFreely(
             $meeting,
             'Het bestuur besluit een taart te kopen.',
@@ -403,10 +403,10 @@ final class MeetingDecisionTest extends DatabaseTestCase
         );
     }
 
-    public function testOrgansAreFoundByTheirNameAndComposition(): void
+    public function testBodiesAreFoundByTheirNameAndComposition(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'QQQ',
             'Quantumbestuur',
@@ -427,19 +427,19 @@ final class MeetingDecisionTest extends DatabaseTestCase
             $foundation->sequence,
         ];
 
-        // Reloaded so that the organ's references reflect what was installed after it was founded.
+        // Reloaded so that the body's references reflect what was installed after it was founded.
         $this->register->clear();
 
-        $organs = $this->meetingService->findOrgans('Quantum');
+        $bodies = $this->meetingService->findBodies('Quantum');
         self::assertContains(
             $foundation->getHash(),
             array_map(
-                static fn ($organ): string => $organ->getHash(),
-                $organs,
+                static fn ($body): string => $body->getHash(),
+                $bodies,
             ),
         );
 
-        $asArray = $this->meetingService->searchOrgans('Quantumbestuur');
+        $asArray = $this->meetingService->searchBodies('Quantumbestuur');
         self::assertNotSame(
             [],
             $asArray,
@@ -449,7 +449,7 @@ final class MeetingDecisionTest extends DatabaseTestCase
             $asArray[0]['abbr'],
         );
 
-        $info = $this->meetingService->getOrganInfo(...$identifiers);
+        $info = $this->meetingService->getBodyInfo(...$identifiers);
         self::assertNotNull($info);
         self::assertSame(
             'QQQ',
@@ -468,7 +468,7 @@ final class MeetingDecisionTest extends DatabaseTestCase
             $info['members'][0]['installations'][0]['function'],
         );
 
-        self::assertNull($this->meetingService->getOrganInfo(
+        self::assertNull($this->meetingService->getBodyInfo(
             MeetingTypes::BV,
             999_999,
             1,

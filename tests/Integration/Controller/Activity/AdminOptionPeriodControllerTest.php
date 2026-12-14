@@ -8,7 +8,7 @@ use App\Controller\Activity\AdminOptionPeriodController;
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Activity\PeriodProposalLimit;
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -59,7 +59,7 @@ final class AdminOptionPeriodControllerTest extends DatabaseTestCase
 
         $limit = new PeriodProposalLimit();
         $limit->period = $period;
-        $limit->organ = $this->entityManager->getRepository(Organ::class)->findAll()[0];
+        $limit->body = $this->entityManager->getRepository(Body::class)->findAll()[0];
         $limit->maxProposals = 1;
         $this->entityManager->persist($limit);
         $this->entityManager->flush();
@@ -261,12 +261,12 @@ final class AdminOptionPeriodControllerTest extends DatabaseTestCase
     public function testAnExceptionForOneRoundCanBeRecorded(): void
     {
         $period = $this->openPeriod();
-        $organ = $this->anActiveOrganWithoutAPeriodLimit($period);
+        $body = $this->anActiveBodyWithoutAPeriodLimit($period);
 
         $this->authenticate();
         $request = $this->submitLimit(
             [
-                'organ' => (string) $organ->id,
+                'body' => (string) $body->id,
                 'maxProposals' => '1',
             ],
             $period,
@@ -283,7 +283,7 @@ final class AdminOptionPeriodControllerTest extends DatabaseTestCase
         );
         $stored = $this->entityManager->getRepository(PeriodProposalLimit::class)->findOneBy([
             'period' => $period,
-            'organ' => $organ,
+            'body' => $body,
         ]);
         self::assertInstanceOf(
             PeriodProposalLimit::class,
@@ -299,12 +299,12 @@ final class AdminOptionPeriodControllerTest extends DatabaseTestCase
     public function testANegativeExceptionIsRefused(): void
     {
         $period = $this->openPeriod();
-        $organ = $this->anActiveOrganWithoutAPeriodLimit($period);
+        $body = $this->anActiveBodyWithoutAPeriodLimit($period);
 
         $this->authenticate();
         $request = $this->submitLimit(
             [
-                'organ' => (string) $organ->id,
+                'body' => (string) $body->id,
                 'maxProposals' => '-1',
             ],
             $period,
@@ -424,18 +424,18 @@ final class AdminOptionPeriodControllerTest extends DatabaseTestCase
         return $periods[0];
     }
 
-    private function anActiveOrganWithoutAPeriodLimit(OptionPeriod $period): Organ
+    private function anActiveBodyWithoutAPeriodLimit(OptionPeriod $period): Body
     {
         $limited = $this->entityManager->getRepository(PeriodProposalLimit::class)->findOneBy([
             'period' => $period,
-        ])?->organ;
+        ])?->body;
 
-        foreach ($this->entityManager->getRepository(Organ::class)->findActive() as $organ) {
-            if ($limited === $organ) {
+        foreach ($this->entityManager->getRepository(Body::class)->findActive() as $body) {
+            if ($limited === $body) {
                 continue;
             }
 
-            return $organ;
+            return $body;
         }
 
         self::fail('The seed is expected to contain more than one active body.');

@@ -17,6 +17,7 @@ use App\Form\Register\Board\CandidacyType as BoardCandidacyType;
 use App\Form\Register\Board\DischargeType as BoardDischargeType;
 use App\Form\Register\Board\InstallType as BoardInstallType;
 use App\Form\Register\Board\ReleaseType as BoardReleaseType;
+use App\Form\Register\BodyRegulationType;
 use App\Form\Register\BudgetType;
 use App\Form\Register\ContinuationType;
 use App\Form\Register\ExportType;
@@ -28,7 +29,6 @@ use App\Form\Register\Member\SuspensionType as MemberSuspensionType;
 use App\Form\Register\Member\WarningType as MemberWarningType;
 use App\Form\Register\MemberFunctionType;
 use App\Form\Register\MinutesType;
-use App\Form\Register\OrganRegulationType;
 use App\Form\Register\OtherTranslationType;
 use App\Form\Register\OtherType;
 use App\Service\Register\Meeting as MeetingService;
@@ -66,7 +66,7 @@ final class DecisionController extends AbstractController
      */
     private const array FORM_TYPES = [
         'budget' => BudgetType::class,
-        'organ_regulation' => OrganRegulationType::class,
+        'body_regulation' => BodyRegulationType::class,
         'foundation' => FoundationType::class,
         'continuation' => ContinuationType::class,
         'abolish' => AbolishType::class,
@@ -619,9 +619,9 @@ final class DecisionController extends AbstractController
     }
 
     /**
-     * The function a member is given while an organ's membership is being edited.
+     * The function a member is given while a body's membership is being edited.
      *
-     * Being a member of the organ, or being an inactive one, is not offered: the page adds those installations itself
+     * Being a member of the body, or being an inactive one, is not offered: the page adds those installations itself
      * alongside whatever function is picked here.
      */
     private function memberFunctionForm(): FormInterface

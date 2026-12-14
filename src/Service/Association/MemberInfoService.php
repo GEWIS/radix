@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Service\Association;
 
 use App\Entity\Association\BoardMember;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganMember;
 use App\Repository\Association\MemberRepository;
 use DateTimeImmutable;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -16,8 +16,8 @@ use function array_values;
 use function usort;
 
 /**
- * @phpstan-type OrganMembershipType = array{
- *     organ: Organ,
+ * @phpstan-type BodyMembershipType = array{
+ *     body: Body,
  *     functions: list<string>,
  * }
  * @phpstan-type BoardMembershipType = array{
@@ -35,19 +35,19 @@ class MemberInfoService
     }
 
     /**
-     * Group a member's organ installations into the organs they are currently part of and those they used to be part
+     * Group a member's body installations into the bodies they are currently part of and those they used to be part
      * of, each with the functions (other than plain membership) they had there.
      *
      * @return array{
-     *     current: list<OrganMembershipType>,
-     *     historical: list<OrganMembershipType>,
+     *     current: list<BodyMembershipType>,
+     *     historical: list<BodyMembershipType>,
      * }
      */
-    public function getOrganMemberships(Member $member): array
+    public function getBodyMemberships(Member $member): array
     {
         return [
-            'current' => $this->groupByOrgan($this->memberRepository->findCurrentInstallations($member)),
-            'historical' => $this->groupByOrgan($this->memberRepository->findHistoricalInstallations($member)),
+            'current' => $this->groupByBody($this->memberRepository->findCurrentInstallations($member)),
+            'historical' => $this->groupByBody($this->memberRepository->findHistoricalInstallations($member)),
         ];
     }
 
@@ -89,21 +89,21 @@ class MemberInfoService
     }
 
     /**
-     * @param OrganMember[] $installations
+     * @param BodyMember[] $installations
      *
-     * @return list<OrganMembershipType>
+     * @return list<BodyMembershipType>
      */
-    private function groupByOrgan(array $installations): array
+    private function groupByBody(array $installations): array
     {
-        $organs = [];
+        $bodies = [];
 
         foreach ($installations as $installation) {
-            $organ = $installation->organ;
-            $abbreviation = $organ->abbr;
+            $body = $installation->body;
+            $abbreviation = $body->abbr;
 
-            if (!isset($organs[$abbreviation])) {
-                $organs[$abbreviation] = [
-                    'organ' => $organ,
+            if (!isset($bodies[$abbreviation])) {
+                $bodies[$abbreviation] = [
+                    'body' => $body,
                     'functions' => [],
                 ];
             }
@@ -113,9 +113,9 @@ class MemberInfoService
                 continue;
             }
 
-            $organs[$abbreviation]['functions'][] = $function->trans($this->translator);
+            $bodies[$abbreviation]['functions'][] = $function->trans($this->translator);
         }
 
-        return array_values($organs);
+        return array_values($bodies);
     }
 }

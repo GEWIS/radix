@@ -17,7 +17,7 @@ use Symfony\Component\Form\FormInterface;
 use function is_array;
 
 /**
- * Changing an organ's membership in one decision.
+ * Changing a body's membership in one decision.
  *
  * The three kinds of change are numbered in a fixed order (reappointments, then discharges, then installations)
  * because the resulting decision has to read as one coherent statement.

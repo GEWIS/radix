@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Form\Register\DataMapper;
 
-use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Register\Enums\BodyTypes;
+use App\Entity\Register\SubDecision\BodyRegulation;
 use App\Entity\Register\SubDecision\Financial\Budget;
 use App\Entity\Register\SubDecision\Financial\Statement;
-use App\Entity\Register\SubDecision\OrganRegulation;
+use App\Form\Register\DataMapper\BodyRegulationMapper;
 use App\Form\Register\DataMapper\BudgetMapper;
-use App\Form\Register\DataMapper\OrganRegulationMapper;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 use function json_encode;
 
 #[CoversClass(BudgetMapper::class)]
-#[CoversClass(OrganRegulationMapper::class)]
+#[CoversClass(BodyRegulationMapper::class)]
 final class FinancialAndRegulationMappersTest extends TestCase
 {
     use MapsDecisions;
@@ -149,9 +149,9 @@ final class FinancialAndRegulationMappersTest extends TestCase
         $date = new DateTimeImmutable('2026-05-01');
 
         $decision = $this->mapDecision(
-            new OrganRegulationMapper(),
+            new BodyRegulationMapper(),
             [
-                'type' => OrganTypes::Committee,
+                'type' => BodyTypes::Committee,
                 'abbr' => 'TC',
                 'date' => $date,
                 'author' => $author,
@@ -163,7 +163,7 @@ final class FinancialAndRegulationMappersTest extends TestCase
 
         $subDecision = $this->subDecisions($decision)[0];
         self::assertInstanceOf(
-            OrganRegulation::class,
+            BodyRegulation::class,
             $subDecision,
         );
         self::assertSame(
@@ -171,8 +171,8 @@ final class FinancialAndRegulationMappersTest extends TestCase
             $subDecision->sequence,
         );
         self::assertSame(
-            OrganTypes::Committee,
-            $subDecision->organType,
+            BodyTypes::Committee,
+            $subDecision->bodyType,
         );
         self::assertSame(
             'TC',
@@ -194,12 +194,12 @@ final class FinancialAndRegulationMappersTest extends TestCase
         self::assertTrue($subDecision->changes);
     }
 
-    public function testAnOrganKindWithoutRegulationsGetsNone(): void
+    public function testAnBodyKindWithoutRegulationsGetsNone(): void
     {
         $decision = $this->mapDecision(
-            new OrganRegulationMapper(),
+            new BodyRegulationMapper(),
             [
-                'type' => OrganTypes::SC,
+                'type' => BodyTypes::SC,
                 'abbr' => 'SC',
                 'date' => new DateTimeImmutable('2026-05-01'),
                 'author' => $this->member(8404),
@@ -225,9 +225,9 @@ final class FinancialAndRegulationMappersTest extends TestCase
             ] as $overrides
         ) {
             $decision = $this->mapDecision(
-                new OrganRegulationMapper(),
+                new BodyRegulationMapper(),
                 $overrides + [
-                    'type' => OrganTypes::Committee,
+                    'type' => BodyTypes::Committee,
                     'abbr' => 'TC',
                     'date' => new DateTimeImmutable('2026-05-01'),
                     'author' => $this->member(8405),

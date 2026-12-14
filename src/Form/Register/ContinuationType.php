@@ -33,7 +33,7 @@ class ContinuationType extends AbstractType
         array $options,
     ): void {
         $builder
-            // Only the source for the organ autocomplete, which fills in the foundation reference below.
+            // Only the source for the body autocomplete, which fills in the foundation reference below.
             ->add(
                 'name',
                 TextType::class,

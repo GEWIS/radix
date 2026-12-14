@@ -80,9 +80,9 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
 
     #[LiveProp(
         writable: true,
-        url: new UrlMapping(as: 'organ'),
+        url: new UrlMapping(as: 'body'),
     )]
-    public ?int $organFilter = null;
+    public ?int $bodyFilter = null;
 
     #[LiveProp(
         writable: true,
@@ -213,7 +213,7 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
      */
     public function getBodyOptions(): array
     {
-        return $this->bodyOptions ??= BodyOption::fromOrgans($this->activityRepository->findOrganisingOrgans(
+        return $this->bodyOptions ??= BodyOption::fromBodies($this->activityRepository->findOrganisingBodies(
             past: $this->timePast(),
             from: null !== $this->year
                 ? AssociationYear::fromYear($this->year)->getStartDate()
@@ -276,7 +276,7 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
                 ? ActivityCategories::tryFrom($this->category)
                 : null,
             labelIds: $this->selectedLabelIds(),
-            organId: $this->effectiveBodyId(),
+            bodyId: $this->effectiveBodyId(),
             openSignupOnly: $this->openSignupOnly,
             from: $this->effectiveFrom(),
             until: $this->effectiveUntil(),
@@ -291,7 +291,7 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
      */
     private function effectiveBodyId(): ?int
     {
-        if (null === $this->organFilter) {
+        if (null === $this->bodyFilter) {
             return null;
         }
 
@@ -301,11 +301,11 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
         );
 
         return in_array(
-            $this->organFilter,
+            $this->bodyFilter,
             $offered,
             true,
         )
-            ? $this->organFilter
+            ? $this->bodyFilter
             : null;
     }
 

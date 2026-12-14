@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Association;
 
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 
 use function count;
 
@@ -17,7 +17,7 @@ use function count;
  * the same year are addressed by their whole founding date instead, so neither is ever unreachable; {@see $key} is
  * whichever of the two applies, and {@see $sharesItsYear} records which it is, so the label distinguishes them too.
  *
- * The list is only worth showing when there is more than one, which is why {@see self::fromOrgans()} returns an empty
+ * The list is only worth showing when there is more than one, which is why {@see self::fromBodies()} returns an empty
  * list for a single body.
  */
 final readonly class BodyIteration
@@ -32,38 +32,38 @@ final readonly class BodyIteration
     }
 
     /**
-     * @param Organ[] $iterations newest first
+     * @param Body[] $iterations newest first
      *
      * @return list<self>
      */
-    public static function fromOrgans(
+    public static function fromBodies(
         array $iterations,
-        Organ $shown,
+        Body $shown,
     ): array {
         if (count($iterations) < 2) {
             return [];
         }
 
         $perYear = [];
-        foreach ($iterations as $organ) {
-            $year = $organ->foundationDate->format('Y');
+        foreach ($iterations as $body) {
+            $year = $body->foundationDate->format('Y');
             $perYear[$year] = ($perYear[$year] ?? 0) + 1;
         }
 
         $rows = [];
 
-        foreach ($iterations as $organ) {
-            $founded = $organ->foundationDate;
+        foreach ($iterations as $body) {
+            $founded = $body->foundationDate;
             $year = $founded->format('Y');
             $shared = ($perYear[$year] ?? 0) > 1;
-            $abrogation = $organ->abrogationDate;
+            $abrogation = $body->abrogationDate;
 
             $rows[] = new self(
                 $shared ? $founded->format('Y-m-d') : $year,
                 (int) $year,
                 null === $abrogation ? null : (int) $abrogation->format('Y'),
                 $shared,
-                $organ->id === $shown->id,
+                $body->id === $shown->id,
             );
         }
 

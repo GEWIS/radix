@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Entity\Association\SubDecision;
 
 use App\Doctrine\Query\Queryable;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Member;
-use App\Entity\Association\OrganMember;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Repository\Association\SubDecision\InstallationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -22,7 +22,7 @@ use Doctrine\ORM\Mapping\OneToOne;
 use function assert;
 
 /**
- * Installation into organ.
+ * Installation into body.
  */
 #[Entity(repositoryClass: InstallationRepository::class)]
 #[Queryable]
@@ -85,10 +85,10 @@ class Installation extends FoundationReference
      * The organmember reference.
      */
     #[OneToOne(
-        targetEntity: OrganMember::class,
+        targetEntity: BodyMember::class,
         mappedBy: 'installation',
     )]
-    final public OrganMember $organMember;
+    final public BodyMember $bodyMember;
 
     public function __construct()
     {
@@ -149,8 +149,8 @@ class Installation extends FoundationReference
      *
      * Leaves the property uninitialised again, which is how the rest of the code recognises that there is nothing.
      */
-    public function clearOrganMember(): void
+    public function clearBodyMember(): void
     {
-        unset($this->organMember);
+        unset($this->bodyMember);
     }
 }

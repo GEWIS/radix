@@ -9,7 +9,7 @@ use App\Entity\Photo\MemberTag;
 use App\Entity\Photo\Photo;
 use App\Entity\User\User;
 use App\Entity\User\UserSettings;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Repository\Photo\AlbumRepository;
 use App\Repository\Photo\HiddenPhotoRepository;
 use App\Repository\Photo\MemberTagRepository;
@@ -223,26 +223,26 @@ final class ProfilePhotoAndTagServiceTest extends DatabaseTestCase
         self::assertNull($this->tags()->addMemberTag($photo, 8030, null, null));
     }
 
-    public function testAnOrgansTagIsADataRuleOfItsOwn(): void
+    public function testAnBodiesTagIsADataRuleOfItsOwn(): void
     {
         $photo = $this->photo();
-        $organId = (int) self::getContainer()->get(OrganRepository::class)->findActive()[0]->id;
+        $bodyId = (int) self::getContainer()->get(BodyRepository::class)->findActive()[0]->id;
 
-        $tag = $this->tags()->addOrganTag(
+        $tag = $this->tags()->addBodyTag(
             $photo,
-            $organId,
+            $bodyId,
             null,
             null,
         );
 
         self::assertNotNull($tag);
-        // Tagging the same organ twice is refused rather than turning into a duplicate row.
-        self::assertNull($this->tags()->addOrganTag($photo, $organId, null, null));
+        // Tagging the same body twice is refused rather than turning into a duplicate row.
+        self::assertNull($this->tags()->addBodyTag($photo, $bodyId, null, null));
     }
 
-    public function testAnOrganThatIsNotActiveCannotBeTagged(): void
+    public function testAnBodyThatIsNotActiveCannotBeTagged(): void
     {
-        self::assertNull($this->tags()->addOrganTag($this->photo(), 999999, null, null));
+        self::assertNull($this->tags()->addBodyTag($this->photo(), 999999, null, null));
     }
 
     public function testRemovingATagRemovesTheRow(): void

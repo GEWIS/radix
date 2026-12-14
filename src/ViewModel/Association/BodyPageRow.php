@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\ViewModel\Association;
 
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganInformation;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyInformation;
 
 /**
  * One line of the bodies overview: the body, whether its page has ever been written, what is happening to it now, and
@@ -18,8 +18,8 @@ use App\Entity\Association\OrganInformation;
 final readonly class BodyPageRow
 {
     public function __construct(
-        public Organ $organ,
-        public ?OrganInformation $page,
+        public Body $body,
+        public ?BodyInformation $page,
         public ?RevisionStatus $status,
         public ?int $revisionNumber,
         public ?int $currentRevisionId,
@@ -32,14 +32,14 @@ final readonly class BodyPageRow
     ) {
     }
 
-    public static function fromOrgan(Organ $organ): self
+    public static function fromBody(Body $body): self
     {
-        $page = $organ->organInformation;
+        $page = $body->bodyInformation;
         $current = $page?->getCurrentRevision();
         $previous = $current?->getPreviousRevision();
 
         return new self(
-            organ: $organ,
+            body: $body,
             page: $page,
             status: $current?->getStatus(),
             revisionNumber: $current?->getRevisionNumber(),
@@ -52,16 +52,16 @@ final readonly class BodyPageRow
     }
 
     /**
-     * @param iterable<Organ> $organs
+     * @param iterable<Body> $bodies
      *
      * @return list<self>
      */
-    public static function fromOrgans(iterable $organs): array
+    public static function fromBodies(iterable $bodies): array
     {
         $rows = [];
 
-        foreach ($organs as $organ) {
-            $rows[] = self::fromOrgan($organ);
+        foreach ($bodies as $body) {
+            $rows[] = self::fromBody($body);
         }
 
         return $rows;

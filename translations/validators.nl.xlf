@@ -81,6 +81,10 @@
         <source>At least one language must be used.</source>
         <target>Er moet op zijn minst één taal worden gebruikt.</target>
       </trans-unit>
+      <trans-unit id="G7ZqZWO" resname="Body regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.">
+        <source>Body regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.</source>
+        <target state="translated">Een orgaanreglement kan alleen worden aangemaakt voor een commissie, dispuut of kascommissie.</target>
+      </trans-unit>
       <trans-unit id="toeJ.wb" resname="Choose a category.">
         <source>Choose a category.</source>
         <target state="translated">Kies een categorie.</target>
@@ -336,10 +340,6 @@
       <trans-unit id="Dtm28Py" resname="Only one option can be preselected as the default.">
         <source>Only one option can be preselected as the default.</source>
         <target state="translated">Er kan slechts één optie als standaard worden voorgeselecteerd.</target>
-      </trans-unit>
-      <trans-unit id="mc0AGDu" resname="Organ regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.">
-        <source>Organ regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.</source>
-        <target state="translated">Een orgaanreglement kan alleen worden aangemaakt voor een commissie, dispuut of kascommissie.</target>
       </trans-unit>
       <trans-unit id="kt2r1Zi" resname="Pick the body that would host this activity.">
         <source>Pick the body that would host this activity.</source>

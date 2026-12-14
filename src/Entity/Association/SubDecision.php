@@ -12,6 +12,7 @@ use App\Entity\Association\SubDecision\Board\Candidate as BoardCandidate;
 use App\Entity\Association\SubDecision\Board\Discharge as BoardDischarge;
 use App\Entity\Association\SubDecision\Board\Installation as BoardInstallation;
 use App\Entity\Association\SubDecision\Board\Release as BoardRelease;
+use App\Entity\Association\SubDecision\BodyRegulation;
 use App\Entity\Association\SubDecision\Continuation;
 use App\Entity\Association\SubDecision\Discharge;
 use App\Entity\Association\SubDecision\Financial\Budget;
@@ -24,7 +25,6 @@ use App\Entity\Association\SubDecision\Key\Withdrawal as KeyWithdrawal;
 use App\Entity\Association\SubDecision\Member\Suspension as MemberSuspension;
 use App\Entity\Association\SubDecision\Member\Warning as MemberWarning;
 use App\Entity\Association\SubDecision\Minutes;
-use App\Entity\Association\SubDecision\OrganRegulation;
 use App\Entity\Association\SubDecision\Other;
 use App\Entity\Association\SubDecision\Reappointment;
 use App\Entity\Register\Enums\MeetingTypes;
@@ -61,7 +61,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 )]
 #[DiscriminatorMap(
     value: [
-        'organ_regulation' => OrganRegulation::class,
+        'body_regulation' => BodyRegulation::class,
         'foundation' => Foundation::class,
         'abrogation' => Abrogation::class,
         'continuation' => Continuation::class,

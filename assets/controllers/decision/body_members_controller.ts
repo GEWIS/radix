@@ -1,0 +1,40 @@
+import { Controller } from '@hotwired/stimulus';
+import type { BodyInfo, BodyMember } from './body_lookup_controller.ts';
+
+/**
+ * Purely informative: nothing here is submitted.
+ */
+/* stimulusFetch: 'lazy' */
+export default class extends Controller<HTMLElement> {
+    static targets = ['panel', 'list'];
+    static values = {
+        conjunction: String,
+    };
+
+    declare readonly panelTarget: HTMLElement;
+    declare readonly listTarget: HTMLElement;
+
+    declare readonly conjunctionValue: string;
+
+    render(event: CustomEvent<BodyInfo>): void {
+        this.listTarget.replaceChildren(...event.detail.members.map((member) => {
+            const item = document.createElement('li');
+            item.textContent = `${member.member.fullName} (${this.functions(member)})`;
+
+            return item;
+        }));
+
+        this.panelTarget.classList.remove('d-none');
+    }
+
+    /** Read as a sentence: "chair", "chair and treasurer", "chair, secretary and treasurer". */
+    private functions(member: BodyMember): string {
+        const names = member.installations.map((installation) => installation.functionName);
+
+        if (2 > names.length) {
+            return names.join('');
+        }
+
+        return `${names.slice(0, -1).join(', ')} ${this.conjunctionValue} ${names[names.length - 1]}`;
+    }
+}

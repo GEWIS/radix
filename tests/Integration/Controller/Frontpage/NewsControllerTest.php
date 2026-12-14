@@ -132,7 +132,7 @@ final class NewsControllerTest extends DatabaseTestCase
             ] as $content
         ) {
             self::assertStringNotContainsString(
-                'ORGAN_ORDINARY',
+                'BODY_ORDINARY',
                 $content,
             );
             self::assertStringNotContainsString(

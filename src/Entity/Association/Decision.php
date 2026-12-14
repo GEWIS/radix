@@ -114,7 +114,7 @@ class Decision
     /**
      * The decision this one is the counterpart of.
      *
-     * A virtual meeting puts on the record something a real meeting decided, most often an organ membership that
+     * A virtual meeting puts on the record something a real meeting decided, most often a body membership that
      * started or ended on a date of its own. Naming that decision here keeps the register and search from showing
      * the two as separate decisions. The reference is set from the virtual meeting, so neither decision has to be on
      * the record before the other; null when there is no counterpart.

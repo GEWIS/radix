@@ -9,8 +9,8 @@ use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
 use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Application\Traits\RevisableTrait;
+use App\Entity\Association\Body;
 use App\Entity\Association\Member as MemberModel;
-use App\Entity\Association\Organ;
 use App\Entity\Career\Company;
 use App\Repository\Frontpage\PollRepository;
 use DateTimeImmutable;
@@ -186,7 +186,7 @@ class Poll implements RevisableInterface
      * Anyone may ask a question, so a poll is never owned by a body.
      */
     #[Override]
-    public function getResourceOrgan(): ?Organ
+    public function getResourceBody(): ?Body
     {
         return null;
     }

@@ -6,7 +6,7 @@ namespace App\Repository\Activity;
 
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Activity\PeriodProposalLimit;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -24,57 +24,57 @@ class PeriodProposalLimitRepository extends ServiceEntityRepository
         );
     }
 
-    public function findForPeriodAndOrgan(
+    public function findForPeriodAndBody(
         OptionPeriod $period,
-        Organ $organ,
+        Body $body,
     ): ?PeriodProposalLimit {
         return $this->findOneBy([
             'period' => $period,
-            'organ' => $organ,
+            'body' => $body,
         ]);
     }
 
     /**
      * The overrides in one period for a set of bodies, keyed by body.
      *
-     * @param Organ[] $organs
+     * @param Body[] $bodies
      *
      * @return array<int, PeriodProposalLimit>
      */
-    public function findForPeriodAndOrgans(
+    public function findForPeriodAndBodies(
         OptionPeriod $period,
-        array $organs,
+        array $bodies,
     ): array {
-        if ([] === $organs) {
+        if ([] === $bodies) {
             return [];
         }
 
         $limits = $this->createQueryBuilder('l')
             ->where('l.period = :period')
-            ->andWhere('l.organ IN (:organs)')
+            ->andWhere('l.body IN (:bodies)')
             ->setParameter(
                 'period',
                 $period,
             )
             ->setParameter(
-                'organs',
-                $organs,
+                'bodies',
+                $bodies,
             )
             ->getQuery()
             ->getResult();
 
-        $byOrgan = [];
+        $byBody = [];
         foreach ($limits as $limit) {
-            $organId = $limit->organ->id;
+            $bodyId = $limit->body->id;
 
-            if (null === $organId) {
+            if (null === $bodyId) {
                 continue;
             }
 
-            $byOrgan[$organId] = $limit;
+            $byBody[$bodyId] = $limit;
         }
 
-        return $byOrgan;
+        return $byBody;
     }
 
     /**
@@ -88,7 +88,7 @@ class PeriodProposalLimitRepository extends ServiceEntityRepository
                 'o',
             )
             ->join(
-                'l.organ',
+                'l.body',
                 'o',
             )
             ->where('l.period = :period')

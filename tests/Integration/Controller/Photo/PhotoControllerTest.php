@@ -14,9 +14,9 @@ use App\Entity\Photo\Photo;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Photo\AlbumRepository;
+use App\Repository\Photo\BodyTagRepository;
 use App\Repository\Photo\HiddenPhotoRepository;
 use App\Repository\Photo\MemberTagRepository;
-use App\Repository\Photo\OrganTagRepository;
 use App\Repository\Photo\PhotoRepository;
 use App\Repository\Photo\WeeklyPhotoRepository;
 use App\Service\Application\FileStorage;
@@ -184,7 +184,7 @@ final class PhotoControllerTest extends DatabaseTestCase
         );
     }
 
-    public function testBodyAlbumRendersAnOrgansTaggedPhotos(): void
+    public function testBodyAlbumRendersAnBodiesTaggedPhotos(): void
     {
         $this->authenticate(
             8030,
@@ -194,7 +194,7 @@ final class PhotoControllerTest extends DatabaseTestCase
 
         $response = $this->controller()->album(
             AlbumType::Body,
-            $this->taggedOrganId(),
+            $this->taggedBodyId(),
         );
 
         self::assertSame(
@@ -213,7 +213,7 @@ final class PhotoControllerTest extends DatabaseTestCase
         );
     }
 
-    public function testBodyAlbumIsNotFoundForAnUnknownOrgan(): void
+    public function testBodyAlbumIsNotFoundForAnUnknownBody(): void
     {
         $this->authenticate(
             8030,
@@ -561,7 +561,7 @@ final class PhotoControllerTest extends DatabaseTestCase
         );
     }
 
-    public function testABodyManifestIsServedForAnOrganThatIsTagged(): void
+    public function testABodyManifestIsServedForAnBodyThatIsTagged(): void
     {
         $this->authenticate(
             8030,
@@ -569,7 +569,7 @@ final class PhotoControllerTest extends DatabaseTestCase
         );
         $this->pushRequest();
 
-        $response = $this->controller()->bodyManifest($this->taggedOrganId());
+        $response = $this->controller()->bodyManifest($this->taggedBodyId());
 
         self::assertSame(
             Response::HTTP_OK,
@@ -587,7 +587,7 @@ final class PhotoControllerTest extends DatabaseTestCase
         self::assertNotNull($entries[0]['albumUrl']);
     }
 
-    public function testABodyManifestIsNotFoundForAnUnknownOrgan(): void
+    public function testABodyManifestIsNotFoundForAnUnknownBody(): void
     {
         $this->authenticate(
             8030,
@@ -806,9 +806,9 @@ final class PhotoControllerTest extends DatabaseTestCase
     }
 
     /**
-     * The id of an organ the seed tags in the Trip album, so its body album is non-empty.
+     * The id of a body the seed tags in the Trip album, so its body album is non-empty.
      */
-    private function taggedOrganId(): int
+    private function taggedBodyId(): int
     {
         $album = self::getContainer()->get(AlbumRepository::class)->findOneBy(['name' => 'Trip 2024']);
         self::assertInstanceOf(
@@ -817,15 +817,15 @@ final class PhotoControllerTest extends DatabaseTestCase
             'The seed is expected to contain the Trip album.',
         );
 
-        $organTagRepository = self::getContainer()->get(OrganTagRepository::class);
+        $bodyTagRepository = self::getContainer()->get(BodyTagRepository::class);
         foreach (self::getContainer()->get(PhotoRepository::class)->getAlbumPhotos($album) as $photo) {
-            $tags = $organTagRepository->findByPhotoWithOrgan((int) $photo->id);
+            $tags = $bodyTagRepository->findByPhotoWithBody((int) $photo->id);
             if ([] !== $tags) {
-                return (int) $tags[0]->organ->id;
+                return (int) $tags[0]->body->id;
             }
         }
 
-        self::fail('The seed is expected to tag an organ in the Trip album.');
+        self::fail('The seed is expected to tag a body in the Trip album.');
     }
 
     private function draftAlbumId(): int

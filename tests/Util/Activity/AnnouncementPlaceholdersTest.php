@@ -98,17 +98,17 @@ final class AnnouncementPlaceholdersTest extends TestCase
     public function testAPlaceholderNothingAnswersToIsReportedAndLeftAsItWasWritten(): void
     {
         $offered = ['LOCATION' => 'Location'];
-        $text = 'We are at {{LOCATION}}, ask for {{ORGAN_ABBR}} at {{ LOCATION }}.';
+        $text = 'We are at {{LOCATION}}, ask for {{BODY_ABBR}} at {{ LOCATION }}.';
 
         self::assertSame(
-            ['ORGAN_ABBR'],
+            ['BODY_ABBR'],
             AnnouncementPlaceholders::unknownIn(
                 $text,
                 $offered,
             ),
         );
         self::assertSame(
-            'We are at Room 2, ask for {{ORGAN_ABBR}} at Room 2.',
+            'We are at Room 2, ask for {{BODY_ABBR}} at Room 2.',
             AnnouncementPlaceholders::apply(
                 $text,
                 ['LOCATION' => 'Room 2'],
@@ -122,10 +122,10 @@ final class AnnouncementPlaceholdersTest extends TestCase
      */
     public function testAPlaceholderTheComposerEscapedIsReadAsTheNameItStandsFor(): void
     {
-        $text = 'We are at {{LOCATION}}, ask for {{ORGAN\_ABBR}} at {{ SIGNUPLIST\_NAME }}.';
+        $text = 'We are at {{LOCATION}}, ask for {{BODY\_ABBR}} at {{ SIGNUPLIST\_NAME }}.';
 
         self::assertSame(
-            ['ORGAN_ABBR'],
+            ['BODY_ABBR'],
             AnnouncementPlaceholders::unknownIn(
                 $text,
                 [
@@ -135,7 +135,7 @@ final class AnnouncementPlaceholdersTest extends TestCase
             ),
         );
         self::assertSame(
-            'We are at Room 2, ask for {{ORGAN\_ABBR}} at Participants.',
+            'We are at Room 2, ask for {{BODY\_ABBR}} at Participants.',
             AnnouncementPlaceholders::apply(
                 $text,
                 [

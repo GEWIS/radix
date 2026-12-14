@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Activity;
 
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Repository\Activity\PeriodProposalLimitRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -22,21 +22,20 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  * limit, rows exist only where the board wants something different; nothing is generated when a period is opened.
  *
  * This is a separate entity rather than a nullable period on {@see ProposalLimit} because NULLs are distinct in a
- * unique index, so a single `UNIQUE (organ_id, period_id)` would accept two standing rows for the same body. Two
+ * unique index, so a single `UNIQUE (body_id, period_id)` would accept two standing rows for the same body. Two
  * tables, two plain constraints, no invariant that only holds if everybody remembers it.
  */
 #[Entity(repositoryClass: PeriodProposalLimitRepository::class)]
 #[UniqueConstraint(
-    name: 'period_proposal_limit_period_organ_uniq',
-    columns: [
-        'period_id',
-        'organ_id',
+    fields: [
+        'period',
+        'body',
     ],
 )]
 #[UniqueEntity(
     fields: [
         'period',
-        'organ',
+        'body',
     ],
     message: 'This body already has a limit for this period.',
 )]
@@ -51,12 +50,12 @@ class PeriodProposalLimit
     )]
     public OptionPeriod $period;
 
-    #[ManyToOne(targetEntity: Organ::class)]
+    #[ManyToOne(targetEntity: Body::class)]
     #[JoinColumn(
         referencedColumnName: 'id',
         nullable: false,
     )]
-    public Organ $organ;
+    public Body $body;
 
     /**
      * How many activities this body may propose in this period. Zero is a real value, deliberately written down.

@@ -6,11 +6,11 @@ namespace App\Tests\Integration\Controller\Association;
 
 use App\Controller\Association\AdminBodyApprovalController;
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Association\OrganInformationRevision;
+use App\Entity\Association\BodyInformationRevision;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Association\OrganInformationRevisionCommentRepository;
-use App\Repository\Association\OrganInformationRevisionRepository;
+use App\Repository\Association\BodyInformationRevisionCommentRepository;
+use App\Repository\Association\BodyInformationRevisionRepository;
 use App\Security\User\SudoMode;
 use App\Tests\Integration\DatabaseTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -67,7 +67,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
 
         $content = (string) $response->getContent();
         self::assertStringContainsString(
-            $revision->getOrgan()->abbr,
+            $revision->getBody()->abbr,
             $content,
         );
         self::assertStringContainsString(
@@ -122,8 +122,8 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
 
         $bodies = [];
         foreach (
-            self::getContainer()->get(OrganInformationRevisionCommentRepository::class)
-                ->findThreadForOrganInformation($revision->organInformation) as $comment
+            self::getContainer()->get(BodyInformationRevisionCommentRepository::class)
+                ->findThreadForBodyInformation($revision->bodyInformation) as $comment
         ) {
             $bodies[] = $comment->body;
         }
@@ -143,8 +143,8 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
         $this->pushRequest();
 
         $revision = $this->revisionIn(RevisionStatus::Submitted);
-        $before = count(self::getContainer()->get(OrganInformationRevisionCommentRepository::class)
-            ->findThreadForOrganInformation($revision->organInformation));
+        $before = count(self::getContainer()->get(BodyInformationRevisionCommentRepository::class)
+            ->findThreadForBodyInformation($revision->bodyInformation));
 
         $response = $this->controller()->comment(
             Request::create(
@@ -162,8 +162,8 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
         );
         self::assertCount(
             $before,
-            self::getContainer()->get(OrganInformationRevisionCommentRepository::class)
-                ->findThreadForOrganInformation($revision->organInformation),
+            self::getContainer()->get(BodyInformationRevisionCommentRepository::class)
+                ->findThreadForBodyInformation($revision->bodyInformation),
         );
     }
 
@@ -174,7 +174,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
 
         $revision = $this->discardableDraft();
         $id = (int) $revision->id;
-        $organId = $revision->getOrgan()->id;
+        $bodyId = $revision->getBody()->id;
 
         $response = $this->controller()->discard($revision);
 
@@ -185,12 +185,12 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
         self::assertStringContainsString(
             sprintf(
                 '/admin/bodies/%d',
-                $organId,
+                $bodyId,
             ),
             self::redirectTarget($response),
         );
         self::assertNull(
-            $this->entityManager->getRepository(OrganInformationRevision::class)->find($id),
+            $this->entityManager->getRepository(BodyInformationRevision::class)->find($id),
         );
     }
 
@@ -229,7 +229,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
     public function testSubmittingADraftGoesBackToTheBodysPage(): void
     {
         $revision = $this->discardableDraft();
-        $organId = $revision->getOrgan()->id;
+        $bodyId = $revision->getBody()->id;
 
         $response = $this->decide(
             $revision,
@@ -247,7 +247,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
         self::assertStringContainsString(
             sprintf(
                 '/admin/bodies/%d',
-                $organId,
+                $bodyId,
             ),
             self::redirectTarget($response),
         );
@@ -269,7 +269,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
         );
         self::assertSame(
             $revision,
-            $revision->organInformation->getLiveRevision(),
+            $revision->bodyInformation->getLiveRevision(),
         );
         self::assertSame(
             Response::HTTP_FOUND,
@@ -284,7 +284,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
     public function testRejectingAPageLeavesTheLivePageAlone(): void
     {
         $revision = $this->revisionIn(RevisionStatus::Submitted);
-        $live = $revision->organInformation->getLiveRevision();
+        $live = $revision->bodyInformation->getLiveRevision();
         $this->startReview($revision);
 
         $response = $this->decide(
@@ -299,7 +299,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
         );
         self::assertSame(
             $live,
-            $revision->organInformation->getLiveRevision(),
+            $revision->bodyInformation->getLiveRevision(),
         );
         self::assertSame(
             Response::HTTP_FOUND,
@@ -336,7 +336,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
     }
 
     private function decide(
-        OrganInformationRevision $revision,
+        BodyInformationRevision $revision,
         string $transition,
         string $message = '',
     ): Response {
@@ -366,7 +366,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
         );
     }
 
-    private function startReview(OrganInformationRevision $revision): void
+    private function startReview(BodyInformationRevision $revision): void
     {
         // The transition guards read the signed-in reviewer and their sudo grant, so both have to be in place first.
         $this->authenticateBoard();
@@ -382,9 +382,9 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
         $this->entityManager->flush();
     }
 
-    private function revisionIn(RevisionStatus $status): OrganInformationRevision
+    private function revisionIn(RevisionStatus $status): BodyInformationRevision
     {
-        $revision = self::getContainer()->get(OrganInformationRevisionRepository::class)
+        $revision = self::getContainer()->get(BodyInformationRevisionRepository::class)
             ->createQueryBuilder('r')
             ->where('r.status = :status')
             ->setParameter(
@@ -396,7 +396,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
             ->getOneOrNullResult();
 
         self::assertInstanceOf(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $revision,
             sprintf(
                 'The seed is expected to contain a revision in %s.',
@@ -410,9 +410,9 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
     /**
      * A draft of a page that is already published, which is the only draft that can be thrown away.
      */
-    private function discardableDraft(): OrganInformationRevision
+    private function discardableDraft(): BodyInformationRevision
     {
-        $drafts = self::getContainer()->get(OrganInformationRevisionRepository::class)
+        $drafts = self::getContainer()->get(BodyInformationRevisionRepository::class)
             ->createQueryBuilder('r')
             ->where('r.status = :status')
             ->setParameter(
@@ -423,7 +423,7 @@ final class AdminBodyApprovalControllerTest extends DatabaseTestCase
             ->getResult();
 
         foreach ($drafts as $draft) {
-            $live = $draft->organInformation->getLiveRevision();
+            $live = $draft->bodyInformation->getLiveRevision();
             if (
                 null !== $live
                 && $live !== $draft

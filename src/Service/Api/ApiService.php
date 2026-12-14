@@ -40,7 +40,7 @@ class ApiService
      *  translations: non-empty-array<array-key, string>
      * }>
      */
-    public function getOrganFunctions(?string $acceptHeader): array
+    public function getBodyFunctions(?string $acceptHeader): array
     {
         $this->assertVersion(
             new SemanticVersion(self::FUNCTIONS_MINIMUM_VERSION),

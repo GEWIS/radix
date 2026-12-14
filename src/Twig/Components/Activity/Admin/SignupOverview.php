@@ -670,10 +670,10 @@ final class SignupOverview
      */
     private function replyTo(): string
     {
-        $organEmail = $this->activity->getOrgan()?->organInformation?->getEmail();
+        $bodyEmail = $this->activity->getBody()?->bodyInformation?->getEmail();
 
-        return null !== $organEmail && '' !== $organEmail
-            ? $organEmail
+        return null !== $bodyEmail && '' !== $bodyEmail
+            ? $bodyEmail
             : $this->internalAffairsEmail;
     }
 

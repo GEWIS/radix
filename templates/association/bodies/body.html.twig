@@ -11,8 +11,8 @@
 {% set banner = hasLiveRevision ? information.bannerPath : null %}
 {% set logo = hasLiveRevision ? information.logoPath : null %}
 
-{% block page_title %}{{ organ.name|page_title }}{{ parent() }}{% endblock %}
-{% block meta_description %}{{ summary is not empty ? summary : ('%abbr% likes to keep their existence a mystery' | trans({'%abbr%': organ.abbr})) }}{% endblock %}
+{% block page_title %}{{ body.name|page_title }}{{ parent() }}{% endblock %}
+{% block meta_description %}{{ summary is not empty ? summary : ('%abbr% likes to keep their existence a mystery' | trans({'%abbr%': body.abbr})) }}{% endblock %}
 {% block meta_image %}{{ banner is not null ? absolute_url(image_url(banner, 'w1280')) : (logo is not null ? absolute_url(image_url(logo, 'w640')) : parent()) }}{% endblock %}
 {% block meta_card %}{{ banner is not null ? 'summary_large_image' : parent() }}{% endblock %}
 
@@ -25,31 +25,31 @@
         'kcc': 'association/gmm-bodies/financial-audit-committees',
         'rva': 'association/gmm-bodies/advisory-boards',
         'sc': 'association/gmm-bodies/voting-committees',
-    }[organ.type.value] %}
+    }[body.type.value] %}
     <li class="breadcrumb-item">
         <a href="{{ page_path(category: 'vereniging', categoryEn: 'association') }}">{{ 'Association'|trans }}</a>
     </li>
-    <li class="breadcrumb-item"><a href="{{ path(overview) }}">{{ organ.type.pluralLabel|trans }}</a></li>
-    <li class="breadcrumb-item active" aria-current="page">{{ organ.abbr }}</li>
+    <li class="breadcrumb-item"><a href="{{ path(overview) }}">{{ body.type.pluralLabel|trans }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ body.abbr }}</li>
 {% endblock %}
 
 {% block pre_body %}
     {% embed 'partials/application/page-header.html.twig' %}
         {% block header_top %}
             {% if information is not null and information.bannerPath is not null %}
-                <img class="organ-banner mb-3" src="{{ image_url(information.bannerPath, 'w1280') }}" alt="">
+                <img class="body-banner mb-3" src="{{ image_url(information.bannerPath, 'w1280') }}" alt="">
             {% endif %}
         {% endblock %}
 
         {% block header_status %}
             <div class="page-header-meta d-flex flex-wrap align-items-center gap-2">
-                <span>{{ organ.type.getName|trans }}</span>
-                {% if organ.isAbrogated %}
+                <span>{{ body.type.getName|trans }}</span>
+                {% if body.isAbrogated %}
                     <span class="badge badge-secondary">{{ 'Abrogated'|trans }}</span>
                 {% else %}
                     <span class="badge badge-success">{{ 'Active'|trans }}</span>
                 {% endif %}
-                {% if organ.type.allowsLabels and information %}
+                {% if body.type.allowsLabels and information %}
                     {% for label in information.getLabels %}
                         <span class="badge badge-tag">{{ label.name|localise_text }}</span>
                     {% endfor %}
@@ -57,15 +57,15 @@
             </div>
         {% endblock %}
 
-        {% block header_title %}{{ organ.name }}{% endblock %}
+        {% block header_title %}{{ body.name }}{% endblock %}
 
         {% block header_subtitle %}
             <p class="page-header-meta mb-0">
-                {{ organ.abbr }},
-                {% if organ.isAbrogated %}
-                    {{ organ.foundationDate|date('Y') }}-{{ organ.abrogationDate|date('Y') }}
+                {{ body.abbr }},
+                {% if body.isAbrogated %}
+                    {{ body.foundationDate|date('Y') }}-{{ body.abrogationDate|date('Y') }}
                 {% else %}
-                    {{ 'Active since %year%'|trans({'%year%': organ.foundationDate|date('Y')}) }}
+                    {{ 'Active since %year%'|trans({'%year%': body.foundationDate|date('Y')}) }}
                 {% endif %}
             </p>
         {% endblock %}
@@ -77,7 +77,7 @@
                         <span class="fas fa-envelope" aria-hidden="true"></span> {{ 'Email us'|trans }}
                     </a>
                 {% endif %}
-                <a href="{{ path('photo/album', {'type': 'body', 'album': organ.id}) }}"
+                <a href="{{ path('photo/album', {'type': 'body', 'album': body.id}) }}"
                    class="btn btn-outline-gewis-primary">
                     <span class="fas fa-images" aria-hidden="true"></span> {{ 'Photos'|trans }}
                 </a>
@@ -102,8 +102,8 @@
                 {% else %}
                     <a class="badge badge-tag"
                        href="{{ path('association/body', {
-                           'type': organ.type.value,
-                           'abbr': organ.abbr,
+                           'type': body.type.value,
+                           'abbr': body.abbr,
                            'founded': iteration.key,
                        }) }}">{{ label }}</a>
                 {% endif %}
@@ -129,14 +129,14 @@
             </div>
 
             {% if isMember %}
-                {% include 'partials/decision/organ-members.html.twig' with {
-                    'organ': organ,
+                {% include 'partials/decision/body-members.html.twig' with {
+                    'body': body,
                     'members': members,
                 } only %}
             {% else %}
                 <div class="panel">
                     <div class="panel-heading">
-                        <h3>{{ organ.isAbrogated ? 'Old members'|trans : 'Members'|trans }}</h3>
+                        <h3>{{ body.isAbrogated ? 'Old members'|trans : 'Members'|trans }}</h3>
                     </div>
                     <div class="panel-body d-flex flex-wrap align-items-center gap-3">
                         <span class="fas fa-lock text-muted" aria-hidden="true"></span>
@@ -161,12 +161,12 @@
                         <h3>{{ 'Get in touch'|trans }}</h3>
                     </div>
                     <div class="panel-body">
-                        <ul class="organ-contact list-unstyled mb-0">
+                        <ul class="body-contact list-unstyled mb-0">
                             {% if isMember and email is not null %}
                                 <li>
                                     <span class="fas fa-envelope" aria-hidden="true"></span>
                                     <span>
-                                        <span class="organ-contact-label">{{ 'Email address'|trans }}</span>
+                                        <span class="body-contact-label">{{ 'Email address'|trans }}</span>
                                         <a href="mailto:{{ email }}">{{ email }}</a>
                                     </span>
                                 </li>
@@ -175,7 +175,7 @@
                                 <li>
                                     <span class="fas fa-globe" aria-hidden="true"></span>
                                     <span>
-                                        <span class="organ-contact-label">{{ 'Website'|trans }}</span>
+                                        <span class="body-contact-label">{{ 'Website'|trans }}</span>
                                         <a href="{{ information.website }}" target="_blank" rel="noopener noreferrer">
                                             {{ information.website }}
                                         </a>
@@ -186,7 +186,7 @@
                                 <li>
                                     <span class="{{ link.getPlatform.icon }}" aria-hidden="true"></span>
                                     <span>
-                                        <span class="organ-contact-label">{{ link.getPlatform.name }}</span>
+                                        <span class="body-contact-label">{{ link.getPlatform.name }}</span>
                                         <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">
                                             {{ link.getDisplayHandle }}
                                         </a>
@@ -211,7 +211,7 @@
                 {% else %}
                     <div class="panel-body">
                         <small class="text-body-secondary">
-                            {{ organ.isAbrogated
+                            {{ body.isAbrogated
                                 ? 'This body no longer organises activities.'|trans
                                 : 'No activities planned'|trans }}
                         </small>
@@ -220,7 +220,7 @@
                 {# The cross-year search rather than a year's archive: it is the only view that reaches every
                    association year at once, which is what a body that ended years ago needs. #}
                 <div class="panel-footer">
-                    <a href="{{ path('activity/search', {'organ': organ.id}) }}" class="panel-footer-link">
+                    <a href="{{ path('activity/search', {'body': body.id}) }}" class="panel-footer-link">
                         {{ 'Organised previously'|trans }}
                     </a>
                 </div>

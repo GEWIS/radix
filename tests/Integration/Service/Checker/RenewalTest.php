@@ -121,7 +121,7 @@ final class RenewalTest extends DatabaseTestCase
         );
         self::assertFalse(
             $mail['context']['isInstalled'],
-            'A graduate with no organ membership is not reminded of one.',
+            'A graduate with no body membership is not reminded of one.',
         );
         self::assertTrue(
             $mail['bcc'],

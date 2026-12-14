@@ -11,7 +11,7 @@ use Override;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Abrogation of an organ.
+ * Abrogation of a body.
  */
 #[Entity(repositoryClass: AbrogationRepository::class)]
 class Abrogation extends FoundationReference
@@ -22,7 +22,7 @@ class Abrogation extends FoundationReference
         Languages $language,
     ): string {
         return $translator->trans(
-            '%ORGAN_TYPE% %ORGAN_ABBR% wordt opgeheven.',
+            '%BODY_TYPE% %BODY_ABBR% wordt opgeheven.',
             locale: $language->getLangParam(),
         );
     }

@@ -8,8 +8,8 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\ArrayPaginator;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Association\Member as MemberResource;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Member as ProjectedMember;
-use App\Entity\Association\OrganMember;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Repository\Association\MemberRepository;
 use App\Serializer\Api\MemberSerializationGroups;
@@ -260,11 +260,11 @@ final readonly class MemberProvider implements ProviderInterface
             hidden: $member->hidden,
             deleted: $member->deleted,
             expiration: $member->expiration->format(DateTimeInterface::ATOM),
-            organs: $this->groups->has(
+            bodies: $this->groups->has(
                 $groups,
-                MemberResource::GROUP_ORGANS,
+                MemberResource::GROUP_BODIES,
             )
-                ? $this->organs($member)
+                ? $this->bodies($member)
                 : [],
             email: $member->email,
             birthdate: $member->birth->format(DateTimeInterface::ATOM),
@@ -283,23 +283,23 @@ final readonly class MemberProvider implements ProviderInterface
 
     /**
      * @return array<array-key, array{
-     *     organ: array{id: int|null, abbreviation: string},
+     *     body: array{id: int|null, abbreviation: string},
      *     function: string,
      *     installDate: string,
      *     dischargeDate: string|null,
      *     current: bool,
      * }>
      */
-    private function organs(ProjectedMember $member): array
+    private function bodies(ProjectedMember $member): array
     {
         return array_values(
             array_map(
-                static function (OrganMember $installation): array {
+                static function (BodyMember $installation): array {
                     return $installation->toArray();
                 },
                 array_filter(
-                    $member->getOrganInstallations()->toArray(),
-                    static function (OrganMember $installation): bool {
+                    $member->getBodyInstallations()->toArray(),
+                    static function (BodyMember $installation): bool {
                         return $installation->isCurrent();
                     },
                 ),

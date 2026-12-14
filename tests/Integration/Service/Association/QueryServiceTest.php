@@ -257,7 +257,7 @@ final class QueryServiceTest extends DatabaseTestCase
             $entities,
         );
         self::assertContains(
-            'db:Organ',
+            'db:Body',
             $entities,
         );
         self::assertNotContains(

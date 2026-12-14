@@ -7,7 +7,7 @@ namespace App\Service\Activity;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\ProposalLimitSource;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Repository\Activity\ActivityProposalRepository;
 use App\Repository\Activity\PeriodProposalLimitRepository;
 use App\Repository\Activity\ProposalLimitRepository;
@@ -41,20 +41,20 @@ final readonly class ProposalLimitResolver
      * to save a change to the proposal that used it.
      */
     public function allowanceFor(
-        Organ $organ,
+        Body $body,
         OptionPeriod $period,
         ?ActivityProposal $excluding = null,
     ): ProposalAllowance {
         return $this->decide(
-            $this->periodLimitRepository->findForPeriodAndOrgan(
+            $this->periodLimitRepository->findForPeriodAndBody(
                 $period,
-                $organ,
+                $body,
             )?->maxProposals,
-            $this->limitRepository->findForOrgan($organ)?->maxProposals,
+            $this->limitRepository->findForBody($body)?->maxProposals,
             $period,
-            $this->proposalRepository->countForPeriodAndOrgan(
+            $this->proposalRepository->countForPeriodAndBody(
                 $period,
-                $organ,
+                $body,
                 $excluding,
             ),
         );
@@ -64,37 +64,37 @@ final readonly class ProposalLimitResolver
      * The same for a set of bodies, in a fixed number of queries however many bodies there are. The body picker lists
      * every body the user may act for, so this must not grow with that list.
      *
-     * @param Organ[] $organs
+     * @param Body[] $bodies
      *
      * @return array<int, ProposalAllowance> keyed by body
      */
     public function allowancesFor(
-        array $organs,
+        array $bodies,
         OptionPeriod $period,
     ): array {
-        $periodLimits = $this->periodLimitRepository->findForPeriodAndOrgans(
+        $periodLimits = $this->periodLimitRepository->findForPeriodAndBodies(
             $period,
-            $organs,
+            $bodies,
         );
-        $standingLimits = $this->limitRepository->findForOrgans($organs);
-        $used = $this->proposalRepository->countPerOrganForPeriod(
+        $standingLimits = $this->limitRepository->findForBodies($bodies);
+        $used = $this->proposalRepository->countPerBodyForPeriod(
             $period,
-            $organs,
+            $bodies,
         );
 
         $allowances = [];
-        foreach ($organs as $organ) {
-            $organId = $organ->id;
+        foreach ($bodies as $body) {
+            $bodyId = $body->id;
 
-            if (null === $organId) {
+            if (null === $bodyId) {
                 continue;
             }
 
-            $allowances[$organId] = $this->decide(
-                ($periodLimits[$organId] ?? null)?->maxProposals,
-                ($standingLimits[$organId] ?? null)?->maxProposals,
+            $allowances[$bodyId] = $this->decide(
+                ($periodLimits[$bodyId] ?? null)?->maxProposals,
+                ($standingLimits[$bodyId] ?? null)?->maxProposals,
                 $period,
-                $used[$organId] ?? 0,
+                $used[$bodyId] ?? 0,
             );
         }
 

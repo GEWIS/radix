@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Form\Activity\ActivityFlow;
 
 use App\Entity\Activity\Enums\ActivityCategories;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Entity\Career\Company;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Form\Application\BuildsLabelChoicesTrait;
 use App\Repository\Activity\ActivityLabelRepository;
 use App\Repository\Application\LabelRepositoryInterface;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Repository\Career\CompanyRepository;
 use Override;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -32,8 +32,8 @@ use function intval;
 use function Symfony\Component\Translation\t;
 
 /**
- * The organ choices are the ones the user may organise for, plus whichever organ the revision already has: an edit
- * must never silently drop an organ the user cannot otherwise pick, and anything outside that list is refused by
+ * The body choices are the ones the user may organise for, plus whichever body the revision already has: an edit
+ * must never silently drop a body the user cannot otherwise pick, and anything outside that list is refused by
  * the choice itself.
  *
  * @extends AbstractType<ActivityData>
@@ -44,7 +44,7 @@ class GeneralStepType extends AbstractType
 
     public function __construct(
         private readonly Security $security,
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly CompanyRepository $companyRepository,
         private readonly ActivityLabelRepository $activityLabelRepository,
     ) {
@@ -62,12 +62,12 @@ class GeneralStepType extends AbstractType
             // Both have to be answered rather than left on whatever came first in the list, so the placeholder is
             // not a choice and having no organiser is one.
             ->add(
-                'organId',
+                'bodyId',
                 ChoiceType::class,
                 [
                     'label' => t('Organising body'),
                     'placeholder' => t('Select a body'),
-                    'choices' => $this->organChoices($options['bound_organ_id']),
+                    'choices' => $this->bodyChoices($options['bound_body_id']),
                     'choice_label' => static fn (string $value, string $label): string|TranslatableInterface => (
                         ActivityData::NONE === $value ? t('No organising body') : $label
                     ),
@@ -147,52 +147,52 @@ class GeneralStepType extends AbstractType
     }
 
     /**
-     * Every active organ for the board, otherwise only the organs the user is currently installed in (mirroring
+     * Every active body for the board, otherwise only the bodies the user is currently installed in (mirroring
      * {@see \App\Security\Application\RevisionVoter}'s rule), plus the one the revision already has.
      *
      * @return array<string, string>
      */
-    private function organChoices(?int $boundOrganId): array
+    private function bodyChoices(?int $boundBodyId): array
     {
-        $organs = $this->selectableOrgans();
+        $bodies = $this->selectableBodies();
         $ids = [];
 
-        foreach ($organs as $organ) {
-            $ids[] = intval($organ->id);
+        foreach ($bodies as $body) {
+            $ids[] = intval($body->id);
         }
 
         if (
-            null !== $boundOrganId
+            null !== $boundBodyId
             && !in_array(
-                $boundOrganId,
+                $boundBodyId,
                 $ids,
                 true,
             )
         ) {
-            $bound = $this->organRepository->find($boundOrganId);
+            $bound = $this->bodyRepository->find($boundBodyId);
 
             if (null !== $bound) {
-                $organs[] = $bound;
+                $bodies[] = $bound;
             }
         }
 
         // Keyed by a placeholder the `choice_label` above replaces with the translated text.
         $choices = ['none' => ActivityData::NONE];
 
-        foreach ($organs as $organ) {
-            $choices[$organ->abbr] = (string) intval($organ->id);
+        foreach ($bodies as $body) {
+            $choices[$body->abbr] = (string) intval($body->id);
         }
 
         return $choices;
     }
 
     /**
-     * @return Organ[]
+     * @return Body[]
      */
-    private function selectableOrgans(): array
+    private function selectableBodies(): array
     {
         if ($this->security->isGranted(UserRoles::Board->value)) {
-            return $this->organRepository->findActive();
+            return $this->bodyRepository->findActive();
         }
 
         $user = $this->security->getUser();
@@ -201,14 +201,14 @@ class GeneralStepType extends AbstractType
             return [];
         }
 
-        $organs = [];
+        $bodies = [];
 
-        foreach ($user->member->getCurrentOrganInstallations() as $installation) {
-            $organ = $installation->organ;
-            $organs[intval($organ->id)] = $organ;
+        foreach ($user->member->getCurrentBodyInstallations() as $installation) {
+            $body = $installation->body;
+            $bodies[intval($body->id)] = $body;
         }
 
-        return array_values($organs);
+        return array_values($bodies);
     }
 
     /**
@@ -239,7 +239,7 @@ class GeneralStepType extends AbstractType
             'inherit_data' => true,
             'schedule_locked' => false,
             'company_editable' => true,
-            'bound_organ_id' => null,
+            'bound_body_id' => null,
         ]);
 
         self::configureLabelOptions($resolver);
@@ -254,7 +254,7 @@ class GeneralStepType extends AbstractType
             'bool',
         );
         $resolver->setAllowedTypes(
-            'bound_organ_id',
+            'bound_body_id',
             [
                 'int',
                 'null',

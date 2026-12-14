@@ -9,7 +9,7 @@
     </li>
     <li class="breadcrumb-item">
         <a href="{{ path('association/committees') }}">
-            {{ enum('App\\Entity\\Register\\Enums\\OrganTypes').Committee.pluralLabel|trans }}
+            {{ enum('App\\Entity\\Register\\Enums\\BodyTypes').Committee.pluralLabel|trans }}
         </a>
     </li>
     <li class="breadcrumb-item active" aria-current="page">{{ 'Old committees'|trans }}</li>
@@ -28,7 +28,7 @@
 
     {# Dated links: an abbreviation is reused, and an old committee must not link to its namesake. #}
     {{ component('Association:BodyOverview', {
-        type: enum('App\\Entity\\Register\\Enums\\OrganTypes').Committee.value,
+        type: enum('App\\Entity\\Register\\Enums\\BodyTypes').Committee.value,
         abrogated: true,
         dated: true,
         emptyMessage: 'No committees have been abrogated yet.'|trans,

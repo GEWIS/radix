@@ -136,10 +136,10 @@ final readonly class ActivityFacilityNotifier
      */
     private function requestGeflitst(ActivityRevision $revision): void
     {
-        $organ = $revision->organ;
+        $body = $revision->body;
         $requester = $this->requester($revision);
 
-        $subject = null === $organ
+        $subject = null === $body
             ? sprintf(
                 'Member Initiative: %s on %s',
                 $this->title($revision),
@@ -147,18 +147,18 @@ final readonly class ActivityFacilityNotifier
             )
             : sprintf(
                 '%s: %s on %s',
-                $organ->abbr,
+                $body->abbr,
                 $this->title($revision),
                 $this->when($revision),
             );
 
         $author = $revision->getAuthor();
-        $organEmail = $organ?->organInformation?->getEmail();
+        $bodyEmail = $body?->bodyInformation?->getEmail();
         $memberEmail = $author?->email;
         $replyTo = match (true) {
-            null !== $organEmail => new Address(
-                $organEmail,
-                $organ->abbr ?? '',
+            null !== $bodyEmail => new Address(
+                $bodyEmail,
+                $body->abbr ?? '',
             ),
             null !== $memberEmail => new Address(
                 $memberEmail,
@@ -188,7 +188,7 @@ final readonly class ActivityFacilityNotifier
 
     private function requester(ActivityRevision $revision): string
     {
-        return $revision->organ->name
+        return $revision->body->name
             ?? $revision->getAuthorDisplayName();
     }
 

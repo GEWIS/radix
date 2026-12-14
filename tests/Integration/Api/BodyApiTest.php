@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\ApiResource\Association\Body;
+use App\ApiResource\Association\Body as BodyResource;
 use App\ApiResource\Association\BodyMember;
 use App\ApiResource\Association\BodySummary;
 use App\ApiResource\Association\MemberBody;
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use App\Entity\User\Enums\ApiPermissions;
 use App\State\Association\BodyMemberProvider;
 use App\State\Association\BodyProvider;
@@ -23,7 +23,7 @@ use function array_keys;
 use function count;
 use function strtr;
 
-#[CoversClass(Body::class)]
+#[CoversClass(BodyResource::class)]
 #[CoversClass(BodyMember::class)]
 #[CoversClass(BodySummary::class)]
 #[CoversClass(MemberBody::class)]
@@ -649,13 +649,13 @@ final class BodyApiTest extends ApiTestCase
 
     private function anyBodyId(): int
     {
-        return (int) $this->scalar('SELECT o.id FROM ' . Organ::class . ' o ORDER BY o.id ASC');
+        return (int) $this->scalar('SELECT o.id FROM ' . Body::class . ' o ORDER BY o.id ASC');
     }
 
     private function anAbrogatedBodyId(): int
     {
         return (int) $this->scalar(
-            'SELECT o.id FROM ' . Organ::class . ' o'
+            'SELECT o.id FROM ' . Body::class . ' o'
             . ' WHERE o.abrogationDate < CURRENT_TIMESTAMP() ORDER BY o.id ASC',
         );
     }
@@ -663,7 +663,7 @@ final class BodyApiTest extends ApiTestCase
     private function aBodyWithADischargedInstallation(): int
     {
         return (int) $this->scalar(
-            'SELECT o.id FROM ' . Organ::class . ' o JOIN o.members om'
+            'SELECT o.id FROM ' . Body::class . ' o JOIN o.members om'
             . ' WHERE om.dischargeDate < CURRENT_TIMESTAMP()'
             . ' AND (o.abrogationDate IS NULL OR o.abrogationDate > CURRENT_TIMESTAMP())'
             . ' GROUP BY o.id HAVING COUNT(om.id) > 1 ORDER BY o.id ASC',
@@ -673,7 +673,7 @@ final class BodyApiTest extends ApiTestCase
     private function aBodyNobodyWasEverInstalledIn(): int
     {
         return (int) $this->scalar(
-            'SELECT o.id FROM ' . Organ::class . ' o LEFT JOIN o.members om'
+            'SELECT o.id FROM ' . Body::class . ' o LEFT JOIN o.members om'
             . ' GROUP BY o.id HAVING COUNT(om.id) = 0 ORDER BY o.id ASC',
         );
     }
@@ -681,7 +681,7 @@ final class BodyApiTest extends ApiTestCase
     private function aMemberInSeveralBodies(): int
     {
         return (int) $this->scalar(
-            'SELECT m.lidnr FROM ' . Organ::class . ' o JOIN o.members om JOIN om.member m'
+            'SELECT m.lidnr FROM ' . Body::class . ' o JOIN o.members om JOIN om.member m'
             . ' WHERE m.deleted = false GROUP BY m.lidnr HAVING COUNT(DISTINCT o.id) > 1 ORDER BY m.lidnr ASC',
         );
     }
@@ -689,7 +689,7 @@ final class BodyApiTest extends ApiTestCase
     private function aMemberInNoBody(): int
     {
         return (int) $this->scalar(
-            'SELECT m.lidnr FROM ' . Member::class . ' m LEFT JOIN m.organInstallations om'
+            'SELECT m.lidnr FROM ' . Member::class . ' m LEFT JOIN m.bodyInstallations om'
             . ' WHERE m.deleted = false GROUP BY m.lidnr HAVING COUNT(om.id) = 0 ORDER BY m.lidnr ASC',
         );
     }
@@ -697,7 +697,7 @@ final class BodyApiTest extends ApiTestCase
     private function aDeletedMemberInABody(): int
     {
         return (int) $this->scalar(
-            'SELECT m.lidnr FROM ' . Member::class . ' m JOIN m.organInstallations om'
+            'SELECT m.lidnr FROM ' . Member::class . ' m JOIN m.bodyInstallations om'
             . ' WHERE m.deleted = true GROUP BY m.lidnr ORDER BY m.lidnr ASC',
         );
     }

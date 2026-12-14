@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Association;
 
+use App\Entity\Association\Body as ProjectionBody;
+use App\Entity\Association\BodyMember as ProjectionBodyMember;
 use App\Entity\Association\Decision as ProjectionDecision;
 use App\Entity\Association\Meeting as ProjectionMeeting;
 use App\Entity\Association\Member as ProjectionMember;
-use App\Entity\Association\Organ as ProjectionOrgan;
-use App\Entity\Association\OrganMember as ProjectionOrganMember;
 use App\Entity\Association\SubDecision as ProjectionSubDecision;
 use App\Entity\Association\SubDecision\Discharge as ProjectionDischarge;
 use App\Entity\Association\SubDecision\Foundation as ProjectionFoundation;
@@ -219,12 +219,12 @@ final class MeetingServiceTest extends DatabaseTestCase
     public function testAnAnnulledDecisionIsMarkedAndItsEffectsAreReverted(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'ANN',
             'Annuleringscommissie',
         );
-        self::assertNotNull($this->organOf('ANN'));
+        self::assertNotNull($this->bodyOf('ANN'));
 
         $annulment = $this->build->annul(
             $this->build->meeting(date: '2026-09-01'),
@@ -235,7 +235,7 @@ final class MeetingServiceTest extends DatabaseTestCase
         $target = $this->projectedDecision($foundation->decision);
         self::assertNotNull($target);
         self::assertTrue($target->isAnnulled());
-        self::assertNull($this->organOf('ANN'));
+        self::assertNull($this->bodyOf('ANN'));
 
         $annulmentDecision = $this->projectedDecision($annulment->decision);
         self::assertNotNull($annulmentDecision);
@@ -251,7 +251,7 @@ final class MeetingServiceTest extends DatabaseTestCase
     public function testDeletingTheAnnulmentRestoresTheDecisionItAnnulled(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'UNA',
             'Herstelcommissie',
@@ -260,7 +260,7 @@ final class MeetingServiceTest extends DatabaseTestCase
             $this->build->meeting(date: '2026-09-01'),
             $foundation->decision,
         );
-        self::assertNull($this->organOf('UNA'));
+        self::assertNull($this->bodyOf('UNA'));
 
         $this->register->remove($annulment->decision);
         $this->register->flush();
@@ -270,13 +270,13 @@ final class MeetingServiceTest extends DatabaseTestCase
 
         self::assertNotNull($target);
         self::assertFalse($target->isAnnulled());
-        self::assertNotNull($this->organOf('UNA'));
+        self::assertNotNull($this->bodyOf('UNA'));
     }
 
     public function testDeletingADecisionRemovesItAndEverythingDerivedFromIt(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'DEL',
             'Verwijdercommissie',
@@ -287,16 +287,16 @@ final class MeetingServiceTest extends DatabaseTestCase
         $this->projection->clear();
 
         self::assertNull($this->projectedDecision($foundation->decision));
-        self::assertNull($this->organOf('DEL'));
+        self::assertNull($this->bodyOf('DEL'));
     }
 
     /**
-     * Deleting a subdecision on its own removes its organ membership too, and drops it out of the body's history.
+     * Deleting a subdecision on its own removes its body membership too, and drops it out of the body's history.
      */
-    public function testDeleteSubDecisionRemovesAnInstallationAndItsOrganMembership(): void
+    public function testDeleteSubDecisionRemovesAnInstallationAndItsBodyMembership(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'DSD',
             'Subbesluitcommissie',
@@ -314,37 +314,37 @@ final class MeetingServiceTest extends DatabaseTestCase
             $projectedInstallation,
         );
 
-        $organ = $this->organOf('DSD');
-        self::assertNotNull($organ);
+        $body = $this->bodyOf('DSD');
+        self::assertNotNull($body);
         self::assertCount(
             1,
-            $organ->getMembers(),
+            $body->getMembers(),
         );
 
         $this->service->deleteSubDecision($projectedInstallation);
         $this->projection->flush();
         $this->projection->clear();
 
-        $organ = $this->organOf('DSD');
+        $body = $this->bodyOf('DSD');
 
-        self::assertNotNull($organ);
+        self::assertNotNull($body);
         // The body outlives the installation; only the membership is removed.
         self::assertCount(
             0,
-            $organ->getMembers(),
+            $body->getMembers(),
         );
         self::assertNull($this->projectedSubDecision($installation));
     }
 
     /**
-     * Deleting a foundation removes the body. (An organ with members cannot be reached this way in the projection:
+     * Deleting a foundation removes the body. (A body with members cannot be reached this way in the projection:
      * every installation still references the foundation it was installed in, so those have to go first, which is
-     * what {@see self::testDeleteSubDecisionRemovesAnInstallationAndItsOrganMembership()} covers.)
+     * what {@see self::testDeleteSubDecisionRemovesAnInstallationAndItsBodyMembership()} covers.)
      */
-    public function testDeleteSubDecisionOfAFoundationRemovesTheOrgan(): void
+    public function testDeleteSubDecisionOfAFoundationRemovesTheBody(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'FDS',
             'Opheffingscommissie',
@@ -360,18 +360,18 @@ final class MeetingServiceTest extends DatabaseTestCase
         $this->projection->flush();
         $this->projection->clear();
 
-        self::assertNull($this->organOf('FDS'));
+        self::assertNull($this->bodyOf('FDS'));
         self::assertNull($this->projectedSubDecision($foundation));
     }
 
     /**
-     * Projecting a subdecision transfers what it decided into the projection's own class tree. The organ and the
-     * organ membership are then derived from it, which is what makes the body and its members visible.
+     * Projecting a subdecision transfers what it decided into the projection's own class tree. The body and the
+     * body membership are then derived from it, which is what makes the body and its members visible.
      */
     public function testGenerateSubDecisionTransfersTheSubdecisionAndItsReferences(): void
     {
         $meeting = $this->build->meeting(date: '2026-02-01');
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'GSD',
             'Subbesluitcommissie',
@@ -430,7 +430,7 @@ final class MeetingServiceTest extends DatabaseTestCase
         $this->projection->flush();
 
         self::assertNotNull(
-            $this->projection->getRepository(ProjectionOrganMember::class)
+            $this->projection->getRepository(ProjectionBodyMember::class)
                 ->findOneBy(['installation' => $projectedInstallation]),
         );
 
@@ -613,7 +613,7 @@ final class MeetingServiceTest extends DatabaseTestCase
         $state->disable();
 
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'ERR',
             'Foutcommissie',
@@ -721,9 +721,9 @@ final class MeetingServiceTest extends DatabaseTestCase
         ]);
     }
 
-    private function organOf(string $abbreviation): ?ProjectionOrgan
+    private function bodyOf(string $abbreviation): ?ProjectionBody
     {
-        return $this->projection->getRepository(ProjectionOrgan::class)
+        return $this->projection->getRepository(ProjectionBody::class)
             ->findOneBy(['abbr' => $abbreviation]);
     }
 }

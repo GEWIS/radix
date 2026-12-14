@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\Association\SubDecision;
 
+use App\Entity\Association\Body;
 use App\Entity\Association\Decision;
 use App\Entity\Association\Meeting;
-use App\Entity\Association\Organ;
 use App\Entity\Association\SubDecision\Foundation;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\MeetingTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -38,29 +38,29 @@ final class FoundationTest extends TestCase
                 'subdecision_sequence' => 4,
                 'abbr' => 'TC',
                 'name' => 'Taartcommissie',
-                'organtype' => OrganTypes::Committee,
+                'bodytype' => BodyTypes::Committee,
             ],
             $foundation->toArray(),
         );
     }
 
     /**
-     * When the projection is rebuilt without this foundation, the derived organ may not be left pointing at a body
+     * When the projection is rebuilt without this foundation, the derived body may not be left pointing at a body
      * that no longer exists.
      */
-    public function testClearingTheOrganLeavesItUninitialised(): void
+    public function testClearingTheBodyLeavesItUninitialised(): void
     {
         $foundation = $this->foundation();
-        $organ = new Organ();
-        $foundation->organ = $organ;
+        $body = new Body();
+        $foundation->body = $body;
         self::assertSame(
-            $organ,
-            $foundation->organ,
+            $body,
+            $foundation->body,
         );
 
-        $foundation->clearOrgan();
+        $foundation->clearBody();
 
-        self::assertFalse(isset($foundation->organ));
+        self::assertFalse(isset($foundation->body));
     }
 
     public function testANewFoundationHasNoReferencesYet(): void
@@ -86,7 +86,7 @@ final class FoundationTest extends TestCase
         $foundation = new Foundation();
         $foundation->abbr = 'TC';
         $foundation->name = 'Taartcommissie';
-        $foundation->organType = OrganTypes::Committee;
+        $foundation->bodyType = BodyTypes::Committee;
         $foundation->sequence = 4;
         $foundation->setDecision($decision);
 

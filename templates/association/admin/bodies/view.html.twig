@@ -1,12 +1,12 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% block page_title %}{{ organ.abbr|page_title }}{{ 'Bodies'|trans|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ body.abbr|page_title }}{{ 'Bodies'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
     <li class="breadcrumb-item">
         <a href="{{ path('admin/bodies/index') }}">{{ 'Bodies'|trans }}</a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page">{{ organ.abbr }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ body.abbr }}</li>
 {% endblock %}
 
 {% block contents %}
@@ -15,7 +15,7 @@
     <div class="row mb-3">
         <div class="col-md-12 d-flex flex-wrap justify-content-between align-items-start gap-2">
             <div>
-                <h2 class="mb-1">{{ organ.name }} <small class="text-muted">({{ organ.abbr }})</small></h2>
+                <h2 class="mb-1">{{ body.name }} <small class="text-muted">({{ body.abbr }})</small></h2>
                 <p class="text-muted mb-0">
                     {% if revision is null %}
                         {{ 'This body has no page yet.'|trans }}
@@ -30,13 +30,13 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 {% if revision is null or revision.status.isEditableByAuthor %}
-                    <a href="{{ path('admin/bodies/edit', {'organ': organ.id}) }}"
+                    <a href="{{ path('admin/bodies/edit', {'body': body.id}) }}"
                        class="btn btn-gewis-primary">
                         {{ revision is null ? 'Start a page'|trans : 'Edit the draft'|trans }}
                     </a>
                 {% else %}
-                    <form method="post" action="{{ path('admin/bodies/revise', {'organ': organ.id}) }}">
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('body_revise-' ~ organ.id) }}">
+                    <form method="post" action="{{ path('admin/bodies/revise', {'body': body.id}) }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('body_revise-' ~ body.id) }}">
                         <button type="submit" class="btn btn-gewis-primary">{{ 'Revise the page'|trans }}</button>
                     </form>
                 {% endif %}
@@ -88,13 +88,13 @@
                             {% endif %}
 
                             {% if revision.bannerPath is not null %}
-                                <img class="organ-banner mb-3" src="{{ image_url(revision.bannerPath, 'w960') }}" alt="">
+                                <img class="body-banner mb-3" src="{{ image_url(revision.bannerPath, 'w960') }}" alt="">
                             {% endif %}
                             <dl class="row mb-0">
                                 {% if revision.logoPath is not null %}
                                     <dt class="col-sm-3">{{ 'Logo'|trans }}</dt>
                                     <dd class="col-sm-9">
-                                        <img class="organ-logo organ-image-current organ-image-current-logo"
+                                        <img class="body-logo body-image-current body-image-current-logo"
                                              src="{{ image_url(revision.logoPath, 'w320') }}" alt="">
                                     </dd>
                                 {% endif %}

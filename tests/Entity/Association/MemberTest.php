@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Entity\Association;
 
 use App\Entity\Association\BoardMember;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Keyholder;
 use App\Entity\Association\Member;
-use App\Entity\Association\OrganMember;
 use App\Entity\Register\Enums\BoardFunctions;
 use App\Entity\Register\Enums\InstallationFunctions;
 use DateTimeImmutable;
@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * What the projection of a member derives about them: their age on a date, whether a key grant, an organ membership or
+ * What the projection of a member derives about them: their age on a date, whether a key grant, a body membership or
  * a board seat of theirs is still running, and whether they are the board's secretary right now. These are the
  * questions the register's access rules ask, so a boundary a day either way is the whole of the behaviour.
  */
@@ -127,19 +127,19 @@ final class MemberTest extends TestCase
         self::assertFalse($member->isReleasedButUndischargedSecretary());
     }
 
-    public function testOrphanMembershipOfAnOrganOnlyCountsWhileItRuns(): void
+    public function testOrphanMembershipOfAnBodyOnlyCountsWhileItRuns(): void
     {
         $member = $this->member('2000-01-01');
 
-        $current = $this->organSeat(
+        $current = $this->bodySeat(
             InstallationFunctions::Member,
             new DateTimeImmutable('-1 month'),
         );
-        $member->getOrganInstallations()->add($current);
+        $member->getBodyInstallations()->add($current);
         self::assertTrue($member->isActive());
         self::assertCount(
             1,
-            $member->getCurrentOrganInstallations(),
+            $member->getCurrentBodyInstallations(),
         );
 
         $current->dischargeDate = new DateTimeImmutable('-1 day');
@@ -149,18 +149,18 @@ final class MemberTest extends TestCase
     public function testAnInactiveMemberIsOnlyInactiveForTheCountThatExcludesThem(): void
     {
         $member = $this->member('2000-01-01');
-        $member->getOrganInstallations()->add($this->organSeat(
+        $member->getBodyInstallations()->add($this->bodySeat(
             InstallationFunctions::InactiveMember,
             new DateTimeImmutable('-1 month'),
         ));
 
         self::assertCount(
             1,
-            $member->getCurrentOrganInstallations(),
+            $member->getCurrentBodyInstallations(),
         );
         self::assertCount(
             0,
-            $member->getCurrentOrganInstallations(false),
+            $member->getCurrentBodyInstallations(false),
         );
         self::assertFalse($member->isActive());
     }
@@ -211,11 +211,11 @@ final class MemberTest extends TestCase
         return $seat;
     }
 
-    private function organSeat(
+    private function bodySeat(
         InstallationFunctions $function,
         DateTimeImmutable $installDate,
-    ): OrganMember {
-        $seat = new OrganMember();
+    ): BodyMember {
+        $seat = new BodyMember();
         $seat->function = $function;
         $seat->installDate = $installDate;
 

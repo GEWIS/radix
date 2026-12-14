@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ViewModel\Checker\Error;
+
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\Member as MemberModel;
+use App\Entity\Register\SubDecision\Foundation as FoundationModel;
+use App\Entity\Register\SubDecision\Installation as InstallationModel;
+use App\ViewModel\Checker\Error;
+use Override;
+
+use function sprintf;
+
+/**
+ * Error for when an inactive member of a body still has special roles.
+ *
+ * @extends Error<InstallationModel>
+ */
+class MemberInactiveInBodyButHasOtherRole extends Error
+{
+    public function __construct(
+        MeetingModel $meeting,
+        InstallationModel $installation,
+        private readonly string $role,
+    ) {
+        parent::__construct(
+            $meeting,
+            $installation,
+        );
+    }
+
+    /**
+     * Get the role of the inactive member in the body.
+     */
+    public function getRole(): string
+    {
+        return $this->role;
+    }
+
+    /**
+     * Get the inactive member in the body.
+     */
+    public function getMember(): MemberModel
+    {
+        return $this->getSubDecision()->getMember();
+    }
+
+    /**
+     * Get the body with the inactive member who still has a role.
+     */
+    public function getBody(): FoundationModel
+    {
+        return $this->getSubDecision()->foundation;
+    }
+
+    #[Override]
+    public function asText(): string
+    {
+        return sprintf(
+            'Member %s (%d) is installed as "Inactief Lid" of %s but has a special role "%s".',
+            $this->getMember()->getFullName(),
+            $this->getMember()->lidnr,
+            $this->getBody()->name,
+            $this->getRole(),
+        );
+    }
+}

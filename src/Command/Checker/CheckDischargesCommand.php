@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
     name: 'check:discharges',
-    description: 'Check that no member is installed in a non-existing or abrogated organ.',
+    description: 'Check that no member is installed in a non-existing or abrogated body.',
 )]
 class CheckDischargesCommand extends AbstractCheckerCommand
 {

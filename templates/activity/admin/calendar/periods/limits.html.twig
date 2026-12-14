@@ -41,7 +41,7 @@
                         <tbody>
                             {% for limit in limits %}
                                 <tr>
-                                    <td>{{ limit.organ.abbr }} <small class="text-muted">{{ limit.organ.name }}</small></td>
+                                    <td>{{ limit.body.abbr }} <small class="text-muted">{{ limit.body.name }}</small></td>
                                     <td>
                                         {{ limit.maxProposals }}
                                         {% if limit.maxProposals == 0 %}
@@ -79,7 +79,7 @@
             {{ form_start(form) }}
             {{ form_errors(form) }}
             <div class="row align-items-end">
-                <div class="col-md-6">{{ form_row(form.organ) }}</div>
+                <div class="col-md-6">{{ form_row(form.body) }}</div>
                 <div class="col-md-4">{{ form_row(form.maxProposals) }}</div>
                 <div class="col-md-2 mb-3">
                     <button type="submit" class="btn btn-gewis-primary w-100">{{ 'Add'|trans }}</button>

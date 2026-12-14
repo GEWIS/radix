@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Service\Association;
 
 use App\Entity\Association\BoardMember;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Keyholder;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganMember;
 use App\Entity\Association\SubDecision;
 use App\Entity\Association\SubDecision\Abrogation;
 use App\Entity\Association\SubDecision\Annulment;
@@ -34,7 +34,7 @@ class SubDecisionService
         private readonly EntityManagerInterface $emWeb,
         private readonly BoardService $boardService,
         private readonly KeyholderService $keyholderService,
-        private readonly OrganService $organService,
+        private readonly BodyService $bodyService,
     ) {
     }
 
@@ -66,21 +66,21 @@ class SubDecisionService
                 $this->keyholderService->generateWithdrawal($subDecision);
                 break;
 
-            // Organ-related
+            // Body-related
             case $subDecision instanceof Foundation:
-                $this->organService->generateFoundation($subDecision);
+                $this->bodyService->generateFoundation($subDecision);
                 break;
 
             case $subDecision instanceof Abrogation:
-                $this->organService->generateAbrogation($subDecision);
+                $this->bodyService->generateAbrogation($subDecision);
                 break;
 
             case $subDecision instanceof Installation:
-                $this->organService->generateInstallation($subDecision);
+                $this->bodyService->generateInstallation($subDecision);
                 break;
 
             case $subDecision instanceof Discharge:
-                $this->organService->generateDischarge($subDecision);
+                $this->bodyService->generateDischarge($subDecision);
                 break;
         }
 
@@ -95,7 +95,7 @@ class SubDecisionService
      *
      * Whether reverting is allowed at all is decided in the `Register` domain, which owns the register; by the time a
      * subdecision gets here it may be reverted. Reverting is however tolerant of missing related entities:
-     * during a full (re)generation the decisions are processed before the organ, board, and keyholder tables are
+     * during a full (re)generation the decisions are processed before the body, board, and keyholder tables are
      * built, so there may be nothing to revert yet.
      */
     public function revertRelated(SubDecision $subDecision): void
@@ -156,42 +156,42 @@ class SubDecisionService
 
                 break;
 
-            // Organ-related
+            // Body-related
             case $subDecision instanceof Foundation:
-                $organ = $this->findOrgan($subDecision);
-                $subDecision->clearOrgan();
+                $body = $this->findBody($subDecision);
+                $subDecision->clearBody();
 
-                if (null !== $organ) {
-                    $this->emWeb->remove($organ);
+                if (null !== $body) {
+                    $this->emWeb->remove($body);
                 }
 
                 break;
 
             case $subDecision instanceof Abrogation:
-                $organ = $this->findFoundedOrgan($subDecision);
-                $organ?->removeSubdecision($subDecision);
+                $body = $this->findFoundedBody($subDecision);
+                $body?->removeSubdecision($subDecision);
 
-                if (null !== $organ) {
-                    // Abolishing the organ discharged the members still in it, so those discharges go as well.
-                    foreach ($organ->getMembers() as $organMember) {
-                        $discharge = $organMember->installation->discharge;
-                        $organMember->dischargeDate = $discharge?->decision->meeting->date;
+                if (null !== $body) {
+                    // Abolishing the body discharged the members still in it, so those discharges go as well.
+                    foreach ($body->getMembers() as $bodyMember) {
+                        $discharge = $bodyMember->installation->discharge;
+                        $bodyMember->dischargeDate = $discharge?->decision->meeting->date;
                     }
 
-                    $organ->abrogationDate = null;
+                    $body->abrogationDate = null;
                 }
 
                 break;
 
             case $subDecision instanceof Installation:
-                $organMember = $this->findOrganMember($subDecision);
-                $organ = $this->findFoundedOrgan($subDecision);
-                $organ?->removeSubdecision($subDecision);
-                $subDecision->clearOrganMember();
+                $bodyMember = $this->findBodyMember($subDecision);
+                $body = $this->findFoundedBody($subDecision);
+                $body?->removeSubdecision($subDecision);
+                $subDecision->clearBodyMember();
 
-                if (null !== $organMember) {
-                    $organ?->getMembers()->removeElement($organMember);
-                    $this->emWeb->remove($organMember);
+                if (null !== $bodyMember) {
+                    $body?->getMembers()->removeElement($bodyMember);
+                    $this->emWeb->remove($bodyMember);
                 }
 
                 break;
@@ -202,14 +202,14 @@ class SubDecisionService
                 }
 
                 $installation = $subDecision->installation;
-                $organ = $this->findFoundedOrgan($installation);
-                $organ?->removeSubdecision($subDecision);
+                $body = $this->findFoundedBody($installation);
+                $body?->removeSubdecision($subDecision);
 
-                // An abolished organ discharges the members left in it, so that date must survive the revert.
-                $organMember = $this->findOrganMember($installation);
+                // An abolished body discharges the members left in it, so that date must survive the revert.
+                $bodyMember = $this->findBodyMember($installation);
 
-                if (null !== $organMember) {
-                    $organMember->dischargeDate = $organ?->abrogationDate;
+                if (null !== $bodyMember) {
+                    $bodyMember->dischargeDate = $body?->abrogationDate;
                 }
 
                 break;
@@ -285,11 +285,11 @@ class SubDecisionService
      * Reverting already does that for the body a subdecision was about, but a subdecision that is about to be deleted
      * has to be removed from any body at all, including one it can no longer point back to.
      */
-    public function detachFromOrgans(SubDecision $subDecision): void
+    public function detachFromBodies(SubDecision $subDecision): void
     {
         // A subdecision is identified by the decision it belongs to and its place in it, and a composite identity
         // like that cannot be passed to a query as one value, so it goes in field by field.
-        $organs = $this->emWeb->getRepository(Organ::class)
+        $bodies = $this->emWeb->getRepository(Body::class)
             ->createQueryBuilder('o')
             ->innerJoin(
                 'o.subdecisions',
@@ -323,33 +323,33 @@ class SubDecisionService
             ->getQuery()
             ->getResult();
 
-        foreach ($organs as $organ) {
-            assert($organ instanceof Organ);
-            $organ->removeSubdecision($subDecision);
+        foreach ($bodies as $body) {
+            assert($body instanceof Body);
+            $body->removeSubdecision($subDecision);
         }
     }
 
     /**
      * Find the body that the subdecision's foundation brought into being, if it still has one.
      */
-    private function findFoundedOrgan(FoundationReference $subDecision): ?Organ
+    private function findFoundedBody(FoundationReference $subDecision): ?Body
     {
         if (!$this->stillReferences($subDecision)) {
             return null;
         }
 
-        return $this->findOrgan($subDecision->foundation);
+        return $this->findBody($subDecision->foundation);
     }
 
-    private function findOrgan(Foundation $foundation): ?Organ
+    private function findBody(Foundation $foundation): ?Body
     {
-        return $this->emWeb->getRepository(Organ::class)
+        return $this->emWeb->getRepository(Body::class)
             ->findOneBy(['foundation' => $foundation]);
     }
 
-    private function findOrganMember(Installation $installation): ?OrganMember
+    private function findBodyMember(Installation $installation): ?BodyMember
     {
-        return $this->emWeb->getRepository(OrganMember::class)
+        return $this->emWeb->getRepository(BodyMember::class)
             ->findOneBy(['installation' => $installation]);
     }
 

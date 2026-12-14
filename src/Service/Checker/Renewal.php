@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Checker;
 
 use App\Entity\Application\Enums\Languages;
-use App\Entity\Association\OrganMember as OrganMemberModel;
+use App\Entity\Association\BodyMember as BodyMemberModel;
 use App\Entity\Register\RenewalLink as RenewalLinkModel;
 use App\Repository\Association\MemberRepository as ProjectionMemberRepository;
 use App\Repository\Checker\MemberRepository;
@@ -62,8 +62,8 @@ class Renewal
     private function sendRenewalEmail(RenewalLinkModel $link): void
     {
         $projectionMember = $this->projectionMemberRepository->findSimple($link->member->lidnr);
-        $isInstalled = !$projectionMember->getOrganInstallations()
-            ->filter(static fn (OrganMemberModel $member) => $member->isCurrent())
+        $isInstalled = !$projectionMember->getBodyInstallations()
+            ->filter(static fn (BodyMemberModel $member) => $member->isCurrent())
             ->isEmpty();
 
         $this->emailService->send(

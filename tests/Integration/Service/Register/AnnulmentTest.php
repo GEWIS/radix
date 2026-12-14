@@ -41,7 +41,7 @@ class AnnulmentTest extends KernelTestCase
 
     public function testAllowsAnnullingADecisionNothingBuildsOn(): void
     {
-        $foundation = $this->build->foundOrgan($this->build->meeting());
+        $foundation = $this->build->foundBody($this->build->meeting());
 
         self::assertSame(
             [],
@@ -50,12 +50,12 @@ class AnnulmentTest extends KernelTestCase
     }
 
     /**
-     * The organ would go on existing through the people installed in it, which is not a state the register allows.
+     * The body would go on existing through the people installed in it, which is not a state the register allows.
      */
-    public function testRefusesToAnnulTheFoundationOfAnOrganPeopleWereInstalledIn(): void
+    public function testRefusesToAnnulTheFoundationOfAnBodyPeopleWereInstalledIn(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
         $this->build->install(
             $this->build->meeting(date: '2026-10-01'),
             $foundation,
@@ -98,12 +98,12 @@ class AnnulmentTest extends KernelTestCase
     }
 
     /**
-     * Putting the organ back would leave members installed in a body that, at that point, no longer existed.
+     * Putting the body back would leave members installed in a body that, at that point, no longer existed.
      */
     public function testRefusesToAnnulAnAbrogationThatPeopleWereInstalledAfter(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan($meeting);
+        $foundation = $this->build->foundBody($meeting);
         $abrogation = $this->build->abrogate(
             $this->build->meeting(date: '2027-02-01'),
             $foundation,
@@ -172,7 +172,7 @@ class AnnulmentTest extends KernelTestCase
         );
     }
 
-    public function testAllowsAnnullingTheLastWordOnAnOrgan(): void
+    public function testAllowsAnnullingTheLastWordOnAnBody(): void
     {
         $installation = $this->anInstallation();
         $discharge = $this->build->discharge(
@@ -220,7 +220,7 @@ class AnnulmentTest extends KernelTestCase
     #[DoesNotPerformAssertions]
     public function testAllowsDeletingAnAnnulmentNothingHappenedAfter(): void
     {
-        $foundation = $this->build->foundOrgan($this->build->meeting());
+        $foundation = $this->build->foundBody($this->build->meeting());
         $annulment = $this->build->annul(
             $this->build->meeting(date: '2027-02-01'),
             $foundation->decision,
@@ -261,7 +261,7 @@ class AnnulmentTest extends KernelTestCase
 
         return $this->build->install(
             $meeting,
-            $this->build->foundOrgan($meeting),
+            $this->build->foundBody($meeting),
             $this->build->member(),
             InstallationFunctions::Member,
         );

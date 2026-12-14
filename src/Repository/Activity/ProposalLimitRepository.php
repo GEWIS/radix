@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Activity;
 
 use App\Entity\Activity\ProposalLimit;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -23,46 +23,46 @@ class ProposalLimitRepository extends ServiceEntityRepository
         );
     }
 
-    public function findForOrgan(Organ $organ): ?ProposalLimit
+    public function findForBody(Body $body): ?ProposalLimit
     {
-        return $this->findOneBy(['organ' => $organ]);
+        return $this->findOneBy(['body' => $body]);
     }
 
     /**
      * The standing limits for a set of bodies at once, keyed by body, so listing every body a user may act for does
      * not cost one query per body.
      *
-     * @param Organ[] $organs
+     * @param Body[] $bodies
      *
      * @return array<int, ProposalLimit>
      */
-    public function findForOrgans(array $organs): array
+    public function findForBodies(array $bodies): array
     {
-        if ([] === $organs) {
+        if ([] === $bodies) {
             return [];
         }
 
         $limits = $this->createQueryBuilder('l')
-            ->where('l.organ IN (:organs)')
+            ->where('l.body IN (:bodies)')
             ->setParameter(
-                'organs',
-                $organs,
+                'bodies',
+                $bodies,
             )
             ->getQuery()
             ->getResult();
 
-        $byOrgan = [];
+        $byBody = [];
         foreach ($limits as $limit) {
-            $organId = $limit->organ->id;
+            $bodyId = $limit->body->id;
 
-            if (null === $organId) {
+            if (null === $bodyId) {
                 continue;
             }
 
-            $byOrgan[$organId] = $limit;
+            $byBody[$bodyId] = $limit;
         }
 
-        return $byOrgan;
+        return $byBody;
     }
 
     /**
@@ -71,7 +71,7 @@ class ProposalLimitRepository extends ServiceEntityRepository
      *
      * @return ProposalLimit[]
      */
-    public function findAllWithOrgan(): array
+    public function findAllWithBody(): array
     {
         return $this->createQueryBuilder('l')
             ->select(
@@ -79,7 +79,7 @@ class ProposalLimitRepository extends ServiceEntityRepository
                 'o',
             )
             ->join(
-                'l.organ',
+                'l.body',
                 'o',
             )
             ->orderBy(

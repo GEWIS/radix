@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Form\Register\DataMapper;
 
 use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\Member;
 use App\Entity\Register\SubDecision\Foundation;
 use App\Entity\Register\SubDecision\Installation;
@@ -19,7 +19,7 @@ use function is_string;
 use function sprintf;
 
 /**
- * Founding an organ is the foundation itself plus an installation for every founding member.
+ * Founding a body is the foundation itself plus an installation for every founding member.
  */
 class FoundationMapper extends AbstractDecisionMapper
 {
@@ -31,12 +31,12 @@ class FoundationMapper extends AbstractDecisionMapper
         array $forms,
         Decision $decision,
     ): void {
-        $organType = $forms['type']->getData();
+        $bodyType = $forms['type']->getData();
         $name = $forms['name']->getData();
         $abbr = $forms['abbr']->getData();
 
         if (
-            !$organType instanceof OrganTypes
+            !$bodyType instanceof BodyTypes
             || !is_string($name)
             || !is_string($abbr)
         ) {
@@ -45,12 +45,12 @@ class FoundationMapper extends AbstractDecisionMapper
 
         $foundation = new Foundation();
         $foundation->sequence = 1;
-        $foundation->organType = $organType;
+        $foundation->bodyType = $bodyType;
         // The name of a voting committee below is derived from the meeting it is founded in, which the sub-decision
         // only receives the meeting through its decision.
         $foundation->setDecision($decision);
 
-        if (OrganTypes::SC !== $organType) {
+        if (BodyTypes::SC !== $bodyType) {
             $foundation->name = $name;
             $foundation->abbr = $abbr;
         } else {
@@ -85,7 +85,7 @@ class FoundationMapper extends AbstractDecisionMapper
                 continue;
             }
 
-            // Having a function in an organ does not make someone a member of it; that installation is recorded
+            // Having a function in a body does not make someone a member of it; that installation is recorded
             // separately, and only once however many functions the member ends up with.
             if (
                 InstallationFunctions::Member !== $function

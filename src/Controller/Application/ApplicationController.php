@@ -17,13 +17,13 @@ final class ApplicationController extends AbstractController
 {
     #[Route(
         path: '/bodies/functions',
-        name: 'decision_organ_functions',
+        name: 'decision_body_functions',
         methods: ['GET'],
     )]
     public function functions(): Response
     {
         return $this->render(
-            'register/decision/organ/functions.html.twig',
+            'register/decision/body/functions.html.twig',
             [
                 'current_functions' => InstallationFunctions::currentCases(),
                 'legacy_functions' => InstallationFunctions::legacyCases(),

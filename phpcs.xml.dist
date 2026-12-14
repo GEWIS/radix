@@ -51,12 +51,12 @@
         <exclude-pattern>src/ViewModel/Checker/Error/AnnulmentOfAnnulment.php</exclude-pattern>
         <exclude-pattern>src/ViewModel/Checker/Error/AnnulmentOfLaterDecision.php</exclude-pattern>
         <exclude-pattern>src/ViewModel/Checker/Error/DecisionAnnulledMoreThanOnce.php</exclude-pattern>
-        <exclude-pattern>src/ViewModel/Checker/Error/MemberActiveAndInactiveInOrgan.php</exclude-pattern>
-        <exclude-pattern>src/ViewModel/Checker/Error/MemberActiveWithRoleAndInactiveInOrgan.php</exclude-pattern>
-        <exclude-pattern>src/ViewModel/Checker/Error/MemberExpiredButStillInOrgan.php</exclude-pattern>
-        <exclude-pattern>src/ViewModel/Checker/Error/MemberInNonExistingOrgan.php</exclude-pattern>
-        <exclude-pattern>src/ViewModel/Checker/Error/MemberInactiveInOrganWithoutInactiveMembers.php</exclude-pattern>
-        <exclude-pattern>src/ViewModel/Checker/Error/OrganWithoutChair.php</exclude-pattern>
+        <exclude-pattern>src/ViewModel/Checker/Error/MemberActiveAndInactiveInBody.php</exclude-pattern>
+        <exclude-pattern>src/ViewModel/Checker/Error/MemberActiveWithRoleAndInactiveInBody.php</exclude-pattern>
+        <exclude-pattern>src/ViewModel/Checker/Error/MemberExpiredButStillInBody.php</exclude-pattern>
+        <exclude-pattern>src/ViewModel/Checker/Error/MemberInNonExistingBody.php</exclude-pattern>
+        <exclude-pattern>src/ViewModel/Checker/Error/MemberInactiveInBodyWithoutInactiveMembers.php</exclude-pattern>
+        <exclude-pattern>src/ViewModel/Checker/Error/BodyWithoutChair.php</exclude-pattern>
     </rule>
 
     <rule ref="Generic.Files.LineLength.TooLong">

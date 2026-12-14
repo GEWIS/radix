@@ -58,7 +58,7 @@ class SavedQueryFixture extends Fixture implements FixtureGroupInterface
                 m.supremum
             FROM db:Member AS m
                 INNER JOIN db:Address AS a ON a.member = m
-                LEFT JOIN db:OrganMember AS o ON o.member = m
+                LEFT JOIN db:BodyMember AS o ON o.member = m
             WHERE (m.lidnr in (9006, 9093))
                         AND ((a.type = 'home' AND NOT EXISTS(SELECT mad
                                 FROM db:Member as mad

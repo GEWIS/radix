@@ -315,7 +315,7 @@ the merge. It is long because two applications' worth of rewriting arrives at on
   in their address like every other page. `/join` still answers, and sends the visitor into whichever language they
   are already reading.
 * Replaced the two legacy storage migrations with a single resumable command, `app:storage:migrate`, which moves every
-  inherited file out of the flat content-addressed pool and into the `data/` layout: photos, company and organ images,
+  inherited file out of the flat content-addressed pool and into the `data/` layout: photos, company and body images,
   course documents, the images embedded in custom pages, and the flat meeting documents. It journals each item as it
   commits, so an interrupted run continues where it stopped rather than starting over.
 
@@ -435,7 +435,7 @@ the merge. It is long because two applications' worth of rewriting arrives at on
   board switch and later annulled no longer lingers in the projection because the entity behind it was never removed.
 * Fixed the replay where it walks into the parts of the ledger the old per-type generation never looked at. A decision
   put right by turning the original into a textual one and taking it again is now replaced by what the register
-  actually says, and what it brought about is reverted first, so the organ member it discharged is a member again.
+  actually says, and what it brought about is reverted first, so the body member it discharged is a member again.
 * Gave the register's status one reader and one home. The admin sidebar's two badges ran a dozen queries on every page
   of the administration to print two numbers; they are counted on their own now, cached for a minute, and what the
   register needs doing is shown in the member notification centre to whoever may act on it.
@@ -602,7 +602,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 ### [v4.3.0](https://github.com/GEWIS/gewisweb/tree/v4.3.0) (2024-07-28)
 
 * Added list of inactive fraternity members to fraternity pages.
-* Improved layout of public organ pages by moving (and adding new) details to a sidebar.
+* Improved layout of public body pages by moving (and adding new) details to a sidebar.
 * Improved layout of activity details when viewing an activity.
 * Fixed an issue where debug logging caused excessive storage utilisation.
 * Fixed an issue where installations of board members were incorrectly sorted.
@@ -633,9 +633,9 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 * Improved qualitify of Photo of the Week pictures.
 * Improved watermarking of education documents.
 * Improved rendering of Markdown in certain places.
-* Improved (historical) organ information viewing.
+* Improved (historical) body information viewing.
 * Improved automatic redirect after login to previous page.
-* Increased number of activities shown for organs from `3` to `5`.
+* Increased number of activities shown for bodies from `3` to `5`.
 * Changed occurrences of 'Bylaws' to 'Articles of Association'.
 * Fixed issue where exporting GDPR data subject requests failed.
 * Fixed issue where photos would be deleted even when still present in another album.
@@ -643,7 +643,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 * Fixed issue where logging in without an e-mail address was still possible.
 * Fixed issue where image injection in Markdown was possible.
 * Fixed issue where album name validation was too strict.
-* Fixed issue where functions in organs were incorrectly ordered.
+* Fixed issue where functions in bodies were incorrectly ordered.
 * Fixed issue where authorizations would not be shown for past meetings.
 * Fixed issue where viewing very old activities would result in a fatal exception.
 * Fixed issue where pagination of historic polls in the admin interface did not work.
@@ -726,7 +726,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 * Fixed issue where poll question was not shown on the frontpage.
 * Fixed issue where renaming a `MeetingDocument` would redirect away from the current page.
 * Fixed issue where it was not possible to unsubscribe from an activity.
-* Fixed issue where organ functions where displayed for the wrong organ due to incorrect deduplication and ordering of organ hashes.
+* Fixed issue where body functions where displayed for the wrong body due to incorrect deduplication and ordering of body hashes.
 * Fixed issue where e-mails with a `Reply-To` with special characters resulted in an exception.
 * Fixed issue where MariaDB healthcheck did no longer work.
 * Fixed issue where birthdays of expired memberships/graduate statuses were shown on July 1. 
@@ -877,8 +877,8 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 
 ### [v2.8.8](https://github.com/GEWIS/gewisweb/tree/v2.8.8) (2022-10-02)
 
-* Added a historical overview of organ memberships on a member's page.
-* Added breadcrumbs for organs that are not listable.
+* Added a historical overview of body memberships on a member's page.
+* Added breadcrumbs for bodies that are not listable.
 * Added a button to GEWIKI on the Members page.
 * Improved separation between sub-albums and photos in an album.
 * Improved the performance of the `/career` page by reducing the number of executed queries.
@@ -897,7 +897,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 * Fixed issue where it was not possible to enable translatable fields in forms.
 * Fixed issue where the Content Security Policy would break in production.
 * Fixed issue where the Glide cache would need to be repopulated.
-* Fixed issue where viewing organs with inactive members resulted in an error.
+* Fixed issue where viewing bodies with inactive members resulted in an error.
 * Fixed issue where viewing an album without start and/or end date resulted in an error.
 * Fixed issue where execution of automated tasks was delayed.
 * Updated CKEditor.
@@ -914,7 +914,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 
 ### [v2.8.5](https://github.com/GEWIS/gewisweb/tree/v2.8.5) (2022-08-17)
 
-* Added support for inactive organ members.
+* Added support for inactive body members.
 * Changed abbreviation of audit committee to `KCC`.
 * Removed gender from members.
 * Fixed issue where uploading meeting documents could fail.
@@ -957,7 +957,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 * Fixed issue where a CSP violation in Chromium based browsers broke the initial authorization with external applications.
 * Fixed issue where redirecting after a failed login would not redirect to the correct page.
 * Fixed issue where board members would not have `admin` privileges in the first year of the association year.
-* Fixed issue where viewing specific organ type without providing an organ abbreviation could result in an error.
+* Fixed issue where viewing specific body type without providing a body abbreviation could result in an error.
 * Fixed issue where using two trailing slashes could result in an error.
 * Fixed issue where viewing a job category for a specific company without a job slug provided could result in an error.
 * Updated dependencies.
@@ -995,13 +995,13 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 * Fixed issue where thumbnails of photos with EXIF rotation would not be correctly rotated resulting in incorrect aspect ratios.
 * Fixed issue where sharing an already shared image would incorrectly structure the URL, resulting in unexpected behaviour.
 * Fixed issue where album pages would fail to load if there existed a tag that belonged to an old member.
-* Fixed issue where organ names would be incorrectly capitalised.
+* Fixed issue where body names would be incorrectly capitalised.
 * Fixed issue where long activity names could overflow the agenda panel of the frontpage.
-* Fixed issue where viewing a non-existent organ could result in a crash.
+* Fixed issue where viewing a non-existent body could result in a crash.
 * Fixed issue where albums with sub-albums that did not have a cover photo could not be viewed.
 * Fixed issue where sub-albums could not be made full albums again.
 * Fixed issue where meeting minutes were called meeting "notes".
-* Fixed issue where the ordering of functions within an organ was wrong in English.
+* Fixed issue where the ordering of functions within a body was wrong in English.
 * Updated dependencies.
 
 ---
@@ -1173,7 +1173,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 
 ### [v2.4.4](https://github.com/GEWIS/gewisweb/tree/v2.4.4) (2021-10-12)
 
-* Fixed issue where creation of an organ profile was not possible.
+* Fixed issue where creation of a body profile was not possible.
 
 ---
 
@@ -1182,7 +1182,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 * Added the activity language system to companies, this allows for easier management of companies and vacancies.
 * Updated layout and styling of company admin pages (forms).
 * Updated layout and styling of company profiles.
-* Fixed issue where organ pages did not show mutations.
+* Fixed issue where body pages did not show mutations.
 * Several bug fixes and speed improvements.
 
 ---
@@ -1228,7 +1228,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 ### [v2.2.2](https://github.com/GEWIS/gewisweb/tree/v2.2.2) (2021-07-07)
 
 * Person who (dis)approved an activity is now shown in the admin details page.
-* Fixed issue with activities breaking organ pages.
+* Fixed issue with activities breaking body pages.
 * Fixed issue when trying to upload large photos.
 * Fixed issue with Decisions not actively syncing.
 * Fixed issue with Photo of the Week generation.
@@ -1423,7 +1423,7 @@ The releases of the GEWIS website, up to the merge. Tags and links point at the 
 * Add a contact name to companies (#654)
 * Clarified the activity creation UI
 * Improved the photo UI on the members page
-* Emails are sent on the creation of polls and organ information (#512)
+* Emails are sent on the creation of polls and body information (#512)
 * Various bugfixes and improvements (#700, #487, #506, #648, #529, #599, #683, #578, #610, #498)
 
 ---
@@ -1460,7 +1460,7 @@ The releases of the GEWIS decision and membership database, up to the merge. Tag
 * Allow for storing future memberships: membership information is now stored in `membership` entity
 
 ### [v4.6.0](https://github.com/GEWIS/gewisdb/tree/v4.6.0) (2026-06-01)
-* Allow for founding organs with members that have >1 function on foundation
+* Allow for founding bodies with members that have >1 function on foundation
 * Introduces Listmonk mailing list sync functionality (to replace Mailman)
 * Allow changing study of Member
 * Remove TU/e integration for verifying study status
@@ -1571,7 +1571,7 @@ The releases of the GEWIS decision and membership database, up to the merge. Tag
 ### [v3.1.0](https://github.com/GEWIS/gewisdb/tree/v3.1.0) (2024-09-01)
 
 * Update Stripe API
-* Fix organs not clickable due to incorrect templating
+* Fix bodies not clickable due to incorrect templating
 * Fix extra spaces being allowed in many data fields
 
 ### [v3.0.4](https://github.com/GEWIS/gewisdb/tree/v3.0.4) (2024-08-31)
@@ -1609,28 +1609,28 @@ The releases of the GEWIS decision and membership database, up to the merge. Tag
 * Added missing concurrency check to unit test action
 * Added non-official translations for all decisions
 * Added option for "Other" type of change introduced in the PR
-* Added organ regulation decision
+* Added body regulation decision
 * Added reproducible builds by building through GitHub actions
 * Added selectable postal regions to prevent people from using different formats for their address
 * Added template for pull requests
 * Added validation for birth date in enrolment form
-* Allow KCC to have organ regulations
+* Allow KCC to have body regulations
 * Allow navigation back to meeting after deleting decision
 * Also require sorting of .pot files
-* Changed `AV` to `ALV`, including the taskforce and committee organs
+* Changed `AV` to `ALV`, including the taskforce and committee bodies
 * Changed `SubDecision` `number` property to `sequence`
 * Changed audit committee abbreviation to KCC
 * Changed how renewal works for existing external members
 * Changed translation compilation to multi-stage building process
 * Check against `expiration` instead of `membershipEndsOn`
 * Clarification in payment email
-* Clarify what will happen to existing organ membership during graduate renewal
+* Clarify what will happen to existing body membership during graduate renewal
 * Count expired members/graduates separately
 * Database query improvements
 * Dependencies 2022-12
 * Disable enrollment form
 * Disable registration for GEWIS through join.gewis.nl in July
-* Don't show historic organ installations for simple members
+* Don't show historic body installations for simple members
 * Enforce version constraints for development environment
 * Ensure correct timezone for all Docker containers
 * Extra guarantees on member approval and database-constraint update
@@ -1671,27 +1671,27 @@ The releases of the GEWIS decision and membership database, up to the merge. Tag
 * Implement API for getting data from other systems
 * Implement API principal management
 * Implement LDAP authentication
-* Implement active members & organ membership API endpoints
+* Implement active members & body membership API endpoints
 * Implement audit logs for renewal
 * Implement dynamic configuration service
 * Implement graduate member renewal
 * Implement member notes
 * Improve subscribe form and update translation file structure
 * Improved e-mail address filtering
-* Inactive member organ members and fixes to installation/discharge UX
+* Inactive member body members and fixes to installation/discharge UX
 * Integrate TU/e data into manual check & membership approval proccess
 * Integrated Stripe payment flow for enrolment form
 * Invalidate renewal link on membership update
 * Language binary files no longer in repo
 * Make `SubDecision` hash collision proof
-* Make member name clickable in organ overview
+* Make member name clickable in body overview
 * Make membership type changes retroactive again
 * Mark API token as sensitive to prevent it from appearing in logs
 * Member updates from external sources
 * Members that became active today are also active
 * More and better typing
 * Move any `Member` association to `SubDecision` itself
-* Move organ related forms to single tab and Added inverted subtabs
+* Move body related forms to single tab and Added inverted subtabs
 * Move to unified GEWISPHP Coding Standards
 * PHP8 Constructor Promotion
 * Reduce chance on invalid direct debits

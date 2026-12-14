@@ -108,7 +108,7 @@ class Decision
     /**
      * The decision this one is the counterpart of.
      *
-     * A virtual meeting exists to put on the record something a real meeting decided, most often an organ membership
+     * A virtual meeting exists to put on the record something a real meeting decided, most often a body membership
      * that started or ended on a date of its own rather than on the day it was decided. Naming that decision here is
      * what keeps the two from reading as two separate decisions: the register can show what the virtual one belongs
      * to, and the search shows the decision it belongs to rather than both.

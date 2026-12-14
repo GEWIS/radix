@@ -20,7 +20,7 @@ use function assert;
 /**
  * Spawns the next Draft {@see ActivityRevision} from an existing one (for "changes requested", reopening, or editing
  * an approved activity). The localised texts are deep-copied into fresh rows so orphan-removal can never delete the
- * source revision's content; the schedule, category and flags are copied by value, and the organ, company and labels
+ * source revision's content; the schedule, category and flags are copied by value, and the body, company and labels
  * (reference entities) are shared by reference. The sign-up lists (with their fields and options) are deep-cloned
  * too, copying their lineage id but never their sign-ups; on approval the sign-ups are migrated from the outgoing
  * live revision's lists onto these clones. The shared workflow wiring is defined in {@see AbstractRevisionCloner}.
@@ -65,9 +65,9 @@ final readonly class ActivityRevisionCloner extends AbstractRevisionCloner
         $draft->category = $source->category;
         $draft->requireGEFLITST = $source->requireGEFLITST;
         $draft->requireZettle = $source->requireZettle;
-        // Organ and company are reference entities, copied by reference; the labels (also references) are re-assigned
+        // Body and company are reference entities, copied by reference; the labels (also references) are re-assigned
         // to the draft. Without this the draft would lose the organiser and labels of the source revision.
-        $draft->organ = $source->organ;
+        $draft->body = $source->body;
         $draft->company = $source->company;
         $draft->addLabels($source->getLabels()->toArray());
 

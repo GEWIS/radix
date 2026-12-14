@@ -125,10 +125,10 @@ final class InstallMapperTest extends TestCase
     }
 
     /**
-     * A membership change is always about one existing organ; without it there is nothing to change and the empty
+     * A membership change is always about one existing body; without it there is nothing to change and the empty
      * decision is left to validation.
      */
-    public function testNothingIsBuiltWithoutAnOrgan(): void
+    public function testNothingIsBuiltWithoutAnBody(): void
     {
         $decision = $this->mapDecision(
             new InstallMapper(),

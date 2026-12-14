@@ -21,7 +21,7 @@ use Override;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Installation into organ.
+ * Installation into body.
  */
 #[Entity(repositoryClass: InstallationRepository::class)]
 class Installation extends FoundationReference implements NamesMember
@@ -113,7 +113,7 @@ class Installation extends FoundationReference implements NamesMember
         Languages $language,
     ): string {
         return $translator->trans(
-            '%MEMBER% wordt geïnstalleerd als %FUNCTION% van %ORGAN_ABBR%.',
+            '%MEMBER% wordt geïnstalleerd als %FUNCTION% van %BODY_ABBR%.',
             locale: $language->getLangParam(),
         );
     }
@@ -129,7 +129,7 @@ class Installation extends FoundationReference implements NamesMember
                 $translator,
                 $language->getLangParam(),
             ),
-            '%ORGAN_ABBR%' => $this->foundation->abbr,
+            '%BODY_ABBR%' => $this->foundation->abbr,
         ];
 
         return $this->replaceContentPlaceholders(

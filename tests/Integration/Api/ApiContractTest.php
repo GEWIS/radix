@@ -256,7 +256,7 @@ final class ApiContractTest extends ApiTestCase
         foreach (
             [
                 '/api/bodies' => ApiPermissions::BodiesR,
-                '/api/organFunctions' => ApiPermissions::OrganFunctionsListR,
+                '/api/bodyFunctions' => ApiPermissions::BodyFunctionsListR,
             ] as $path => $permission
         ) {
             $response = $this->get(
@@ -364,10 +364,10 @@ final class ApiContractTest extends ApiTestCase
 
     public function testAVersionIsExpectedOnTheFunctionLists(): void
     {
-        $token = $this->principalWith([ApiPermissions::OrganFunctionsListR]);
+        $token = $this->principalWith([ApiPermissions::BodyFunctionsListR]);
 
         $response = $this->get(
-            '/api/organFunctions',
+            '/api/bodyFunctions',
             $token,
             withVersion: false,
         );
@@ -388,7 +388,7 @@ final class ApiContractTest extends ApiTestCase
         );
 
         $accepted = $this->get(
-            '/api/organFunctions',
+            '/api/bodyFunctions',
             $token,
             headers: ['HTTP_ACCEPT' => 'application/vnd.gewis.gewisdb+json;version=4.3.3'],
         );

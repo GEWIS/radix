@@ -29,10 +29,10 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
                 description: 'Every member of the association, paged.',
                 parameters: [
                     new Parameter(
-                        name: 'includeOrgans',
+                        name: 'includeBodies',
                         in: 'query',
                         description: 'Include the bodies the member is currently installed in. Needs the `'
-                            . ApiPermissions::OrgansMembershipR->value . '` permission; expensive, which is why it '
+                            . ApiPermissions::MemberBodiesR->value . '` permission; expensive, which is why it '
                             . 'is off by default. A value that is not recognisably true is read as false rather '
                             . 'than refused.',
                         schema: [
@@ -115,7 +115,7 @@ final readonly class Member
 
     public const string GROUP_READ = 'member:read';
 
-    public const string GROUP_ORGANS = 'member:read:organs';
+    public const string GROUP_BODIES = 'member:read:bodies';
     public const string GROUP_EMAIL = 'member:read:email';
     public const string GROUP_BIRTHDATE = 'member:read:birthdate';
     public const string GROUP_AGE_16 = 'member:read:is16';
@@ -125,14 +125,14 @@ final readonly class Member
     public const string GROUP_TYPE = 'member:read:type';
 
     /**
-     * @param array<array-key, array<string, mixed>> $organs
+     * @param array<array-key, array<string, mixed>> $bodies
      * @phpstan-param array<array-key, array{
-     *     organ: array{id: int|null, abbreviation: string},
+     *     body: array{id: int|null, abbreviation: string},
      *     function: string,
      *     installDate: string,
      *     dischargeDate: string|null,
      *     current: bool,
-     * }> $organs
+     * }> $bodies
      */
     public function __construct(
         #[Groups([self::GROUP_READ])]
@@ -174,18 +174,18 @@ final readonly class Member
         #[SerializedName('expiration')]
         #[ApiProperty(description: 'When the membership expires, in the `Y-m-d\TH:i:sP` format.')]
         public string $expiration,
-        #[Groups([self::GROUP_ORGANS])]
-        #[SerializedName('organs')]
+        #[Groups([self::GROUP_BODIES])]
+        #[SerializedName('bodies')]
         #[ApiProperty(
             description: 'The bodies the member is currently installed in. Present only with `'
-                . ApiPermissions::OrgansMembershipR->value . '`, and on `/members` only when `includeOrgans` asks '
+                . ApiPermissions::MemberBodiesR->value . '`, and on `/members` only when `includeBodies` asks '
                 . 'for it.',
             openapiContext: [
                 'type' => 'array',
                 'items' => [
                     'type' => 'object',
                     'properties' => [
-                        'organ' => [
+                        'body' => [
                             'type' => 'object',
                             'properties' => [
                                 'id' => ['type' => 'integer'],
@@ -209,7 +209,7 @@ final readonly class Member
                 ],
             ],
         )]
-        public array $organs = [],
+        public array $bodies = [],
         #[Groups([self::GROUP_EMAIL])]
         #[SerializedName('email')]
         public ?string $email = null,

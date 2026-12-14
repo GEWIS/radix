@@ -42,18 +42,18 @@ final class FoundationRepositoryTest extends DatabaseTestCase
         $this->build = new RegisterBuilder($this->entityManager);
     }
 
-    public function testFindOrganLoadsTheBodysInstallations(): void
+    public function testFindBodyLoadsTheBodysInstallations(): void
     {
-        $organ = $this->repository->findOrgan(...$this->address($this->foundation('BAC')));
+        $body = $this->repository->findBody(...$this->address($this->foundation('BAC')));
 
-        self::assertNotNull($organ);
+        self::assertNotNull($body);
         self::assertSame(
             'BAC',
-            $organ->abbr,
+            $body->abbr,
         );
 
         $references = iterator_to_array(
-            $organ->getReferences(),
+            $body->getReferences(),
             false,
         );
         self::assertNotEmpty($references);
@@ -65,10 +65,10 @@ final class FoundationRepositoryTest extends DatabaseTestCase
         }
     }
 
-    public function testFindOrganExcludesADischargedInstallationUntilTheDischargeIsAnnulled(): void
+    public function testFindBodyExcludesADischargedInstallationUntilTheDischargeIsAnnulled(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'ZZ1',
             'Testcommissie een',
@@ -89,7 +89,7 @@ final class FoundationRepositoryTest extends DatabaseTestCase
 
         self::assertContains(
             $installationHash,
-            $this->referenceHashes($this->repository->findOrgan(...$foundationAddress)),
+            $this->referenceHashes($this->repository->findBody(...$foundationAddress)),
         );
 
         $installation = $this->repository->findInstallationDecision(...$this->address($installation));
@@ -113,7 +113,7 @@ final class FoundationRepositoryTest extends DatabaseTestCase
 
         self::assertNotContains(
             $installationHash,
-            $this->referenceHashes($this->repository->findOrgan(...$foundationAddress)),
+            $this->referenceHashes($this->repository->findBody(...$foundationAddress)),
         );
 
         $decision = $this->entityManager->find(
@@ -141,14 +141,14 @@ final class FoundationRepositoryTest extends DatabaseTestCase
 
         self::assertContains(
             $installationHash,
-            $this->referenceHashes($this->repository->findOrgan(...$foundationAddress)),
+            $this->referenceHashes($this->repository->findBody(...$foundationAddress)),
         );
     }
 
-    public function testFindOrganExcludesAnAnnulledInstallation(): void
+    public function testFindBodyExcludesAnAnnulledInstallation(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'ZZ2',
             'Testcommissie twee',
@@ -170,7 +170,7 @@ final class FoundationRepositoryTest extends DatabaseTestCase
 
         self::assertNotContains(
             $installation->getHash(),
-            $this->referenceHashes($this->repository->findOrgan(...$foundationAddress)),
+            $this->referenceHashes($this->repository->findBody(...$foundationAddress)),
         );
     }
 
@@ -209,10 +209,10 @@ final class FoundationRepositoryTest extends DatabaseTestCase
         );
     }
 
-    public function testOrganSearchLeavesOutAbrogatedBodiesUnlessAsked(): void
+    public function testBodySearchLeavesOutAbrogatedBodiesUnlessAsked(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'ZZ3',
             'Zoekbare testcommissie',
@@ -220,7 +220,7 @@ final class FoundationRepositoryTest extends DatabaseTestCase
 
         self::assertContains(
             $foundation->getHash(),
-            $this->hashes($this->repository->organSearch('zz3')),
+            $this->hashes($this->repository->bodySearch('zz3')),
         );
 
         $abrogation = $this->build->abrogate(
@@ -230,11 +230,11 @@ final class FoundationRepositoryTest extends DatabaseTestCase
 
         self::assertNotContains(
             $foundation->getHash(),
-            $this->hashes($this->repository->organSearch('zz3')),
+            $this->hashes($this->repository->bodySearch('zz3')),
         );
         self::assertContains(
             $foundation->getHash(),
-            $this->hashes($this->repository->organSearch(
+            $this->hashes($this->repository->bodySearch(
                 'zz3',
                 true,
             )),
@@ -247,14 +247,14 @@ final class FoundationRepositoryTest extends DatabaseTestCase
 
         self::assertContains(
             $foundation->getHash(),
-            $this->hashes($this->repository->organSearch('zz3')),
+            $this->hashes($this->repository->bodySearch('zz3')),
         );
     }
 
-    public function testOrganSearchLeavesOutAnAnnulledFoundation(): void
+    public function testBodySearchLeavesOutAnAnnulledFoundation(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'ZZ4',
             'Geannuleerde testcommissie',
@@ -266,13 +266,13 @@ final class FoundationRepositoryTest extends DatabaseTestCase
 
         self::assertSame(
             [],
-            $this->repository->organSearch('zz4'),
+            $this->repository->bodySearch('zz4'),
         );
     }
 
-    public function testOrganSearchFindsBodiesByTheirName(): void
+    public function testBodySearchFindsBodiesByTheirName(): void
     {
-        $results = $this->repository->organSearch('Bacchus');
+        $results = $this->repository->bodySearch('Bacchus');
 
         self::assertNotEmpty($results);
         foreach ($results as $foundation) {

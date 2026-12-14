@@ -14,7 +14,7 @@ use Override;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Discharge from organ.
+ * Discharge from body.
  *
  * This decision references an installation, which this discharge undoes.
  */
@@ -56,7 +56,7 @@ class Discharge extends SubDecision
         Languages $language,
     ): string {
         return $translator->trans(
-            '%MEMBER% wordt gedechargeerd als %FUNCTION% van %ORGAN_ABBR%.',
+            '%MEMBER% wordt gedechargeerd als %FUNCTION% van %BODY_ABBR%.',
             locale: $language->getLangParam(),
         );
     }
@@ -72,7 +72,7 @@ class Discharge extends SubDecision
                 $translator,
                 $language->getLangParam(),
             ),
-            '%ORGAN_ABBR%' => $this->installation->foundation->abbr,
+            '%BODY_ABBR%' => $this->installation->foundation->abbr,
         ];
 
         return $this->replaceContentPlaceholders(

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\Association;
 
 use App\Entity\Association\BoardMember;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Keyholder;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganMember;
 use App\Entity\Association\SubDecision as ProjectionSubDecision;
 use App\Entity\Association\SubDecision\Abrogation as ProjectionAbrogation;
 use App\Entity\Association\SubDecision\Annulment as ProjectionAnnulment;
@@ -67,9 +67,9 @@ final class SubDecisionServiceTest extends DatabaseTestCase
         $this->service = self::getContainer()->get(SubDecisionService::class);
     }
 
-    public function testAFoundationDerivesTheOrganAndRevertingRemovesIt(): void
+    public function testAFoundationDerivesTheBodyAndRevertingRemovesIt(): void
     {
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $this->build->meeting(),
             'SDT',
             'Subbesluitcommissie',
@@ -80,23 +80,23 @@ final class SubDecisionServiceTest extends DatabaseTestCase
             ProjectionFoundation::class,
             $projectedFoundation,
         );
-        self::assertNotNull($this->organOf('SDT'));
+        self::assertNotNull($this->bodyOf('SDT'));
 
         $this->service->revertRelated($projectedFoundation);
         $this->projection->flush();
 
-        self::assertNull($this->organOf('SDT'));
+        self::assertNull($this->bodyOf('SDT'));
 
         $this->service->generateRelated($projectedFoundation);
         $this->projection->flush();
 
-        self::assertNotNull($this->organOf('SDT'));
+        self::assertNotNull($this->bodyOf('SDT'));
     }
 
-    public function testAnAbrogationDatesTheOrganAndRevertingUndoesIt(): void
+    public function testAnAbrogationDatesTheBodyAndRevertingUndoesIt(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SDA',
             'Abrogatiecommissie',
@@ -117,44 +117,44 @@ final class SubDecisionServiceTest extends DatabaseTestCase
             ProjectionAbrogation::class,
             $projectedAbrogation,
         );
-        $organMember = $this->organMemberOf(
+        $bodyMember = $this->bodyMemberOf(
             $this->projected($installation),
         );
-        self::assertNotNull($organMember);
+        self::assertNotNull($bodyMember);
 
         $this->service->revertRelated($projectedAbrogation);
         $this->projection->flush();
         $this->projection->clear();
 
-        $organ = $this->organOf('SDA');
+        $body = $this->bodyOf('SDA');
 
-        self::assertNotNull($organ);
-        self::assertNull($organ->abrogationDate);
+        self::assertNotNull($body);
+        self::assertNull($body->abrogationDate);
         self::assertNull(
-            $this->organMemberOf($this->projected($installation))?->dischargeDate,
+            $this->bodyMemberOf($this->projected($installation))?->dischargeDate,
         );
 
         $this->service->generateRelated($this->projected($abrogation));
         $this->projection->flush();
         $this->projection->clear();
 
-        $organ = $this->organOf('SDA');
+        $body = $this->bodyOf('SDA');
 
-        self::assertNotNull($organ);
+        self::assertNotNull($body);
         self::assertSame(
             '2027-02-01',
-            $organ->abrogationDate?->format('Y-m-d'),
+            $body->abrogationDate?->format('Y-m-d'),
         );
         self::assertSame(
             '2027-02-01',
-            $this->organMemberOf($this->projected($installation))?->dischargeDate?->format('Y-m-d'),
+            $this->bodyMemberOf($this->projected($installation))?->dischargeDate?->format('Y-m-d'),
         );
     }
 
-    public function testAnInstallationDerivesTheOrganMemberAndRevertingRemovesIt(): void
+    public function testAnInstallationDerivesTheBodyMemberAndRevertingRemovesIt(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SDI',
             'Installatiecommissie',
@@ -173,49 +173,49 @@ final class SubDecisionServiceTest extends DatabaseTestCase
             $projected,
         );
 
-        $organMember = $this->organMemberOf($projected);
-        self::assertNotNull($organMember);
+        $bodyMember = $this->bodyMemberOf($projected);
+        self::assertNotNull($bodyMember);
         self::assertSame(
             InstallationFunctions::Treasurer,
-            $organMember->function,
+            $bodyMember->function,
         );
 
         $this->service->revertRelated($projected);
         $this->projection->flush();
         $this->projection->clear();
 
-        $organ = $this->organOf('SDI');
-        self::assertNotNull($organ);
+        $body = $this->bodyOf('SDI');
+        self::assertNotNull($body);
         self::assertCount(
             0,
-            $organ->getMembers(),
+            $body->getMembers(),
         );
 
         $this->service->generateRelated($this->projected($installation));
         $this->projection->flush();
         $this->projection->clear();
 
-        $organ = $this->organOf('SDI');
-        self::assertNotNull($organ);
+        $body = $this->bodyOf('SDI');
+        self::assertNotNull($body);
         self::assertCount(
             1,
-            $organ->getMembers(),
+            $body->getMembers(),
         );
-        $organMember = $organ->getMembers()->first();
+        $bodyMember = $body->getMembers()->first();
         self::assertInstanceOf(
-            OrganMember::class,
-            $organMember,
+            BodyMember::class,
+            $bodyMember,
         );
         self::assertSame(
             $member->lidnr,
-            $organMember->member->lidnr,
+            $bodyMember->member->lidnr,
         );
     }
 
-    public function testADischargeDatesTheOrganMemberAndRevertingUndoesIt(): void
+    public function testADischargeDatesTheBodyMemberAndRevertingUndoesIt(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SDD',
             'Ontslagcommissie',
@@ -238,14 +238,14 @@ final class SubDecisionServiceTest extends DatabaseTestCase
         );
         self::assertSame(
             '2027-03-01',
-            $this->organMemberOf($this->projected($installation))?->dischargeDate?->format('Y-m-d'),
+            $this->bodyMemberOf($this->projected($installation))?->dischargeDate?->format('Y-m-d'),
         );
 
         $this->service->revertRelated($projectedDischarge);
         $this->projection->flush();
 
         self::assertNull(
-            $this->organMemberOf($this->projected($installation))->dischargeDate,
+            $this->bodyMemberOf($this->projected($installation))->dischargeDate,
         );
 
         $this->service->generateRelated($projectedDischarge);
@@ -253,7 +253,7 @@ final class SubDecisionServiceTest extends DatabaseTestCase
 
         self::assertSame(
             '2027-03-01',
-            $this->organMemberDischargedOn($this->projected($installation)),
+            $this->bodyMemberDischargedOn($this->projected($installation)),
         );
     }
 
@@ -263,7 +263,7 @@ final class SubDecisionServiceTest extends DatabaseTestCase
     public function testRevertingAReappointmentTakesItOffTheInstallation(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SDR',
             'Herbenoemingscommissie',
@@ -501,7 +501,7 @@ final class SubDecisionServiceTest extends DatabaseTestCase
     public function testStillReferencesReportsWhetherThePointedAtEntityExists(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SDS',
             'Referentiecommissie',
@@ -598,10 +598,10 @@ final class SubDecisionServiceTest extends DatabaseTestCase
     /**
      * A body keeps the decisions it was shaped by, and a subdecision that is about to be deleted has to leave them.
      */
-    public function testDetachFromOrgansTakesASubdecisionOutOfItsBody(): void
+    public function testDetachFromBodiesTakesASubdecisionOutOfItsBody(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SDX',
             'Detachcommissie',
@@ -614,24 +614,24 @@ final class SubDecisionServiceTest extends DatabaseTestCase
         );
 
         $projectedInstallation = $this->projected($installation);
-        $organ = $this->organOf('SDX');
+        $body = $this->bodyOf('SDX');
 
-        self::assertNotNull($organ);
+        self::assertNotNull($body);
         self::assertTrue(
             in_array(
                 $projectedInstallation,
-                $organ->getOrderedSubdecisions(),
+                $body->getOrderedSubdecisions(),
                 true,
             ),
         );
 
-        $this->service->detachFromOrgans($projectedInstallation);
+        $this->service->detachFromBodies($projectedInstallation);
         $this->projection->flush();
 
         self::assertFalse(
             in_array(
                 $projectedInstallation,
-                $organ->getOrderedSubdecisions(),
+                $body->getOrderedSubdecisions(),
                 true,
             ),
         );
@@ -640,10 +640,10 @@ final class SubDecisionServiceTest extends DatabaseTestCase
     /**
      * An installation cannot be derived in a body that is not there; the replay reports it rather than inventing one.
      */
-    public function testGenerateRelatedThrowsWhenTheOrganOfAnInstallationIsGone(): void
+    public function testGenerateRelatedThrowsWhenTheBodyOfAnInstallationIsGone(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SDE',
             'Foutcommissie',
@@ -655,14 +655,14 @@ final class SubDecisionServiceTest extends DatabaseTestCase
             InstallationFunctions::Member,
         );
 
-        $organ = $this->organOf('SDE');
-        self::assertNotNull($organ);
-        $this->projection->remove($organ);
+        $body = $this->bodyOf('SDE');
+        self::assertNotNull($body);
+        $this->projection->remove($body);
         $this->projection->flush();
         $this->projection->clear();
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessageIsOrContains('Installation without Organ');
+        $this->expectExceptionMessageIsOrContains('Installation without Body');
 
         $this->service->generateRelated($this->projected($installation));
     }
@@ -670,10 +670,10 @@ final class SubDecisionServiceTest extends DatabaseTestCase
     /**
      * Reverting is tolerant of what a rebuild has not stepped through yet: nothing to remove is not an error.
      */
-    public function testRevertRelatedToleratesAMissingOrgan(): void
+    public function testRevertRelatedToleratesAMissingBody(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SDZ',
             'Tolerantecommissie',
@@ -685,9 +685,9 @@ final class SubDecisionServiceTest extends DatabaseTestCase
             InstallationFunctions::Member,
         );
 
-        $organ = $this->organOf('SDZ');
-        self::assertNotNull($organ);
-        $this->projection->remove($organ);
+        $body = $this->bodyOf('SDZ');
+        self::assertNotNull($body);
+        $this->projection->remove($body);
         $this->projection->flush();
         $this->projection->clear();
 
@@ -696,7 +696,7 @@ final class SubDecisionServiceTest extends DatabaseTestCase
         $this->service->revertRelated($projectedInstallation);
         $this->projection->flush();
 
-        self::assertNull($this->organMemberOf($projectedInstallation));
+        self::assertNull($this->bodyMemberOf($projectedInstallation));
     }
 
     private function boardDischarge(
@@ -745,15 +745,15 @@ final class SubDecisionServiceTest extends DatabaseTestCase
         return $projected;
     }
 
-    private function organOf(string $abbreviation): ?Organ
+    private function bodyOf(string $abbreviation): ?Body
     {
-        return $this->projection->getRepository(Organ::class)
+        return $this->projection->getRepository(Body::class)
             ->findOneBy(['abbr' => $abbreviation]);
     }
 
-    private function organMemberOf(ProjectionSubDecision $installation): ?OrganMember
+    private function bodyMemberOf(ProjectionSubDecision $installation): ?BodyMember
     {
-        return $this->projection->getRepository(OrganMember::class)
+        return $this->projection->getRepository(BodyMember::class)
             ->findOneBy(['installation' => $installation]);
     }
 
@@ -769,12 +769,12 @@ final class SubDecisionServiceTest extends DatabaseTestCase
             ->findOneBy(['grantingDec' => $granting]);
     }
 
-    private function organMemberDischargedOn(ProjectionSubDecision $installation): string
+    private function bodyMemberDischargedOn(ProjectionSubDecision $installation): string
     {
-        $organMember = $this->organMemberOf($installation);
-        self::assertNotNull($organMember);
+        $bodyMember = $this->bodyMemberOf($installation);
+        self::assertNotNull($bodyMember);
 
-        return self::dateLabel($organMember->dischargeDate);
+        return self::dateLabel($bodyMember->dischargeDate);
     }
 
     private function boardMemberReleasedOn(ProjectionSubDecision $installation): string

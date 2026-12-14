@@ -9,11 +9,11 @@ use App\DataFixtures\Association\ProjectionReferenceFixture;
 use App\Entity\Activity\Activity;
 use App\Entity\Application\Enums\StorageNamespace;
 use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use App\Entity\Photo\Album;
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\ProfilePhoto;
 use App\Entity\Photo\Vote;
@@ -49,7 +49,7 @@ use function tempnam;
 use function unlink;
 
 /**
- * Seeds a photo tree so the authorization matrix (published/unpublished, sub-albums, member and organ tags, the
+ * Seeds a photo tree so the authorization matrix (published/unpublished, sub-albums, member and body tags, the
  * graduate-in-subtree rule), voting, the weekly photo and profile photos can all be exercised by integration tests and
  * browsed in dev.
  *
@@ -376,10 +376,10 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
             '-6 months 20:15',
         );
         $manager->persist($dinnerPhoto);
-        // A graduate pinned to a point in the image, plus a whole-photo tag and an organ tag.
+        // A graduate pinned to a point in the image, plus a whole-photo tag and a body tag.
         $manager->persist($this->memberTag($dinnerPhoto, self::GRADUATE_TAGGED_IN_SUBTREE, 0.52, 0.41));
         $manager->persist($this->memberTag($dinnerPhoto, 8030, null, null));
-        $manager->persist($this->organTag($dinnerPhoto, 'organ-getest'));
+        $manager->persist($this->bodyTag($dinnerPhoto, 'body-getest'));
 
         $dinnerPhoto2 = $this->makePhoto(
             $dinner,
@@ -414,7 +414,7 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
         );
         $manager->persist($tripPhoto);
         $manager->persist($this->memberTag($tripPhoto, 8030, 0.3, 0.6));
-        $manager->persist($this->organTag($tripPhoto, 'organ-keur'));
+        $manager->persist($this->bodyTag($tripPhoto, 'body-keur'));
         $manager->persist(new Vote($tripPhoto, $this->member(8025)));
         $manager->persist(new Vote($tripPhoto, $this->member(8026)));
         $manager->persist(new Vote($tripPhoto, $this->member(8027)));
@@ -867,15 +867,15 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
         return $tag;
     }
 
-    private function organTag(
+    private function bodyTag(
         Photo $photo,
-        string $organReference,
-    ): OrganTag {
-        $tag = new OrganTag();
+        string $bodyReference,
+    ): BodyTag {
+        $tag = new BodyTag();
         $tag->photo = $photo;
-        $tag->organ = $this->getReference(
-            $organReference,
-            Organ::class,
+        $tag->body = $this->getReference(
+            $bodyReference,
+            Body::class,
         );
 
         return $tag;

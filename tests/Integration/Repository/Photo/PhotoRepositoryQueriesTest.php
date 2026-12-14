@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository\Photo;
 
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use App\Entity\Photo\Album;
+use App\Entity\Photo\BodyAlbum;
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberAlbum;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganAlbum;
-use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Repository\Photo\PhotoRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -153,23 +153,23 @@ final class PhotoRepositoryQueriesTest extends DatabaseTestCase
         }
     }
 
-    public function testAnOrganAlbumHoldsWhatThatBodyIsTaggedIn(): void
+    public function testAnBodyAlbumHoldsWhatThatBodyIsTaggedIn(): void
     {
-        $organ = self::getContainer()->get(OrganRepository::class)->findActive()[0] ?? null;
+        $body = self::getContainer()->get(BodyRepository::class)->findActive()[0] ?? null;
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
-        $tag = new OrganTag();
+        $tag = new BodyTag();
         $tag->photo = $this->earlier;
-        $tag->organ = $organ;
+        $tag->body = $body;
         $this->entityManager->persist($tag);
         $this->entityManager->flush();
 
-        $ids = $this->ids($this->repository->getAlbumPhotos(new OrganAlbum(
+        $ids = $this->ids($this->repository->getAlbumPhotos(new BodyAlbum(
             0,
-            $organ,
+            $body,
         )));
 
         self::assertContains(

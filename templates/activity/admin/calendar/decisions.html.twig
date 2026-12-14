@@ -21,7 +21,7 @@
             <span class="badge {{ rank == 1 ? 'text-bg-primary' : 'text-bg-secondary' }}">{{ rank }}</span>
             <strong>{{ option.proposal.name }}</strong>
             <div class="text-muted small">
-                {{ option.proposal.organ ? option.proposal.organ.abbr : 'The board'|trans }},
+                {{ option.proposal.body ? option.proposal.body.abbr : 'The board'|trans }},
                 {{ option.timeOfDay|trans }},
                 {{ 'asked %when%'|trans({'%when%': option.proposal.createdAt|format_datetime(pattern: 'd MMM yyyy HH:mm', locale: app.request.locale)}) }},
                 {% if rank == 1 %}
@@ -95,7 +95,7 @@
                                             {{ proposal.name }}
                                         </a>
                                     </td>
-                                    <td>{{ proposal.organ ? proposal.organ.abbr : 'The board'|trans }}</td>
+                                    <td>{{ proposal.body ? proposal.body.abbr : 'The board'|trans }}</td>
                                     <td>{{ proposal.period.name }}</td>
                                     <td>
                                         {% for option in proposal.dateOptions %}
@@ -165,7 +165,7 @@
                                             {{ proposal.name }}
                                         </a>
                                     </td>
-                                    <td>{{ proposal.organ ? proposal.organ.abbr : 'The board'|trans }}</td>
+                                    <td>{{ proposal.body ? proposal.body.abbr : 'The board'|trans }}</td>
                                     <td>
                                         {{ proposal.chosenOption.beginsAt|format_date(pattern: 'd MMM yyyy', locale: app.request.locale) }}
                                     </td>

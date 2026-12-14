@@ -8,20 +8,20 @@ use App\Entity\Activity\ActivityLabel;
 use App\Entity\Activity\ActivityRevision;
 use App\Form\Activity\ActivityFlow\ActivityData;
 use App\Repository\Activity\ActivityLabelRepository;
-use App\Repository\Association\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Repository\Career\CompanyRepository;
 
 use function array_filter;
 use function array_map;
 
 /**
- * Writes the activity form's fields onto the working revision. The organ, the company and the labels are
+ * Writes the activity form's fields onto the working revision. The body, the company and the labels are
  * identifiers in the form data, so resolving them to records requires the repositories.
  */
 class ActivityFormMapper
 {
     public function __construct(
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly CompanyRepository $companyRepository,
         private readonly ActivityLabelRepository $activityLabelRepository,
     ) {
@@ -31,8 +31,8 @@ class ActivityFormMapper
         ActivityData $data,
         ActivityRevision $revision,
     ): void {
-        $revision->organ = null !== ($organId = self::identifier($data->organId))
-            ? $this->organRepository->find($organId)
+        $revision->body = null !== ($bodyId = self::identifier($data->bodyId))
+            ? $this->bodyRepository->find($bodyId)
             : null;
         $revision->company = null !== ($companyId = self::identifier($data->companyId))
             ? $this->companyRepository->find($companyId)

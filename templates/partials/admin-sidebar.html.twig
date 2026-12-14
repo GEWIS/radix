@@ -118,13 +118,13 @@
                 {% endif %}
 
                 {{ sidebar.section('bodies', 'fa-sitemap', 'Bodies'|trans,
-                    route starts with 'admin/bodies' or route starts with 'decision_organ', [
+                    route starts with 'admin/bodies' or route starts with 'decision_body', [
                     {
                         'href': path('admin/bodies/index'),
                         'label': 'Overview'|trans,
-                        'active': (route starts with 'admin/bodies' or route starts with 'decision_organ_')
+                        'active': (route starts with 'admin/bodies' or route starts with 'decision_body_')
                             and not (route starts with 'admin/bodies/approvals')
-                            and 'decision_organ_functions' != route,
+                            and 'decision_body_functions' != route,
                     },
                     is_granted('ROLE_BOARD') ? {
                         'href': path('admin/bodies/approvals/index'),
@@ -137,9 +137,9 @@
                         'active': route starts with 'admin/bodies/labels',
                     } : null,
                     register ? {
-                        'href': path('decision_organ_functions'),
+                        'href': path('decision_body_functions'),
                         'label': 'Functions'|trans,
-                        'active': 'decision_organ_functions' == route,
+                        'active': 'decision_body_functions' == route,
                     } : null,
                 ]|filter(child => child is not null)) }}
 

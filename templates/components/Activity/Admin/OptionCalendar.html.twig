@@ -1,5 +1,5 @@
 {% set month = this.grid %}
-{% set selected = this.selectedOrgan %}
+{% set selected = this.selectedBody %}
 
 <div{{ attributes }} class="option-calendar">
     <div class="panel">
@@ -33,12 +33,12 @@
                     <li><span class="option-calendar__swatch option-calendar__entry--reserved"></span> {{ 'Day reserved'|trans }}</li>
                     <li><span class="option-calendar__swatch option-calendar__entry--requested"></span> {{ 'Day asked for'|trans }}</li>
                 </ul>
-                <select class="form-select form-select-sm w-auto" data-model="organ"
+                <select class="form-select form-select-sm w-auto" data-model="body"
                         aria-label="{{ 'Body'|trans }}">
                     <option value="">{{ 'Every body'|trans }}</option>
-                    {% for organ in this.organs %}
-                        <option value="{{ organ.id }}"{{ selected is not null and selected.id == organ.id ? ' selected' : '' }}>
-                            {{ organ.abbr }}
+                    {% for body in this.bodies %}
+                        <option value="{{ body.id }}"{{ selected is not null and selected.id == body.id ? ' selected' : '' }}>
+                            {{ body.abbr }}
                         </option>
                     {% endfor %}
                 </select>

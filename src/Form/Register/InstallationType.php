@@ -13,7 +13,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * A single member being installed in an organ, in one function.
+ * A single member being installed in a body, in one function.
  *
  * The function is filled in by the page, not typed, so it stays a hidden field. The data of this type is a plain
  * array, keyed `member` and `function`.

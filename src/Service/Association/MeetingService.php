@@ -409,28 +409,28 @@ class MeetingService
             $projectionSubDecision->name = $subdecision->name;
             $projectionSubDecision->abbr = $subdecision->abbr;
             $projectionSubDecision->purpose = $subdecision->getPurpose();
-            $projectionSubDecision->organType = $subdecision->organType;
+            $projectionSubDecision->bodyType = $subdecision->bodyType;
         } elseif (
             $subdecision instanceof RegisterSubDecision\Financial\Statement
             || $subdecision instanceof RegisterSubDecision\Financial\Budget
-            || $subdecision instanceof RegisterSubDecision\OrganRegulation
+            || $subdecision instanceof RegisterSubDecision\BodyRegulation
         ) {
             // Budgets and financial statements from the 147 board meetings before BV 1209 can have an "unknown"
             // author, so the member is allowed to be null here; the report then shows "unknown".
             assert(
                 $projectionSubDecision instanceof ProjectionSubDecision\Financial\Budget
-                || $projectionSubDecision instanceof ProjectionSubDecision\OrganRegulation,
+                || $projectionSubDecision instanceof ProjectionSubDecision\BodyRegulation,
             );
 
             if (null !== $subdecision->getMember()) {
                 $projectionSubDecision->setMember($this->findMember($subdecision->getMember()));
             }
 
-            if ($subdecision instanceof RegisterSubDecision\OrganRegulation) {
-                assert($projectionSubDecision instanceof ProjectionSubDecision\OrganRegulation);
+            if ($subdecision instanceof RegisterSubDecision\BodyRegulation) {
+                assert($projectionSubDecision instanceof ProjectionSubDecision\BodyRegulation);
 
                 $projectionSubDecision->abbr = $subdecision->abbr;
-                $projectionSubDecision->setOrganType($subdecision->organType);
+                $projectionSubDecision->setBodyType($subdecision->bodyType);
             } else {
                 assert($projectionSubDecision instanceof ProjectionSubDecision\Financial\Budget);
 
@@ -613,7 +613,7 @@ class MeetingService
 
             // A body keeps a list of the decisions it was shaped by, and that list prevents the row from being deleted
             // until the body no longer references it.
-            $this->subDecisionService->detachFromOrgans($subDecision);
+            $this->subDecisionService->detachFromBodies($subDecision);
         }
 
         $this->emWeb->remove($subDecision);

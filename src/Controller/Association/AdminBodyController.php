@@ -10,19 +10,19 @@ use App\Controller\Application\HandlesFormFlowTrait;
 use App\Controller\Application\HoldsEditLockTrait;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\ReviseRefusal;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganInformation;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyInformation;
 use App\Entity\Association\SubDecision\FoundationReference;
 use App\Entity\Association\SubDecision\Installation;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Form\Association\OrganPage\OrganPageData;
-use App\Form\Association\OrganPage\OrganPageFlowType;
-use App\Repository\Association\OrganInformationRevisionCommentRepository;
-use App\Repository\Association\OrganLabelRepository;
+use App\Form\Association\BodyPage\BodyPageData;
+use App\Form\Association\BodyPage\BodyPageFlowType;
+use App\Repository\Association\BodyInformationRevisionCommentRepository;
+use App\Repository\Association\BodyLabelRepository;
 use App\Security\Application\RevisionVoter;
-use App\Service\Association\OrganImageUploadService;
-use App\Service\Association\OrganPageService;
+use App\Service\Association\BodyImageUploadService;
+use App\Service\Association\BodyPageService;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -42,9 +42,9 @@ use function assert;
  * Where a body writes its own page. A body never edits what is on the website: it works on a draft, submits it, and the
  * board decides, which is what {@see AdminBodyApprovalController} is for.
  *
- * Which bodies a member may write for is the organs they are installed in, and the board may write for all of them.
+ * Which bodies a member may write for is the bodies they are installed in, and the board may write for all of them.
  * That is decided by the voter rather than this controller, because the page names the body it belongs to and the
- * voter already reads organ membership from it.
+ * voter already reads body membership from it.
  */
 #[IsGranted(
     attribute: new Expression(
@@ -62,10 +62,10 @@ class AdminBodyController extends AbstractRevisionController
     use HoldsEditLockTrait;
 
     public function __construct(
-        private readonly OrganInformationRevisionCommentRepository $commentRepository,
-        private readonly OrganImageUploadService $imageUploadService,
-        private readonly OrganPageService $organPageService,
-        private readonly OrganLabelRepository $labelRepository,
+        private readonly BodyInformationRevisionCommentRepository $commentRepository,
+        private readonly BodyImageUploadService $imageUploadService,
+        private readonly BodyPageService $bodyPageService,
+        private readonly BodyLabelRepository $labelRepository,
     ) {
     }
 
@@ -87,13 +87,13 @@ class AdminBodyController extends AbstractRevisionController
      * to start one.
      */
     #[Route(
-        path: '/{organ}',
+        path: '/{body}',
         name: 'view',
-        requirements: ['organ' => '\d+'],
+        requirements: ['body' => '\d+'],
     )]
-    public function view(Organ $organ): Response
+    public function view(Body $body): Response
     {
-        $page = $organ->organInformation;
+        $page = $body->bodyInformation;
         // A register administrator comes here for the body's composition rather than for its page, so the page's own
         // permissions decide what they are shown of it rather than whether they are let in at all.
         $register = $this->isGranted(UserRoles::RegisterReadOnly->value);
@@ -110,7 +110,7 @@ class AdminBodyController extends AbstractRevisionController
             }
         } elseif (
             !$register
-            && !$this->mayStartAPage($organ)
+            && !$this->mayStartAPage($body)
         ) {
             throw $this->createAccessDeniedException('You are not allowed to write this body\'s page.');
         }
@@ -118,29 +118,29 @@ class AdminBodyController extends AbstractRevisionController
         return $this->render(
             'association/admin/bodies/view.html.twig',
             [
-                'organ' => $organ,
+                'body' => $body,
                 // Never 'page': the base layout treats a defined `page` as a custom page and builds an hreflang link
                 // out of it.
                 'information' => $page,
                 'revision' => $page?->getCurrentRevision(),
                 'comments' => null === $page
                     ? []
-                    : $this->commentRepository->findThreadForOrganInformation($page),
+                    : $this->commentRepository->findThreadForBodyInformation($page),
                 // The page half is only shown to a member who may write it; a register reader who may not still sees
                 // the composition below it.
                 'showsPage' => null === $page
-                    ? $this->mayStartAPage($organ)
+                    ? $this->mayStartAPage($body)
                     : $this->isGranted(
                         RevisionVoter::VIEW,
                         $page,
                     ),
                 ...($register
                     ? [
-                        'foundation' => $organ->foundation,
+                        'foundation' => $body->foundation,
                         // A foundation is referenced by discharges and abrogations as well; only installations say
                         // who is in it.
                         'installations' => array_filter(
-                            $organ->foundation->getReferences()->toArray(),
+                            $body->foundation->getReferences()->toArray(),
                             static fn (FoundationReference $reference): bool => $reference instanceof Installation,
                         ),
                     ]
@@ -151,9 +151,9 @@ class AdminBodyController extends AbstractRevisionController
 
     #[Replayable]
     #[Route(
-        path: '/{organ}/edit',
+        path: '/{body}/edit',
         name: 'edit',
-        requirements: ['organ' => '\d+'],
+        requirements: ['body' => '\d+'],
         methods: [
             'GET',
             'POST',
@@ -161,12 +161,12 @@ class AdminBodyController extends AbstractRevisionController
     )]
     public function edit(
         Request $request,
-        Organ $organ,
+        Body $body,
         #[CurrentUser]
         User $user,
     ): Response {
         $page = $this->pageToEdit(
-            $organ,
+            $body,
             $user,
         );
         $draft = $page->getCurrentRevision();
@@ -182,7 +182,7 @@ class AdminBodyController extends AbstractRevisionController
 
             return $this->redirectToRoute(
                 'admin/bodies/view',
-                ['organ' => $organ->id],
+                ['body' => $body->id],
             );
         }
 
@@ -195,7 +195,7 @@ class AdminBodyController extends AbstractRevisionController
             return $this->render(
                 'association/admin/bodies/edit-locked.html.twig',
                 [
-                    'organ' => $organ,
+                    'body' => $body,
                     'lock' => $this->editLockService->blockingLock(
                         $page,
                         $user,
@@ -211,11 +211,11 @@ class AdminBodyController extends AbstractRevisionController
         }
 
         $flow = $this->createFlow(
-            OrganPageFlowType::class,
-            OrganPageData::fromRevision($draft),
+            BodyPageFlowType::class,
+            BodyPageData::fromRevision($draft),
             [
                 'flow_key' => $run,
-                'labels_enabled' => $organ->type->allowsLabels(),
+                'labels_enabled' => $body->type->allowsLabels(),
             ],
         );
         $flow->handleRequest($request);
@@ -230,7 +230,7 @@ class AdminBodyController extends AbstractRevisionController
                 return $this->redirectToRoute(
                     'admin/bodies/edit',
                     [
-                        'organ' => $organ->id,
+                        'body' => $body->id,
                         self::FLOW_RUN => $run,
                     ],
                 );
@@ -245,7 +245,7 @@ class AdminBodyController extends AbstractRevisionController
                 'association/admin/bodies/edit.html.twig',
                 [
                     'form' => $form,
-                    'organ' => $organ,
+                    'body' => $body,
                     'information' => $page,
                     'revision' => $draft,
                     // The picker limits the frame to a minimum width of the original, which it cannot read from the
@@ -257,13 +257,13 @@ class AdminBodyController extends AbstractRevisionController
         }
 
         $data = $flow->getData();
-        assert($data instanceof OrganPageData);
+        assert($data instanceof BodyPageData);
         $data->applyTo($draft);
 
         // Labels are the committees' own. Without the picker the data object still carries the ids the revision
         // has, and applying them would churn the association for nothing, so a body of another kind keeps its
         // revision as it stands.
-        if ($organ->type->allowsLabels()) {
+        if ($body->type->allowsLabels()) {
             $wanted = array_filter(array_map(
                 $this->labelRepository->find(...),
                 $data->labelIds,
@@ -273,11 +273,11 @@ class AdminBodyController extends AbstractRevisionController
             $draft->addLabels($wanted);
         }
 
-        $images = $flow->get(OrganPageData::STEP_IMAGES);
+        $images = $flow->get(BodyPageData::STEP_IMAGES);
         $banner = $images->get('bannerFile')->getData();
         $logo = $images->get('logoFile')->getData();
 
-        $stored = $this->organPageService->applyImages(
+        $stored = $this->bodyPageService->applyImages(
             $draft,
             $banner instanceof UploadedFile ? $banner : null,
             $logo instanceof UploadedFile ? $logo : null,
@@ -285,7 +285,7 @@ class AdminBodyController extends AbstractRevisionController
             $images->get('logoCropData')->getData(),
         );
 
-        $this->organPageService->saveDraft(
+        $this->bodyPageService->saveDraft(
             $page,
             $draft,
             $user,
@@ -310,14 +310,14 @@ class AdminBodyController extends AbstractRevisionController
 
         return $this->redirectToRoute(
             'admin/bodies/view',
-            ['organ' => $organ->id],
+            ['body' => $body->id],
         );
     }
 
     #[Route(
-        path: '/{organ}/edit/ping',
+        path: '/{body}/edit/ping',
         name: 'edit_ping',
-        requirements: ['organ' => '\d+'],
+        requirements: ['body' => '\d+'],
         methods: ['POST'],
     )]
     #[IsCsrfTokenValid(
@@ -325,11 +325,11 @@ class AdminBodyController extends AbstractRevisionController
         tokenKey: '_csrf_token',
     )]
     public function editPing(
-        Organ $organ,
+        Body $body,
         #[CurrentUser]
         User $user,
     ): JsonResponse {
-        $page = $organ->organInformation;
+        $page = $body->bodyInformation;
         if (null === $page) {
             throw $this->createNotFoundException();
         }
@@ -341,9 +341,9 @@ class AdminBodyController extends AbstractRevisionController
     }
 
     #[Route(
-        path: '/{organ}/edit/release',
+        path: '/{body}/edit/release',
         name: 'edit_release',
-        requirements: ['organ' => '\d+'],
+        requirements: ['body' => '\d+'],
         methods: ['POST'],
     )]
     #[IsCsrfTokenValid(
@@ -351,11 +351,11 @@ class AdminBodyController extends AbstractRevisionController
         tokenKey: '_csrf_token',
     )]
     public function editRelease(
-        Organ $organ,
+        Body $body,
         #[CurrentUser]
         User $user,
     ): JsonResponse {
-        $page = $organ->organInformation;
+        $page = $body->bodyInformation;
         if (null === $page) {
             throw $this->createNotFoundException();
         }
@@ -371,22 +371,22 @@ class AdminBodyController extends AbstractRevisionController
      * decided on.
      */
     #[Route(
-        path: '/{organ}/revise',
+        path: '/{body}/revise',
         name: 'revise',
-        requirements: ['organ' => '\d+'],
+        requirements: ['body' => '\d+'],
         methods: ['POST'],
     )]
     #[IsCsrfTokenValid(
-        id: new Expression('"body_revise-" ~ args["organ"].id'),
+        id: new Expression('"body_revise-" ~ args["body"].id'),
         tokenKey: '_csrf_token',
     )]
     public function revise(
-        Organ $organ,
+        Body $body,
         #[CurrentUser]
         User $user,
     ): Response {
         $page = $this->pageToEdit(
-            $organ,
+            $body,
             $user,
         );
         $current = $page->getCurrentRevision();
@@ -394,7 +394,7 @@ class AdminBodyController extends AbstractRevisionController
         if (null === $current) {
             return $this->redirectToRoute(
                 'admin/bodies/edit',
-                ['organ' => $organ->id],
+                ['body' => $body->id],
             );
         }
 
@@ -404,7 +404,7 @@ class AdminBodyController extends AbstractRevisionController
         if (ReviseRefusal::AlreadyADraft === $refusal) {
             return $this->redirectToRoute(
                 'admin/bodies/edit',
-                ['organ' => $organ->id],
+                ['body' => $body->id],
             );
         }
 
@@ -418,7 +418,7 @@ class AdminBodyController extends AbstractRevisionController
 
             return $this->redirectToRoute(
                 'admin/bodies/view',
-                ['organ' => $organ->id],
+                ['body' => $body->id],
             );
         }
 
@@ -430,7 +430,7 @@ class AdminBodyController extends AbstractRevisionController
 
             return $this->redirectToRoute(
                 'admin/bodies/view',
-                ['organ' => $organ->id],
+                ['body' => $body->id],
             );
         }
 
@@ -441,7 +441,7 @@ class AdminBodyController extends AbstractRevisionController
 
         return $this->redirectToRoute(
             'admin/bodies/edit',
-            ['organ' => $organ->id],
+            ['body' => $body->id],
         );
     }
 
@@ -450,10 +450,10 @@ class AdminBodyController extends AbstractRevisionController
      * installed member or the board.
      */
     private function pageToEdit(
-        Organ $organ,
+        Body $body,
         User $user,
-    ): OrganInformation {
-        $page = $organ->organInformation;
+    ): BodyInformation {
+        $page = $body->bodyInformation;
 
         if (null !== $page) {
             $this->denyAccessUnlessGranted(
@@ -462,7 +462,7 @@ class AdminBodyController extends AbstractRevisionController
             );
 
             if (null === $page->getCurrentRevision()) {
-                $this->organPageService->startFirstDraft(
+                $this->bodyPageService->startFirstDraft(
                     $page,
                     $user,
                 );
@@ -471,12 +471,12 @@ class AdminBodyController extends AbstractRevisionController
             return $page;
         }
 
-        if (!$this->mayStartAPage($organ)) {
+        if (!$this->mayStartAPage($body)) {
             throw $this->createAccessDeniedException('You are not allowed to write this body\'s page.');
         }
 
-        return $this->organPageService->createPage(
-            $organ,
+        return $this->bodyPageService->createPage(
+            $body,
             $user,
         );
     }
@@ -485,7 +485,7 @@ class AdminBodyController extends AbstractRevisionController
      * Whether this member may write a page for a body that has none yet. The voter needs a page to read the body from,
      * so before there is one the same check is applied here: the board, or a member installed in the body.
      */
-    private function mayStartAPage(Organ $organ): bool
+    private function mayStartAPage(Body $body): bool
     {
         if ($this->isGranted(UserRoles::Board->value)) {
             return true;
@@ -496,8 +496,8 @@ class AdminBodyController extends AbstractRevisionController
             return false;
         }
 
-        foreach ($user->member->getCurrentOrganInstallations() as $installation) {
-            if ($installation->organ->id === $organ->id) {
+        foreach ($user->member->getCurrentBodyInstallations() as $installation) {
+            if ($installation->body->id === $body->id) {
                 return true;
             }
         }

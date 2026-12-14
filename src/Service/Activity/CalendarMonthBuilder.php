@@ -9,7 +9,7 @@ use App\Entity\Activity\ActivityDateOption;
 use App\Entity\Activity\Enums\CalendarEntryKind;
 use App\Entity\Activity\Enums\DateOptionStatus;
 use App\Entity\Application\Enums\Languages;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Repository\Activity\ActivityDateOptionRepository;
 use App\Repository\Activity\ActivityRepository;
 use App\ViewModel\Activity\Calendar\AgendaEvent;
@@ -42,7 +42,7 @@ final readonly class CalendarMonthBuilder
 
     public function build(
         DateTimeImmutable $anyDayInTheMonth,
-        ?Organ $organ = null,
+        ?Body $body = null,
     ): CalendarMonth {
         $firstDay = $anyDayInTheMonth->modify('first day of this month')->setTime(
             0,
@@ -56,16 +56,16 @@ final readonly class CalendarMonthBuilder
         $optionsByDay = $this->optionsByDay(
             $gridStart,
             $gridEnd,
-            $organ,
+            $body,
         );
         $activitiesByDay = $this->activitiesByDay(
             $gridStart,
             $gridEnd,
-            $organ,
+            $body,
         );
         // Filtering by body hides this layer: an exam week belongs to no body, and showing it under one body's name
         // would misattribute it.
-        $agendaByDay = null === $organ
+        $agendaByDay = null === $body
             ? $this->agendaByDay(
                 $gridStart,
                 $gridEnd,
@@ -110,12 +110,12 @@ final readonly class CalendarMonthBuilder
     private function optionsByDay(
         DateTimeImmutable $from,
         DateTimeImmutable $until,
-        ?Organ $organ,
+        ?Body $body,
     ): array {
         $options = $this->dateOptionRepository->findOverlapping(
             $from,
             $until,
-            $organ,
+            $body,
         );
 
         // Rank is per day and per body's turn in the queue, so it is counted while spreading rather than read from a
@@ -152,7 +152,7 @@ final readonly class CalendarMonthBuilder
     private function activitiesByDay(
         DateTimeImmutable $from,
         DateTimeImmutable $until,
-        ?Organ $organ,
+        ?Body $body,
     ): array {
         $activities = $this->activityRepository->findLiveBetween(
             $from,
@@ -163,8 +163,8 @@ final readonly class CalendarMonthBuilder
 
         foreach ($activities as $activity) {
             if (
-                null !== $organ
-                && $activity->getOrgan()?->id !== $organ->id
+                null !== $body
+                && $activity->getBody()?->id !== $body->id
             ) {
                 continue;
             }
@@ -308,7 +308,7 @@ final readonly class CalendarMonthBuilder
                 ? CalendarEntryKind::ReservedDay
                 : CalendarEntryKind::RequestedDay,
             $proposal->name,
-            $proposal->organ->abbr ?? '',
+            $proposal->body->abbr ?? '',
             $option->timeOfDay->value,
             $proposal->id,
             $rank,
@@ -325,7 +325,7 @@ final readonly class CalendarMonthBuilder
         return new CalendarEntry(
             CalendarEntryKind::FixedActivity,
             $activity->getName()->getText(Languages::current()) ?? '',
-            $activity->getOrgan()->abbr ?? '',
+            $activity->getBody()->abbr ?? '',
             null,
             null,
             null,

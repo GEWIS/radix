@@ -33,10 +33,10 @@ final class BodySelectionRestorationTest extends BrowserTestCase
         JS);
         $client->waitFor('#kinds-body.show');
         $client->executeScript(<<<'JS'
-            document.querySelector('#tab-organ-install-tab').click();
+            document.querySelector('#tab-body-install-tab').click();
         JS);
 
-        $client->waitFor('#tab-organ-install.active');
+        $client->waitFor('#tab-body-install.active');
 
         // BV 1 point 1 decision 1 is seeded by the fixtures and references the GEWIS Board.
         $client->executeScript(<<<'JS'
@@ -54,7 +54,7 @@ final class BodySelectionRestorationTest extends BrowserTestCase
             marker.id = 'before-submit';
             document.body.append(marker);
         JS);
-        // The submit button stays disabled until an organ is picked in the search, which this test does not do, so the
+        // The submit button stays disabled until a body is picked in the search, which this test does not do, so the
         // form is submitted directly. What is under test is the form the validator renders, not the button.
         $client->executeScript(
             'document.querySelector("[data-body-lookup-target=submit]").form.requestSubmit();',

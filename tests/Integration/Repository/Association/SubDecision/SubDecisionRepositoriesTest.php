@@ -44,7 +44,7 @@ final class SubDecisionRepositoriesTest extends DatabaseTestCase
     public function testFoundationRepository(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'SF1',
             'Subdecision foundation',
@@ -73,18 +73,18 @@ final class SubDecisionRepositoriesTest extends DatabaseTestCase
         );
         self::assertSame(
             'committee',
-            $projectionRow->organType->value,
+            $projectionRow->bodyType->value,
         );
     }
 
     public function testInstallationRepository(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan($meeting);
+        $body = $this->build->foundBody($meeting);
         $member = $this->build->member();
         $installation = $this->build->install(
             $meeting,
-            $organ,
+            $body,
             $member,
             InstallationFunctions::Member,
         );
@@ -115,11 +115,11 @@ final class SubDecisionRepositoriesTest extends DatabaseTestCase
     public function testDischargeRepository(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan($meeting);
+        $body = $this->build->foundBody($meeting);
         $member = $this->build->member();
         $installation = $this->build->install(
             $meeting,
-            $organ,
+            $body,
             $member,
             InstallationFunctions::Member,
         );
@@ -154,11 +154,11 @@ final class SubDecisionRepositoriesTest extends DatabaseTestCase
     public function testReappointmentRepository(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan($meeting);
+        $body = $this->build->foundBody($meeting);
         $member = $this->build->member();
         $installation = $this->build->install(
             $meeting,
-            $organ,
+            $body,
             $member,
             InstallationFunctions::Member,
         );
@@ -193,10 +193,10 @@ final class SubDecisionRepositoriesTest extends DatabaseTestCase
     public function testAbrogationRepository(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan($meeting);
+        $body = $this->build->foundBody($meeting);
         $abrogation = $this->build->abrogate(
             $meeting,
-            $organ,
+            $body,
         );
 
         $registerRow = $this->findOne(
@@ -225,9 +225,9 @@ final class SubDecisionRepositoriesTest extends DatabaseTestCase
     public function testContinuationRepository(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan($meeting);
+        $body = $this->build->foundBody($meeting);
         $continuation = new Register\Continuation();
-        $continuation->foundation = $organ;
+        $continuation->foundation = $body;
         $this->persistSubDecision(
             $meeting,
             $continuation,
@@ -256,23 +256,23 @@ final class SubDecisionRepositoriesTest extends DatabaseTestCase
         );
     }
 
-    public function testOrganRegulationRepository(): void
+    public function testBodyRegulationRepository(): void
     {
         $meeting = $this->build->meeting();
-        $regulation = $this->build->approveOrganRegulation(
+        $regulation = $this->build->approveBodyRegulation(
             $meeting,
             '2026-01-01',
             'SFR',
         );
 
         $registerRow = $this->findOne(
-            RegisterRepository\OrganRegulationRepository::class,
-            Register\OrganRegulation::class,
+            RegisterRepository\BodyRegulationRepository::class,
+            Register\BodyRegulation::class,
             $this->address($regulation),
         );
         $projectionRow = $this->findOne(
-            ProjectionRepository\OrganRegulationRepository::class,
-            Projection\OrganRegulation::class,
+            ProjectionRepository\BodyRegulationRepository::class,
+            Projection\BodyRegulation::class,
             $this->address($regulation),
         );
 
@@ -295,11 +295,11 @@ final class SubDecisionRepositoriesTest extends DatabaseTestCase
     public function testFoundationReferenceRepositoryReturnsTheReferences(): void
     {
         $meeting = $this->build->meeting();
-        $organ = $this->build->foundOrgan($meeting);
+        $body = $this->build->foundBody($meeting);
         $member = $this->build->member();
         $this->build->install(
             $meeting,
-            $organ,
+            $body,
             $member,
             InstallationFunctions::Member,
         );

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Controller\Photo;
 
 use App\Entity\Photo\Album;
+use App\Entity\Photo\BodyAlbum;
 use App\Entity\Photo\Enums\AlbumType;
 use App\Entity\Photo\MemberAlbum;
-use App\Entity\Photo\OrganAlbum;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\WeeklyPhoto;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
+use App\Repository\Association\BodyRepository;
 use App\Repository\Association\MemberRepository;
-use App\Repository\Association\OrganRepository;
 use App\Repository\Photo\MemberTagRepository;
 use App\Repository\Photo\PhotoRepository;
 use App\Repository\Photo\WeeklyPhotoRepository;
@@ -64,7 +64,7 @@ class PhotoController extends AbstractController
         private readonly WeeklyPhotoService $weeklyPhotoService,
         private readonly MemberRepository $memberRepository,
         private readonly MemberTagRepository $memberTagRepository,
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly FileDownloadHelper $fileDownloadHelper,
         private readonly SluggerInterface $slugger,
         private readonly PhotoPrivacyService $photoPrivacyService,
@@ -158,20 +158,20 @@ class PhotoController extends AbstractController
      * The viewer manifest for a body's virtual album: the photos it is tagged in, each deep-linked to its real album.
      */
     #[Route(
-        path: '/body/{organ}/manifest',
+        path: '/body/{body}/manifest',
         name: 'body_manifest',
-        requirements: ['organ' => '\d+'],
+        requirements: ['body' => '\d+'],
     )]
-    public function bodyManifest(int $organ): JsonResponse
+    public function bodyManifest(int $body): JsonResponse
     {
-        $organEntity = $this->organRepository->findOrgan($organ)
+        $bodyEntity = $this->bodyRepository->findBody($body)
             ?? throw new NotFoundHttpException();
 
         return new JsonResponse(
             $this->photoService->getVirtualAlbumManifest(
-                $this->photoRepository->getAlbumPhotos(new OrganAlbum(
-                    $organ,
-                    $organEntity,
+                $this->photoRepository->getAlbumPhotos(new BodyAlbum(
+                    $body,
+                    $bodyEntity,
                 )),
             ),
         );
@@ -348,7 +348,7 @@ class PhotoController extends AbstractController
         int $album,
     ): Response {
         // A regular album is stored; the others are virtual sets keyed by the {album} route value: a member's tagged
-        // photos (their lidnr), a year's photos of the week (the year), or an organ's tagged photos (the organ id).
+        // photos (their lidnr), a year's photos of the week (the year), or a body's tagged photos (the body id).
         return match ($type) {
             AlbumType::Regular => $this->regularAlbum($album),
             AlbumType::Member => $this->memberAlbum($album),
@@ -397,19 +397,19 @@ class PhotoController extends AbstractController
     }
 
     /**
-     * The photos an organ is tagged in, each linking into its real album. Like a member album this is a bounded set, so
-     * it renders server-side; an unknown organ 404s, one without tagged photos renders empty.
+     * The photos a body is tagged in, each linking into its real album. Like a member album this is a bounded set, so
+     * it renders server-side; an unknown body 404s, one without tagged photos renders empty.
      */
-    private function bodyAlbum(int $organId): Response
+    private function bodyAlbum(int $bodyId): Response
     {
-        $organ = $this->organRepository->findOrgan($organId)
+        $body = $this->bodyRepository->findBody($bodyId)
             ?? throw new NotFoundHttpException();
 
         return $this->render(
             'photo/body.html.twig',
             [
-                'organ' => $organ,
-                'photos' => $this->photoRepository->getAlbumPhotos(new OrganAlbum($organId, $organ)),
+                'body' => $body,
+                'photos' => $this->photoRepository->getAlbumPhotos(new BodyAlbum($bodyId, $body)),
             ],
         );
     }

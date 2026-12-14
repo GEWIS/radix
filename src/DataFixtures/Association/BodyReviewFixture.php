@@ -7,13 +7,13 @@ namespace App\DataFixtures\Association;
 use App\DataFixtures\User\UserFixture;
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\Enums\SocialPlatform;
+use App\Entity\Association\BodyInformation;
+use App\Entity\Association\BodyInformationRevision;
+use App\Entity\Association\BodyInformationRevisionComment;
 use App\Entity\Association\DecisionLocalisedText;
 use App\Entity\Association\Member as MemberModel;
-use App\Entity\Association\OrganInformation;
-use App\Entity\Association\OrganInformationRevision;
-use App\Entity\Association\OrganInformationRevisionComment;
 use App\Entity\User\User;
-use App\Service\Association\OrganInformationRevisionCloner;
+use App\Service\Association\BodyInformationRevisionCloner;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -27,13 +27,13 @@ use Override;
  * and adds another, which is what makes the comparison worth looking at.
  *
  * Statuses are set directly rather than driven through the state machine, for the same reason
- * {@see OrganInformationFixture} does.
+ * {@see BodyInformationFixture} does.
  */
 class BodyReviewFixture extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
     public function __construct(
-        private readonly OrganImageGenerator $imageGenerator,
-        private readonly OrganInformationRevisionCloner $cloner,
+        private readonly BodyImageGenerator $imageGenerator,
+        private readonly BodyInformationRevisionCloner $cloner,
     ) {
     }
 
@@ -41,8 +41,8 @@ class BodyReviewFixture extends Fixture implements DependentFixtureInterface, Fi
     public function load(ObjectManager $manager): void
     {
         $information = $this->getReference(
-            'organ-information-keur',
-            OrganInformation::class,
+            'body-information-keur',
+            BodyInformation::class,
         );
         $live = $information->getLiveRevision();
         if (null === $live) {
@@ -54,7 +54,7 @@ class BodyReviewFixture extends Fixture implements DependentFixtureInterface, Fi
             MemberModel::class,
         );
 
-        $draft = new OrganInformationRevision();
+        $draft = new BodyInformationRevision();
         $draft->setStatus(RevisionStatus::Submitted);
         $draft->setSubmittedAt(new DateTimeImmutable('-4 days'));
         $draft->setRevisionNumber(2);
@@ -91,7 +91,7 @@ class BodyReviewFixture extends Fixture implements DependentFixtureInterface, Fi
 
         $manager->persist($draft);
 
-        $comment = new OrganInformationRevisionComment();
+        $comment = new BodyInformationRevisionComment();
         $comment->attachTo($draft);
         $comment->author = $this->getReference(
             'user-8001',
@@ -117,8 +117,8 @@ class BodyReviewFixture extends Fixture implements DependentFixtureInterface, Fi
         MemberModel $author,
     ): void {
         $information = $this->getReference(
-            'organ-information-getÉst',
-            OrganInformation::class,
+            'body-information-getÉst',
+            BodyInformation::class,
         );
         $live = $information->getLiveRevision();
         if (null === $live) {
@@ -140,7 +140,7 @@ class BodyReviewFixture extends Fixture implements DependentFixtureInterface, Fi
     public function getDependencies(): array
     {
         return [
-            OrganInformationFixture::class,
+            BodyInformationFixture::class,
             UserFixture::class,
         ];
     }

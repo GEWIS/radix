@@ -119,7 +119,7 @@ final class AdminApprovalControllerTest extends DatabaseTestCase
     {
         $draft = $this->aNeverApprovedDraft();
 
-        // 8027 is in KEUR, not the organising organ (GETÉST), and neither created the activity nor reviews it, so
+        // 8027 is in KEUR, not the organising body (GETÉST), and neither created the activity nor reviews it, so
         // editing it away is denied.
         $this->authenticate(
             ['ROLE_ACTIVE_MEMBER'],

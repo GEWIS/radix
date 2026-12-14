@@ -6,8 +6,8 @@ namespace App\Tests\Integration\Controller\Association;
 
 use App\Controller\Application\AdminController as DashboardController;
 use App\Controller\Association\AdminMeetingController;
+use App\Entity\Association\Body;
 use App\Entity\Association\Meeting;
-use App\Entity\Association\Organ;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
@@ -169,7 +169,7 @@ final class AdminConsolidationTest extends DatabaseTestCase
         );
         $this->pushRequest();
 
-        $abrogated = $this->entityManager->getRepository(Organ::class)->findAbrogated();
+        $abrogated = $this->entityManager->getRepository(Body::class)->findAbrogated();
         self::assertNotEmpty(
             $abrogated,
             'The seed is expected to contain a body that has been abrogated.',
@@ -185,7 +185,7 @@ final class AdminConsolidationTest extends DatabaseTestCase
         self::assertContains(
             $abrogated[0]->abbr,
             array_map(
-                static fn (BodyPageRow $row): string => $row->organ->abbr,
+                static fn (BodyPageRow $row): string => $row->body->abbr,
                 $overview->getBodies(),
             ),
             'A body that has been abrogated is still a body the register knows about.',

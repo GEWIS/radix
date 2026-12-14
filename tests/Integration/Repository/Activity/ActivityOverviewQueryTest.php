@@ -6,7 +6,7 @@ namespace App\Tests\Integration\Repository\Activity;
 
 use App\Entity\Activity\Activity;
 use App\Entity\Association\AssociationYear;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Repository\Activity\ActivityRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -110,7 +110,7 @@ final class ActivityOverviewQueryTest extends DatabaseTestCase
         self::assertNotEmpty($upcoming);
         self::assertEqualsCanonicalizing(
             $upcoming,
-            $this->bodyIdsOf($repository->findOrganisingOrgans(
+            $this->bodyIdsOf($repository->findOrganisingBodies(
                 false,
                 null,
                 null,
@@ -118,7 +118,7 @@ final class ActivityOverviewQueryTest extends DatabaseTestCase
         );
         self::assertEqualsCanonicalizing(
             $this->bodyIds($this->overview(true)),
-            $this->bodyIdsOf($repository->findOrganisingOrgans(
+            $this->bodyIdsOf($repository->findOrganisingBodies(
                 true,
                 null,
                 null,
@@ -126,7 +126,7 @@ final class ActivityOverviewQueryTest extends DatabaseTestCase
         );
         self::assertEqualsCanonicalizing(
             $this->bodyIds($this->overview(null)),
-            $this->bodyIdsOf($repository->findOrganisingOrgans(
+            $this->bodyIdsOf($repository->findOrganisingBodies(
                 null,
                 null,
                 null,
@@ -135,7 +135,7 @@ final class ActivityOverviewQueryTest extends DatabaseTestCase
 
         self::assertSame(
             [],
-            $repository->findOrganisingOrgans(
+            $repository->findOrganisingBodies(
                 null,
                 new DateTimeImmutable('1990-09-01'),
                 new DateTimeImmutable('1991-08-31 23:59:59'),
@@ -189,7 +189,7 @@ final class ActivityOverviewQueryTest extends DatabaseTestCase
     {
         return array_values(array_unique(array_filter(
             array_map(
-                static fn (Activity $activity): ?int => $activity->getLiveRevision()?->organ?->id,
+                static fn (Activity $activity): ?int => $activity->getLiveRevision()?->body?->id,
                 iterator_to_array(
                     $paginator->getIterator(),
                     false,
@@ -200,15 +200,15 @@ final class ActivityOverviewQueryTest extends DatabaseTestCase
     }
 
     /**
-     * @param Organ[] $organs
+     * @param Body[] $bodies
      *
      * @return int[]
      */
-    private function bodyIdsOf(array $organs): array
+    private function bodyIdsOf(array $bodies): array
     {
         return array_map(
-            static fn (Organ $organ): int => (int) $organ->id,
-            $organs,
+            static fn (Body $body): int => (int) $body->id,
+            $bodies,
         );
     }
 

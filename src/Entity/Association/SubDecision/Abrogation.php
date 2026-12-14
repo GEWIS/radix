@@ -9,7 +9,7 @@ use App\Repository\Association\SubDecision\AbrogationRepository;
 use Doctrine\ORM\Mapping\Entity;
 
 /**
- * Abrogation of an organ.
+ * Abrogation of a body.
  */
 #[Entity(repositoryClass: AbrogationRepository::class)]
 #[Queryable]

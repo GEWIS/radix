@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Entity\User;
 
 use App\Entity\Association\BoardMember;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Member;
-use App\Entity\Association\OrganMember;
 use App\Entity\Register\Enums\BoardFunctions;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MembershipTypes;
@@ -64,19 +64,19 @@ final class UserTest extends TestCase
             $ordinary->getRoles(),
         );
 
-        $inAnOrgan = $this->user(MembershipTypes::Ordinary);
-        $seat = new OrganMember();
+        $inAnBody = $this->user(MembershipTypes::Ordinary);
+        $seat = new BodyMember();
         $seat->function = InstallationFunctions::Member;
         $seat->installDate = new DateTimeImmutable('-1 month');
-        $inAnOrgan->member->getOrganInstallations()->add($seat);
+        $inAnBody->member->getBodyInstallations()->add($seat);
 
         self::assertContains(
             UserRoles::ActiveMember->value,
-            $inAnOrgan->getRoles(),
+            $inAnBody->getRoles(),
         );
         self::assertNotContains(
             UserRoles::Member->value,
-            $inAnOrgan->getRoles(),
+            $inAnBody->getRoles(),
         );
     }
 

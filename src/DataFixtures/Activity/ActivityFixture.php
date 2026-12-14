@@ -28,8 +28,8 @@ use App\Entity\Activity\SignupOption;
 use App\Entity\Activity\SignupRole;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\RevisionStatus;
+use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
 use App\Entity\Career\Company;
 use App\Entity\Register\Enums\ProgramType;
 use App\Entity\User\User;
@@ -97,7 +97,7 @@ use function sprintf;
  *     company?: string,
  *     cancelled?: bool,
  *     unpublished?: bool,
- *     organ?: string,
+ *     body?: string,
  *     signupLists?: list<SignupListSeedType>,
  * }
  */
@@ -980,11 +980,11 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                 $revision->addLabel($this->getReference($labelReference, ActivityLabel::class));
             }
 
-            // The organ behind the activity, which is what the organising body's reserved places are read against.
-            if (isset($data['organ'])) {
-                $revision->organ = $this->getReference(
-                    $data['organ'],
-                    Organ::class,
+            // The body behind the activity, which is what the organising body's reserved places are read against.
+            if (isset($data['body'])) {
+                $revision->body = $this->getReference(
+                    $data['body'],
+                    Body::class,
                 );
             }
 
@@ -1305,7 +1305,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                     'nl' => 'Er zijn plaatsen gereserveerd voor het organiserende orgaan en voor elke groep van de '
                         . 'ledenvolgorde; wat overblijft is voor iedereen.',
                 ],
-                'organ' => 'organ-keur',
+                'body' => 'body-keur',
                 'capacity' => 8,
                 // First-come-first-served, so the board runs the draw itself: a conditional draw that is due is
                 // drawn by the scheduler within the minute, and there would be no closed-and-waiting state to look
@@ -1410,7 +1410,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
                         . 'zonder kan, allemaal op dezelfde lijst. Er wordt geloot op het moment dat de organisator '
                         . 'heeft genoemd.',
                 ],
-                'organ' => 'organ-keur',
+                'body' => 'body-keur',
                 'capacity' => 6,
                 'method' => AllocationMethod::ConditionalDraw,
                 'settings' => $membership + $roles + [
@@ -1567,7 +1567,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
 
                 $activities[] = [
                     'creator' => 8025,
-                    ...isset($config['organ']) ? ['organ' => $config['organ']] : [],
+                    ...isset($config['body']) ? ['body' => $config['body']] : [],
                     'status' => RevisionStatus::Approved,
                     'beginTime' => sprintf(
                         '+%d days 18:00',
@@ -1664,15 +1664,15 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
             Member::class,
         );
 
-        // The workflow examples are organised by an organ, so organ-scoped visibility/edit rights have something to
+        // The workflow examples are organised by a body, so body-scoped visibility/edit rights have something to
         // resolve against. GETÉST and KEUR have disjoint members, so the two can be told apart.
         $getest = $this->getReference(
-            'organ-getest',
-            Organ::class,
+            'body-getest',
+            Body::class,
         );
         $keur = $this->getReference(
-            'organ-keur',
-            Organ::class,
+            'body-keur',
+            Body::class,
         );
 
         // In review: is in the board's review queue (no live revision, so not publicly visible).
@@ -1709,7 +1709,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
             1,
             null,
         );
-        $hackathonRevision->organ = $getest;
+        $hackathonRevision->body = $getest;
         $hackathon->addRevision($hackathonRevision);
         $hackathon->setCurrentRevision($hackathonRevision);
         $manager->persist($hackathon);
@@ -1751,7 +1751,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
         );
         $beerRevision1->setReviewer($boardA);
         $beerRevision1->setReviewedAt(new DateTimeImmutable('-2 days'));
-        $beerRevision1->organ = $getest;
+        $beerRevision1->body = $getest;
         $beer->addRevision($beerRevision1);
         $manager->persist($beer);
         $manager->persist($beerRevision1);
@@ -1794,7 +1794,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
             2,
             $beerRevision1,
         );
-        $beerRevision2->organ = $getest;
+        $beerRevision2->body = $getest;
         $beer->addRevision($beerRevision2);
         $beer->setCurrentRevision($beerRevision2);
         $manager->persist($beerRevision2);
@@ -1835,8 +1835,8 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
         );
         $casinoRevision->setReviewer($boardB);
         $casinoRevision->setReviewedAt(new DateTimeImmutable('-5 days'));
-        // KEUR (disjoint from GETÉST) so organ scoping can be told apart between the two organs.
-        $casinoRevision->organ = $keur;
+        // KEUR (disjoint from GETÉST) so body scoping can be told apart between the two bodies.
+        $casinoRevision->body = $keur;
         $casino->addRevision($casinoRevision);
         $casino->setCurrentRevision($casinoRevision);
         $manager->persist($casino);
@@ -2026,7 +2026,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
             ProjectionReferenceFixture::class,
             ActivityLabelFixture::class,
             UserFixture::class,
-            // The workflow examples are assigned an organising organ, so the organs must be seeded first.
+            // The workflow examples are assigned an organising body, so the bodies must be seeded first.
             ProjectionReferenceFixture::class,
             // Some seeded activities name an organising company, so the companies must be seeded first.
             CompanyFixture::class,

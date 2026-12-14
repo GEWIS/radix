@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 
-{% set organiserLogo = activity.organ is not null and activity.organ.organInformation is not null
-    ? activity.organ.organInformation.logoPath
+{% set organiserLogo = activity.body is not null and activity.body.bodyInformation is not null
+    ? activity.body.bodyInformation.logoPath
     : (activity.company is not null ? activity.company.squareLogo : null) %}
 {% set shareImage = activity.shareImagePaths[app.request.locale]|default(null) %}
 {% set image = shareImage is not null
@@ -17,8 +17,8 @@
 {% block meta_card %}{{ shareImage is not null ? 'summary_large_image' : parent() }}{% endblock %}
 
 {% block structured_data %}
-    {% set organizerName = activity.organ is not null
-        ? activity.organ.name
+    {% set organizerName = activity.body is not null
+        ? activity.body.name
         : (activity.company is not null ? activity.company.name : 'Study Association GEWIS'|trans) %}
     <script type="application/ld+json">
         {{ {
@@ -72,21 +72,21 @@
                         {{ activity.description|localise_text|markdown }}
                     </div>
 
-                    {% set organ = activity.organ %}
-                    {% set organInformation = organ is not null ? organ.organInformation : null %}
-                    {% set organEmail = organInformation is not null ? organInformation.email : null %}
+                    {% set body = activity.body %}
+                    {% set bodyInformation = body is not null ? body.bodyInformation : null %}
+                    {% set bodyEmail = bodyInformation is not null ? bodyInformation.email : null %}
                     {# Obfuscate the @ so the addresses are not trivially scraped from the public page. #}
                     {% set atSeparator = ' ' ~ '[at]'|trans ~ ' ' %}
                     {% set boardEmail = ((isCareer ? 'ceb' : 'cib') ~ '@gewis.nl')|replace({'@': atSeparator}) %}
                     <p class="text-muted small border-top pt-3 mt-3 mb-0">
-                        {% if organ is null %}
+                        {% if body is null %}
                             {{ 'Please contact the board (%email%) with any questions or concerns. Have fun!'|trans({
                                 '%email%': boardEmail,
                             }) }}
                         {% else %}
-                            {% set organizer = organEmail is not empty
-                                ? organ.abbr ~ ' (' ~ organEmail|replace({'@': atSeparator}) ~ ')'
-                                : organ.abbr %}
+                            {% set organizer = bodyEmail is not empty
+                                ? body.abbr ~ ' (' ~ bodyEmail|replace({'@': atSeparator}) ~ ')'
+                                : body.abbr %}
                             {{ 'Please contact %organizer% or the board (%email%) with any questions or concerns. Have fun!'|trans({
                                 '%organizer%': organizer,
                                 '%email%': boardEmail,
@@ -130,11 +130,11 @@
                             <p class="text-muted small mb-0">{{ costs }}</p>
                         </div>
                     {% endif %}
-                    {% if activity.organ is not null or activity.company is not null %}
+                    {% if activity.body is not null or activity.company is not null %}
                         <div class="list-group-item">
                             <h6 class="mb-1">{{ 'Organised by'|trans }}</h6>
                             <p class="text-muted small mb-0">
-                                {{ activity.organ is not null ? activity.organ.name : activity.company.name }}
+                                {{ activity.body is not null ? activity.body.name : activity.company.name }}
                             </p>
                         </div>
                     {% endif %}

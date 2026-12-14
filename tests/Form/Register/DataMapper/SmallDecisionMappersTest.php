@@ -131,7 +131,7 @@ final class SmallDecisionMappersTest extends TestCase
         );
     }
 
-    public function testAMembershipChangeWithoutAnOrganBuildsNothing(): void
+    public function testAMembershipChangeWithoutAnBodyBuildsNothing(): void
     {
         $decision = $this->mapDecision(
             new ContinuationMapper(),

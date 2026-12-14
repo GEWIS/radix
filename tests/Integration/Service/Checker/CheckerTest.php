@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Checker;
 
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Enums\MembershipTypes;
-use App\Entity\Register\Enums\OrganTypes;
 use App\Entity\Register\SubDecision;
 use App\Service\Checker\Checker;
 use App\Tests\Support\RegisterBuilder;
 use App\ViewModel\Checker\Error;
 use App\ViewModel\Checker\Error\AnnulmentOfAnnulment;
 use App\ViewModel\Checker\Error\AnnulmentOfLaterDecision;
+use App\ViewModel\Checker\Error\BodyMeetingType;
+use App\ViewModel\Checker\Error\BodyTooSmall;
+use App\ViewModel\Checker\Error\BodyWithoutChair;
 use App\ViewModel\Checker\Error\DocumentDatedAfterMeeting;
 use App\ViewModel\Checker\Error\KeyGrantedInThePast;
 use App\ViewModel\Checker\Error\KeyGrantedLongerThanOneYear;
 use App\ViewModel\Checker\Error\KeyGrantedPastBoundary;
 use App\ViewModel\Checker\Error\KeyWithdrawnPastOriginalGranting;
-use App\ViewModel\Checker\Error\MemberExpiredButStillInOrgan;
-use App\ViewModel\Checker\Error\MemberHasRoleButNotInOrgan;
-use App\ViewModel\Checker\Error\MemberInactiveInOrganWithoutInactiveMembers;
-use App\ViewModel\Checker\Error\OrganMeetingType;
-use App\ViewModel\Checker\Error\OrganTooSmall;
-use App\ViewModel\Checker\Error\OrganWithoutChair;
+use App\ViewModel\Checker\Error\MemberExpiredButStillInBody;
+use App\ViewModel\Checker\Error\MemberHasRoleButNotInBody;
+use App\ViewModel\Checker\Error\MemberInactiveInBodyWithoutInactiveMembers;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -56,12 +56,12 @@ class CheckerTest extends KernelTestCase
     }
 
     /**
-     * A chair's meeting may found nothing at all, and a members' meeting only the organs the regulations name.
+     * A chair's meeting may found nothing at all, and a members' meeting only the bodies the regulations name.
      */
-    public function testReportsAnOrganFoundedByAMeetingThatMayNotFoundIt(): void
+    public function testReportsAnBodyFoundedByAMeetingThatMayNotFoundIt(): void
     {
         $meeting = $this->build->meeting(MeetingTypes::ALV);
-        $committee = $this->build->foundOrgan(
+        $committee = $this->build->foundBody(
             $meeting,
             'WTC',
         );
@@ -69,17 +69,17 @@ class CheckerTest extends KernelTestCase
         self::assertCount(
             1,
             $this->errorsAbout(
-                $this->checker->checkOrganFoundationMeetingType($meeting),
+                $this->checker->checkBodyFoundationMeetingType($meeting),
                 $committee,
-                OrganMeetingType::class,
+                BodyMeetingType::class,
             ),
         );
     }
 
-    public function testAcceptsAnOrganFoundedByTheMeetingThatMay(): void
+    public function testAcceptsAnBodyFoundedByTheMeetingThatMay(): void
     {
         $meeting = $this->build->meeting(MeetingTypes::BV);
-        $committee = $this->build->foundOrgan(
+        $committee = $this->build->foundBody(
             $meeting,
             'GTC',
         );
@@ -87,9 +87,9 @@ class CheckerTest extends KernelTestCase
         self::assertSame(
             [],
             $this->errorsAbout(
-                $this->checker->checkOrganFoundationMeetingType($meeting),
+                $this->checker->checkBodyFoundationMeetingType($meeting),
                 $committee,
-                OrganMeetingType::class,
+                BodyMeetingType::class,
             ),
         );
     }
@@ -100,30 +100,30 @@ class CheckerTest extends KernelTestCase
     public function testAcceptsAVotingCommitteeFoundedByAMembersMeeting(): void
     {
         $meeting = $this->build->meeting(MeetingTypes::ALV);
-        $votingCommittee = $this->build->foundOrgan(
+        $votingCommittee = $this->build->foundBody(
             $meeting,
             'STC',
             'Stemcommissie',
-            OrganTypes::SC,
+            BodyTypes::SC,
         );
 
         self::assertSame(
             [],
             $this->errorsAbout(
-                $this->checker->checkOrganFoundationMeetingType($meeting),
+                $this->checker->checkBodyFoundationMeetingType($meeting),
                 $votingCommittee,
-                OrganMeetingType::class,
+                BodyMeetingType::class,
             ),
         );
     }
 
     /**
-     * An organ with no members is an organ that should have been abolished.
+     * A body with no members is a body that should have been abolished.
      */
-    public function testReportsAnOrganWithNobodyInIt(): void
+    public function testReportsAnBodyWithNobodyInIt(): void
     {
         $meeting = $this->build->meeting();
-        $committee = $this->build->foundOrgan(
+        $committee = $this->build->foundBody(
             $meeting,
             'ETC',
         );
@@ -131,17 +131,17 @@ class CheckerTest extends KernelTestCase
         self::assertCount(
             1,
             $this->errorsAbout(
-                $this->checker->checkOrganComposition($meeting),
+                $this->checker->checkBodyComposition($meeting),
                 $committee,
-                OrganTooSmall::class,
+                BodyTooSmall::class,
             ),
         );
     }
 
-    public function testReportsAnOrganWithoutAChair(): void
+    public function testReportsAnBodyWithoutAChair(): void
     {
         $meeting = $this->build->meeting();
-        $committee = $this->build->foundOrgan(
+        $committee = $this->build->foundBody(
             $meeting,
             'CTC',
         );
@@ -155,17 +155,17 @@ class CheckerTest extends KernelTestCase
         self::assertCount(
             1,
             $this->errorsAbout(
-                $this->checker->checkOrganComposition($meeting),
+                $this->checker->checkBodyComposition($meeting),
                 $committee,
-                OrganWithoutChair::class,
+                BodyWithoutChair::class,
             ),
         );
     }
 
-    public function testAcceptsAnOrganWithAMemberAndAChair(): void
+    public function testAcceptsAnBodyWithAMemberAndAChair(): void
     {
         $meeting = $this->build->meeting();
-        $committee = $this->build->foundOrgan(
+        $committee = $this->build->foundBody(
             $meeting,
             'HTC',
         );
@@ -180,7 +180,7 @@ class CheckerTest extends KernelTestCase
         self::assertSame(
             [],
             $this->errorsAbout(
-                $this->checker->checkOrganComposition($meeting),
+                $this->checker->checkBodyComposition($meeting),
                 $committee,
             ),
         );
@@ -189,10 +189,10 @@ class CheckerTest extends KernelTestCase
     /**
      * Only fraternities keep members who have no function (HR art. 13); everywhere else they are discharged.
      */
-    public function testReportsAnInactiveMemberInAnOrganThatHasNone(): void
+    public function testReportsAnInactiveMemberInAnBodyThatHasNone(): void
     {
         $meeting = $this->build->meeting();
-        $committee = $this->build->foundOrgan(
+        $committee = $this->build->foundBody(
             $meeting,
             'NTC',
         );
@@ -206,9 +206,9 @@ class CheckerTest extends KernelTestCase
         self::assertCount(
             1,
             $this->errorsAbout(
-                $this->checker->checkOrganComposition($meeting),
+                $this->checker->checkBodyComposition($meeting),
                 $inactive,
-                MemberInactiveInOrganWithoutInactiveMembers::class,
+                MemberInactiveInBodyWithoutInactiveMembers::class,
             ),
         );
     }
@@ -216,11 +216,11 @@ class CheckerTest extends KernelTestCase
     public function testAcceptsAnInactiveMemberInAFraternity(): void
     {
         $meeting = $this->build->meeting();
-        $fraternity = $this->build->foundOrgan(
+        $fraternity = $this->build->foundBody(
             $meeting,
             'FRA',
             'Testdispuut',
-            OrganTypes::Fraternity,
+            BodyTypes::Fraternity,
         );
         $inactive = $this->build->install(
             $meeting,
@@ -232,9 +232,9 @@ class CheckerTest extends KernelTestCase
         self::assertSame(
             [],
             $this->errorsAbout(
-                $this->checker->checkOrganComposition($meeting),
+                $this->checker->checkBodyComposition($meeting),
                 $inactive,
-                MemberInactiveInOrganWithoutInactiveMembers::class,
+                MemberInactiveInBodyWithoutInactiveMembers::class,
             ),
         );
     }
@@ -243,10 +243,10 @@ class CheckerTest extends KernelTestCase
      * Having a function in a body means being in it: a chair who is not a member of their own committee is a gap in
      * the record rather than an arrangement.
      */
-    public function testReportsSomeoneHoldingAFunctionWithoutBeingAMemberOfTheOrgan(): void
+    public function testReportsSomeoneHoldingAFunctionWithoutBeingAMemberOfTheBody(): void
     {
         $meeting = $this->build->meeting();
-        $committee = $this->build->foundOrgan(
+        $committee = $this->build->foundBody(
             $meeting,
             'RTC',
         );
@@ -260,17 +260,17 @@ class CheckerTest extends KernelTestCase
         self::assertCount(
             1,
             $this->errorsAbout(
-                $this->checker->checkMembersHaveRolesButInactiveOrNotInOrgan($meeting),
+                $this->checker->checkMembersHaveRolesButInactiveOrNotInBody($meeting),
                 $chair,
-                MemberHasRoleButNotInOrgan::class,
+                MemberHasRoleButNotInBody::class,
             ),
         );
     }
 
-    public function testReportsSomeoneStillInAnOrganAfterTheirMembershipRanOut(): void
+    public function testReportsSomeoneStillInAnBodyAfterTheirMembershipRanOut(): void
     {
         $meeting = $this->build->meeting(date: '2027-01-15');
-        $committee = $this->build->foundOrgan(
+        $committee = $this->build->foundBody(
             $meeting,
             'XTC',
         );
@@ -288,9 +288,9 @@ class CheckerTest extends KernelTestCase
         self::assertCount(
             1,
             $this->errorsAbout(
-                $this->checker->checkMembersExpiredButStillInOrgan($meeting),
+                $this->checker->checkMembersExpiredButStillInBody($meeting),
                 $expired,
-                MemberExpiredButStillInOrgan::class,
+                MemberExpiredButStillInBody::class,
             ),
         );
     }
@@ -426,7 +426,7 @@ class CheckerTest extends KernelTestCase
      */
     public function testReportsAnAnnulmentOfAnAnnulment(): void
     {
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $this->build->meeting(),
             'ATA',
         );
@@ -456,7 +456,7 @@ class CheckerTest extends KernelTestCase
     public function testReportsAnAnnulmentOfALaterDecision(): void
     {
         $meeting = $this->build->meeting(date: '2026-08-20');
-        $later = $this->build->foundOrgan(
+        $later = $this->build->foundBody(
             $this->build->meeting(date: '2027-06-01'),
             'LTR',
         );
@@ -489,7 +489,7 @@ class CheckerTest extends KernelTestCase
             $meeting,
             '2026-03-05',
         );
-        $regulation = $this->build->approveOrganRegulation(
+        $regulation = $this->build->approveBodyRegulation(
             $meeting,
             '2026-04-01',
         );

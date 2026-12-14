@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service;
 
-use App\Entity\Association\OrganInformation;
-use App\Entity\Association\OrganInformationRevision;
+use App\Entity\Association\BodyInformation;
+use App\Entity\Association\BodyInformationRevision;
 use App\Entity\Career\CompanyBannerPackage;
 use App\Entity\Career\CompanyRevision;
 use App\Service\Application\FileStorage;
-use App\Service\Association\OrganImageReferenceProvider;
+use App\Service\Association\BodyImageReferenceProvider;
 use App\Service\Career\CompanyBannerReferenceProvider;
 use App\Service\Career\CompanyLogoReferenceProvider;
 use App\Tests\Integration\DatabaseTestCase;
@@ -85,33 +85,33 @@ final class FileReferenceProviderTest extends DatabaseTestCase
      * All four columns count. The cut is what a page serves, and the original is what the crop is moved against
      * later, so neither may be reclaimed while a revision still names it.
      */
-    public function testEveryOrganImageColumnIsReferenced(): void
+    public function testEveryBodyImageColumnIsReferenced(): void
     {
-        $information = $this->entityManager->getRepository(OrganInformation::class)->findOneBy([]);
+        $information = $this->entityManager->getRepository(BodyInformation::class)->findOneBy([]);
         self::assertInstanceOf(
-            OrganInformation::class,
+            BodyInformation::class,
             $information,
             'The seed is expected to contain a body page.',
         );
 
         $revision = $information->getCurrentRevision();
         self::assertInstanceOf(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $revision,
         );
-        $revision->bannerSource = 'organs/images/cover-source-reference-test.png';
-        $revision->bannerPath = 'organs/images/cover-reference-test.png';
-        $revision->logoSource = 'organs/images/thumbnail-source-reference-test.png';
-        $revision->logoPath = 'organs/images/thumbnail-reference-test.png';
+        $revision->bannerSource = 'bodies/images/cover-source-reference-test.png';
+        $revision->bannerPath = 'bodies/images/cover-reference-test.png';
+        $revision->logoSource = 'bodies/images/thumbnail-source-reference-test.png';
+        $revision->logoPath = 'bodies/images/thumbnail-reference-test.png';
         $this->entityManager->flush();
 
-        $provider = new OrganImageReferenceProvider($this->entityManager);
+        $provider = new BodyImageReferenceProvider($this->entityManager);
 
-        self::assertTrue($provider->references('organs/images/cover-source-reference-test.png'));
-        self::assertTrue($provider->references('organs/images/cover-reference-test.png'));
-        self::assertTrue($provider->references('organs/images/thumbnail-source-reference-test.png'));
-        self::assertTrue($provider->references('organs/images/thumbnail-reference-test.png'));
-        self::assertFalse($provider->references('organs/images/not-referenced.png'));
+        self::assertTrue($provider->references('bodies/images/cover-source-reference-test.png'));
+        self::assertTrue($provider->references('bodies/images/cover-reference-test.png'));
+        self::assertTrue($provider->references('bodies/images/thumbnail-source-reference-test.png'));
+        self::assertTrue($provider->references('bodies/images/thumbnail-reference-test.png'));
+        self::assertFalse($provider->references('bodies/images/not-referenced.png'));
     }
 
     public function testStorageRemoveDeclinesWhileAReferenceExists(): void

@@ -7,14 +7,14 @@ namespace App\Tests\Integration\Command\Association;
 use App\Command\Association\GenerateCommand;
 use App\Entity\Association\Address;
 use App\Entity\Association\BoardMember;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Decision;
 use App\Entity\Association\Keyholder;
 use App\Entity\Association\MailingList;
 use App\Entity\Association\MailingListMember;
 use App\Entity\Association\Meeting;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganMember;
 use App\Entity\Association\SubDecision;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Tests\Support\RegisterBuilder;
@@ -41,7 +41,7 @@ class GenerateCommandTest extends KernelTestCase
 {
     /**
      * What the replay owns. The web connection contains the whole site besides, and the decision entities that are
-     * not derived from the register (meeting documents, organ information, the activity log) are among them, so the
+     * not derived from the register (meeting documents, body information, the activity log) are among them, so the
      * projection has to be named rather than taken to be everything the connection contains.
      */
     private const array PROJECTED_ENTITIES = [
@@ -53,8 +53,8 @@ class GenerateCommandTest extends KernelTestCase
         MailingListMember::class,
         Meeting::class,
         Member::class,
-        Organ::class,
-        OrganMember::class,
+        Body::class,
+        BodyMember::class,
         SubDecision::class,
     ];
 
@@ -116,12 +116,12 @@ class GenerateCommandTest extends KernelTestCase
     }
 
     /**
-     * Enough of a register that the replay has every derived table to fill: an organ, someone in it, and a key.
+     * Enough of a register that the replay has every derived table to fill: a body, someone in it, and a key.
      */
     private function aRegisterWorthProjecting(): void
     {
         $meeting = $this->build->meeting();
-        $foundation = $this->build->foundOrgan(
+        $foundation = $this->build->foundBody(
             $meeting,
             'RPL',
             'Replaycommissie',

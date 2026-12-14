@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Form\Activity;
 
 use App\Entity\Activity\PeriodProposalLimit;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use App\Form\Activity\PeriodProposalLimitType;
 use App\Tests\Integration\DatabaseTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -22,7 +22,7 @@ final class PeriodProposalLimitTypeTest extends DatabaseTestCase
     public function testANegativeNumberIsRefused(): void
     {
         $form = $this->submit([
-            'organ' => (string) $this->organ()->id,
+            'body' => (string) $this->body()->id,
             'maxProposals' => '-1',
         ]);
 
@@ -36,7 +36,7 @@ final class PeriodProposalLimitTypeTest extends DatabaseTestCase
     public function testZeroIsAValidLimit(): void
     {
         $form = $this->submit([
-            'organ' => (string) $this->organ()->id,
+            'body' => (string) $this->body()->id,
             'maxProposals' => '0',
         ]);
 
@@ -52,7 +52,7 @@ final class PeriodProposalLimitTypeTest extends DatabaseTestCase
     public function testTheBodyCannotBeChangedOnAnExistingLimit(): void
     {
         $limit = new PeriodProposalLimit();
-        $limit->organ = $this->organ();
+        $limit->body = $this->body();
         $limit->maxProposals = 2;
         new ReflectionProperty(
             PeriodProposalLimit::class,
@@ -68,7 +68,7 @@ final class PeriodProposalLimitTypeTest extends DatabaseTestCase
             ['csrf_protection' => false],
         );
 
-        self::assertTrue($form->get('organ')->isDisabled());
+        self::assertTrue($form->get('body')->isDisabled());
     }
 
     public function testANewLimitLetsTheBoardPickTheBody(): void
@@ -79,7 +79,7 @@ final class PeriodProposalLimitTypeTest extends DatabaseTestCase
             ['csrf_protection' => false],
         );
 
-        self::assertFalse($form->get('organ')->isDisabled());
+        self::assertFalse($form->get('body')->isDisabled());
     }
 
     /**
@@ -92,7 +92,7 @@ final class PeriodProposalLimitTypeTest extends DatabaseTestCase
         self::assertFalse($form->isValid());
         self::assertNotCount(
             0,
-            $form->get('organ')->getErrors(),
+            $form->get('body')->getErrors(),
         );
     }
 
@@ -124,14 +124,14 @@ final class PeriodProposalLimitTypeTest extends DatabaseTestCase
         return $factory;
     }
 
-    private function organ(): Organ
+    private function body(): Body
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy([]);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy([]);
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
-        return $organ;
+        return $body;
     }
 }

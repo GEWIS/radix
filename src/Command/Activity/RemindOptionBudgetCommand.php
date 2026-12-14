@@ -93,7 +93,7 @@ final class RemindOptionBudgetCommand extends LockingCommand
             $ui->text(sprintf(
                 '%s (%s) on %s',
                 $proposal->name,
-                $proposal->organ->abbr ?? 'the board',
+                $proposal->body->abbr ?? 'the board',
                 $proposal->chosenOption?->beginsAt->format('Y-m-d') ?? '?',
             ));
 

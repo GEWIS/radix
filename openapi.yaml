@@ -71,7 +71,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
       summary: 'Get activities'
-      description: 'The publicly visible activities, paged. Upcoming ones by default, the one starting soonest first; `past=true` asks for the ones that have already finished, the most recent first. `category` narrows to a single category and `organ` to the body organising it, by its identifier; a `category` naming no known category is ignored rather than refused. A cancelled activity is listed, with `cancelled` set; an activity the board unpublished is not listed at all.'
+      description: 'The publicly visible activities, paged. Upcoming ones by default, the one starting soonest first; `past=true` asks for the ones that have already finished, the most recent first. `category` narrows to a single category and `body` to the body organising it, by its identifier; a `category` naming no known category is ignored rather than refused. A cancelled activity is listed, with `cancelled` set; an activity the board unpublished is not listed at all.'
       parameters:
         -
           name: past
@@ -95,7 +95,7 @@ paths:
           style: form
           explode: true
         -
-          name: organ
+          name: body
           in: query
           description: 'Narrow the list to the body organising the activity, by the id used in `/bodies/{id}`. A value that is not a whole number is ignored rather than refused.'
           required: false
@@ -839,9 +839,9 @@ paths:
         -
           api_auth:
             - boards_functionslist_read
-  /api/organFunctions:
+  /api/bodyFunctions:
     get:
-      operationId: getOrganFunctions
+      operationId: getBodyFunctions
       tags:
         - Function
       responses:
@@ -899,7 +899,7 @@ paths:
       security:
         -
           api_auth:
-            - organs_functionslist_read
+            - bodies_functionslist_read
   /api:
     get:
       operationId: getHealthAtRoot
@@ -1400,9 +1400,9 @@ paths:
       description: 'Every member of the association, paged.'
       parameters:
         -
-          name: includeOrgans
+          name: includeBodies
           in: query
-          description: 'Include the bodies the member is currently installed in. Needs the `organs_members_read` permission; expensive, which is why it is off by default. A value that is not recognisably true is read as false rather than refused.'
+          description: 'Include the bodies the member is currently installed in. Needs the `members_bodies_read` permission; expensive, which is why it is off by default. A value that is not recognisably true is read as false rather than refused.'
           required: false
           deprecated: false
           schema:
@@ -2219,7 +2219,7 @@ components:
         category:
           description: 'The single category the activity is filed under, e.g. `social-drink` or `career`. `uncategorised` is only ever carried by activities that predate categories.'
           type: string
-        organ:
+        body:
           description: 'The body organising the activity, or null when no body does.'
           type:
             - object
@@ -2329,7 +2329,7 @@ components:
               -
                 type: object
                 properties:
-                  organId: { type: integer }
+                  bodyId: { type: integer }
                   abbreviation: { type: string }
     BoardMember:
       type: object
@@ -2361,7 +2361,7 @@ components:
           type: boolean
     Body:
       type: object
-      description: 'A body of the association: a committee, a fraternity, an advisory board, or any other organ a decision founded. The register calls it an organ; the API calls it a body. An abbreviation is reused when a body is founded again years later, so the identifier is the only stable handle on one.'
+      description: 'A body of the association: a committee, a fraternity, an advisory board, or any other body a decision founded. An abbreviation is reused when a body is founded again years later, so the identifier is the only stable handle on one.'
       properties:
         id:
           description: 'The identifier the register gives the body. An abbreviation is reused when a body is founded again years after the last one was abrogated, so this is the only stable handle on one.'
@@ -2395,7 +2395,7 @@ components:
         full_name:
           type: string
         function:
-          description: 'The function the member has in the body. It is in Dutch because that is the language the decision was made in and the register stores it verbatim; `/organFunctions` lists every value and its translations.'
+          description: 'The function the member has in the body. It is in Dutch because that is the language the decision was made in and the register stores it verbatim; `/bodyFunctions` lists every value and its translations.'
           type: string
         installDate:
           description: 'When the installation took effect, in the `Y-m-d\TH:i:sP` format.'
@@ -2516,13 +2516,13 @@ components:
         expiration:
           description: 'When the membership expires, in the `Y-m-d\TH:i:sP` format.'
           type: string
-        organs:
-          description: 'The bodies the member is currently installed in. Present only with `organs_members_read`, and on `/members` only when `includeOrgans` asks for it.'
+        bodies:
+          description: 'The bodies the member is currently installed in. Present only with `members_bodies_read`, and on `/members` only when `includeBodies` asks for it.'
           type: array
           items:
             type: object
             properties:
-              organ:
+              body:
                 type: object
                 properties:
                   id: { type: integer }
@@ -2587,7 +2587,7 @@ components:
             type:
               type: string
         function:
-          description: 'The function the member has in the body. It is in Dutch because that is the language the decision was made in and the register stores it verbatim; `/organFunctions` lists every value and its translations.'
+          description: 'The function the member has in the body. It is in Dutch because that is the language the decision was made in and the register stores it verbatim; `/bodyFunctions` lists every value and its translations.'
           type: string
         installDate:
           description: 'When the installation took effect, in the `Y-m-d\TH:i:sP` format.'
@@ -2806,7 +2806,7 @@ tags:
     description: 'A board installation. Current ones by default; `includeFormer` asks for the boards that came before.'
   -
     name: Body
-    description: 'A body of the association: a committee, a fraternity, an advisory board, or any other organ a decision founded. The register calls it an organ; the API calls it a body. An abbreviation is reused when a body is founded again years later, so the identifier is the only stable handle on one.'
+    description: 'A body of the association: a committee, a fraternity, an advisory board, or any other body a decision founded. An abbreviation is reused when a body is founded again years later, so the identifier is the only stable handle on one.'
   -
     name: BodyMember
     description: 'A member installed in a body, seen from the body. A member with two functions in the same body is two rows.'

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Security\Photo;
 
 use App\Entity\Association\Member;
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganTag;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Security\Photo\TagVoter;
@@ -28,7 +28,7 @@ final class TagVoterTest extends TestCase
             Voter::ACCESS_ABSTAIN,
             $this->voter(member: true)->vote(
                 $this->token($this->user()),
-                new OrganTag(),
+                new BodyTag(),
                 ['SOMETHING_ELSE'],
             ),
         );
@@ -52,7 +52,7 @@ final class TagVoterTest extends TestCase
             Voter::ACCESS_GRANTED,
             $this->voter(member: true)->vote(
                 $this->token($this->user()),
-                new OrganTag(),
+                new BodyTag(),
                 [TagVoter::REMOVE],
             ),
         );
@@ -85,13 +85,13 @@ final class TagVoterTest extends TestCase
         );
     }
 
-    public function testAGraduateMayNotRemoveAnOrganTag(): void
+    public function testAGraduateMayNotRemoveAnBodyTag(): void
     {
         self::assertSame(
             Voter::ACCESS_DENIED,
             $this->voter(member: false)->vote(
                 $this->token($this->user(8000)),
-                new OrganTag(),
+                new BodyTag(),
                 [TagVoter::REMOVE],
             ),
         );

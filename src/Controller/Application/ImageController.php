@@ -24,7 +24,7 @@ use function str_contains;
  *
  * Private namespaces (album photos) require a valid day-signature and pass the pluggable per-namespace access check
  * (default: an authenticated session; the photos checker additionally runs the album voter for graduates). Public
- * namespaces (covers, career, organ, page images) are served unsigned and immutably cacheable. Only a missing
+ * namespaces (covers, career, body, page images) are served unsigned and immutably cacheable. Only a missing
  * original is a 404. The response itself comes from {@see ImageVariantResponder}.
  *
  * The route is defined non-localised in `config/routes.yaml`, so image URLs have no `/en`|`/nl` prefix.

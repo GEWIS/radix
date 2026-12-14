@@ -6,9 +6,9 @@ namespace App\Tests\Security\Activity;
 
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\ProposalStatus;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyMember;
 use App\Entity\Association\Member;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganMember;
 use App\Entity\User\User;
 use App\Security\Activity\ActivityProposalVoter;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -144,13 +144,13 @@ final class ActivityProposalVoterTest extends TestCase
 
     public function testWhoeverIsInstalledInTheHostingBodyOwnsIt(): void
     {
-        $organ = $this->organ(3);
+        $body = $this->body(3);
         $member = $this->member(
             8000,
-            $organ,
+            $body,
         );
         $proposal = $this->proposal();
-        $proposal->organ = $organ;
+        $proposal->body = $body;
 
         self::assertSame(
             Voter::ACCESS_GRANTED,
@@ -165,7 +165,7 @@ final class ActivityProposalVoterTest extends TestCase
     public function testSomebodyOutsideTheHostingBodyIsDenied(): void
     {
         $proposal = $this->proposal();
-        $proposal->organ = $this->organ(3);
+        $proposal->body = $this->body(3);
 
         self::assertSame(
             Voter::ACCESS_DENIED,
@@ -192,35 +192,35 @@ final class ActivityProposalVoterTest extends TestCase
 
     private function member(
         int $lidnr,
-        ?Organ $organ = null,
+        ?Body $body = null,
     ): Member {
         $member = self::createStub(Member::class);
         $member->lidnr = $lidnr;
 
         $installations = [];
-        if (null !== $organ) {
-            $installation = self::createStub(OrganMember::class);
-            $installation->organ = $organ;
+        if (null !== $body) {
+            $installation = self::createStub(BodyMember::class);
+            $installation->body = $body;
             $installations[] = $installation;
         }
 
-        $member->method('getCurrentOrganInstallations')->willReturn(new ArrayCollection($installations));
+        $member->method('getCurrentBodyInstallations')->willReturn(new ArrayCollection($installations));
 
         return $member;
     }
 
-    private function organ(int $id): Organ
+    private function body(int $id): Body
     {
-        $organ = self::createStub(Organ::class);
+        $body = self::createStub(Body::class);
         new ReflectionProperty(
-            Organ::class,
+            Body::class,
             'id',
         )->setValue(
-            $organ,
+            $body,
             $id,
         );
 
-        return $organ;
+        return $body;
     }
 
     private function user(?Member $member = null): User

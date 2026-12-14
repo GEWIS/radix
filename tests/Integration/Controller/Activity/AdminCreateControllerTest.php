@@ -321,7 +321,7 @@ final class AdminCreateControllerTest extends DatabaseTestCase
     private function general(): array
     {
         return [
-            'organId' => ActivityData::NONE,
+            'bodyId' => ActivityData::NONE,
             'companyId' => ActivityData::NONE,
             'beginTime' => '2030-06-01T18:00',
             'endTime' => '2030-06-01T22:00',

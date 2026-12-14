@@ -14,7 +14,7 @@ use Override;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Reference to organ foundation.
+ * Reference to body foundation.
  *
  * This should not be used directly; it is in the inheritance map only to be
  * usable as a mappable entity.
@@ -23,7 +23,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 abstract class FoundationReference extends SubDecision
 {
     /**
-     * Reference to foundation of organ.
+     * Reference to foundation of body.
      */
     #[ManyToOne(
         targetEntity: Foundation::class,
@@ -58,11 +58,11 @@ abstract class FoundationReference extends SubDecision
         Languages $language,
     ): string {
         $replacements = [
-            '%ORGAN_TYPE%' => $this->foundation->organType->trans(
+            '%BODY_TYPE%' => $this->foundation->bodyType->trans(
                 $translator,
                 $language->getLangParam(),
             ),
-            '%ORGAN_ABBR%' => $this->foundation->abbr,
+            '%BODY_ABBR%' => $this->foundation->abbr,
         ];
 
         return $this->replaceContentPlaceholders(

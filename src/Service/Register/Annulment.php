@@ -34,7 +34,7 @@ use function sprintf;
  *
  * The register operates as a register, meaning the chronological order of decisions must be preserved. A decision made
  * at point X may be annulled at point Z, but any decision that builds on X must lie strictly between X and Z. An
- * annulment cannot be applied retroactively or out of sequence: if something was decided about the same organ, board
+ * annulment cannot be applied retroactively or out of sequence: if something was decided about the same body, board
  * member, or key code in the meantime, taking X back has no well-defined outcome and would leave the database in an
  * inconsistent and potentially irrecoverable state. The same is true in reverse when an annulment is deleted,
  * because that restores exactly what it took away.
@@ -68,7 +68,7 @@ class Annulment
             ];
         }
 
-        $this->assertOrgansRemainValid(
+        $this->assertBodiesRemainValid(
             $decision,
             true,
         );
@@ -149,29 +149,29 @@ class Annulment
             }
         }
 
-        $this->assertOrgansRemainValid(
+        $this->assertBodiesRemainValid(
             $target,
             false,
         );
     }
 
     /**
-     * Assert that the organs affected by a decision still meet the requirements once that decision starts or stops
+     * Assert that the bodies affected by a decision still meet the requirements once that decision starts or stops
      * counting.
      *
-     * The Articles of Association and the Internal Regulations put requirements on how an organ is made up; those
-     * are defined on {@see \App\Entity\Register\Enums\OrganTypes}. Taking a decision back can break them just as
-     * easily as making a new one can, which would leave the register describing an organ with a composition that is
+     * The Articles of Association and the Internal Regulations put requirements on how a body is made up; those
+     * are defined on {@see \App\Entity\Register\Enums\BodyTypes}. Taking a decision back can break them just as
+     * easily as making a new one can, which would leave the register describing a body with a composition that is
      * not allowed.
      *
-     * Only requirements that are currently satisfied and that the change would break are reported. An organ that
-     * already has a composition the regulations do not allow (an organ is founded before anyone is installed in it,
+     * Only requirements that are currently satisfied and that the change would break are reported. A body that
+     * already has a composition the regulations do not allow (a body is founded before anyone is installed in it,
      * for one) is not the responsibility of this annulment, and refusing it would only make that state harder to
      * correct.
      *
      * @throws AnnulmentNotPossible when the change would break a requirement that is currently satisfied.
      */
-    private function assertOrgansRemainValid(
+    private function assertBodiesRemainValid(
         DecisionModel $decision,
         bool $annulled,
     ): void {
@@ -191,12 +191,12 @@ class Annulment
                 null === $before
                 || null === $after
             ) {
-                // The organ either does not exist yet (or any more) after the change, or it comes back exactly as it
+                // The body either does not exist yet (or any more) after the change, or it comes back exactly as it
                 // was before it was abolished. Either way this decision does not affect its composition.
                 continue;
             }
 
-            $violations = $this->findOrganViolations(
+            $violations = $this->findBodyViolations(
                 $foundation,
                 $after,
             );
@@ -205,7 +205,7 @@ class Annulment
                 continue;
             }
 
-            $existing = $this->findOrganViolations(
+            $existing = $this->findBodyViolations(
                 $foundation,
                 $before,
             );
@@ -229,7 +229,7 @@ class Annulment
     }
 
     /**
-     * Find the organs whose composition is touched by the given decision.
+     * Find the bodies whose composition is touched by the given decision.
      *
      * @return FoundationModel[]
      */
@@ -257,9 +257,9 @@ class Annulment
     }
 
     /**
-     * Determine who is installed in an organ, as if $toggled were annulled ($annulled) or not.
+     * Determine who is installed in a body, as if $toggled were annulled ($annulled) or not.
      *
-     * Returns `null` when the organ does not exist at that point, either because it was never founded or because it
+     * Returns `null` when the body does not exist at that point, either because it was never founded or because it
      * has been abolished.
      *
      * @return InstallationModel[]|null
@@ -339,13 +339,13 @@ class Annulment
      * @return array<string, string> reason per broken requirement, keyed so that the same one can be recognised
      *                               across two compositions.
      */
-    private function findOrganViolations(
+    private function findBodyViolations(
         FoundationModel $foundation,
         array $installations,
     ): array {
         $violations = [];
         $abbr = $foundation->abbr;
-        $type = $foundation->organType;
+        $type = $foundation->bodyType;
 
         /** @var array<int, array<string, InstallationFunctions>> $functionsPerMember */
         $functionsPerMember = [];
@@ -405,7 +405,7 @@ class Annulment
                 continue;
             }
 
-            // Having a function in an organ means being one of its (active) members; an inactive member has none.
+            // Having a function in a body means being one of its (active) members; an inactive member has none.
             $violations['function-without-membership'] = sprintf(
                 $this->translator->trans(
                     'it would leave someone with a function in %s without being an active member of it',
@@ -463,7 +463,7 @@ class Annulment
 
         switch (true) {
             case $subDecision instanceof FoundationModel:
-                // Every surviving reference (installation, discharge, abrogation) keeps the organ in existence.
+                // Every surviving reference (installation, discharge, abrogation) keeps the body in existence.
                 $this->assertNone(
                     $this->findDependents(
                         FoundationReferenceModel::class,
@@ -472,7 +472,7 @@ class Annulment
                         $subDecision,
                     ),
                     $subDecision,
-                    $this->translator->trans('the organ is still referenced by other decisions'),
+                    $this->translator->trans('the body is still referenced by other decisions'),
                 );
                 break;
 
@@ -486,7 +486,7 @@ class Annulment
                         $subDecision,
                     ),
                     $subDecision,
-                    $this->translator->trans('the organ was also abolished by another decision'),
+                    $this->translator->trans('the body was also abolished by another decision'),
                 );
                 $this->assertNone(
                     array_filter(
@@ -502,7 +502,7 @@ class Annulment
                         ),
                     ),
                     $subDecision,
-                    $this->translator->trans('members were installed in the organ after it was abolished'),
+                    $this->translator->trans('members were installed in the body after it was abolished'),
                 );
                 break;
 
@@ -742,8 +742,8 @@ class Annulment
      * Find every subdecision that concerns the same entity as the given subdecision.
      *
      * Where {@see self::findDependents()} looks only at what builds directly on a subdecision, this covers the whole
-     * entity it belongs to: the organ, the board membership, or the key code. Founding and abolishing an organ affect
-     * all of its members at once, so for those the entity is the organ as a whole; an installation only concerns the
+     * entity it belongs to: the body, the board membership, or the key code. Founding and abolishing a body affect
+     * all of its members at once, so for those the entity is the body as a whole; an installation only concerns the
      * one membership.
      *
      * @return SubDecisionModel[]
@@ -839,7 +839,7 @@ class Annulment
     private function findAnchor(SubDecisionModel $subDecision): SubDecisionModel
     {
         return match (true) {
-            // An organ installation only concerns that one membership, but founding or abolishing an organ concerns
+            // A body installation only concerns that one membership, but founding or abolishing a body concerns
             // every membership in it.
             $subDecision instanceof InstallationModel => $subDecision,
             $subDecision instanceof FoundationReferenceModel => $subDecision->foundation,

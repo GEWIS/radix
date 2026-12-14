@@ -59,7 +59,7 @@ final readonly class Photo
      *     lidnr: int,
      *     full_name: string,
      * }|array{
-     *     organId: int,
+     *     bodyId: int,
      *     abbreviation: string,
      * }> $tags
      */
@@ -95,7 +95,7 @@ final readonly class Photo
                         [
                             'type' => 'object',
                             'properties' => [
-                                'organId' => ['type' => 'integer'],
+                                'bodyId' => ['type' => 'integer'],
                                 'abbreviation' => ['type' => 'string'],
                             ],
                         ],

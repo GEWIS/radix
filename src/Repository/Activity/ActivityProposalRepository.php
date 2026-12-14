@@ -7,7 +7,7 @@ namespace App\Repository\Activity;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\ProposalStatus;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Association\Organ;
+use App\Entity\Association\Body;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -34,23 +34,23 @@ class ActivityProposalRepository extends ServiceEntityRepository
      * A proposal being edited is left out, or a body on its last slot could never save a change to the proposal that
      * used it.
      */
-    public function countForPeriodAndOrgan(
+    public function countForPeriodAndBody(
         OptionPeriod $period,
-        Organ $organ,
+        Body $body,
         ?ActivityProposal $excluding = null,
     ): int {
         $qb = $this->createQueryBuilder('p')
             ->select('COUNT(p.id)')
             ->where('p.period = :period')
-            ->andWhere('p.organ = :organ')
+            ->andWhere('p.body = :body')
             ->andWhere('p.status IN (:statuses)')
             ->setParameter(
                 'period',
                 $period,
             )
             ->setParameter(
-                'organ',
-                $organ,
+                'body',
+                $body,
             )
             ->setParameter(
                 'statuses',
@@ -69,45 +69,45 @@ class ActivityProposalRepository extends ServiceEntityRepository
      * The same count for a set of bodies in one go, keyed by body. Bodies with nothing submitted are absent, which the
      * caller reads as zero.
      *
-     * @param Organ[] $organs
+     * @param Body[] $bodies
      *
      * @return array<int, int>
      */
-    public function countPerOrganForPeriod(
+    public function countPerBodyForPeriod(
         OptionPeriod $period,
-        array $organs,
+        array $bodies,
     ): array {
-        if ([] === $organs) {
+        if ([] === $bodies) {
             return [];
         }
 
         $rows = $this->createQueryBuilder('p')
             ->select(
-                'IDENTITY(p.organ) AS organId',
+                'IDENTITY(p.body) AS bodyId',
                 'COUNT(p.id) AS total',
             )
             ->where('p.period = :period')
-            ->andWhere('p.organ IN (:organs)')
+            ->andWhere('p.body IN (:bodies)')
             ->andWhere('p.status IN (:statuses)')
             ->setParameter(
                 'period',
                 $period,
             )
             ->setParameter(
-                'organs',
-                $organs,
+                'bodies',
+                $bodies,
             )
             ->setParameter(
                 'statuses',
                 ProposalStatus::countingTowardsAllowance(),
             )
-            ->groupBy('p.organ')
+            ->groupBy('p.body')
             ->getQuery()
             ->getResult();
 
         $counts = [];
         foreach ($rows as $row) {
-            $counts[(int) $row['organId']] = $row['total'];
+            $counts[(int) $row['bodyId']] = $row['total'];
         }
 
         return $counts;
@@ -128,7 +128,7 @@ class ActivityProposalRepository extends ServiceEntityRepository
                 'd',
             )
             ->leftJoin(
-                'p.organ',
+                'p.body',
                 'o',
             )
             ->leftJoin(
@@ -159,15 +159,15 @@ class ActivityProposalRepository extends ServiceEntityRepository
     /**
      * Every proposal a body has in a period, whatever its status.
      *
-     * @param Organ[] $organs
+     * @param Body[] $bodies
      *
      * @return ActivityProposal[]
      */
-    public function findForOrgansInPeriod(
+    public function findForBodiesInPeriod(
         OptionPeriod $period,
-        array $organs,
+        array $bodies,
     ): array {
-        if ([] === $organs) {
+        if ([] === $bodies) {
             return [];
         }
 
@@ -181,14 +181,14 @@ class ActivityProposalRepository extends ServiceEntityRepository
                 'd',
             )
             ->where('p.period = :period')
-            ->andWhere('p.organ IN (:organs)')
+            ->andWhere('p.body IN (:bodies)')
             ->setParameter(
                 'period',
                 $period,
             )
             ->setParameter(
-                'organs',
-                $organs,
+                'bodies',
+                $bodies,
             )
             ->orderBy(
                 'p.createdAt',

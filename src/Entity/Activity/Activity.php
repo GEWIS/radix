@@ -11,8 +11,8 @@ use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
 use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Application\Traits\RevisableTrait;
+use App\Entity\Association\Body as BodyModel;
 use App\Entity\Association\Member as MemberModel;
-use App\Entity\Association\Organ as OrganModel;
 use App\Entity\Career\Company as CompanyModel;
 use App\Entity\User\Enums\UserRoles;
 use App\Repository\Activity\ActivityRepository;
@@ -37,7 +37,7 @@ use function assert;
  * Activity aggregate root.
  *
  * Only the stable identity and the (immutable) creator are on this entity and survive across edits. The revisable,
- * reviewable content (the organising organ and company, the labels, the localised texts, the schedule, the category,
+ * reviewable content (the organising body and company, the labels, the localised texts, the schedule, the category,
  * the facility flags, and the sign-up lists) is on the chain of {@see ActivityRevision}s, so every change to them goes
  * through review; on approval, existing sign-ups are migrated onto the newly-live revision's lists so they survive
  * across edits. The publicly live version is {@see self::getLiveRevision()} (the latest approved revision); the
@@ -57,7 +57,7 @@ use function assert;
  *     costsEn: ?string,
  *     description: ?string,
  *     descriptionEn: ?string,
- *     organ: ?OrganModel,
+ *     body: ?BodyModel,
  *     company: ?CompanyModel,
  *     category: string,
  *     requireGEFLITST: bool,
@@ -78,7 +78,7 @@ use function assert;
  *     location: ImportedLocalisedTextGdprArrayType,
  *     costs: ImportedLocalisedTextGdprArrayType,
  *     description: ImportedLocalisedTextGdprArrayType,
- *     organ: ?int,
+ *     body: ?int,
  *     company: ?int,
  *     category: string,
  *     requireGEFLITST: bool,
@@ -323,7 +323,7 @@ class Activity implements RevisableInterface
     }
 
     /**
-     * Display proxy: the labels of the display revision (organ, company and labels are on the revision so their
+     * Display proxy: the labels of the display revision (body, company and labels are on the revision so their
      * changes are reviewed; the public view shows the approved set).
      *
      * @return Collection<array-key, ActivityLabel>
@@ -398,9 +398,9 @@ class Activity implements RevisableInterface
     /**
      * Display proxy (see {@see self::getLabels()}).
      */
-    public function getOrgan(): ?OrganModel
+    public function getBody(): ?BodyModel
     {
-        return $this->getDisplayRevision()->organ;
+        return $this->getDisplayRevision()->body;
     }
 
     /**
@@ -498,21 +498,21 @@ class Activity implements RevisableInterface
     }
 
     /**
-     * The organ for edit-rights purposes: the one on the *working* (current) revision, so an organ's members can
+     * The body for edit-rights purposes: the one on the *working* (current) revision, so a body's members can
      * collaborate on an as-yet-unapproved draft and a mid-draft re-assignment takes effect immediately.
      *
-     * This is safe because the edit form only offers organs the user belongs to (and changing the organ already
-     * requires edit access), so nobody can pull an activity into an organ they are not in. The public/approved view
-     * still shows the live organ ({@see self::getOrgan()}), and the board reviews the change on approval.
+     * This is safe because the edit form only offers bodies the user belongs to (and changing the body already
+     * requires edit access), so nobody can pull an activity into a body they are not in. The public/approved view
+     * still shows the live body ({@see self::getBody()}), and the board reviews the change on approval.
      */
     #[Override]
-    public function getResourceOrgan(): ?OrganModel
+    public function getResourceBody(): ?BodyModel
     {
-        return $this->getCurrentRevision()?->organ;
+        return $this->getCurrentRevision()?->body;
     }
 
     /**
-     * Activities are owned by their creator/organ, not by a company: the organising company (a reviewable field on
+     * Activities are owned by their creator/body, not by a company: the organising company (a reviewable field on
      * the revision) is display/metadata only and never grants company-scoped edit rights, so this stays null.
      */
     #[Override]
@@ -554,7 +554,7 @@ class Activity implements RevisableInterface
             'costsEn' => $this->getCosts()->getValueEN(),
             'description' => $this->getDescription()->getValueNL(),
             'descriptionEn' => $this->getDescription()->getValueEN(),
-            'organ' => $this->getOrgan(),
+            'body' => $this->getBody(),
             'company' => $this->getCompany(),
             'category' => $this->getCategory()->value,
             'requireGEFLITST' => $this->getRequireGEFLITST(),
@@ -591,7 +591,7 @@ class Activity implements RevisableInterface
             'location' => $this->getLocation()->toGdprArray(),
             'costs' => $this->getCosts()->toGdprArray(),
             'description' => $this->getDescription()->toGdprArray(),
-            'organ' => $this->getOrgan()?->id,
+            'body' => $this->getBody()?->id,
             'company' => $this->getCompany()?->id,
             'category' => $this->getCategory()->value,
             'requireGEFLITST' => $this->getRequireGEFLITST(),

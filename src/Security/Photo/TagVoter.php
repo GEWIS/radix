@@ -17,7 +17,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Authorizes removing a photo {@see Tag}. Any member (which the board and admins are, through the role hierarchy)
  * may remove any tag. A graduate is the exception: they may remove only a member tag that concerns themselves, which is
- * the sole tag action they can take (they may not remove anyone else's tag or an organ tag, create tags, or vote).
+ * the sole tag action they can take (they may not remove anyone else's tag or a body tag, create tags, or vote).
  *
  * @extends Voter<string, Tag>
  */

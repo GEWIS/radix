@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Controller\Association;
 
 use App\Controller\Association\BodyController;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganInformation;
-use App\Entity\Register\Enums\OrganTypes;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyInformation;
+use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Repository\User\CompanyUserRepository;
@@ -53,7 +53,7 @@ final class BodyControllerTest extends DatabaseTestCase
         $content = $this->render();
 
         self::assertStringContainsString(
-            'id="organ-members"',
+            'id="body-members"',
             $content,
         );
         self::assertStringContainsString(
@@ -69,7 +69,7 @@ final class BodyControllerTest extends DatabaseTestCase
         $content = $this->render();
 
         self::assertStringNotContainsString(
-            'id="organ-members"',
+            'id="body-members"',
             $content,
         );
         self::assertStringNotContainsString(
@@ -103,7 +103,7 @@ final class BodyControllerTest extends DatabaseTestCase
         $content = $this->render();
 
         self::assertStringNotContainsString(
-            'id="organ-members"',
+            'id="body-members"',
             $content,
         );
         self::assertStringNotContainsString(
@@ -118,22 +118,22 @@ final class BodyControllerTest extends DatabaseTestCase
      */
     public function testABodyWithoutALiveRevisionRendersWithoutACrash(): void
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy([
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy([
             'abbr' => 'NOINFO',
         ]);
 
-        if (null === $organ) {
-            $organ = new Organ();
-            $organ->abbr = 'NOINFO';
-            $organ->type = OrganTypes::Committee;
-            $organ->foundationDate = new DateTimeImmutable('2025-01-15');
-            $organ->name = 'No Info Committee';
+        if (null === $body) {
+            $body = new Body();
+            $body->abbr = 'NOINFO';
+            $body->type = BodyTypes::Committee;
+            $body->foundationDate = new DateTimeImmutable('2025-01-15');
+            $body->name = 'No Info Committee';
 
-            $info = new OrganInformation();
-            $info->organ = $organ;
-            $organ->organInformation = $info;
+            $info = new BodyInformation();
+            $info->body = $body;
+            $body->bodyInformation = $info;
 
-            $this->entityManager->persist($organ);
+            $this->entityManager->persist($body);
             $this->entityManager->flush();
         }
 
@@ -180,12 +180,12 @@ final class BodyControllerTest extends DatabaseTestCase
     public function testAFoundingYearSelectsTheBodyFoundedThen(): void
     {
         $this->pushRequest();
-        $organ = $this->iteration();
+        $body = $this->iteration();
 
         $response = $this->controller()->body(
             'committee',
             self::BODY_ABBR,
-            $organ->foundationDate->format('Y'),
+            $body->foundationDate->format('Y'),
         );
 
         self::assertSame(
@@ -204,12 +204,12 @@ final class BodyControllerTest extends DatabaseTestCase
     public function testAFullFoundingDateSelectsTheBodyFoundedThatDay(): void
     {
         $this->pushRequest();
-        $organ = $this->iteration();
+        $body = $this->iteration();
 
         $response = $this->controller()->body(
             'committee',
             self::BODY_ABBR,
-            $organ->foundationDate->format('Y-m-d'),
+            $body->foundationDate->format('Y-m-d'),
         );
 
         self::assertSame(
@@ -244,15 +244,15 @@ final class BodyControllerTest extends DatabaseTestCase
 
         // Every seeded body has mutations, and their meeting links use the type token the route does not accept.
         // A body with no mutations is a page of its own and has nothing to link.
-        $organ = new Organ();
-        $organ->abbr = 'TESTORGAN';
-        $organ->type = OrganTypes::Committee;
-        $organ->foundationDate = new DateTimeImmutable('2026-01-05');
-        $organ->name = 'Test Organ';
-        $this->entityManager->persist($organ);
+        $body = new Body();
+        $body->abbr = 'TESTBODY';
+        $body->type = BodyTypes::Committee;
+        $body->foundationDate = new DateTimeImmutable('2026-01-05');
+        $body->name = 'Test Body';
+        $this->entityManager->persist($body);
         $this->entityManager->flush();
 
-        $response = $this->controller()->organ($organ);
+        $response = $this->controller()->bodyById($body);
 
         self::assertSame(
             Response::HTTP_OK,
@@ -261,27 +261,27 @@ final class BodyControllerTest extends DatabaseTestCase
 
         $content = (string) $response->getContent();
         self::assertStringContainsString(
-            'TESTORGAN',
+            'TESTBODY',
             $content,
         );
         self::assertStringContainsString(
-            'Test Organ',
+            'Test Body',
             $content,
         );
     }
 
-    private function iteration(): Organ
+    private function iteration(): Body
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy([
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy([
             'abbr' => self::BODY_ABBR,
         ]);
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
             'The seed is expected to contain the body the page is written about.',
         );
 
-        return $organ;
+        return $body;
     }
 
     private function render(): string

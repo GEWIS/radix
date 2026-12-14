@@ -76,11 +76,11 @@ class Installation implements ResetInterface
     }
 
     /**
-     * Returns the different roles for each user in each organ
+     * Returns the different roles for each user in each body
      *
      * @return array<string, array<int, array<string, InstallationModel>>>
      */
-    public function getCurrentRolesPerOrgan(MeetingModel $meeting): array
+    public function getCurrentRolesPerBody(MeetingModel $meeting): array
     {
         $installations = $this->getAllInstallations($meeting);
 
@@ -89,9 +89,9 @@ class Installation implements ResetInterface
         foreach ($installations as $installation) {
             $memberId = $installation->getMember()->lidnr;
             $function = $installation->function->value;
-            $organName = $installation->foundation->abbr;
+            $bodyName = $installation->foundation->abbr;
 
-            $roles[$organName][$memberId][$function] = $installation;
+            $roles[$bodyName][$memberId][$function] = $installation;
         }
 
         return $roles;

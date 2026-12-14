@@ -450,7 +450,7 @@ final readonly class ActivityShareImageRenderer
             ),
         };
 
-        $organiser = $revision->organ->abbr ?? $revision->company->name ?? null;
+        $organiser = $revision->body->abbr ?? $revision->company->name ?? null;
         if (null !== $organiser) {
             $kicker .= ', ' . $this->translator->trans(
                 'by %name%',

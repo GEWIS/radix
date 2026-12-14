@@ -7,11 +7,11 @@ namespace App\Controller\Association;
 use App\Attribute\User\Replayable;
 use App\Controller\Application\AbstractRevisionReviewController;
 use App\Entity\Application\RevisionInterface;
-use App\Entity\Association\OrganInformationRevision;
+use App\Entity\Association\BodyInformationRevision;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Association\OrganInformationRevisionCommentRepository;
-use App\Service\Association\OrganInformationReviewQueueProvider;
+use App\Repository\Association\BodyInformationRevisionCommentRepository;
+use App\Service\Association\BodyInformationReviewQueueProvider;
 use App\ViewModel\Application\RevisionActions;
 use Override;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -40,8 +40,8 @@ use function assert;
 class AdminBodyApprovalController extends AbstractRevisionReviewController
 {
     public function __construct(
-        private readonly OrganInformationReviewQueueProvider $queueProvider,
-        private readonly OrganInformationRevisionCommentRepository $commentRepository,
+        private readonly BodyInformationReviewQueueProvider $queueProvider,
+        private readonly BodyInformationRevisionCommentRepository $commentRepository,
     ) {
     }
 
@@ -63,7 +63,7 @@ class AdminBodyApprovalController extends AbstractRevisionReviewController
         name: 'review',
         requirements: ['revision' => '\d+'],
     )]
-    public function review(OrganInformationRevision $revision): Response
+    public function review(BodyInformationRevision $revision): Response
     {
         $this->assertMayReview($revision);
 
@@ -78,7 +78,7 @@ class AdminBodyApprovalController extends AbstractRevisionReviewController
     )]
     public function decide(
         Request $request,
-        OrganInformationRevision $revision,
+        BodyInformationRevision $revision,
         #[CurrentUser]
         User $user,
     ): Response {
@@ -102,7 +102,7 @@ class AdminBodyApprovalController extends AbstractRevisionReviewController
     )]
     public function comment(
         Request $request,
-        OrganInformationRevision $revision,
+        BodyInformationRevision $revision,
         #[CurrentUser]
         User $user,
     ): Response {
@@ -129,12 +129,12 @@ class AdminBodyApprovalController extends AbstractRevisionReviewController
         id: new Expression('"body_discard-" ~ args["revision"].id'),
         tokenKey: '_csrf_token',
     )]
-    public function discard(OrganInformationRevision $revision): Response
+    public function discard(BodyInformationRevision $revision): Response
     {
         return $this->discardDraft(
             $revision,
             'admin/bodies/view',
-            ['organ' => $revision->getOrgan()->id],
+            ['body' => $revision->getBody()->id],
         );
     }
 
@@ -166,12 +166,12 @@ class AdminBodyApprovalController extends AbstractRevisionReviewController
         RevisionInterface $revision,
         string $transition,
     ): Response {
-        assert($revision instanceof OrganInformationRevision);
+        assert($revision instanceof BodyInformationRevision);
 
         return match ($transition) {
             'submit' => $this->redirectToRoute(
                 'admin/bodies/view',
-                ['organ' => $revision->getOrgan()->id],
+                ['body' => $revision->getBody()->id],
             ),
             'start_review' => $this->reviewResponse($revision),
             default => $this->redirectToRoute('admin/bodies/approvals/index'),
@@ -186,12 +186,12 @@ class AdminBodyApprovalController extends AbstractRevisionReviewController
         RevisionInterface $revision,
         RevisionActions $actions,
     ): array {
-        assert($revision instanceof OrganInformationRevision);
+        assert($revision instanceof BodyInformationRevision);
 
         return [
-            'organ' => $revision->getOrgan(),
-            'subjectName' => $revision->getOrgan()->abbr,
-            'comments' => $this->commentRepository->findThreadForOrganInformation($revision->organInformation),
+            'body' => $revision->getBody(),
+            'subjectName' => $revision->getBody()->abbr,
+            'comments' => $this->commentRepository->findThreadForBodyInformation($revision->bodyInformation),
         ];
     }
 

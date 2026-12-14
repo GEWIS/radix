@@ -29,7 +29,7 @@ final class ApiSerializerContextBuilderTest extends TestCase
     public function testTheJsonIsWrittenTheSameWayForEveryResource(): void
     {
         $context = $this->builder([])->createFromRequest(
-            Request::create('/api/organs'),
+            Request::create('/api/bodies'),
             true,
         );
 
@@ -83,7 +83,7 @@ final class ApiSerializerContextBuilderTest extends TestCase
     {
         $context = $this->builder([ApiPermissions::MembersPropertyEmail->value])
             ->createFromRequest(
-                Request::create('/api/organs'),
+                Request::create('/api/bodies'),
                 true,
                 ['resource_class' => stdClass::class],
             );

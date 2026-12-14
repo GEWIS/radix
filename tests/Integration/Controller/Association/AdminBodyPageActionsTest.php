@@ -6,10 +6,10 @@ namespace App\Tests\Integration\Controller\Association;
 
 use App\Controller\Association\AdminBodyController;
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Association\Organ;
-use App\Entity\Association\OrganInformation;
-use App\Entity\Association\OrganInformationRevision;
-use App\Entity\Association\OrganLabel;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyInformation;
+use App\Entity\Association\BodyInformationRevision;
+use App\Entity\Association\BodyLabel;
 use App\Entity\Association\SubDecision\FoundationReference;
 use App\Entity\Association\SubDecision\Installation;
 use App\Entity\User\Enums\UserRoles;
@@ -60,7 +60,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         $this->pushRequest();
 
-        $response = $this->controller()->view($this->organ(self::BAC));
+        $response = $this->controller()->view($this->body(self::BAC));
 
         self::assertSame(
             Response::HTTP_OK,
@@ -87,8 +87,8 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         $this->pushRequest();
 
-        $organ = $this->organ(self::BAC);
-        $response = $this->controller()->view($organ);
+        $body = $this->body(self::BAC);
+        $response = $this->controller()->view($body);
 
         self::assertSame(
             Response::HTTP_OK,
@@ -96,7 +96,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
 
         $installations = array_filter(
-            $organ->foundation->getReferences()->toArray(),
+            $body->foundation->getReferences()->toArray(),
             static fn (FoundationReference $reference): bool => $reference instanceof Installation,
         );
         self::assertNotEmpty($installations);
@@ -133,7 +133,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $this->expectException(AccessDeniedException::class);
 
-        $this->controller()->view($this->organ(self::BAC));
+        $this->controller()->view($this->body(self::BAC));
     }
 
     /**
@@ -148,7 +148,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         $this->pushRequest();
 
-        $response = $this->controller()->view($this->organ(self::ATT));
+        $response = $this->controller()->view($this->body(self::ATT));
 
         self::assertSame(
             Response::HTTP_OK,
@@ -176,7 +176,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $this->expectException(AccessDeniedException::class);
 
-        $this->controller()->view($this->organ(self::ATT));
+        $this->controller()->view($this->body(self::ATT));
     }
 
     /**
@@ -192,7 +192,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $response = $this->controller()->edit(
             $request,
-            $this->organ(self::KEUR),
+            $this->body(self::KEUR),
             $this->user(self::BOARD),
         );
 
@@ -223,7 +223,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $response = $this->controller()->edit(
             $request,
-            $this->organ(self::GETEST),
+            $this->body(self::GETEST),
             $this->user(self::BOARD),
         );
 
@@ -239,10 +239,10 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
     public function testAnEditorHeldByAnotherWriterIsNotOpened(): void
     {
-        $organ = $this->organ(self::GETEST);
+        $body = $this->body(self::GETEST);
 
         self::getContainer()->get(EditLockService::class)->acquire(
-            self::organPage($organ),
+            self::bodyPage($body),
             $this->user(self::SECRETARY),
         );
 
@@ -254,7 +254,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $response = $this->controller()->edit(
             $request,
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -274,8 +274,8 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
      */
     public function testHandingInAStepAnswersWithARedirect(): void
     {
-        $organ = $this->organ(self::GETEST);
-        $draft = $this->draftOf($organ);
+        $body = $this->body(self::GETEST);
+        $draft = $this->draftOf($body);
         $this->authenticate(
             self::BOARD,
             [UserRoles::Board->value],
@@ -286,9 +286,9 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
             $this->flowRequest(
                 $session,
                 $this->pageStep($draft),
-                self::organId($organ),
+                self::bodyId($body),
             ),
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -308,7 +308,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
      */
     public function testTheWholeFlowSavesTheDraftAndItsLabels(): void
     {
-        $organ = $this->organ(self::BAC);
+        $body = $this->body(self::BAC);
         $this->authenticate(
             self::BOARD,
             [UserRoles::Board->value],
@@ -317,7 +317,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         // Revising the approved page is what gives the committee a draft to write in.
         $revise = $this->controller()->revise(
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
         self::assertInstanceOf(
@@ -325,7 +325,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
             $revise,
         );
 
-        $draft = $this->draftOf($organ);
+        $draft = $this->draftOf($body);
         self::assertSame(
             RevisionStatus::Draft,
             $draft->getStatus(),
@@ -333,7 +333,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $label = $draft->getLabels()->first();
         self::assertInstanceOf(
-            OrganLabel::class,
+            BodyLabel::class,
             $label,
         );
 
@@ -345,29 +345,29 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
             $this->flowRequest(
                 $session,
                 $fields,
-                self::organId($organ),
+                self::bodyId($body),
             ),
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
         $this->controller()->edit(
             $this->flowRequest(
                 $session,
                 $this->contactStep($draft),
-                self::organId($organ),
+                self::bodyId($body),
             ),
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
         $request = $this->flowRequest(
             $session,
             $this->imagesStep(),
-            self::organId($organ),
+            self::bodyId($body),
         );
         $response = $this->controller()->edit(
             $request,
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -393,7 +393,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         $storedLabel = $draft->getLabels()->first();
         self::assertInstanceOf(
-            OrganLabel::class,
+            BodyLabel::class,
             $storedLabel,
         );
         self::assertSame(
@@ -402,7 +402,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         self::assertNull(
             self::getContainer()->get(EditLockService::class)->blockingLock(
-                self::organPage($organ),
+                self::bodyPage($body),
                 $this->user(self::SECRETARY),
             ),
             'Saving releases the lock the editor held.',
@@ -415,8 +415,8 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
      */
     public function testACropThatCannotBeAppliedStillSavesTheTextWithAWarning(): void
     {
-        $organ = $this->organ(self::GETEST);
-        $draft = $this->draftOf($organ);
+        $body = $this->body(self::GETEST);
+        $draft = $this->draftOf($body);
         self::assertNotNull($draft->bannerSource);
 
         $this->authenticate(
@@ -429,18 +429,18 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
             $this->flowRequest(
                 $session,
                 $this->pageStep($draft),
-                self::organId($organ),
+                self::bodyId($body),
             ),
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
         $this->controller()->edit(
             $this->flowRequest(
                 $session,
                 $this->contactStep($draft),
-                self::organId($organ),
+                self::bodyId($body),
             ),
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -465,11 +465,11 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         $request = $this->flowRequest(
             $session,
             $fields,
-            self::organId($organ),
+            self::bodyId($body),
         );
         $response = $this->controller()->edit(
             $request,
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -485,7 +485,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
     public function testTheLockEndpointsReportTheHoldAndTheRelease(): void
     {
-        $organ = $this->organ(self::GETEST);
+        $body = $this->body(self::GETEST);
         $user = $this->user(self::BOARD);
         $this->authenticate(
             self::BOARD,
@@ -494,12 +494,12 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         $this->pushRequest();
 
         self::getContainer()->get(EditLockService::class)->acquire(
-            self::organPage($organ),
+            self::bodyPage($body),
             $user,
         );
 
         $held = $this->controller()->editPing(
-            $organ,
+            $body,
             $user,
         );
         self::assertSame(
@@ -508,7 +508,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
 
         $released = $this->controller()->editRelease(
-            $organ,
+            $body,
             $user,
         );
         self::assertSame(
@@ -517,13 +517,13 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         self::assertSame(
             ['held' => false],
-            $this->json($this->controller()->editPing($organ, $user)),
+            $this->json($this->controller()->editPing($body, $user)),
         );
     }
 
     public function testTheLockEndpointsAreNotThereForABodyWithoutAPage(): void
     {
-        $organ = $this->organ(self::ATT);
+        $body = $this->body(self::ATT);
         $this->authenticate(
             self::BOARD,
             [UserRoles::Board->value],
@@ -532,7 +532,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         try {
             $this->controller()->editPing(
-                $organ,
+                $body,
                 $this->user(self::BOARD),
             );
             self::fail('A body without a page has no lock to ping.');
@@ -542,7 +542,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $this->expectException(NotFoundHttpException::class);
         $this->controller()->editRelease(
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
     }
@@ -552,8 +552,8 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
      */
     public function testAnApprovedPageIsRevisedIntoANewDraft(): void
     {
-        $organ = $this->organ(self::KCC);
-        $before = count(self::organPage($organ)->getRevisions());
+        $body = $this->body(self::KCC);
+        $before = count(self::bodyPage($body)->getRevisions());
         $this->authenticate(
             self::BOARD,
             [UserRoles::Board->value],
@@ -561,7 +561,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         $this->pushRequest();
 
         $response = $this->controller()->revise(
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -575,17 +575,17 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         self::assertCount(
             $before + 1,
-            self::organPage($organ)->getRevisions(),
+            self::bodyPage($body)->getRevisions(),
         );
         self::assertSame(
             RevisionStatus::Draft,
-            self::organPage($organ)->getCurrentRevision()?->getStatus(),
+            self::bodyPage($body)->getCurrentRevision()?->getStatus(),
         );
     }
 
     public function testRevisingADraftOpensItWithoutAWarning(): void
     {
-        $organ = $this->organ(self::GETEST);
+        $body = $this->body(self::GETEST);
         $this->authenticate(
             self::BOARD,
             [UserRoles::Board->value],
@@ -593,7 +593,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         $request = $this->pushRequest();
 
         $response = $this->controller()->revise(
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -620,7 +620,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         $request = $this->pushRequest();
 
         $response = $this->controller()->revise(
-            $this->organ(self::KEUR),
+            $this->body(self::KEUR),
             $this->user(self::BOARD),
         );
 
@@ -636,10 +636,10 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
     public function testRevisingAClosedPageIsRefused(): void
     {
-        $organ = $this->organ(self::KEUR);
-        $current = $organ->organInformation?->getCurrentRevision();
+        $body = $this->body(self::KEUR);
+        $current = $body->bodyInformation?->getCurrentRevision();
         self::assertInstanceOf(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $current,
         );
         $current->setStatus(RevisionStatus::Closed);
@@ -652,7 +652,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         $request = $this->pushRequest();
 
         $response = $this->controller()->revise(
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -672,8 +672,8 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
      */
     public function testRevisingABodyWithoutAPageStartsOne(): void
     {
-        $organ = $this->organ(self::ATT);
-        self::assertNull($organ->organInformation);
+        $body = $this->body(self::ATT);
+        self::assertNull($body->bodyInformation);
         $this->authenticate(
             self::BOARD,
             [UserRoles::Board->value],
@@ -681,7 +681,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         $this->pushRequest();
 
         $response = $this->controller()->revise(
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -690,18 +690,18 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
             $response,
         );
 
-        $organ = $this->organ(self::ATT);
+        $body = $this->body(self::ATT);
         self::assertInstanceOf(
-            OrganInformation::class,
-            $organ->organInformation,
+            BodyInformation::class,
+            $body->bodyInformation,
         );
         self::assertInstanceOf(
-            OrganInformationRevision::class,
-            $organ->organInformation->getCurrentRevision(),
+            BodyInformationRevision::class,
+            $body->bodyInformation->getCurrentRevision(),
         );
         self::assertSame(
             RevisionStatus::Draft,
-            $organ->organInformation->getCurrentRevision()->getStatus(),
+            $body->bodyInformation->getCurrentRevision()->getStatus(),
         );
     }
 
@@ -716,7 +716,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         $this->expectException(AccessDeniedException::class);
 
         $this->controller()->revise(
-            $this->organ(self::ATT),
+            $this->body(self::ATT),
             $this->user(self::MEMBER),
         );
     }
@@ -727,10 +727,10 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
      */
     public function testAPageWithoutACurrentRevisionIsGivenOneBeforeEditing(): void
     {
-        $organ = $this->organ(self::GETEST);
-        $page = $organ->organInformation;
+        $body = $this->body(self::GETEST);
+        $page = $body->bodyInformation;
         self::assertInstanceOf(
-            OrganInformation::class,
+            BodyInformation::class,
             $page,
         );
         $before = count($page->getRevisions());
@@ -745,7 +745,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $response = $this->controller()->edit(
             $request,
-            $organ,
+            $body,
             $this->user(self::BOARD),
         );
 
@@ -778,47 +778,47 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         return $controller;
     }
 
-    private static function organId(Organ $organ): int
+    private static function bodyId(Body $body): int
     {
-        self::assertNotNull($organ->id);
+        self::assertNotNull($body->id);
 
-        return $organ->id;
+        return $body->id;
     }
 
-    private static function organPage(Organ $organ): OrganInformation
+    private static function bodyPage(Body $body): BodyInformation
     {
-        $page = $organ->organInformation;
+        $page = $body->bodyInformation;
         self::assertInstanceOf(
-            OrganInformation::class,
+            BodyInformation::class,
             $page,
         );
 
         return $page;
     }
 
-    private function organ(int $id): Organ
+    private function body(int $id): Body
     {
-        $organ = $this->entityManager->find(
-            Organ::class,
+        $body = $this->entityManager->find(
+            Body::class,
             $id,
         );
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
             sprintf(
                 'The seed is expected to contain body %d.',
                 $id,
             ),
         );
 
-        return $organ;
+        return $body;
     }
 
-    private function draftOf(Organ $organ): OrganInformationRevision
+    private function draftOf(Body $body): BodyInformationRevision
     {
-        $draft = $organ->organInformation?->getCurrentRevision();
+        $draft = $body->bodyInformation?->getCurrentRevision();
         self::assertInstanceOf(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $draft,
         );
 
@@ -828,7 +828,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
     /**
      * @return array<string, mixed>
      */
-    private function pageStep(OrganInformationRevision $draft): array
+    private function pageStep(BodyInformationRevision $draft): array
     {
         return [
             'page' => [
@@ -846,7 +846,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
     /**
      * @return array<string, mixed>
      */
-    private function contactStep(OrganInformationRevision $draft): array
+    private function contactStep(BodyInformationRevision $draft): array
     {
         return [
             'contact' => [
@@ -887,7 +887,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
     private function flowRequest(
         SessionInterface $session,
         array $body,
-        int $organId,
+        int $bodyId,
     ): Request {
         $body['_csrf_token'] = self::getContainer()->get('security.csrf.token_manager')
             ->getToken('submit')
@@ -895,7 +895,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
 
         $request = new Request(
             query: ['flow' => 'run-1'],
-            request: ['organ_page_flow' => $body],
+            request: ['body_page_flow' => $body],
             server: [
                 'REQUEST_METHOD' => 'POST',
                 'HTTP_SEC_FETCH_SITE' => 'same-origin',
@@ -908,7 +908,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         $request->attributes->set(
             '_route_params',
-            ['organ' => $organId],
+            ['body' => $bodyId],
         );
         $this->attachSession(
             $request,
@@ -929,7 +929,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         return $session;
     }
 
-    private function pushRequest(int $organId = self::GETEST): Request
+    private function pushRequest(int $bodyId = self::GETEST): Request
     {
         $request = new Request();
         $request->attributes->set(
@@ -938,7 +938,7 @@ final class AdminBodyPageActionsTest extends DatabaseTestCase
         );
         $request->attributes->set(
             '_route_params',
-            ['organ' => $organId],
+            ['body' => $bodyId],
         );
         $this->attachSession(
             $request,

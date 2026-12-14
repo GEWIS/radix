@@ -22,10 +22,10 @@ final class AbolishMapperTest extends TestCase
     use MapsDecisions;
 
     /**
-     * Abolishing an organ discharges its members and then abrogates the foundation. The discharge runs in reverse
+     * Abolishing a body discharges its members and then abrogates the foundation. The discharge runs in reverse
      * join order.
      */
-    public function testEveryoneStillInstalledIsDischargedInReverseOrderThenTheOrganIsAbrogated(): void
+    public function testEveryoneStillInstalledIsDischargedInReverseOrderThenTheBodyIsAbrogated(): void
     {
         $foundation = $this->foundation();
 
@@ -97,9 +97,9 @@ final class AbolishMapperTest extends TestCase
     }
 
     /**
-     * An organ that was never used still needs an abrogation, which takes sequence 1.
+     * A body that was never used still needs an abrogation, which takes sequence 1.
      */
-    public function testAnEmptyOrganIsSimplyAbrogated(): void
+    public function testAnEmptyBodyIsSimplyAbrogated(): void
     {
         $decision = $this->mapDecision(
             new AbolishMapper(),
