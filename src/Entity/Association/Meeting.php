@@ -154,18 +154,6 @@ class Meeting
     }
 
     /**
-     * Add multiple decisions.
-     *
-     * @param Decision[] $decisions
-     */
-    public function addDecisions(array $decisions): void
-    {
-        foreach ($decisions as $decision) {
-            $this->addDecision($decision);
-        }
-    }
-
-    /**
      * Get the agenda points.
      *
      * @return Collection<array-key, MeetingPoint>
@@ -199,18 +187,6 @@ class Meeting
     public function addDocument(MeetingDocument $document): void
     {
         $this->documents[] = $document;
-    }
-
-    /**
-     * Add multiple documents.
-     *
-     * @param MeetingDocument[] $documents
-     */
-    public function addDocuments(array $documents): void
-    {
-        foreach ($documents as $document) {
-            $this->addDocument($document);
-        }
     }
 
     public function getMinutes(): ?MeetingMinutes

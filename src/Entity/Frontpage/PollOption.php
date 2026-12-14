@@ -97,14 +97,6 @@ class PollOption
         );
     }
 
-    /**
-     * @return Collection<array-key, PollVote>
-     */
-    public function getVotes(): Collection
-    {
-        return $this->votes;
-    }
-
     public function getVotesCount(): int
     {
         return ($this->countedVotes ?? $this->votes->count()) + $this->anonymousVotes;

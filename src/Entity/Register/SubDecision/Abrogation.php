@@ -26,26 +26,4 @@ class Abrogation extends FoundationReference
             locale: $language->getLangParam(),
         );
     }
-
-    #[Override]
-    public function getTranslatedContent(
-        TranslatorInterface $translator,
-        AppLanguages $language,
-    ): string {
-        $replacements = [
-            '%ORGAN_TYPE%' => $this->foundation->organType->trans(
-                $translator,
-                $language->getLangParam(),
-            ),
-            '%ORGAN_ABBR%' => $this->foundation->abbr,
-        ];
-
-        return $this->replaceContentPlaceholders(
-            $this->getTranslatedTemplate(
-                $translator,
-                $language,
-            ),
-            $replacements,
-        );
-    }
 }

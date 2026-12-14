@@ -281,11 +281,6 @@ class MeetingDocumentComment
         return $this->removedAt;
     }
 
-    public function getRemovedBy(): ?User
-    {
-        return $this->removedBy;
-    }
-
     public function getRemovalKind(): ?MeetingDocumentCommentRemovalKind
     {
         return $this->removalKind;
@@ -304,11 +299,6 @@ class MeetingDocumentComment
     public function isLocked(): bool
     {
         return null !== $this->lockedAt;
-    }
-
-    public function getLockedAt(): ?DateTimeImmutable
-    {
-        return $this->lockedAt;
     }
 
     public function getLockedBy(): ?User
@@ -380,14 +370,6 @@ class MeetingDocumentComment
         $this->removalReason = null;
         $this->removalReasonText = null;
         $this->unlock();
-    }
-
-    /**
-     * @return Collection<array-key, MeetingDocumentCommentReaction>
-     */
-    public function getReactions(): Collection
-    {
-        return $this->reactions;
     }
 
     public function addReaction(MeetingDocumentCommentReaction $reaction): void

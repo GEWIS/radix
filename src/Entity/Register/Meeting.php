@@ -153,18 +153,6 @@ class Meeting
     }
 
     /**
-     * Add multiple decisions.
-     *
-     * @param Decision[] $decisions
-     */
-    public function addDecisions(array $decisions): void
-    {
-        foreach ($decisions as $decision) {
-            $this->addDecision($decision);
-        }
-    }
-
-    /**
      * Transform into an array.
      *
      * @return array{

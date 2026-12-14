@@ -10,9 +10,6 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use function array_map;
-use function array_merge;
-
 /**
  * The languages the website supports.
  *
@@ -94,31 +91,6 @@ enum Languages: string implements TranslatableInterface
         return $this->label()->trans(
             $translator,
             $locale,
-        );
-    }
-
-    /**
-     * @return array<array-key, Languages|string>
-     */
-    public static function values(): array
-    {
-        return array_merge(
-            array_map(
-                static fn (self $language) => $language->getLangParam(),
-                self::cases(),
-            ),
-            self::cases(),
-        );
-    }
-
-    /**
-     * @return string[]
-     */
-    public static function stringValues(): array
-    {
-        return array_map(
-            static fn (self $language) => $language->getLangParam(),
-            self::cases(),
         );
     }
 }

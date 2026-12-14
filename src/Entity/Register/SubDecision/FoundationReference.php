@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Entity\Register\SubDecision;
 
+use App\Entity\Application\Enums\AppLanguages;
 use App\Entity\Register\SubDecision;
 use App\Repository\Register\SubDecision\FoundationReferenceRepository;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
+use Override;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Reference to organ foundation.
@@ -48,4 +51,26 @@ abstract class FoundationReference extends SubDecision
         referencedColumnName: 'sequence',
     )]
     public Foundation $foundation;
+
+    #[Override]
+    public function getTranslatedContent(
+        TranslatorInterface $translator,
+        AppLanguages $language,
+    ): string {
+        $replacements = [
+            '%ORGAN_TYPE%' => $this->foundation->organType->trans(
+                $translator,
+                $language->getLangParam(),
+            ),
+            '%ORGAN_ABBR%' => $this->foundation->abbr,
+        ];
+
+        return $this->replaceContentPlaceholders(
+            $this->getTranslatedTemplate(
+                $translator,
+                $language,
+            ),
+            $replacements,
+        );
+    }
 }

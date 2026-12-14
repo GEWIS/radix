@@ -10,7 +10,6 @@ use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Association\Member;
 use App\Repository\Activity\ActivityDateOptionRepository;
 use DateTimeImmutable;
-use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;
@@ -92,15 +91,6 @@ class ActivityDateOption
         nullable: true,
     )]
     public ?DateTimeImmutable $decidedAt = null;
-
-    /**
-     * Whether this option takes up the given day, which for anything spanning several days is every day in between.
-     */
-    public function coversDay(DateTimeInterface $day): bool
-    {
-        return $this->beginsAt->format('Y-m-d') <= $day->format('Y-m-d')
-            && $this->endsAt->format('Y-m-d') >= $day->format('Y-m-d');
-    }
 
     public function spansMultipleDays(): bool
     {

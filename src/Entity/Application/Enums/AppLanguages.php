@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Entity\Application\Enums;
 
-use function explode;
-
 /**
  * The translations that decisions are recorded in.
  *
@@ -53,13 +51,5 @@ enum AppLanguages: string
             'en' => self::English,
             'nl' => self::Dutch,
         };
-    }
-
-    /**
-     * @param Locale $locale
-     */
-    public static function fromLocale(string $locale): AppLanguages
-    {
-        return self::fromLangParam(explode('_', $locale)[0]);
     }
 }
