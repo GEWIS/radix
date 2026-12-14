@@ -259,11 +259,6 @@ class MeetingService
             );
         }
 
-        if (empty($contentNL)) {
-            $contentNL[] = '';
-            $contentEN[] = '';
-        }
-
         $projectionDecision->contentNL = implode(
             ' ',
             $contentNL,

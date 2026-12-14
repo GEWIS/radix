@@ -153,29 +153,6 @@ class MemberService
             $projectionMember->addList($projectionMailingListMember);
             $this->emWeb->persist($projectionList);
         }
-
-        foreach (
-            array_diff(
-                $projectionLists,
-                $lists,
-            ) as $list
-        ) {
-            $projectionList = $projectionListRepo->find($list);
-
-            if (null === $projectionList) {
-                throw new LogicException('mailing list missing from the projection');
-            }
-
-            foreach ($projectionMember->getMailingListMemberships() as $projectionMLM) {
-                // NOTE: $list is a mailing list name while getMailingList() is a MailingList, so this never matches
-                // and a membership that disappeared from the register is never removed from the projection.
-                if ($projectionMLM->mailingList !== $list) {
-                    continue;
-                }
-
-                $this->emWeb->remove($projectionMLM);
-            }
-        }
     }
 
     public function generateAddress(

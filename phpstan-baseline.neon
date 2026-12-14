@@ -434,18 +434,6 @@ parameters:
 			path: src/Form/Register/AddressEditType.php
 
 		-
-			message: '#^Class App\\Form\\Register\\AddressType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Register/AddressType.php
-
-		-
-			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
-			identifier: if.condNotBoolean
-			count: 1
-			path: src/Form/Register/AddressType.php
-
-		-
 			message: '#^Class App\\Form\\Register\\AnnulmentType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
@@ -756,12 +744,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: src/Form/User/ApiPrincipalType.php
-
-		-
-			message: '#^Class App\\Form\\User\\LoginType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/User/LoginType.php
 
 		-
 			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Annulment\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Annulment\>\.$#'
@@ -1230,12 +1212,6 @@ parameters:
 		-
 			message: '#^Cannot call method getSubdecisions\(\) on App\\Entity\\Association\\Decision\|null\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: src/Service/Association/MeetingService.php
-
-		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
 			count: 1
 			path: src/Service/Association/MeetingService.php
 
