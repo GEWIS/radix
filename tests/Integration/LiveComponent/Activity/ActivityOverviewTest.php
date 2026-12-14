@@ -299,7 +299,7 @@ final class ActivityOverviewTest extends DatabaseTestCase
             $activity,
         );
 
-        $status = $overview->getViewerSignupStatus($activity->id ?? 0);
+        $status = $overview->viewerSignupStatuses[$activity->id ?? 0] ?? null;
         self::assertNotNull($status);
         self::assertGreaterThanOrEqual(
             1,
@@ -317,7 +317,10 @@ final class ActivityOverviewTest extends DatabaseTestCase
         $overview = $this->overview(crossYear: true);
         $overview->getActivities();
 
-        self::assertNull($overview->getViewerSignupStatus(999999));
+        self::assertArrayNotHasKey(
+            999999,
+            $overview->viewerSignupStatuses,
+        );
     }
 
     public function testTheSubscribedReadingShowsNothingToANonMember(): void

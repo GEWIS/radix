@@ -188,14 +188,6 @@ final class UsersOverview extends AbstractDoctrinePaginatedOverview
         return MembershipTypes::cases();
     }
 
-    /**
-     * @return list<string>
-     */
-    public function getAllowedSorts(): array
-    {
-        return self::ALLOWED_SORTS;
-    }
-
     #[LiveAction]
     #[ReadOnlySafe]
     public function toggleSort(#[LiveArg]

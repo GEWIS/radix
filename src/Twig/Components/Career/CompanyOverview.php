@@ -7,16 +7,13 @@ namespace App\Twig\Components\Career;
 use App\Entity\Career\Company;
 use App\Repository\Career\CompanyRepository;
 use App\Twig\Components\Application\AbstractInfiniteScrollOverview;
+use App\Twig\Components\Application\SeededShuffleTrait;
 use Override;
-use Random\Engine\Mt19937;
-use Random\Randomizer;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 
 use function array_slice;
 use function count;
-use function mt_getrandmax;
-use function random_int;
 
 /**
  * Backs the public company overview: a free-text search that mirrors itself into the query string, and infinite scroll
@@ -33,17 +30,13 @@ use function random_int;
 )]
 final class CompanyOverview extends AbstractInfiniteScrollOverview
 {
+    use SeededShuffleTrait;
+
     #[LiveProp(
         writable: true,
         url: true,
     )]
     public string $search = '';
-
-    // Neither is client-writable: they are passed in the signed props, so a crafted request can neither reshuffle the
-    // list mid-page nor ask for an arbitrarily large page. The seed's ceiling keeps it inside the range JavaScript
-    // represents exactly, since the props go through JSON.parse in the browser and a rounded seed fails the checksum.
-    #[LiveProp]
-    public int $seed = 0;
 
     /** @var int[]|null */
     private ?array $ids = null;
@@ -57,10 +50,7 @@ final class CompanyOverview extends AbstractInfiniteScrollOverview
 
     public function mount(): void
     {
-        $this->seed = random_int(
-            0,
-            mt_getrandmax(),
-        );
+        $this->drawSeed();
     }
 
     /**
@@ -89,14 +79,13 @@ final class CompanyOverview extends AbstractInfiniteScrollOverview
     }
 
     /**
-     * The matching companies in this visitor's order. A seeded Mt19937 rather than the global generator, so drawing
-     * this order leaves the rest of the request's randomness alone.
+     * The matching companies in this visitor's order.
      *
      * @return int[]
      */
     private function shuffledIds(): array
     {
-        return new Randomizer(new Mt19937($this->seed))->shuffleArray($this->matchingIds());
+        return $this->shuffleIds($this->matchingIds());
     }
 
     /**

@@ -30,11 +30,8 @@ use function array_keys;
 use function array_map;
 use function array_values;
 use function count;
-use function explode;
 use function in_array;
-use function is_array;
 use function iterator_to_array;
-use function strval;
 use function trim;
 
 /**
@@ -133,31 +130,9 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
     ) {
     }
 
-    /**
-     * Pre-select the label filter from the query string on a full page load. ux-live-component v3 hydrates scalar
-     * url-mapped props server-side but leaves an array prop ({@see $labelFilters}) empty, and the filter panel is
-     * `data-live-ignore`, so the client-side sync never re-checks the boxes. Reading the ids here makes a shared or
-     * reloaded `?labels=` URL pre-select them. Runs only on the initial render, not on live re-renders.
-     */
     public function mount(): void
     {
-        $request = $this->requestStack->getCurrentRequest();
-        if (
-            null === $request
-            || !$request->query->has('labels')
-        ) {
-            return;
-        }
-
-        $raw = $request->query->all()['labels'];
-        $values = is_array($raw)
-            ? $raw
-            : explode(
-                ',',
-                strval($raw),
-            );
-
-        $this->labelFilters = $this->offeredLabelIds(self::positiveIntIds($values));
+        $this->labelFilters = $this->labelsFromQuery();
     }
 
     /**
@@ -442,16 +417,6 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
                 'total' => $totals[$id],
             ];
         }
-    }
-
-    /**
-     * The sign-up status for the current viewer on a specific activity.
-     *
-     * @return array{signedUp: int, total: int}|null
-     */
-    public function getViewerSignupStatus(int $activityId): ?array
-    {
-        return $this->viewerSignupStatuses[$activityId] ?? null;
     }
 
     private function currentMember(): ?Member

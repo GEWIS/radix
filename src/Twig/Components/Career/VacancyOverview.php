@@ -13,25 +13,17 @@ use App\Repository\Career\VacancyLabelRepository;
 use App\Repository\Career\VacancyRepository;
 use App\Twig\Components\Application\AbstractInfiniteScrollOverview;
 use App\Twig\Components\Application\FiltersLabelsTrait;
+use App\Twig\Components\Application\SeededShuffleTrait;
 use Override;
-use Random\Engine\Mt19937;
-use Random\Randomizer;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
-use function array_filter;
 use function array_intersect;
-use function array_map;
 use function array_slice;
 use function array_values;
 use function count;
-use function explode;
-use function is_array;
-use function mt_getrandmax;
-use function random_int;
-use function strval;
 
 /**
  * Backs the public vacancies overview: the whole filter set (category, owning company, labels and a free-text search)
@@ -51,6 +43,7 @@ use function strval;
 final class VacancyOverview extends AbstractInfiniteScrollOverview
 {
     use FiltersLabelsTrait;
+    use SeededShuffleTrait;
 
     #[LiveProp(
         writable: true,
@@ -77,12 +70,6 @@ final class VacancyOverview extends AbstractInfiniteScrollOverview
     )]
     public array $labelFilters = [];
 
-    // Neither is client-writable: they are passed in the signed props, so a crafted request can neither reshuffle the
-    // list mid-page nor ask for an arbitrarily large page. The seed's ceiling keeps it inside the range JavaScript
-    // represents exactly, since the props go through JSON.parse in the browser and a rounded seed fails the checksum.
-    #[LiveProp]
-    public int $seed = 0;
-
     /** @var int[]|null */
     private ?array $ids = null;
 
@@ -103,37 +90,10 @@ final class VacancyOverview extends AbstractInfiniteScrollOverview
     ) {
     }
 
-    /**
-     * Draw this visitor's order, and pre-select the label filter from the query string on a full page load.
-     * ux-live-component v3 hydrates scalar url-mapped props server-side but leaves an array prop
-     * ({@see $labelFilters}) empty, and the filter panel is `data-live-ignore`, so the client-side sync never re-checks
-     * the boxes. Reading the ids here makes a shared or reloaded `?labels=` URL pre-select them. Runs only on the
-     * initial render, not on live re-renders.
-     */
     public function mount(): void
     {
-        $this->seed = random_int(
-            0,
-            mt_getrandmax(),
-        );
-
-        $request = $this->requestStack->getCurrentRequest();
-        if (
-            null === $request
-            || !$request->query->has('labels')
-        ) {
-            return;
-        }
-
-        $raw = $request->query->all()['labels'];
-        $values = is_array($raw)
-            ? $raw
-            : explode(
-                ',',
-                strval($raw),
-            );
-
-        $this->labelFilters = $this->offeredLabelIds(self::positiveIntIds($values));
+        $this->drawSeed();
+        $this->labelFilters = $this->labelsFromQuery();
     }
 
     /**
@@ -210,14 +170,13 @@ final class VacancyOverview extends AbstractInfiniteScrollOverview
     }
 
     /**
-     * The matching vacancies in this visitor's order. A seeded Mt19937 rather than the global generator, so drawing
-     * this order leaves the rest of the request's randomness alone.
+     * The matching vacancies in this visitor's order.
      *
      * @return int[]
      */
     private function shuffledIds(): array
     {
-        return new Randomizer(new Mt19937($this->seed))->shuffleArray($this->matchingIds());
+        return $this->shuffleIds($this->matchingIds());
     }
 
     /**
@@ -242,27 +201,6 @@ final class VacancyOverview extends AbstractInfiniteScrollOverview
                 : null,
             labelIds: self::positiveIntIds($this->labelFilters),
             search: $this->search,
-        );
-    }
-
-    /**
-     * Normalise a raw list of label-id values into a clean, re-indexed list of positive ints (dropping blanks, zero and
-     * negatives). Shared by mount() (query-string parsing) and matchingIds() (filtering) so the two can never differ.
-     *
-     * @param array<mixed> $values
-     *
-     * @return int[]
-     */
-    private static function positiveIntIds(array $values): array
-    {
-        return array_values(
-            array_filter(
-                array_map(
-                    'intval',
-                    $values,
-                ),
-                static fn (int $id): bool => $id > 0,
-            ),
         );
     }
 }

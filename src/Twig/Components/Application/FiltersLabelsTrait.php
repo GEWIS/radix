@@ -11,9 +11,13 @@ use function array_filter;
 use function array_intersect;
 use function array_map;
 use function array_values;
+use function explode;
+use function is_array;
+use function strval;
 
 /**
- * The label filter of an overview: the labels the panel has, and the ids selected in it.
+ * The label filter of an overview: the labels offered in the panel, and the ids selected in it. The consuming
+ * component must provide a promoted `private readonly RequestStack $requestStack` for {@see self::labelsFromQuery()}.
  */
 trait FiltersLabelsTrait
 {
@@ -65,6 +69,37 @@ trait FiltersLabelsTrait
                 $this->getLabels(),
             ),
         ));
+    }
+
+    /**
+     * The label ids selected in the query string, or an empty list when there is no `?labels=`.
+     *
+     * ux-live-component v3 hydrates scalar url-mapped props server-side but leaves an array prop ({@see
+     * $labelFilters}) empty, and the filter panel is `data-live-ignore`, so the client-side sync never restores the
+     * checkboxes. Reading the ids at mount time pre-selects them when the page is loaded from a shared or reloaded
+     * `?labels=` URL. Runs only on the initial render, not on live re-renders.
+     *
+     * @return int[]
+     */
+    protected function labelsFromQuery(): array
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if (
+            null === $request
+            || !$request->query->has('labels')
+        ) {
+            return [];
+        }
+
+        $raw = $request->query->all()['labels'];
+        $values = is_array($raw)
+            ? $raw
+            : explode(
+                ',',
+                strval($raw),
+            );
+
+        return $this->offeredLabelIds(self::positiveIntIds($values));
     }
 
     /**

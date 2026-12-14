@@ -113,15 +113,6 @@ final class UsersOverviewTest extends DatabaseTestCase
             'lidnr',
             $overview->sort,
         );
-        self::assertSame(
-            [
-                'lidnr',
-                'name',
-                'type',
-                'expiration',
-            ],
-            $overview->getAllowedSorts(),
-        );
     }
 
     public function testAColumnThatIsNotOnesIsSortedByMembershipNumberInstead(): void

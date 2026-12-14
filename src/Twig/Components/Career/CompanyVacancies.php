@@ -6,16 +6,13 @@ namespace App\Twig\Components\Career;
 
 use App\Entity\Career\Vacancy;
 use App\Repository\Career\VacancyRepository;
+use App\Twig\Components\Application\SeededShuffleTrait;
 use App\Twig\Components\Concerns\PanelPagerTrait;
-use Random\Engine\Mt19937;
-use Random\Randomizer;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
 
 use function count;
-use function mt_getrandmax;
-use function random_int;
 
 /**
  * One vacancy at a time on the company page, paged with panel-pager.
@@ -28,12 +25,10 @@ class CompanyVacancies
 {
     use DefaultActionTrait;
     use PanelPagerTrait;
+    use SeededShuffleTrait;
 
     #[LiveProp]
     public string $companySlug;
-
-    #[LiveProp]
-    public int $seed = 0;
 
     public function __construct(
         private readonly VacancyRepository $vacancyRepository,
@@ -42,10 +37,7 @@ class CompanyVacancies
 
     public function mount(): void
     {
-        $this->seed = random_int(
-            0,
-            mt_getrandmax(),
-        );
+        $this->drawSeed();
     }
 
     /**
@@ -59,7 +51,7 @@ class CompanyVacancies
             companySlugName: $this->companySlug,
         );
 
-        $ids = new Randomizer(new Mt19937($this->seed))->shuffleArray($ids);
+        $ids = $this->shuffleIds($ids);
 
         return $this->vacancyRepository->findForOverviewByIds($ids);
     }

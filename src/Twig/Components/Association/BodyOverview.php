@@ -12,9 +12,8 @@ use App\Repository\Association\OrganLabelRepository;
 use App\Repository\Association\OrganRepository;
 use App\Twig\Components\Application\AbstractInfiniteScrollOverview;
 use App\Twig\Components\Application\FiltersLabelsTrait;
+use App\Twig\Components\Application\SeededShuffleTrait;
 use Override;
-use Random\Engine\Mt19937;
-use Random\Randomizer;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -22,11 +21,6 @@ use Symfony\UX\LiveComponent\Metadata\UrlMapping;
 
 use function array_slice;
 use function count;
-use function explode;
-use function is_array;
-use function mt_getrandmax;
-use function random_int;
-use function strval;
 
 /**
  * One overview of the bodies of a kind: the active ones, or the ones that have been abrogated. Every overview is the
@@ -48,6 +42,7 @@ use function strval;
 final class BodyOverview extends AbstractInfiniteScrollOverview
 {
     use FiltersLabelsTrait;
+    use SeededShuffleTrait;
 
     #[LiveProp]
     public string $type = '';
@@ -86,11 +81,6 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
     )]
     public array $labelFilters = [];
 
-    // Neither is client-writable: they are passed in the signed props, so a crafted request can neither reshuffle the
-    // list mid-page nor ask for an arbitrarily large page.
-    #[LiveProp]
-    public int $seed = 0;
-
     /** @var int[]|null */
     private ?array $ids = null;
 
@@ -104,35 +94,10 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
     ) {
     }
 
-    /**
-     * Pre-select the label filter from the query string on a full page load. ux-live-component v3 hydrates scalar
-     * url-mapped props server-side but leaves an array prop ({@see $labelFilters}) empty, so a shared or reloaded
-     * `?labels=` URL would land on an unfiltered list.
-     */
     public function mount(): void
     {
-        $this->seed = random_int(
-            0,
-            mt_getrandmax(),
-        );
-
-        $request = $this->requestStack->getCurrentRequest();
-        if (
-            null === $request
-            || !$request->query->has('labels')
-        ) {
-            return;
-        }
-
-        $raw = $request->query->all()['labels'];
-        $values = is_array($raw)
-            ? $raw
-            : explode(
-                ',',
-                strval($raw),
-            );
-
-        $this->labelFilters = $this->offeredLabelIds(self::positiveIntIds($values));
+        $this->drawSeed();
+        $this->labelFilters = $this->labelsFromQuery();
     }
 
     /**
@@ -181,9 +146,7 @@ final class BodyOverview extends AbstractInfiniteScrollOverview
             return $this->matchingIds();
         }
 
-        // A seeded Mt19937 rather than the global generator, so drawing this order leaves the rest of the request's
-        // randomness alone.
-        return new Randomizer(new Mt19937($this->seed))->shuffleArray($this->matchingIds());
+        return $this->shuffleIds($this->matchingIds());
     }
 
     protected function labelRepository(): LabelRepositoryInterface
