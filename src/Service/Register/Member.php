@@ -44,7 +44,6 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function array_diff;
-use function array_intersect;
 use function array_merge;
 use function array_unique;
 use function array_values;
@@ -67,7 +66,6 @@ class Member
         private readonly RenewalService $renewalService,
         private readonly Security $security,
         private readonly MessageBusInterface $bus,
-        private readonly Audit $auditService,
     ) {
     }
 
@@ -732,23 +730,21 @@ class Member
     }
 
     /**
-     * Edit address.
-     *
-     * The form is bound to the address returned by {@see self::getAddress()} and submitted by the caller.
+     * Persist the address in a submitted form. The form is bound to the address returned by
+     * {@see self::getAddress()} and submitted by the caller.
      */
-    public function editAddress(FormInterface $form): ?AddressModel
+    public function saveAddress(FormInterface $form): ?AddressModel
     {
-        return $this->persistAddressFromForm($form);
-    }
+        if (!$form->isValid()) {
+            return null;
+        }
 
-    /**
-     * Add address.
-     *
-     * The form is bound to the address returned by {@see self::getAddress()} and submitted by the caller.
-     */
-    public function addAddress(FormInterface $form): ?AddressModel
-    {
-        return $this->persistAddressFromForm($form);
+        $address = $form->getData();
+        assert($address instanceof AddressModel);
+
+        $this->memberRepository->persistAddress($address);
+
+        return $address;
     }
 
     /**
@@ -799,17 +795,13 @@ class Member
             },
         )->toArray();
 
-        $intersection = array_intersect(
-            $selectedLists,
-            $currentLists,
-        );
         $toRemove = array_diff(
             $currentLists,
             $selectedLists,
         );
         $toAdd = array_diff(
             $selectedLists,
-            $intersection,
+            $currentLists,
         );
 
         // When a member unsubscribes, the entry is marked for deletion; a sync removes it later.
@@ -826,7 +818,7 @@ class Member
             );
             $membership->toBeDeleted = true;
 
-            $this->auditService->persist(
+            $this->auditEntryRepository->persist(
                 AuditMailingListMembership::create(
                     MailingListMemberAction::Remove,
                     MailingListMemberOrigin::Manual,
@@ -851,7 +843,7 @@ class Member
             // Force cascade by adding to member.
             $member->addList($mailingListMember);
 
-            $this->auditService->persist(
+            $this->auditEntryRepository->persist(
                 AuditMailingListMembership::create(
                     MailingListMemberAction::Add,
                     MailingListMemberOrigin::Manual,
@@ -883,7 +875,7 @@ class Member
             $mailingListMembership->toBeDeleted = true;
 
             if ($recordAudit) {
-                $this->auditService->persist(
+                $this->auditEntryRepository->persist(
                     AuditMailingListMembership::create(
                         MailingListMemberAction::Remove,
                         MailingListMemberOrigin::Manual,
@@ -946,20 +938,13 @@ class Member
     public function getStatusFigures(): array
     {
         $totalInclExpired = $this->memberRepository->countMembers(
-            true,
-            false,
-            true,
+            includeGraduates: true,
+            includeExpired: true,
         );
         $totalExclExpired = $this->memberRepository->countMembers(
-            true,
-            false,
-            false,
+            includeGraduates: true,
         );
-        $nongraduatesExclExpired = $this->memberRepository->countMembers(
-            false,
-            false,
-            false,
-        );
+        $nongraduatesExclExpired = $this->memberRepository->countMembers();
 
         return [
             'members' => $nongraduatesExclExpired,
@@ -1110,20 +1095,6 @@ class Member
         $this->memberRepository->persist($member);
 
         return $member;
-    }
-
-    private function persistAddressFromForm(FormInterface $form): ?AddressModel
-    {
-        if (!$form->isValid()) {
-            return null;
-        }
-
-        $address = $form->getData();
-        assert($address instanceof AddressModel);
-
-        $this->memberRepository->persistAddress($address);
-
-        return $address;
     }
 
     /**

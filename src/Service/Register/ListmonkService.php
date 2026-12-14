@@ -11,6 +11,7 @@ use App\Entity\Register\Enums\MailingListMemberOrigin;
 use App\Entity\Register\ListmonkMailingList;
 use App\Entity\Register\MailingList;
 use App\Entity\Register\MailingListMember;
+use App\Repository\Register\AuditEntryRepository;
 use App\Repository\Register\ListmonkMailingListRepository;
 use App\Repository\Register\MailingListMemberRepository;
 use App\Repository\Register\MailingListRepository;
@@ -43,7 +44,7 @@ class ListmonkService
         private readonly ListmonkMailingListRepository $listmonkMailingListRepository,
         private readonly MailingListMemberRepository $mailingListMemberRepository,
         private readonly MemberRepository $memberRepository,
-        private readonly Audit $auditService,
+        private readonly AuditEntryRepository $auditEntryRepository,
         private readonly Config $configService,
         private readonly HttpClientInterface $httpClient,
         #[Autowire(env: 'LISTMONK_API_ENDPOINT')]
@@ -561,7 +562,7 @@ class ListmonkService
             null !== $member
             && false === $mailingListMember->toBeDeleted
         ) {
-            $this->auditService->persist(
+            $this->auditEntryRepository->persist(
                 AuditMailingListMembership::create(
                     MailingListMemberAction::Remove,
                     MailingListMemberOrigin::SyncListmonk,
@@ -686,7 +687,7 @@ class ListmonkService
             null !== $member
             && false === $mailingListMember->toBeDeleted
         ) {
-            $this->auditService->persist(
+            $this->auditEntryRepository->persist(
                 AuditMailingListMembership::create(
                     MailingListMemberAction::Remove,
                     MailingListMemberOrigin::SyncListmonk,
@@ -767,7 +768,7 @@ class ListmonkService
                     );
 
                     if (!$dryRun) {
-                        $this->auditService->persist(
+                        $this->auditEntryRepository->persist(
                             AuditMailingListMembership::create(
                                 MailingListMemberAction::Add,
                                 MailingListMemberOrigin::SyncListmonk,

@@ -1132,7 +1132,7 @@ parameters:
 			path: src/Service/Register/Member.php
 
 		-
-			message: '#^Method App\\Service\\Register\\Member\:\:addAddress\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Service\\Register\\Member\:\:saveAddress\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Register/Member.php
@@ -1150,19 +1150,7 @@ parameters:
 			path: src/Service/Register/Member.php
 
 		-
-			message: '#^Method App\\Service\\Register\\Member\:\:editAddress\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Register/Member.php
-
-		-
 			message: '#^Method App\\Service\\Register\\Member\:\:membership\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Register/Member.php
-
-		-
-			message: '#^Method App\\Service\\Register\\Member\:\:persistAddressFromForm\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Register/Member.php

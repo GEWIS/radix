@@ -9,12 +9,12 @@ use App\Entity\Register\ListmonkMailingList;
 use App\Entity\Register\MailingList;
 use App\Entity\Register\MailingListMember;
 use App\Entity\Register\Member;
+use App\Repository\Register\AuditEntryRepository;
 use App\Repository\Register\ListmonkMailingListRepository;
 use App\Repository\Register\MailingListMemberRepository;
 use App\Repository\Register\MailingListRepository;
 use App\Repository\Register\MemberRepository;
 use App\Service\Application\Config;
-use App\Service\Register\Audit;
 use App\Service\Register\ListmonkService;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -1185,7 +1185,7 @@ class ListmonkServiceTest extends TestCase
             $listmonkMailingListRepository ?? self::createStub(ListmonkMailingListRepository::class),
             $mailingListMemberRepository ?? self::createStub(MailingListMemberRepository::class),
             $memberRepository ?? self::createStub(MemberRepository::class),
-            self::createStub(Audit::class),
+            self::createStub(AuditEntryRepository::class),
             $config ?? $this->config(),
             $httpClient ?? $this->healthyClient(),
             'https://listmonk.test/api/',

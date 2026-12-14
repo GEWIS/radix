@@ -285,6 +285,21 @@ class Meeting
         $this->meetingRepository->persist($decision->meeting);
         $this->apiService->pauseSync(self::SYNC_PAUSE_AFTER_DECISION);
 
+        return $this->buildRecordedDecision(
+            $decision,
+            $warnings,
+        );
+    }
+
+    /**
+     * Reconstruct the success page view model from a persisted decision.
+     *
+     * @param string[] $warnings
+     */
+    public function buildRecordedDecision(
+        DecisionModel $decision,
+        array $warnings = [],
+    ): RecordedDecision {
         return new RecordedDecision(
             $decision->getHash(),
             $decision->getMeetingType()->value,
@@ -298,27 +313,6 @@ class Meeting
                 AppLanguages::cases(),
             ),
             $warnings,
-        );
-    }
-
-    /**
-     * Reconstruct the success page view model from a persisted decision.
-     */
-    public function buildRecordedDecision(DecisionModel $decision): RecordedDecision
-    {
-        return new RecordedDecision(
-            $decision->getHash(),
-            $decision->getMeetingType()->value,
-            $decision->getMeetingNumber(),
-            $this->getCopyContent($decision),
-            array_map(
-                fn (AppLanguages $language): string => $decision->getTranslatedContent(
-                    $this->translator,
-                    $language,
-                ),
-                AppLanguages::cases(),
-            ),
-            [],
         );
     }
 

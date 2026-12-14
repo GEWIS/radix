@@ -336,9 +336,7 @@ final readonly class MeetingDocumentDiscussionService
      */
     private function assertModerationOpen(MeetingDocument $document): void
     {
-        if (!$document->isDiscussionOpen(new DateTimeImmutable())) {
-            throw new DiscussionClosed();
-        }
+        $this->assertOpen($document);
     }
 
     private function assertCommentInDocument(

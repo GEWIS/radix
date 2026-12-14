@@ -706,8 +706,7 @@ final class MemberLifecycleTest extends DatabaseTestCase
         $member = $this->build->member();
 
         $invalid = $this->form(false);
-        self::assertNull($this->memberService->editAddress($invalid));
-        self::assertNull($this->memberService->addAddress($invalid));
+        self::assertNull($this->memberService->saveAddress($invalid));
         self::assertNull($this->memberService->getAddress($member, AddressTypes::Student));
 
         $address = $this->memberService->getAddress(
@@ -731,7 +730,7 @@ final class MemberLifecycleTest extends DatabaseTestCase
         $address->city = 'Eindhoven';
         $address->phone = '040-0000000';
 
-        $persisted = $this->memberService->addAddress($this->form(true, $address));
+        $persisted = $this->memberService->saveAddress($this->form(true, $address));
         self::assertSame(
             $address,
             $persisted,

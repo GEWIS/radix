@@ -61,7 +61,7 @@ final class MemberAddressController extends AbstractMemberController
             $form->isSubmitted()
             && $form->isValid()
         ) {
-            $this->memberService->addAddress($form);
+            $this->memberService->saveAddress($form);
 
             $this->addFlash(
                 'success',
@@ -128,7 +128,7 @@ final class MemberAddressController extends AbstractMemberController
             $form->isSubmitted()
             && $form->isValid()
         ) {
-            $this->memberService->editAddress($form);
+            $this->memberService->saveAddress($form);
 
             $this->addFlash(
                 'success',
