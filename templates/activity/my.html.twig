@@ -13,12 +13,12 @@
                 route: 'activity/archive/my',
                 upcoming_route: 'activity/my',
                 upcoming: true,
-                year: null,
+                year: year|default(null),
                 years: years,
                 all_years: false,
             } only %}
         </div>
     </div>
 
-    {{ component('Activity:ActivityOverview', { subscribed: true }) }}
+    {{ component('Activity:ActivityOverview', { subscribed: true, year: year|default(null) }) }}
 {% endblock %}
