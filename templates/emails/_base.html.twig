@@ -264,7 +264,7 @@
                                                 <div style="font-family: sans-serif">
                                                     <div style="font-size: 12px; color: #FFFFFF; line-height: 1.2; font-family: Roboto, Tahoma, Verdana, Segoe, sans-serif;">
                                                         <p class="pleft" style="margin: 0; font-size: 14px;">
-                                                            <a href="mailto:{% block footerContactEmail %}gewisweb@gewis.nl{% endblock %}" style="color:white; text-decoration:none;">{{ block('footerContactEmail') }}</a><br/>
+                                                            <a href="mailto:{% block footerContactEmail %}{{ secretary_email|default('gewisweb@gewis.nl') }}{% endblock %}" style="color:white; text-decoration:none;">{{ block('footerContactEmail') }}</a><br/>
                                                             <a href="tel:+31402472815" style="color:white; text-decoration:none;">+31 40 247 2815</a><br/>
 
                                                         </p>
