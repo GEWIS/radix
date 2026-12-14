@@ -433,33 +433,6 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Get a list of members whose membership has not expired and who are not hidden.
-     *
-     * @return Member[]
-     */
-    public function getNonExpiredNonHiddenMembers(): array
-    {
-        $qb = $this->createQueryBuilder('m');
-        $qb->where('m.hidden = False');
-
-        $sq = self::getMembershipSubquery(
-            $qb,
-            includeGraduates: true,
-            includeFutureMembers: false,
-            includeExpired: false,
-        );
-
-        $qb->andWhere(
-            $qb->expr()->in(
-                'm',
-                $sq->getDQL(),
-            ),
-        );
-
-        return $qb->getQuery()->getResult();
-    }
-
-    /**
      * Count the members who still have an active membership (and graduate status if `includeGraduates`): not
      * deleted, with an `expiration` later than now.
      *
@@ -862,20 +835,6 @@ class MemberRepository extends ServiceEntityRepository
     public function persist(Member $member): void
     {
         $this->getEntityManager()->persist($member);
-        $this->getEntityManager()->flush();
-    }
-
-    /**
-     * Persist several members in a single flush.
-     *
-     * @param Member[] $members
-     */
-    public function persistAll(array $members): void
-    {
-        foreach ($members as $member) {
-            $this->getEntityManager()->persist($member);
-        }
-
         $this->getEntityManager()->flush();
     }
 

@@ -56,20 +56,6 @@ class UserSignupRepository extends ServiceEntityRepository
         ]);
     }
 
-    public function getNumberOfSignedUpMembers(SignupList $signupList): int
-    {
-        $qb = $this->createQueryBuilder('s');
-        $qb->select('COUNT(s)')
-            ->where('s.signupList = :signupList')
-            ->setParameter(
-                'signupList',
-                $signupList,
-                SignupList::class,
-            );
-
-        return (int) $qb->getQuery()->getSingleScalarResult();
-    }
-
     /**
      * IDs of the given signup lists that the member is signed up for.
      *

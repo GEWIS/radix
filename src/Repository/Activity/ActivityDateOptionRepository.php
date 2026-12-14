@@ -59,25 +59,6 @@ class ActivityDateOptionRepository extends ServiceEntityRepository
     }
 
     /**
-     * The options standing on one particular day, in the order they were requested.
-     *
-     * @return ActivityDateOption[]
-     */
-    public function findStandingOn(DateTimeImmutable $day): array
-    {
-        return $this->standing()
-            ->andWhere('o.beginsAt <= :day')
-            ->andWhere('o.endsAt >= :day')
-            ->setParameter(
-                'day',
-                $day,
-                Types::DATE_IMMUTABLE,
-            )
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
      * Options that still stand, with their proposal and body fetch-joined; a calendar cell reads all three.
      */
     private function standing(?Organ $organ = null): QueryBuilder

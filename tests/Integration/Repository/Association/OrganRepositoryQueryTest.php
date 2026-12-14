@@ -10,7 +10,6 @@ use App\Entity\Register\Enums\OrganTypes;
 use App\Repository\Association\OrganRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
-use Doctrine\ORM\NoResultException;
 use Override;
 
 use function array_map;
@@ -239,46 +238,6 @@ final class OrganRepositoryQueryTest extends DatabaseTestCase
         self::assertNotNull($organ);
         self::assertNotEmpty(iterator_to_array($organ->getMembers()));
         self::assertNull($this->repository->findOrgan(999999));
-    }
-
-    public function testFindByAbbrWithAndWithoutLatest(): void
-    {
-        $latest = $this->repository->findByAbbr(
-            'BAC',
-            true,
-            OrganTypes::Committee,
-        );
-        self::assertNotNull($latest);
-        self::assertSame(
-            'BAC',
-            $latest->abbr,
-        );
-
-        self::assertSame(
-            $latest->id,
-            $this->repository->findByAbbr(
-                'BAC',
-                false,
-                OrganTypes::Committee,
-            )?->id,
-        );
-
-        self::assertNull($this->repository->findByAbbr(
-            'ZZZZ',
-            true,
-            OrganTypes::Committee,
-        ));
-    }
-
-    public function testFindByAbbrWithoutLatestThrowsWhenNothingMatches(): void
-    {
-        $this->expectException(NoResultException::class);
-
-        $this->repository->findByAbbr(
-            'ZZZZ',
-            false,
-            OrganTypes::Committee,
-        );
     }
 
     public function testWarmPageAssociationsLoadsTheBodysPage(): void

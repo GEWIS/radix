@@ -225,27 +225,6 @@ class ActivityProposalRepository extends ServiceEntityRepository
     }
 
     /**
-     * The ids of every body that has ever proposed something, for the calendar's body filter.
-     *
-     * @return int[]
-     */
-    public function findProposingOrganIds(): array
-    {
-        $rows = $this->createQueryBuilder('p')
-            ->select('DISTINCT IDENTITY(p.organ) AS organId')
-            ->where('p.organ IS NOT NULL')
-            ->getQuery()
-            ->getResult();
-
-        $organIds = [];
-        foreach ($rows as $row) {
-            $organIds[] = (int) $row['organId'];
-        }
-
-        return $organIds;
-    }
-
-    /**
      * Scheduled, nothing recorded about the budget, and the reserved date starts on or before the given day.
      */
     private function uncleared(DateTimeImmutable $notStartingAfter): QueryBuilder

@@ -9,7 +9,6 @@ use App\Entity\Association\Organ;
 use App\Entity\Association\OrganMember;
 use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\User;
-use App\Entity\User\UserRole;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -640,41 +639,6 @@ class MemberRepository extends ServiceEntityRepository
         $qb->setFirstResult(($page - 1) * $pageSize)->setMaxResults($pageSize);
 
         return new Paginator($qb);
-    }
-
-    /**
-     * Fetch all members including their associated user.
-     *
-     * The rows alternate, a `Member` followed by its `UserModel`:
-     *
-     * array{
-     *     0: Member,
-     *     1: ?UserModel,
-     *     2: Member,
-     *     3: ... (repeat pattern)
-     * }
-     *
-     * @return array<array-key, Member|User|UserRole|null>
-     */
-    public function findAllWithUserDetails(): array
-    {
-        $qb = $this->createQueryBuilder('m');
-        // `u.settings` is fetch-joined because `User::$settings` is an eager inverse one-to-one; without it, hydrating
-        // each user here would fire one extra query per user.
-        $qb->leftJoin(
-            User::class,
-            'u',
-            'ON',
-            'm.lidnr = u.lidnr',
-        )
-            ->addSelect('u')
-            ->leftJoin(
-                'u.settings',
-                's',
-            )
-            ->addSelect('s');
-
-        return $qb->getQuery()->getResult();
     }
 
     /**

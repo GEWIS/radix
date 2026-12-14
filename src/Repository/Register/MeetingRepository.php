@@ -43,14 +43,6 @@ class MeetingRepository extends ServiceEntityRepository
     }
 
     /**
-     * Check if a model is managed.
-     */
-    public function isManaged(Meeting $meeting): bool
-    {
-        return $this->getEntityManager()->getUnitOfWork()->isInIdentityMap($meeting);
-    }
-
-    /**
      * Search for a meeting.
      *
      * @return Meeting[]
@@ -140,37 +132,6 @@ class MeetingRepository extends ServiceEntityRepository
             $qb->getQuery(),
             false,
         );
-    }
-
-    /**
-     * How many meetings each type has, so the chips can show it before they are clicked.
-     *
-     * @return array<string, int> keyed by the value of `MeetingTypes`, in the order that enum declares them
-     */
-    public function countsByType(): array
-    {
-        $rows = $this->createQueryBuilder('m')
-            ->select(
-                'm.type AS type',
-                'COUNT(m.number) AS total',
-            )
-            ->groupBy('m.type')
-            ->getQuery()
-            ->getResult();
-
-        $counts = [];
-        foreach ($rows as $row) {
-            $counts[$row['type']->value] = (int) $row['total'];
-        }
-
-        // A type that has never been minuted does not come back from a `GROUP BY`, and it is still a type: it is a
-        // zero, not a missing row.
-        $byType = [];
-        foreach (MeetingTypes::cases() as $case) {
-            $byType[$case->value] = $counts[$case->value] ?? 0;
-        }
-
-        return $byType;
     }
 
     /**

@@ -12,7 +12,6 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
-use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -231,67 +230,6 @@ class MeetingRepository extends ServiceEntityRepository
             ':number',
             $number,
         );
-
-        return $qb->getQuery()->getOneOrNullResult();
-    }
-
-    /**
-     * Returns the maximum document position for the given meeting.
-     *
-     * @return int|null NULL if no documents are associated to the meeting
-     *
-     * @throws NoResultException
-     * @throws NonUniqueResultException
-     */
-    public function findMaxDocumentPosition(Meeting $meeting): ?int
-    {
-        $qb = $this->createQueryBuilder('m');
-        $qb->select('MAX(d.displayPosition)')
-            ->join(
-                'm.documents',
-                'd',
-            )
-            ->where('m.type = :type')
-            ->andWhere('m.number = :number');
-
-        $qb->setParameter(
-            ':type',
-            $meeting->type,
-        );
-        $qb->setParameter(
-            ':number',
-            $meeting->number,
-        );
-
-        return (int) $qb->getQuery()->getSingleScalarResult();
-    }
-
-    /**
-     * Returns the latest upcoming ALV or null if there is none.
-     *
-     * If multiple ALVs are planned, the one that is planned furthest away is returned.
-     *
-     * @throws NonUniqueResultException
-     */
-    public function findLatestALV(): ?Meeting
-    {
-        $qb = $this->createQueryBuilder('m');
-        $qb->where('m.type = :gmm')
-            ->andWhere('m.date >= :date')
-            ->orderBy(
-                'm.date',
-                SortDirection::Descending,
-            )
-            ->setParameter(
-                'gmm',
-                MeetingTypes::ALV,
-            )
-            ->setParameter(
-                'date',
-                new DateTimeImmutable('today'),
-                Types::DATETIME_IMMUTABLE,
-            )
-            ->setMaxResults(1);
 
         return $qb->getQuery()->getOneOrNullResult();
     }

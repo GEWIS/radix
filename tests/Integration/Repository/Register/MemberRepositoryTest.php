@@ -389,37 +389,6 @@ final class MemberRepositoryTest extends DatabaseTestCase
         self::assertFalse($this->repository->canRemove($installed));
     }
 
-    public function testGetNonExpiredNonHiddenMembersSkipsHiddenAndExpiredMembers(): void
-    {
-        $visible = $this->build->member();
-        $hidden = $this->build->member();
-        $hidden->hidden = true;
-        $expired = $this->build->member(
-            MembershipTypes::Ordinary,
-            '-2 years',
-            '-1 year',
-        );
-        $this->entityManager->flush();
-
-        $lidnrs = array_column(
-            $this->repository->getNonExpiredNonHiddenMembers(),
-            'lidnr',
-        );
-
-        self::assertContains(
-            $visible->lidnr,
-            $lidnrs,
-        );
-        self::assertNotContains(
-            $hidden->lidnr,
-            $lidnrs,
-        );
-        self::assertNotContains(
-            $expired->lidnr,
-            $lidnrs,
-        );
-    }
-
     public function testCountMembersGrowsByAnAddedCurrentMember(): void
     {
         $before = $this->repository->countMembers();
@@ -575,15 +544,13 @@ final class MemberRepositoryTest extends DatabaseTestCase
         );
     }
 
-    public function testPersistAllRemovePersistAndAddressAreWired(): void
+    public function testPersistAddressAndRemoveAreWired(): void
     {
         $first = $this->freshMember('Een');
         $second = $this->freshMember('Twee');
 
-        $this->repository->persistAll([
-            $first,
-            $second,
-        ]);
+        $this->repository->persist($first);
+        $this->repository->persist($second);
 
         $this->entityManager->clear();
 

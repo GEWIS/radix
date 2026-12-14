@@ -17,8 +17,6 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
 
-use function count;
-
 /**
  * @extends ServiceEntityRepository<CompanyPackage>
  */
@@ -156,48 +154,6 @@ class CompanyPackageRepository extends ServiceEntityRepository
             ->orderBy(
                 'p.pendingImageSubmittedAt',
                 SortDirection::Ascending,
-            );
-
-        return $qb->getQuery()->getResult();
-    }
-
-    /**
-     * Find the package with the given id and return an editable version of it.
-     */
-    public function findEditablePackage(int $packageId): ?CompanyPackage
-    {
-        $qb = $this->createQueryBuilder('p');
-        $qb->where('p.id = :packageId')
-            ->setParameter(
-                'packageId',
-                $packageId,
-                Types::INTEGER,
-            )
-            ->setMaxResults(1);
-
-        $packages = $qb->getQuery()->getResult();
-
-        if (1 !== count($packages)) {
-            return null;
-        }
-
-        return $packages[0];
-    }
-
-    /**
-     * Get non-expired packages for a specific company.
-     *
-     * @return list<CompanyPackage>
-     */
-    public function findNonExpiredPackages(Company $company): array
-    {
-        $qb = $this->createQueryBuilder('p');
-        $qb->where('p.company = :company')
-            ->andWhere('p.expires > CURRENT_DATE()')
-            ->setParameter(
-                'company',
-                $company->id,
-                Types::INTEGER,
             );
 
         return $qb->getQuery()->getResult();

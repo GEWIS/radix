@@ -12,7 +12,6 @@ use DateTimeImmutable;
 use Override;
 
 use function count;
-use function max;
 use function rsort;
 
 /**
@@ -213,63 +212,6 @@ final class MeetingRepositoryQueriesTest extends DatabaseTestCase
             MeetingTypes::BV,
             999999,
         ));
-    }
-
-    public function testTheHighestDocumentPositionIsTheLastOneUsed(): void
-    {
-        $withDocuments = null;
-        $withoutDocuments = null;
-
-        foreach ($this->repository->findAll() as $meeting) {
-            if ($meeting->getDocuments()->isEmpty()) {
-                $withoutDocuments ??= $meeting;
-
-                continue;
-            }
-
-            $withDocuments ??= $meeting;
-        }
-
-        self::assertInstanceOf(
-            Meeting::class,
-            $withDocuments,
-            'The seed is expected to give a meeting at least one document.',
-        );
-        self::assertInstanceOf(
-            Meeting::class,
-            $withoutDocuments,
-            'The seed is expected to leave a meeting without documents.',
-        );
-
-        $positions = [];
-        foreach ($withDocuments->getDocuments() as $document) {
-            $positions[] = $document->displayPosition;
-        }
-
-        self::assertNotEmpty($positions);
-        self::assertSame(
-            max($positions),
-            $this->repository->findMaxDocumentPosition($withDocuments),
-        );
-
-        // A meeting with nothing attached has used no position, which is a zero rather than a missing answer.
-        self::assertSame(
-            0,
-            $this->repository->findMaxDocumentPosition($withoutDocuments),
-        );
-    }
-
-    public function testTheLatestALVIsTheFurthestAwayOneStillToCome(): void
-    {
-        $upcoming = $this->repository->findUpcomingALVs();
-        self::assertNotEmpty($upcoming);
-
-        $latest = $this->repository->findLatestALV();
-
-        self::assertSame(
-            $upcoming[count($upcoming) - 1],
-            $latest,
-        );
     }
 
     public function testAnnouncedMeetingsAreTheGMMsAndTheBoardMeetingsStillToCome(): void

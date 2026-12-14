@@ -520,32 +520,6 @@ final class MemberRepositoryTest extends DatabaseTestCase
         }
     }
 
-    public function testFindAllWithUserDetailsReturnsBothMembersAndUsers(): void
-    {
-        $result = $this->repository->findAllWithUserDetails();
-
-        self::assertNotEmpty($result);
-
-        $members = 0;
-        $users = 0;
-        foreach ($result as $row) {
-            if ($row instanceof Member) {
-                $members++;
-            } elseif ($row instanceof User) {
-                $users++;
-            }
-        }
-
-        self::assertGreaterThan(
-            0,
-            $members,
-        );
-        self::assertGreaterThan(
-            0,
-            $users,
-        );
-    }
-
     public function testWarmInstallationsLoadsTheCollectionsInOneGo(): void
     {
         $meeting = $this->build->meeting();

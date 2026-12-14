@@ -7,7 +7,6 @@ namespace App\Repository\Photo;
 use App\Entity\Association\Member;
 use App\Entity\Photo\MemberTag;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\Persistence\ManagerRegistry;
 
 use function array_values;
@@ -156,40 +155,6 @@ class MemberTagRepository extends ServiceEntityRepository
             )
             ->getQuery()
             ->getResult();
-    }
-
-    /**
-     * Get all unique albums a certain member is tagged in.
-     *
-     * @return array<array-key, array{album_id: int}>
-     */
-    public function getAlbumsByMember(int $lidnr): array
-    {
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult(
-            'album_id',
-            'album_id',
-            'integer',
-        );
-
-        $sql = <<<'QUERY'
-            SELECT DISTINCT
-                p.album_id AS album_id
-            FROM photo p
-            LEFT JOIN tag t ON t.photo_id = p.id
-            WHERE t.member_id = :member_id
-            QUERY;
-
-        $query = $this->getEntityManager()->createNativeQuery(
-            $sql,
-            $rsm,
-        );
-        $query->setParameter(
-            ':member_id',
-            $lidnr,
-        );
-
-        return $query->getArrayResult();
     }
 
     /**

@@ -169,25 +169,6 @@ final class MeetingRepositoryTest extends DatabaseTestCase
         }
     }
 
-    public function testCountsByTypeCountsEveryMeetingAndKeepsUnusedTypes(): void
-    {
-        $counts = $this->repository->countsByType();
-
-        $expected = [];
-        foreach (MeetingTypes::cases() as $case) {
-            $expected[$case->value] = 0;
-        }
-
-        foreach ($this->entityManager->getRepository(Meeting::class)->findAll() as $meeting) {
-            $expected[$meeting->type->value]++;
-        }
-
-        self::assertSame(
-            $expected,
-            $counts,
-        );
-    }
-
     public function testDecisionCountsForAnEmptyPageIsEmpty(): void
     {
         self::assertSame(
@@ -510,18 +491,15 @@ final class MeetingRepositoryTest extends DatabaseTestCase
         );
     }
 
-    public function testPersistStoresTheMeetingAndManagesIt(): void
+    public function testPersistStoresTheMeeting(): void
     {
         $meeting = new Meeting();
         $meeting->type = MeetingTypes::VV;
         $meeting->setNumber(7777);
         $meeting->date = new DateTimeImmutable('2038-04-04');
 
-        self::assertFalse($this->repository->isManaged($meeting));
-
         $this->repository->persist($meeting);
 
-        self::assertTrue($this->repository->isManaged($meeting));
         self::assertSame(
             $meeting,
             $this->entityManager->find(

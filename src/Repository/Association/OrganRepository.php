@@ -10,7 +10,6 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
-use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -472,63 +471,5 @@ class OrganRepository extends ServiceEntityRepository
         );
 
         return $qb->getQuery()->getOneOrNullResult();
-    }
-
-    /**
-     * Find an organ by its abbreviation.
-     *
-     * It is possible that multiple organs with the same abbreviation exist,
-     * for example, through the reinstatement of a previously abrogated organ.
-     * To retrieve the latest occurrence of such an organ use `$latest`.
-     *
-     * @param bool $latest Whether to retrieve the latest occurrence of an organ or not
-     *
-     * @throws NoResultException
-     * @throws NonUniqueResultException
-     */
-    public function findByAbbr(
-        string $abbr,
-        bool $latest,
-        ?OrganTypes $type = null,
-    ): ?Organ {
-        $qb = $this->createQueryBuilder('o');
-        $qb->select('o, om, m')
-            ->leftJoin(
-                'o.members',
-                'om',
-            )
-            ->leftJoin(
-                'om.member',
-                'm',
-            )
-            ->where('o.abbr = :abbr')
-            ->setParameter(
-                'abbr',
-                $abbr,
-            );
-
-        if (null !== $type) {
-            $qb->andWhere('o.type = :type')
-                ->setParameter(
-                    'type',
-                    $type,
-                );
-        }
-
-        if ($latest) {
-            $qb->orderBy(
-                'o.foundationDate',
-                SortDirection::Descending,
-            );
-            $queryResult = $qb->getQuery()->getResult();
-
-            if ([] === $queryResult) {
-                return null;
-            }
-
-            return $queryResult[0];
-        }
-
-        return $qb->getQuery()->getSingleResult();
     }
 }
