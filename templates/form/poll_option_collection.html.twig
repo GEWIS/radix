@@ -20,7 +20,7 @@
 
 {% block poll_option_collection_widget %}
     {% import _self as helper %}
-    {% set has_prototype = allow_add and prototype is defined and prototype is not null %}
+    {% set has_prototype = allow_add and prototype is defined and prototype is not null and not prototype.rendered %}
     {% set placeholder = has_prototype ? (prototype.vars.name|split('[')|last|trim(']')) : '__option__' %}
     {% set remove_label = 'Remove answer'|trans %}
     <div {{ block('widget_container_attributes') }}

@@ -132,7 +132,7 @@
    adding nor reordering is offered on one. #}
 {% macro collection(form, kind, add_label, remove_label) %}
     {% import _self as helper %}
-    {% set has_prototype = form.vars.allow_add and form.vars.prototype is defined and form.vars.prototype is not null %}
+    {% set has_prototype = form.vars.allow_add and form.vars.prototype is defined and form.vars.prototype is not null and not form.vars.prototype.rendered %}
     {% set placeholder = has_prototype ? (form.vars.prototype.vars.name|split('[')|last|trim(']')) : '__' ~ kind ~ '__' %}
     <div id="{{ form.vars.id }}" class="signup-{{ kind }}-collection"
          data-controller="form-collection{% if not form.vars.disabled %} sortable{% endif %}"
