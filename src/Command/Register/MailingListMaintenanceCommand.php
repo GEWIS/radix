@@ -25,6 +25,7 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
 )]
 class MailingListMaintenanceCommand extends Command
 {
+    use AnnouncesDryRunTrait;
     use HoldsRunLockTrait;
 
     private const string OPTION_FORCE = 'force';
@@ -66,12 +67,7 @@ class MailingListMaintenanceCommand extends Command
         $dryRun = !$input->getOption(self::OPTION_FORCE);
 
         if ($dryRun) {
-            $output->writeln('<info>NOTE</info>: Not using <info>-f</info>, assuming dry-run.');
-            $output->setVerbosity(OutputInterface::VERBOSITY_DEBUG);
-            $output->writeln(
-                'Implying <info>-vvv</info>, displaying all pending changes',
-                OutputInterface::VERBOSITY_VERBOSE,
-            );
+            $this->announceDryRun($output);
         }
 
         $this->mailingListService->performMaintenance(
