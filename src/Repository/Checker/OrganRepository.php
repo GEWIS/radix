@@ -15,6 +15,8 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class OrganRepository extends ServiceEntityRepository
 {
+    use DuringMeetingTrait;
+
     public function __construct(
         ManagerRegistry $registry,
         private readonly AnnulledSubDecisionFilter $filter,
@@ -100,26 +102,11 @@ class OrganRepository extends ServiceEntityRepository
      */
     public function getOrgansCreatedAtMeeting(Meeting $meeting): array
     {
-        $qb = $this->createQueryBuilder('f');
-
-        $qb->where('m.number = :meeting_number')
-            ->andWhere('m.type = :meeting_type')
-            ->innerJoin(
-                'f.decision',
-                'd',
-            )
-            ->innerJoin(
-                'd.meeting',
-                'm',
-            )
-            ->setParameter(
-                'meeting_number',
-                $meeting->getNumber(),
-            )
-            ->setParameter(
-                'meeting_type',
-                $meeting->type,
-            );
+        $qb = $this->duringMeeting(
+            $this->createQueryBuilder('f'),
+            'f',
+            $meeting,
+        );
 
         /** @var Foundation[] $result */
         $result = $qb->getQuery()->getResult();

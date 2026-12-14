@@ -8,7 +8,6 @@ use App\Entity\Register\Meeting;
 use App\Entity\Register\SubDecision\Financial\Budget;
 use App\Entity\Register\SubDecision\OrganRegulation;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
 
 /**
  * Queries over the documents a meeting approved: budgets, financial statements and body regulations.
@@ -19,6 +18,8 @@ use Doctrine\ORM\QueryBuilder;
  */
 class DocumentRepository
 {
+    use DuringMeetingTrait;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AnnulledSubDecisionFilter $filter,
@@ -37,6 +38,7 @@ class DocumentRepository
         /** @var Budget[] $result */
         $result = $this->duringMeeting(
             $qb,
+            's',
             $meeting,
         )->getQuery()->getResult();
 
@@ -55,33 +57,10 @@ class DocumentRepository
         /** @var OrganRegulation[] $result */
         $result = $this->duringMeeting(
             $qb,
+            's',
             $meeting,
         )->getQuery()->getResult();
 
         return $this->filter->filterDeleted($result);
-    }
-
-    private function duringMeeting(
-        QueryBuilder $qb,
-        Meeting $meeting,
-    ): QueryBuilder {
-        return $qb->innerJoin(
-            's.decision',
-            'd',
-        )
-            ->innerJoin(
-                'd.meeting',
-                'm',
-            )
-            ->where('m.number = :meeting_number')
-            ->andWhere('m.type = :meeting_type')
-            ->setParameter(
-                'meeting_number',
-                $meeting->getNumber(),
-            )
-            ->setParameter(
-                'meeting_type',
-                $meeting->type,
-            );
     }
 }

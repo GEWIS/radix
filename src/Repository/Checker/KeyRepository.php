@@ -8,7 +8,6 @@ use App\Entity\Register\Meeting;
 use App\Entity\Register\SubDecision\Key\Granting;
 use App\Entity\Register\SubDecision\Key\Withdrawal;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
 
 /**
  * Queries over the key code grantings and withdrawals of a meeting.
@@ -18,6 +17,8 @@ use Doctrine\ORM\QueryBuilder;
  */
 class KeyRepository
 {
+    use DuringMeetingTrait;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AnnulledSubDecisionFilter $filter,
@@ -36,6 +37,7 @@ class KeyRepository
         /** @var Granting[] $result */
         $result = $this->duringMeeting(
             $qb,
+            'k',
             $meeting,
         )->getQuery()->getResult();
 
@@ -54,33 +56,10 @@ class KeyRepository
         /** @var Withdrawal[] $result */
         $result = $this->duringMeeting(
             $qb,
+            'k',
             $meeting,
         )->getQuery()->getResult();
 
         return $this->filter->filterDeleted($result);
-    }
-
-    private function duringMeeting(
-        QueryBuilder $qb,
-        Meeting $meeting,
-    ): QueryBuilder {
-        return $qb->innerJoin(
-            'k.decision',
-            'd',
-        )
-            ->innerJoin(
-                'd.meeting',
-                'm',
-            )
-            ->where('m.number = :meeting_number')
-            ->andWhere('m.type = :meeting_type')
-            ->setParameter(
-                'meeting_number',
-                $meeting->getNumber(),
-            )
-            ->setParameter(
-                'meeting_type',
-                $meeting->type,
-            );
     }
 }

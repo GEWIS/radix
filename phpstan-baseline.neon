@@ -760,7 +760,7 @@ parameters:
 		-
 			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Foundation\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Foundation\>\.$#'
 			identifier: varTag.type
-			count: 2
+			count: 1
 			path: src/Repository/Checker/OrganRepository.php
 
 		-
