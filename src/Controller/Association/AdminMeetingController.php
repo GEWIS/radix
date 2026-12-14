@@ -11,7 +11,6 @@ use App\Entity\Association\MeetingDocument;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\User\Enums\UserRoles;
 use App\Repository\Association\AuthorizationRepository;
-use App\Repository\Association\MeetingDocumentRepository;
 use App\Repository\Association\MeetingPointRepository;
 use App\Repository\Association\MeetingRepository;
 use App\Service\Application\FileStorageException;
@@ -20,7 +19,6 @@ use App\Service\Association\MeetingMinutesService;
 use App\Service\Association\VersionLabelSuggester;
 use App\ViewModel\Association\MeetingOverviewRow;
 use App\ViewModel\Association\MeetingStatus;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -32,9 +30,7 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use function array_keys;
 use function array_map;
-use function array_values;
 use function ceil;
 use function in_array;
 use function max;
@@ -77,7 +73,6 @@ class AdminMeetingController extends AbstractController
     public function __construct(
         private readonly MeetingRepository $meetingRepository,
         private readonly AuthorizationRepository $authorizationRepository,
-        private readonly MeetingDocumentRepository $meetingDocumentRepository,
         private readonly MeetingPointRepository $meetingPointRepository,
         private readonly MeetingDocumentService $meetingDocumentService,
         private readonly MeetingMinutesService $meetingMinutesService,
@@ -396,90 +391,12 @@ class AdminMeetingController extends AbstractController
             $number,
         );
 
-        $documents = $request->request->all('documents');
-        $points = $request->request->all('points');
-
-        $wantedIds = [];
-        foreach ($documents as $id) {
-            $wantedIds[] = (int) $id;
-        }
-
-        $eligible = [];
-        if ([] !== $wantedIds) {
-            foreach ($this->meetingDocumentRepository->findBy(['id' => $wantedIds]) as $source) {
-                if (
-                    $source->meeting->type !== $type
-                    || $source->meeting->number >= $number
-                    || $source->isRemoved()
-                ) {
-                    continue;
-                }
-
-                $eligible[(int) $source->id] = $source;
-            }
-        }
-
-        $existingBySeries = $this->meetingDocumentRepository->findForMeetingAndSeriesIds(
+        $added = $this->meetingDocumentService->addSelectedFromEarlierMeeting(
             $meeting,
-            array_values(
-                array_map(
-                    static fn (MeetingDocument $source): int => (int) $source->series->id,
-                    $eligible,
-                ),
-            ),
+            $request->request->all('documents'),
+            $request->request->all('points'),
+            $this->actor(),
         );
-
-        $pointIds = [];
-        foreach ($eligible as $id => $source) {
-            $pointId = (int) ($points[(string) $id] ?? 0);
-            if ($pointId <= 0) {
-                continue;
-            }
-
-            $pointIds[] = $pointId;
-        }
-
-        $pointsById = [];
-        if ([] !== $pointIds) {
-            foreach ($this->meetingPointRepository->findBy(['id' => $pointIds]) as $point) {
-                if ($point->meeting !== $meeting) {
-                    continue;
-                }
-
-                $pointsById[(int) $point->id] = $point;
-            }
-        }
-
-        $latestVersions = $this->meetingDocumentRepository->findLatestVersionsForDocuments(
-            array_keys($eligible),
-        );
-
-        $added = 0;
-        foreach ($documents as $id) {
-            $source = $eligible[(int) $id] ?? null;
-
-            if (
-                null === $source
-                || isset($existingBySeries[(int) $source->series->id])
-            ) {
-                continue;
-            }
-
-            try {
-                $this->meetingDocumentService->addFromEarlierMeeting(
-                    $source,
-                    $meeting,
-                    $pointsById[(int) ($points[(string) $id] ?? 0)] ?? null,
-                    $this->actor(),
-                    $latestVersions[(int) $source->id] ?? null,
-                );
-                $added++;
-            } catch (UniqueConstraintViolationException) {
-                // Another request added this series between the check above and the insert. The failed insert
-                // stays in the unit of work, so later flushes would fail on it too: stop and keep what was added.
-                break;
-            }
-        }
 
         if (0 === $added) {
             $this->addFlash(

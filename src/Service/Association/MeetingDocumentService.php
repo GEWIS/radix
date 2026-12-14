@@ -16,14 +16,19 @@ use App\Entity\Association\MeetingPoint;
 use App\Entity\User\User;
 use App\Exception\Association\DocumentTagConflict;
 use App\Exception\Association\DocumentTagsLocked;
+use App\Repository\Association\MeetingDocumentRepository;
+use App\Repository\Association\MeetingPointRepository;
 use App\Service\Application\FileStorage;
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use function array_flip;
+use function array_keys;
 use function array_map;
+use function array_values;
 use function count;
 use function implode;
 use function max;
@@ -44,6 +49,8 @@ final readonly class MeetingDocumentService
         private EntityManagerInterface $entityManager,
         private FileStorage $fileStorage,
         private MeetingActivityLogger $activityLogger,
+        private MeetingDocumentRepository $meetingDocumentRepository,
+        private MeetingPointRepository $meetingPointRepository,
     ) {
     }
 
@@ -351,6 +358,108 @@ final readonly class MeetingDocumentService
 
             $this->fileStorage->remove($path);
         }
+    }
+
+    /**
+     * Adds the selected documents to $meeting, each from an earlier meeting of the same type. A source is skipped
+     * when it is not from a strictly earlier meeting, has been removed, or belongs to a series already in the
+     * meeting; an agenda point is used only when it belongs to $meeting. The first concurrent insert of a series
+     * stops the run; what was added before it is kept, so the unit of work never contains a failed insert.
+     *
+     * @param array<mixed>         $documentIds the submitted document identifiers, in submission order
+     * @param array<string, mixed> $points      the submitted agenda point, keyed by document identifier
+     *
+     * @return int the number of documents added
+     */
+    public function addSelectedFromEarlierMeeting(
+        Meeting $meeting,
+        array $documentIds,
+        array $points,
+        User $actor,
+    ): int {
+        $wantedIds = [];
+        foreach ($documentIds as $id) {
+            $wantedIds[] = (int) $id;
+        }
+
+        $eligible = [];
+        if ([] !== $wantedIds) {
+            foreach ($this->meetingDocumentRepository->findBy(['id' => $wantedIds]) as $source) {
+                if (
+                    $source->meeting->type !== $meeting->type
+                    || $source->meeting->number >= $meeting->number
+                    || $source->isRemoved()
+                ) {
+                    continue;
+                }
+
+                $eligible[(int) $source->id] = $source;
+            }
+        }
+
+        $existingBySeries = $this->meetingDocumentRepository->findForMeetingAndSeriesIds(
+            $meeting,
+            array_values(
+                array_map(
+                    static fn (MeetingDocument $source): int => (int) $source->series->id,
+                    $eligible,
+                ),
+            ),
+        );
+
+        $pointIds = [];
+        foreach ($eligible as $id => $source) {
+            $pointId = (int) ($points[(string) $id] ?? 0);
+            if ($pointId <= 0) {
+                continue;
+            }
+
+            $pointIds[] = $pointId;
+        }
+
+        $pointsById = [];
+        if ([] !== $pointIds) {
+            foreach ($this->meetingPointRepository->findBy(['id' => $pointIds]) as $point) {
+                if ($point->meeting !== $meeting) {
+                    continue;
+                }
+
+                $pointsById[(int) $point->id] = $point;
+            }
+        }
+
+        $latestVersions = $this->meetingDocumentRepository->findLatestVersionsForDocuments(
+            array_keys($eligible),
+        );
+
+        $added = 0;
+        foreach ($documentIds as $id) {
+            $source = $eligible[(int) $id] ?? null;
+
+            if (
+                null === $source
+                || isset($existingBySeries[(int) $source->series->id])
+            ) {
+                continue;
+            }
+
+            try {
+                $this->addFromEarlierMeeting(
+                    $source,
+                    $meeting,
+                    $pointsById[(int) ($points[(string) $id] ?? 0)] ?? null,
+                    $actor,
+                    $latestVersions[(int) $source->id] ?? null,
+                );
+                $added++;
+            } catch (UniqueConstraintViolationException) {
+                // Another request added this series between the check above and the insert. The failed insert
+                // stays in the unit of work, so later flushes would fail on it too: stop and keep what was added.
+                break;
+            }
+        }
+
+        return $added;
     }
 
     /**
