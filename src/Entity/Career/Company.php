@@ -7,6 +7,7 @@ namespace App\Entity\Career;
 use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
 use App\Entity\Application\Traits\IdentifiableTrait;
+use App\Entity\Application\Traits\RevisableTrait;
 use App\Entity\Application\Traits\TimestampableTrait;
 use App\Entity\Association\Member as MemberModel;
 use App\Entity\Association\Organ as OrganModel;
@@ -58,6 +59,7 @@ use function count;
 class Company implements RevisableInterface
 {
     use IdentifiableTrait;
+    use RevisableTrait;
     use TimestampableTrait;
 
     /**
@@ -187,19 +189,6 @@ class Company implements RevisableInterface
         }
 
         $this->setLiveRevision($revision);
-    }
-
-    #[Override]
-    public function restoreLiveRevision(): void
-    {
-        $this->setCurrentRevision($this->getLiveRevision());
-    }
-
-    #[Override]
-    public function detachRevisions(): void
-    {
-        $this->setCurrentRevision(null);
-        $this->setLiveRevision(null);
     }
 
     /**

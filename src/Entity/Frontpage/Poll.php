@@ -8,6 +8,7 @@ use App\Entity\Application\LocalisedText as LocalisedTextModel;
 use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
 use App\Entity\Application\Traits\IdentifiableTrait;
+use App\Entity\Application\Traits\RevisableTrait;
 use App\Entity\Association\Member as MemberModel;
 use App\Entity\Association\Organ;
 use App\Entity\Career\Company;
@@ -51,6 +52,7 @@ use SortDirection;
 class Poll implements RevisableInterface
 {
     use IdentifiableTrait;
+    use RevisableTrait;
 
     #[Column(
         type: Types::DATE_IMMUTABLE,
@@ -161,19 +163,6 @@ class Poll implements RevisableInterface
         }
 
         $this->setLiveRevision($revision);
-    }
-
-    #[Override]
-    public function restoreLiveRevision(): void
-    {
-        $this->setCurrentRevision($this->getLiveRevision());
-    }
-
-    #[Override]
-    public function detachRevisions(): void
-    {
-        $this->setCurrentRevision(null);
-        $this->setLiveRevision(null);
     }
 
     #[Override]

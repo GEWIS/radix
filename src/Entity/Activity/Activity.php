@@ -10,6 +10,7 @@ use App\Entity\Application\LocalisedText;
 use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
 use App\Entity\Application\Traits\IdentifiableTrait;
+use App\Entity\Application\Traits\RevisableTrait;
 use App\Entity\Association\Member as MemberModel;
 use App\Entity\Association\Organ as OrganModel;
 use App\Entity\Career\Company as CompanyModel;
@@ -92,6 +93,7 @@ use function assert;
 class Activity implements RevisableInterface
 {
     use IdentifiableTrait;
+    use RevisableTrait;
 
     /**
      * Who created this activity, or null once that member has been removed from the register. The activity stays: it
@@ -258,19 +260,6 @@ class Activity implements RevisableInterface
         }
 
         $this->setLiveRevision($revision);
-    }
-
-    #[Override]
-    public function restoreLiveRevision(): void
-    {
-        $this->setCurrentRevision($this->getLiveRevision());
-    }
-
-    #[Override]
-    public function detachRevisions(): void
-    {
-        $this->setCurrentRevision(null);
-        $this->setLiveRevision(null);
     }
 
     /**
