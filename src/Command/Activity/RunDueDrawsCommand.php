@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Command\Activity;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Repository\Activity\SignupListRepository;
 use App\Service\Activity\DrawManager;
 use DateTimeImmutable;
-use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -35,10 +34,8 @@ use function sprintf;
     expression: '* * * * *',
     transports: 'cron',
 )]
-final class RunDueDrawsCommand extends Command
+final class RunDueDrawsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     private const int LATE_DRAW_WARNING_MINUTES = 5;
 
     public function __construct(
@@ -49,21 +46,7 @@ final class RunDueDrawsCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

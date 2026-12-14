@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Register;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Service\Register\ListmonkService;
 use App\Service\Register\MailmanService;
 use Override;
@@ -24,10 +24,8 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
     arguments: 'all',
     transports: 'maintenance',
 )]
-class MailingListFetchListsCommand extends Command
+class MailingListFetchListsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     private const string ARGUMENT_BACKEND = 'backend';
 
     public function __construct(
@@ -53,21 +51,7 @@ class MailingListFetchListsCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

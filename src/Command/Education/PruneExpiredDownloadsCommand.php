@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Command\Education;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Service\Education\CourseDocumentDownloadService;
-use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -24,31 +23,15 @@ use function sprintf;
     expression: '* * * * *',
     transports: 'cron',
 )]
-final class PruneExpiredDownloadsCommand extends Command
+final class PruneExpiredDownloadsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly CourseDocumentDownloadService $downloadService,
     ) {
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

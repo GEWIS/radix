@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Register;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Service\Register\MailingListService;
 use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -23,10 +23,9 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
     arguments: '-f -vv',
     transports: 'maintenance',
 )]
-class MailingListMaintenanceCommand extends Command
+class MailingListMaintenanceCommand extends LockingCommand
 {
     use AnnouncesDryRunTrait;
-    use HoldsRunLockTrait;
 
     private const string OPTION_FORCE = 'force';
 
@@ -46,21 +45,7 @@ class MailingListMaintenanceCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

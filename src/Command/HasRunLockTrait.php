@@ -11,7 +11,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Contracts\Service\Attribute\Required;
 
 /**
- * Holds a lock for the length of a scheduled command's run, so two runs of it never overlap.
+ * Has a lock for the length of a scheduled command's run, so two runs of it never overlap.
  *
  * Work goes onto transports with several consumers, so two runs of the same command can overlap (an hourly mailing
  * list sync that takes over an hour would push membership diffs at Mailman twice over); the exclusion has to be
@@ -21,7 +21,7 @@ use Symfony\Contracts\Service\Attribute\Required;
  * done, so the running one also covers this due time, and failing would add a message to `failed` for a schedule
  * that is working correctly.
  */
-trait HoldsRunLockTrait
+trait HasRunLockTrait
 {
     use LockableTrait;
 

@@ -18,9 +18,9 @@
         "reason": "The closure is passed to wrapInTransaction() and invoked before that call returns; the entity manager does not retain it."
       }
     ],
-    "src/Command/HoldsRunLockTrait.php": [
+    "src/Command/HasRunLockTrait.php": [
       {
-        "message": "Mutation of state 'lockFactory' in HoldsRunLockTrait::setRunLockFactory()",
+        "message": "Mutation of state 'lockFactory' in HasRunLockTrait::setRunLockFactory()",
         "reason": "Symfony calls this setter once with the injected dependency. The value is identical for every request and is not request data."
       }
     ],

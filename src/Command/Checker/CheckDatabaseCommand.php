@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Checker;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\HasRunLockTrait;
 use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,7 +24,7 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
 )]
 class CheckDatabaseCommand extends AbstractCheckerCommand
 {
-    use HoldsRunLockTrait;
+    use HasRunLockTrait;
 
     #[Override]
     protected function execute(

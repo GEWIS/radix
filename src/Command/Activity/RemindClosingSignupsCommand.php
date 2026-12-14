@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Activity;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\Languages;
@@ -15,7 +15,6 @@ use App\Service\Application\NotificationPublisher;
 use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
-use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -46,10 +45,8 @@ use function strval;
     expression: '17 * * * *',
     transports: 'cron',
 )]
-final class RemindClosingSignupsCommand extends Command
+final class RemindClosingSignupsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     /**
      * How far ahead of closing the reminder goes out.
      */
@@ -65,21 +62,7 @@ final class RemindClosingSignupsCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Application;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Application\Enums\Languages;
 use App\Message\Application\SendNotificationDigestMessage;
 use App\Repository\User\NotificationEmailSubscriptionRepository;
@@ -13,7 +13,6 @@ use App\Repository\User\UserSettingsRepository;
 use App\Service\Application\NotificationSubjectResolver;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
-use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -44,10 +43,8 @@ use function sprintf;
     expression: '3-58/5 * * * *',
     transports: 'cron',
 )]
-final class RunNotificationDigestsCommand extends Command
+final class RunNotificationDigestsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly PendingNotificationEmailRepository $pendingRepository,
         private readonly NotificationEmailSubscriptionRepository $subscriptionRepository,
@@ -72,21 +69,7 @@ final class RunNotificationDigestsCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

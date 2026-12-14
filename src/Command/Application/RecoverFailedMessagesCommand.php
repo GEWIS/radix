@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Application;
 
-use App\Command\HoldsRunLockTrait;
-use Override;
+use App\Command\LockingCommand;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -36,10 +35,8 @@ use function sprintf;
     expression: '*/10 * * * *',
     transports: 'maintenance',
 )]
-final class RecoverFailedMessagesCommand extends Command
+final class RecoverFailedMessagesCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     /** Bounds one run, so a backlog is drained over several rather than occupying the maintenance worker. */
     private const int PER_RUN = 1000;
 
@@ -52,21 +49,7 @@ final class RecoverFailedMessagesCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

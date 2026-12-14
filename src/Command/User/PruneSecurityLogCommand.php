@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Command\User;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Repository\User\SecurityLogRepository;
 use DateTimeImmutable;
-use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -25,10 +24,8 @@ use function sprintf;
     expression: '45 3 * * *',
     transports: 'gdpr',
 )]
-final class PruneSecurityLogCommand extends Command
+final class PruneSecurityLogCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     /**
      * How long an event stays answerable for.
      *
@@ -45,21 +42,7 @@ final class PruneSecurityLogCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

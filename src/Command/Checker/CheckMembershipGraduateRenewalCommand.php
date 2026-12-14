@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Command\Checker;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Service\Checker\Renewal as RenewalService;
-use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -21,30 +20,14 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
     expression: '*/30 * * * *',
     transports: 'maintenance',
 )]
-class CheckMembershipGraduateRenewalCommand extends Command
+class CheckMembershipGraduateRenewalCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(private readonly RenewalService $renewalService)
     {
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

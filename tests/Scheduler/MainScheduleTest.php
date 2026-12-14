@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Scheduler;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\HasRunLockTrait;
 use App\Scheduler\MainSchedule;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -20,6 +20,7 @@ use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 
+use function array_merge;
 use function ksort;
 
 /**
@@ -97,7 +98,7 @@ class MainScheduleTest extends KernelTestCase
      * Consumers scale, so a command without a lock can run twice. This stops a new `#[AsCronTask]` arriving without
      * one.
      */
-    public function testEveryScheduledCommandHoldsALockOverItsOwnRun(): void
+    public function testEveryScheduledCommandHasALockOverItsOwnRun(): void
     {
         $scheduled = 0;
 
@@ -111,10 +112,21 @@ class MainScheduleTest extends KernelTestCase
 
             ++$scheduled;
 
+            // The run lock lives on LockingCommand and is inherited rather than used directly, so the trait scan
+            // covers the whole hierarchy.
+            $traits = [];
+
+            for ($class = $reflection; false !== $class; $class = $class->getParentClass()) {
+                $traits = array_merge(
+                    $traits,
+                    $class->getTraitNames(),
+                );
+            }
+
             self::assertContains(
-                HoldsRunLockTrait::class,
-                $reflection->getTraitNames(),
-                $command->getName() . ' is scheduled but does not hold a lock over its own run.',
+                HasRunLockTrait::class,
+                $traits,
+                $command->getName() . ' is scheduled but does not have a lock over its own run.',
             );
         }
 

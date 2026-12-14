@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Application;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Application\Enums\ImageProfile;
 use App\Entity\Application\Enums\ImageVariant;
 use App\Entity\Application\Enums\StorageNamespace;
@@ -45,10 +45,8 @@ use function usleep;
     name: 'app:image:pregenerate',
     description: 'Queue the image variants of all stored images onto the images transport.',
 )]
-final class PregenerateImageVariantsCommand extends Command
+final class PregenerateImageVariantsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     /**
      * Career is absent on purpose: logos and banners share `career/{id}/images`, so only the database separates them.
      */
@@ -113,32 +111,28 @@ final class PregenerateImageVariantsCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {
         $prefix = $input->getOption('prefix');
 
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->pregenerate(
-                new SymfonyStyle(
-                    $input,
-                    $output,
-                ),
-                max(
-                    0,
-                    intval($input->getOption('delay')),
-                ),
-                max(
-                    0,
-                    intval($input->getOption('limit')),
-                ),
-                is_string($prefix) ? $prefix : null,
-                (bool) $input->getOption('dry-run'),
-                (bool) $input->getOption('force'),
+        return $this->pregenerate(
+            new SymfonyStyle(
+                $input,
+                $output,
             ),
+            max(
+                0,
+                intval($input->getOption('delay')),
+            ),
+            max(
+                0,
+                intval($input->getOption('limit')),
+            ),
+            is_string($prefix) ? $prefix : null,
+            (bool) $input->getOption('dry-run'),
+            (bool) $input->getOption('force'),
         );
     }
 

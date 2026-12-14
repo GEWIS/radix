@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Photo;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Photo\WeeklyPhoto;
 use App\Repository\Photo\PhotoRepository;
 use App\Service\Photo\WeeklyPhotoService;
@@ -41,10 +41,8 @@ use function sprintf;
     expression: '0 3 * * 1',
     transports: 'cron',
 )]
-final class GenerateWeeklyPhotoCommand extends Command
+final class GenerateWeeklyPhotoCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly WeeklyPhotoService $weeklyPhotoService,
         private readonly PhotoRepository $photoRepository,
@@ -70,21 +68,7 @@ final class GenerateWeeklyPhotoCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

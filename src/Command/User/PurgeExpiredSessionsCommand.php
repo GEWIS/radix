@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\User;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Repository\User\KnownDeviceRepository;
 use App\Repository\User\KnownDeviceTokenRepository;
 use App\Repository\User\KnownNetworkRepository;
@@ -12,7 +12,6 @@ use App\Repository\User\SessionRepository;
 use App\Service\User\KnownDeviceRegistry;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
-use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -31,10 +30,8 @@ use function sprintf;
     expression: '30 3 * * *',
     transports: 'gdpr',
 )]
-final class PurgeExpiredSessionsCommand extends Command
+final class PurgeExpiredSessionsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     /**
      * How long a session may go unused before it is swept, whatever its expiry says. This also signs out a user who
      * has not visited the site in a month rather than keeping their session for the rest of the ninety days.
@@ -58,21 +55,7 @@ final class PurgeExpiredSessionsCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

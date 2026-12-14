@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Application;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Service\Application\StaleRevisionCleaner;
 use DateTimeImmutable;
 use Override;
@@ -45,10 +45,8 @@ use function sprintf;
     expression: '15 3 * * *',
     transports: 'gdpr',
 )]
-final class DeleteStaleRevisionsCommand extends Command
+final class DeleteStaleRevisionsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     private const int STALE_AFTER_DAYS = 30;
 
     public function __construct(
@@ -75,21 +73,7 @@ final class DeleteStaleRevisionsCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

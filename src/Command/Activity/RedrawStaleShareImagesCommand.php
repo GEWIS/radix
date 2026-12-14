@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Command\Activity;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Activity\Activity;
 use App\Message\Activity\RenderActivityShareImageMessage;
 use App\Repository\Activity\ActivityRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
-use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -35,10 +34,8 @@ use function sprintf;
     expression: '*/15 * * * *',
     transports: 'cron',
 )]
-final class RedrawStaleShareImagesCommand extends Command
+final class RedrawStaleShareImagesCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly ActivityRepository $activityRepository,
         private readonly MessageBusInterface $messageBus,
@@ -48,17 +45,15 @@ final class RedrawStaleShareImagesCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->redraw(new SymfonyStyle(
+        return $this->redraw(
+            new SymfonyStyle(
                 $input,
                 $output,
-            )),
+            ),
         );
     }
 

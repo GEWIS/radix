@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Register;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Service\Register\ListmonkService;
 use App\Service\Register\MailingListService;
 use App\Service\Register\MailmanService;
@@ -26,10 +26,9 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
     arguments: '-f -vv all',
     transports: 'maintenance',
 )]
-class MailingListSyncCommand extends Command
+class MailingListSyncCommand extends LockingCommand
 {
     use AnnouncesDryRunTrait;
-    use HoldsRunLockTrait;
 
     private const string OPTION_FORCE = 'force';
     private const string ARGUMENT_BACKEND = 'backend';
@@ -66,21 +65,7 @@ class MailingListSyncCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Command\Frontpage;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Service\Application\RealtimeNotifier;
 use App\Service\Frontpage\InfimumService;
-use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -31,10 +30,8 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
     expression: '*/5 * * * *',
     transports: 'cron',
 )]
-final class RotateInfimumCommand extends Command
+final class RotateInfimumCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly InfimumService $infimumService,
         private readonly RealtimeNotifier $realtimeNotifier,
@@ -43,21 +40,7 @@ final class RotateInfimumCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

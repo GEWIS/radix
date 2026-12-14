@@ -13,7 +13,7 @@
 #     bin/console messenger:consume maintenance        (maintenance-worker)
 #
 # Since those consumers scale, the serial worker no longer provides mutual exclusion, so every scheduled command
-# locks its own run through `App\Command\HoldsRunLockTrait`.
+# locks its own run through `App\Command\HasRunLockTrait`.
 #
 # Command output reaches the monolog handlers through the worker rather than a per-job file under /data/logs.
 scheduler:
