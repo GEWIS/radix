@@ -16,7 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Public, login-less self-service for external (non-member) sign-ups, reached through a signed email token (the
- * sign-up itself is created by {@see ActivityController::externalSignup}):
+ * sign-up itself is created by the {@see \App\Twig\Components\Activity\ExternalSignupForm} live component):
  *  - {@see self::verify()} confirms a freshly-created sign-up (double opt-in) and issues the manage link;
  *  - {@see self::manage()} renders the self-service page; the edit and unsubscribe are live actions on the
  *    {@see \App\Twig\Components\Activity\ExternalSignupManage} component, which re-validates the token every request.

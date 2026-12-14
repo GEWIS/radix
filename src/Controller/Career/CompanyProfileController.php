@@ -414,28 +414,16 @@ class CompanyProfileController extends AbstractRevisionReviewController
         $company = $companyUser->company;
         $current = $this->requireCurrentRevision($company);
 
-        $this->denyAccessUnlessGranted(
-            RevisionVoter::EDIT,
+        return $this->discardDraft(
             $current,
+            'company/profile',
         );
+    }
 
-        if (!$this->revisionActions($current)->isDiscardable) {
-            $this->addFlash(
-                AlertTypes::Warning->value,
-                $this->translator->trans('This draft cannot be discarded.'),
-            );
-
-            return $this->redirectToRoute('company/profile/status');
-        }
-
-        $this->revisionReviewService->discard($current);
-
-        $this->addFlash(
-            AlertTypes::Success->value,
-            $this->translator->trans('The draft was discarded and your live profile restored.'),
-        );
-
-        return $this->redirectToRoute('company/profile');
+    #[Override]
+    protected function discardFlash(): string
+    {
+        return 'The draft was discarded and your live profile restored.';
     }
 
     #[Route(

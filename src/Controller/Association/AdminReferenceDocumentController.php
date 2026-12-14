@@ -7,7 +7,6 @@ namespace App\Controller\Association;
 use App\Attribute\User\Replayable;
 use App\Entity\Association\ReferenceDocument;
 use App\Entity\User\Enums\UserRoles;
-use App\Entity\User\User;
 use App\Service\Application\FileStorageException;
 use App\Service\Association\ReferenceDocumentService;
 use App\Service\Association\VersionLabelSuggester;
@@ -20,7 +19,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use function assert;
 use function mb_strlen;
 use function trim;
 
@@ -36,6 +34,8 @@ use function trim;
 )]
 class AdminReferenceDocumentController extends AbstractController
 {
+    use HandlesDocumentVersionUploadTrait;
+
     public function __construct(
         private readonly ReferenceDocumentService $referenceDocumentService,
         private readonly VersionLabelSuggester $versionLabelSuggester,
@@ -117,30 +117,5 @@ class AdminReferenceDocumentController extends AbstractController
         }
 
         return new JsonResponse(['ok' => true]);
-    }
-
-    private function versionLabel(Request $request): string
-    {
-        $label = trim($request->request->getString('versionLabel'));
-
-        return '' === $label
-            ? $this->versionLabelSuggester->suggest(null)
-            : $label;
-    }
-
-    private function actor(): User
-    {
-        $user = $this->getUser();
-        assert($user instanceof User);
-
-        return $user;
-    }
-
-    private function uploadError(string $message): JsonResponse
-    {
-        return new JsonResponse(
-            ['error' => $message],
-            Response::HTTP_UNPROCESSABLE_ENTITY,
-        );
     }
 }

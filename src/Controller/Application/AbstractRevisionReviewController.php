@@ -284,13 +284,22 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
 
         $this->addFlash(
             AlertTypes::Success->value,
-            $this->translator->trans('The draft was discarded and the live version restored.'),
+            $this->translator->trans($this->discardFlash()),
         );
 
         return $this->redirectToRoute(
             $route,
             $routeParameters,
         );
+    }
+
+    /**
+     * What the success flash says when a draft is discarded. The domain names what was restored, because the reader
+     * knows which draft was discarded.
+     */
+    protected function discardFlash(): string
+    {
+        return 'The draft was discarded and the live version restored.';
     }
 
     /**

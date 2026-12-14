@@ -10,7 +10,6 @@ use App\Entity\Association\Meeting;
 use App\Entity\Association\MeetingDocument;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\User\Enums\UserRoles;
-use App\Entity\User\User;
 use App\Repository\Association\AuthorizationRepository;
 use App\Repository\Association\MeetingDocumentRepository;
 use App\Repository\Association\MeetingPointRepository;
@@ -36,7 +35,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_keys;
 use function array_map;
 use function array_values;
-use function assert;
 use function ceil;
 use function in_array;
 use function max;
@@ -61,6 +59,8 @@ use function trim;
 )]
 class AdminMeetingController extends AbstractController
 {
+    use HandlesDocumentVersionUploadTrait;
+
     /**
      * The kinds of meeting the register minutes, named the way a decision names them.
      *
@@ -518,30 +518,5 @@ class AdminMeetingController extends AbstractController
         }
 
         return $meeting;
-    }
-
-    private function versionLabel(Request $request): string
-    {
-        $label = trim($request->request->getString('versionLabel'));
-
-        return '' === $label
-            ? $this->versionLabelSuggester->suggest(null)
-            : $label;
-    }
-
-    private function actor(): User
-    {
-        $user = $this->getUser();
-        assert($user instanceof User);
-
-        return $user;
-    }
-
-    private function uploadError(string $message): JsonResponse
-    {
-        return new JsonResponse(
-            ['error' => $message],
-            Response::HTTP_UNPROCESSABLE_ENTITY,
-        );
     }
 }

@@ -553,28 +553,16 @@ class CompanyVacancyController extends AbstractRevisionReviewController
         );
         $current = $this->requireCurrentRevision($vacancy);
 
-        $this->denyAccessUnlessGranted(
-            RevisionVoter::EDIT,
+        return $this->discardDraft(
             $current,
+            'company/vacancies',
         );
+    }
 
-        if (!$this->revisionActions($current)->isDiscardable) {
-            $this->addFlash(
-                AlertTypes::Warning->value,
-                $this->translator->trans('This draft cannot be discarded.'),
-            );
-
-            return $this->backToStatus($vacancy);
-        }
-
-        $this->revisionReviewService->discard($current);
-
-        $this->addFlash(
-            AlertTypes::Success->value,
-            $this->translator->trans('The draft was discarded and your live vacancy restored.'),
-        );
-
-        return $this->redirectToRoute('company/vacancies');
+    #[Override]
+    protected function discardFlash(): string
+    {
+        return 'The draft was discarded and your live vacancy restored.';
     }
 
     /**

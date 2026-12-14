@@ -41,8 +41,9 @@ use function Symfony\Component\Translation\t;
 /**
  * A body putting an activity forward with the days it could fall on.
  *
- * The rules that need more than one field are in a `POST_SUBMIT` listener, the way {@see ActivityType} does it, since
- * this repository has no custom constraint classes. Four of them:
+ * The rules that need more than one field are in a `POST_SUBMIT` listener, the way
+ * {@see \App\Form\Activity\ActivityFlow\SignupListStepType} does it, since this repository has no custom constraint
+ * classes. Four of them:
  *
  *  - the round has to be taking proposals, unless the board is doing the proposing;
  *  - the body has to have room left, counting everything but the proposal being edited, or a body on its last slot

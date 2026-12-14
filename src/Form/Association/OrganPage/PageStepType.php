@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Form\Association\OrganPage;
 
 use App\Form\Application\BuildsLabelChoicesTrait;
+use App\Form\Application\BuildsLanguageTogglesTrait;
 use App\Repository\Application\LabelRepositoryInterface;
 use App\Repository\Association\OrganLabelRepository;
 use Override;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -27,6 +27,7 @@ use function Symfony\Component\Translation\t;
 class PageStepType extends AbstractType
 {
     use BuildsLabelChoicesTrait;
+    use BuildsLanguageTogglesTrait;
 
     public function __construct(
         private readonly OrganLabelRepository $organLabelRepository,
@@ -41,23 +42,7 @@ class PageStepType extends AbstractType
         FormBuilderInterface $builder,
         array $options,
     ): void {
-        $builder
-            ->add(
-                'languageDutch',
-                CheckboxType::class,
-                [
-                    'label' => t('Dutch'),
-                    'required' => false,
-                ],
-            )
-            ->add(
-                'languageEnglish',
-                CheckboxType::class,
-                [
-                    'label' => t('English'),
-                    'required' => false,
-                ],
-            );
+        $this->addLanguageToggles($builder);
 
         foreach (
             [
