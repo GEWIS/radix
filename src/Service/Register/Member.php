@@ -608,30 +608,28 @@ class Member
             $member = $this->getMember($memberId);
 
             if (null === $member) {
-                $rows[] = [
-                    'member_id' => $memberId,
-                    'member' => null,
-                    'current_expiration' => null,
-                    'new_expiration' => null,
-                    'valid' => false,
-                    'message' => $this->translator->trans('Member not found.'),
-                    'executed' => false,
-                ];
+                $rows[] = $this->bulkRenewalRow(
+                    $memberId,
+                    null,
+                    null,
+                    null,
+                    false,
+                    $this->translator->trans('Member not found.'),
+                );
                 $invalidCount++;
 
                 continue;
             }
 
             if ($member->deleted) {
-                $rows[] = [
-                    'member_id' => $memberId,
-                    'member' => $member,
-                    'current_expiration' => $member->getExpiration()->format('Y-m-d'),
-                    'new_expiration' => null,
-                    'valid' => false,
-                    'message' => $this->translator->trans('Member is deleted.'),
-                    'executed' => false,
-                ];
+                $rows[] = $this->bulkRenewalRow(
+                    $memberId,
+                    $member,
+                    $member->getExpiration()->format('Y-m-d'),
+                    null,
+                    false,
+                    $this->translator->trans('Member is deleted.'),
+                );
                 $invalidCount++;
 
                 continue;
@@ -639,15 +637,14 @@ class Member
 
             // resolveMembershipChange allows renewing memberships that have not started yet; bulk renewal does not.
             if ($member->getLastMembership()->getStartDate() > $now) {
-                $rows[] = [
-                    'member_id' => $memberId,
-                    'member' => $member,
-                    'current_expiration' => $member->getExpiration()->format('Y-m-d'),
-                    'new_expiration' => null,
-                    'valid' => false,
-                    'message' => $this->translator->trans('Member already has a future membership.'),
-                    'executed' => false,
-                ];
+                $rows[] = $this->bulkRenewalRow(
+                    $memberId,
+                    $member,
+                    $member->getExpiration()->format('Y-m-d'),
+                    null,
+                    false,
+                    $this->translator->trans('Member already has a future membership.'),
+                );
                 $invalidCount++;
 
                 continue;
@@ -662,26 +659,24 @@ class Member
                     $lastMembership->endDate,
                 );
 
-                $rows[] = [
-                    'member_id' => $memberId,
-                    'member' => $member,
-                    'current_expiration' => $resolvedChange['oldExpiration']->format('Y-m-d'),
-                    'new_expiration' => $resolvedChange['newExpiration']->format('Y-m-d'),
-                    'valid' => true,
-                    'message' => $this->translator->trans('Ready to renew.'),
-                    'executed' => false,
-                ];
+                $rows[] = $this->bulkRenewalRow(
+                    $memberId,
+                    $member,
+                    $resolvedChange['oldExpiration']->format('Y-m-d'),
+                    $resolvedChange['newExpiration']->format('Y-m-d'),
+                    true,
+                    $this->translator->trans('Ready to renew.'),
+                );
                 $validCount++;
             } catch (RuntimeException $exception) {
-                $rows[] = [
-                    'member_id' => $memberId,
-                    'member' => $member,
-                    'current_expiration' => $member->getExpiration()->format('Y-m-d'),
-                    'new_expiration' => null,
-                    'valid' => false,
-                    'message' => $exception->getMessage(),
-                    'executed' => false,
-                ];
+                $rows[] = $this->bulkRenewalRow(
+                    $memberId,
+                    $member,
+                    $member->getExpiration()->format('Y-m-d'),
+                    null,
+                    false,
+                    $exception->getMessage(),
+                );
                 $invalidCount++;
             }
         }
@@ -691,6 +686,39 @@ class Member
             'rows' => $rows,
             'valid_count' => $validCount,
             'invalid_count' => $invalidCount,
+        ];
+    }
+
+    /**
+     * One row of the bulk renewal preview. Every row starts with executed set to false; the confirm pass updates
+     * the renewed rows in place.
+     *
+     * @return array{
+     *     member_id: int,
+     *     member: ?MemberModel,
+     *     current_expiration: ?string,
+     *     new_expiration: ?string,
+     *     valid: bool,
+     *     message: string,
+     *     executed: bool,
+     * }
+     */
+    private function bulkRenewalRow(
+        int $memberId,
+        ?MemberModel $member,
+        ?string $currentExpiration,
+        ?string $newExpiration,
+        bool $valid,
+        string $message,
+    ): array {
+        return [
+            'member_id' => $memberId,
+            'member' => $member,
+            'current_expiration' => $currentExpiration,
+            'new_expiration' => $newExpiration,
+            'valid' => $valid,
+            'message' => $message,
+            'executed' => false,
         ];
     }
 
