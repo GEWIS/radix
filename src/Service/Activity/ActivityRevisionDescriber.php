@@ -11,7 +11,6 @@ use App\ViewModel\Application\Review\RevisionDateRange;
 use App\ViewModel\Application\Review\RevisionFieldKind;
 use App\ViewModel\Application\Review\RevisionFlag;
 use App\ViewModel\Application\Review\RevisionSection;
-use App\ViewModel\Application\Review\RevisionTag;
 use Override;
 
 use function assert;
@@ -89,8 +88,8 @@ final class ActivityRevisionDescriber extends AbstractRevisionDescriber
                     $this->field(
                         t('Labels'),
                         RevisionFieldKind::Tags,
-                        $this->labels($previous),
-                        $this->labels($revision),
+                        $this->tags($previous?->getLabels()),
+                        $this->tags($revision->getLabels()),
                         $comparable,
                         emptyLabel: t('No labels.'),
                     ),
@@ -152,22 +151,5 @@ final class ActivityRevisionDescriber extends AbstractRevisionDescriber
                 $comparable,
             ),
         ];
-    }
-
-    /**
-     * @return list<RevisionTag>
-     */
-    private function labels(?ActivityRevision $revision): array
-    {
-        $tags = [];
-
-        foreach ($revision?->getLabels() ?? [] as $label) {
-            $tags[] = new RevisionTag(
-                $label->id,
-                $label->name,
-            );
-        }
-
-        return $tags;
     }
 }

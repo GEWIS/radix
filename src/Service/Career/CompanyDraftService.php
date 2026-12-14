@@ -26,6 +26,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 final readonly class CompanyDraftService
 {
+    use DraftSaveTrait;
+
     public function __construct(
         private CompanyAuditLogger $auditLogger,
         private CompanyImageUploadService $imageUploadService,
@@ -103,18 +105,8 @@ final readonly class CompanyDraftService
             $bannerLogo,
         );
 
-        if ($actor instanceof User) {
-            $draft->setLastEditedBy($actor);
-        } else {
-            $draft->setLastEditedByCompanyUser($actor);
-        }
-
-        $draft->touch();
-
-        $this->entityManager->flush();
-
-        // Releasing a lock the actor does not hold does nothing, so this is safe on the surfaces that never took one.
-        $this->editLockService->release(
+        $this->completeDraftSave(
+            $draft,
             $company,
             $actor,
         );

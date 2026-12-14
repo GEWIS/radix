@@ -21,6 +21,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final readonly class VacancyDraftService
 {
+    use DraftSaveTrait;
+
     public function __construct(
         private EditLockService $editLockService,
         private CompanyContentImageStore $contentImageStore,
@@ -69,18 +71,8 @@ final readonly class VacancyDraftService
         VacancyRevision $draft,
         User|CompanyUser $actor,
     ): void {
-        if ($actor instanceof User) {
-            $draft->setLastEditedBy($actor);
-        } else {
-            $draft->setLastEditedByCompanyUser($actor);
-        }
-
-        $draft->touch();
-
-        $this->entityManager->flush();
-
-        // Releasing a lock the actor does not hold does nothing, so this is safe on the surfaces that never took one.
-        $this->editLockService->release(
+        $this->completeDraftSave(
+            $draft,
             $vacancy,
             $actor,
         );

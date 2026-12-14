@@ -25,16 +25,7 @@ class OrganService
 
     public function generateFoundation(ProjectionFoundation $foundation): ProjectionOrgan
     {
-        // Check whether the foundation already has an organ.
-        $rp = new ReflectionProperty(
-            ProjectionFoundation::class,
-            'organ',
-        );
-        if ($rp->isInitialized($foundation)) {
-            $projectionOrgan = $foundation->organ;
-        } else {
-            $projectionOrgan = null;
-        }
+        $projectionOrgan = $this->foundationOrgan($foundation);
 
         if (null === $projectionOrgan) {
             $projectionOrgan = new ProjectionOrgan();
@@ -56,27 +47,10 @@ class OrganService
 
     public function generateAbrogation(ProjectionAbrogation $ref): void
     {
-        $rp = new ReflectionProperty(
-            ProjectionFoundation::class,
-            'organ',
+        $projectionOrgan = $this->organForFoundation(
+            $ref->foundation,
+            'Abrogation without Organ',
         );
-        if ($rp->isInitialized($ref->foundation)) {
-            $projectionOrgan = $ref->foundation->organ;
-        } else {
-            $projectionOrgan = null;
-        }
-
-        if (null === $projectionOrgan) {
-            // The organ is not set on a foundation that has not been saved yet.
-            $repo = $this->emWeb->getRepository(ProjectionOrgan::class);
-            $projectionOrgan = $repo->findOneBy([
-                'foundation' => $ref->foundation,
-            ]);
-
-            if (null === $projectionOrgan) {
-                throw new LogicException('Abrogation without Organ');
-            }
-        }
 
         $abrogationDate = $ref->decision->meeting->date;
         $projectionOrgan->abrogationDate = $abrogationDate;
@@ -98,37 +72,12 @@ class OrganService
 
     public function generateInstallation(ProjectionInstallation $ref): void
     {
-        $repo = $this->emWeb->getRepository(ProjectionOrgan::class);
-        $rp = new ReflectionProperty(
-            ProjectionInstallation::class,
-            'organMember',
+        $organMember = $this->installationOrganMember($ref);
+
+        $projectionOrgan = $this->organForFoundation(
+            $ref->foundation,
+            'Installation without Organ',
         );
-        if ($rp->isInitialized($ref)) {
-            $organMember = $ref->organMember;
-        } else {
-            $organMember = null;
-        }
-
-        $rp = new ReflectionProperty(
-            ProjectionFoundation::class,
-            'organ',
-        );
-        if ($rp->isInitialized($ref->foundation)) {
-            $projectionOrgan = $ref->foundation->organ;
-        } else {
-            $projectionOrgan = null;
-        }
-
-        if (null === $projectionOrgan) {
-            // The organ is not set on a foundation that has not been saved yet.
-            $projectionOrgan = $repo->findOneBy([
-                'foundation' => $ref->foundation,
-            ]);
-
-            if (null === $projectionOrgan) {
-                throw new LogicException('Installation without Organ');
-            }
-        }
 
         if (null === $organMember) {
             $organMember = new ProjectionOrganMember();
@@ -168,16 +117,9 @@ class OrganService
         // The installation's organMember is the inverse side of the relation; it is only hydrated when the installation
         // is (re)loaded in a fresh session. Within a single session (e.g. seeding, where the install and discharge are
         // processed back-to-back) it is not, so look the OrganMember up by its installation instead.
-        $rp = new ReflectionProperty(
-            ProjectionInstallation::class,
-            'organMember',
-        );
-        if ($rp->isInitialized($ref->installation)) {
-            $organMember = $ref->installation->organMember;
-        } else {
-            $organMember = $this->emWeb->getRepository(ProjectionOrganMember::class)
+        $organMember = $this->installationOrganMember($ref->installation)
+            ?? $this->emWeb->getRepository(ProjectionOrganMember::class)
                 ->findOneBy(['installation' => $ref->installation]);
-        }
 
         if (null === $organMember) {
             // The installation this discharge undoes never took effect, so there is no member in the body to discharge.
@@ -185,31 +127,72 @@ class OrganService
             return;
         }
 
-        $rp = new ReflectionProperty(
-            ProjectionFoundation::class,
-            'organ',
+        $projectionOrgan = $this->organForFoundation(
+            $organMember->installation->foundation,
+            'Discharge without Organ',
         );
-        if ($rp->isInitialized($organMember->installation->foundation)) {
-            $projectionOrgan = $organMember->installation->foundation->organ;
-        } else {
-            $projectionOrgan = null;
-        }
-
-        if (null === $projectionOrgan) {
-            // The organ is not set on a foundation that has not been saved yet.
-            $projectionOrgan = $this->emWeb->getRepository(ProjectionOrgan::class)->findOneBy([
-                'foundation' => $organMember->installation->foundation,
-            ]);
-
-            if (null === $projectionOrgan) {
-                throw new LogicException('Discharge without Organ');
-            }
-        }
 
         $organMember->dischargeDate = $ref->decision->meeting->date;
 
         $projectionOrgan->addSubdecision($ref);
 
         $this->emWeb->persist($organMember);
+    }
+
+    /**
+     * The organ of a foundation without touching a lazy association that was never hydrated: reading one before it is
+     * initialized would make Doctrine load the row.
+     */
+    private function foundationOrgan(ProjectionFoundation $foundation): ?ProjectionOrgan
+    {
+        $rp = new ReflectionProperty(
+            ProjectionFoundation::class,
+            'organ',
+        );
+
+        return $rp->isInitialized($foundation)
+            ? $foundation->organ
+            : null;
+    }
+
+    /**
+     * The organ of a foundation, looked up by foundation when the association was never hydrated. A foundation that
+     * has not been saved yet has no organ row either, so the `$withoutOrganMessage` the caller supplies is thrown
+     * as the exception message.
+     */
+    private function organForFoundation(
+        ProjectionFoundation $foundation,
+        string $withoutOrganMessage,
+    ): ProjectionOrgan {
+        $organ = $this->foundationOrgan($foundation);
+
+        if (null !== $organ) {
+            return $organ;
+        }
+
+        $organ = $this->emWeb->getRepository(ProjectionOrgan::class)->findOneBy([
+            'foundation' => $foundation,
+        ]);
+
+        if (null === $organ) {
+            throw new LogicException($withoutOrganMessage);
+        }
+
+        return $organ;
+    }
+
+    /**
+     * The organ member of an installation, or null when the inverse side was never hydrated.
+     */
+    private function installationOrganMember(ProjectionInstallation $installation): ?ProjectionOrganMember
+    {
+        $rp = new ReflectionProperty(
+            ProjectionInstallation::class,
+            'organMember',
+        );
+
+        return $rp->isInitialized($installation)
+            ? $installation->organMember
+            : null;
     }
 }
