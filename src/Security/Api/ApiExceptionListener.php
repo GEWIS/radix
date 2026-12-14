@@ -12,6 +12,7 @@ use App\Exception\Api\VersionIncompatible;
 use App\Exception\Register\AnnulmentNotPossible;
 use App\Exception\User\ApiException;
 use App\Exception\User\NotAllowed;
+use App\Util\Application\ThrowableChain;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -83,7 +84,7 @@ final class ApiExceptionListener
             return;
         }
 
-        $accessDenied = $this->findAccessDenied($event->getThrowable());
+        $accessDenied = ThrowableChain::findAccessDenied($event->getThrowable());
 
         if (null === $accessDenied) {
             return;
@@ -135,21 +136,6 @@ final class ApiExceptionListener
                 $path,
                 self::API_PREFIX . '/',
             );
-    }
-
-    private function findAccessDenied(Throwable $throwable): ?AccessDeniedException
-    {
-        $current = $throwable;
-
-        while (null !== $current) {
-            if ($current instanceof AccessDeniedException) {
-                return $current;
-            }
-
-            $current = $current->getPrevious();
-        }
-
-        return null;
     }
 
     /**

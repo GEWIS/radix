@@ -10,15 +10,14 @@ use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Security\Register\RegisterNetworkChecker;
 use App\Service\User\SecurityEventLogger;
+use App\Util\Application\ThrowableChain;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Throwable;
 
 use function array_intersect;
 use function assert;
@@ -55,7 +54,7 @@ final readonly class RegisterNetworkAccessDeniedListener
 
     public function __invoke(ExceptionEvent $event): void
     {
-        $accessDenied = $this->findAccessDenied($event->getThrowable());
+        $accessDenied = ThrowableChain::findAccessDenied($event->getThrowable());
         if (null === $accessDenied) {
             return;
         }
@@ -118,18 +117,5 @@ final readonly class RegisterNetworkAccessDeniedListener
             $this->urlGenerator->generate('frontpage/index'),
         ));
         $event->stopPropagation();
-    }
-
-    private function findAccessDenied(?Throwable $throwable): ?AccessDeniedException
-    {
-        while (null !== $throwable) {
-            if ($throwable instanceof AccessDeniedException) {
-                return $throwable;
-            }
-
-            $throwable = $throwable->getPrevious();
-        }
-
-        return null;
     }
 }

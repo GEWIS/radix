@@ -9,6 +9,7 @@ use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Security\User\Firewall;
 use App\Security\User\MfaPolicy;
+use App\Util\Application\ThrowableChain;
 use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -17,9 +18,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Throwable;
 
 use function array_intersect;
 use function assert;
@@ -57,7 +56,7 @@ final class MfaEnforcementListener
 
     public function __invoke(ExceptionEvent $event): void
     {
-        $accessDenied = $this->findAccessDenied($event->getThrowable());
+        $accessDenied = ThrowableChain::findAccessDenied($event->getThrowable());
         if (null === $accessDenied) {
             return;
         }
@@ -107,18 +106,5 @@ final class MfaEnforcementListener
             $this->urlGenerator->generate($enrolRoute),
         ));
         $event->stopPropagation();
-    }
-
-    private function findAccessDenied(?Throwable $throwable): ?AccessDeniedException
-    {
-        while (null !== $throwable) {
-            if ($throwable instanceof AccessDeniedException) {
-                return $throwable;
-            }
-
-            $throwable = $throwable->getPrevious();
-        }
-
-        return null;
     }
 }

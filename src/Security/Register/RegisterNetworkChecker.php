@@ -25,11 +25,6 @@ final readonly class RegisterNetworkChecker
     ) {
     }
 
-    public function isRestricted(): bool
-    {
-        return [] !== $this->registerRanges;
-    }
-
     public function allowsCurrentRequest(): bool
     {
         if ([] === $this->registerRanges) {

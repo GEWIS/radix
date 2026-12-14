@@ -83,15 +83,9 @@ final class RegisterNetworkCheckerTest extends TestCase
             [],
         );
 
-        self::assertFalse($checker->isRestricted());
         self::assertTrue($checker->matches('192.0.2.1'));
         self::assertTrue($checker->matches(null));
         self::assertTrue($checker->allowsCurrentRequest());
-    }
-
-    public function testAConfiguredListRestricts(): void
-    {
-        self::assertTrue($this->checker()->isRestricted());
     }
 
     public function testTheCurrentRequestDecidesWhenThereIsOne(): void

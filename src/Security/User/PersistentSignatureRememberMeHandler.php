@@ -173,29 +173,21 @@ class PersistentSignatureRememberMeHandler extends AbstractRememberMeHandler
         }
 
         if ($session->isExpired()) {
-            $this->securityEvents->record(
+            $this->reject(
+                $session,
                 SecurityEventType::SessionExpired,
-                $session->userIdentifier,
-                $this->firewallName,
-                ['series' => $series],
+                $series,
+                'Remember-me token has expired.',
             );
-            $this->entityManager->remove($session);
-            $this->entityManager->flush();
-
-            throw new AuthenticationException('Remember-me token has expired.');
         }
 
         if (!$this->rowSignature->verify($session)) {
-            $this->securityEvents->record(
+            $this->reject(
+                $session,
                 SecurityEventType::SessionSignatureRejected,
-                $session->userIdentifier,
-                $this->firewallName,
-                ['series' => $series],
+                $series,
+                'Remember-me signature is invalid.',
             );
-            $this->entityManager->remove($session);
-            $this->entityManager->flush();
-
-            throw new AuthenticationException('Remember-me signature is invalid.');
         }
 
         $presentedToken = hash(
@@ -327,6 +319,27 @@ class PersistentSignatureRememberMeHandler extends AbstractRememberMeHandler
     {
         return null !== $validUntil
             && $validUntil > $this->clock->now();
+    }
+
+    /**
+     * Records why the session row is being discarded, removes it, and rejects the authentication.
+     */
+    private function reject(
+        Session $session,
+        SecurityEventType $type,
+        string $series,
+        string $message,
+    ): never {
+        $this->securityEvents->record(
+            $type,
+            $session->userIdentifier,
+            $this->firewallName,
+            ['series' => $series],
+        );
+        $this->entityManager->remove($session);
+        $this->entityManager->flush();
+
+        throw new AuthenticationException($message);
     }
 
     /** @throws CookieTheftException Always. */
