@@ -7,7 +7,9 @@ namespace App\Entity\Association;
 use DateInterval;
 use DateTimeImmutable;
 
+use function array_keys;
 use function intval;
+use function rsort;
 use function sprintf;
 
 class AssociationYear
@@ -64,7 +66,27 @@ class AssociationYear
     }
 
     /**
-     * @return int the first calendar year of the association year
+     * The distinct association years the given dates fall in, newest first.
+     *
+     * @param iterable<DateTimeImmutable> $dates
+     *
+     * @return list<int>
+     */
+    public static function yearsFromDates(iterable $dates): array
+    {
+        $years = [];
+        foreach ($dates as $date) {
+            $years[self::fromDate($date)->getYear()] = true;
+        }
+
+        $years = array_keys($years);
+        rsort($years);
+
+        return $years;
+    }
+
+    /**
+     * @return int the first calendar year of this association year
      */
     public function getYear(): int
     {

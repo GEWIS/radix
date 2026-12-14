@@ -18,8 +18,8 @@ use Psr\Clock\ClockInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 
 use function array_keys;
+use function array_map;
 use function krsort;
-use function rsort;
 use function stripos;
 
 /**
@@ -236,15 +236,12 @@ final readonly class AlbumService
     public function getViewableRootAlbumYears(): array
     {
         // Public browsing is published-only for everyone (drafts appear only in the admin), so the year list is too.
-        $years = [];
-        foreach ($this->albumRepository->getPublishedRootAlbumStartDates() as $row) {
-            $years[AssociationYear::fromDate($row['startDateTime'])->getYear()] = true;
-        }
-
-        $years = array_keys($years);
-        rsort($years);
-
-        return $years;
+        return AssociationYear::yearsFromDates(
+            array_map(
+                static fn (array $row): DateTimeImmutable => $row['startDateTime'],
+                $this->albumRepository->getPublishedRootAlbumStartDates(),
+            ),
+        );
     }
 
     /**

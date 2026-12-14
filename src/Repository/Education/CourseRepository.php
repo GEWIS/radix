@@ -125,13 +125,7 @@ class CourseRepository extends ServiceEntityRepository
         };
 
         return array_map(
-            static fn (array $row): CourseOverviewRow => new CourseOverviewRow(
-                $row['code'],
-                $row['name'],
-                (int) $row['summaryCount'],
-                (int) $row['examCount'],
-                null !== $row['lastAddedAt'] ? new DateTimeImmutable($row['lastAddedAt']) : null,
-            ),
+            self::rowToOverview(...),
             $qb->getQuery()->getArrayResult(),
         );
     }
@@ -160,13 +154,7 @@ class CourseRepository extends ServiceEntityRepository
             ->setMaxResults($limit);
 
         return array_map(
-            static fn (array $row): CourseOverviewRow => new CourseOverviewRow(
-                $row['code'],
-                $row['name'],
-                (int) $row['summaryCount'],
-                (int) $row['examCount'],
-                null !== $row['lastAddedAt'] ? new DateTimeImmutable($row['lastAddedAt']) : null,
-            ),
+            self::rowToOverview(...),
             $qb->getQuery()->getArrayResult(),
         );
     }
@@ -293,16 +281,24 @@ class CourseRepository extends ServiceEntityRepository
 
         $counts = [];
         foreach ($rows as $row) {
-            $counts[$row['code']] = new CourseOverviewRow(
-                $row['code'],
-                $row['name'],
-                (int) $row['summaryCount'],
-                (int) $row['examCount'],
-                null !== $row['lastAddedAt'] ? new DateTimeImmutable($row['lastAddedAt']) : null,
-            );
+            $counts[$row['code']] = self::rowToOverview($row);
         }
 
         return $counts;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function rowToOverview(array $row): CourseOverviewRow
+    {
+        return new CourseOverviewRow(
+            $row['code'],
+            $row['name'],
+            (int) $row['summaryCount'],
+            (int) $row['examCount'],
+            null !== $row['lastAddedAt'] ? new DateTimeImmutable($row['lastAddedAt']) : null,
+        );
     }
 
     public function countAll(): int

@@ -22,10 +22,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
 
 use function addcslashes;
-use function array_keys;
 use function array_map;
 use function mb_strtolower;
-use function rsort;
 use function trim;
 
 /**
@@ -332,15 +330,12 @@ class ActivityRepository extends ServiceEntityRepository
      */
     private function associationYears(array $rows): array
     {
-        $years = [];
-        foreach ($rows as $row) {
-            $years[AssociationYear::fromDate($row['beginTime'])->getYear()] = true;
-        }
-
-        $years = array_keys($years);
-        rsort($years);
-
-        return $years;
+        return AssociationYear::yearsFromDates(
+            array_map(
+                static fn (array $row): DateTimeImmutable => $row['beginTime'],
+                $rows,
+            ),
+        );
     }
 
     /**
@@ -621,38 +616,11 @@ class ActivityRepository extends ServiceEntityRepository
         Company $company,
         int $limit,
     ): array {
-        return $this->createQueryBuilder('a')
-            ->addSelect(
-                'lr',
-                'n',
-            )
-            ->join(
-                'a.liveRevision',
-                'lr',
-            )
-            ->join(
-                'lr.name',
-                'n',
-            )
-            ->andWhere('a.unpublishedAt IS NULL')
-            ->andWhere('IDENTITY(lr.company) = :companyId')
-            ->andWhere('lr.endTime > :now')
-            ->setParameter(
-                'companyId',
-                $company->id,
-            )
-            ->setParameter(
-                'now',
-                new DateTimeImmutable(),
-                Types::DATETIME_IMMUTABLE,
-            )
-            ->orderBy(
-                'lr.beginTime',
-                SortDirection::Ascending,
-            )
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+        return $this->findUpcomingFor(
+            'lr.company',
+            $company->id,
+            $limit,
+        );
     }
 
     /**
@@ -663,6 +631,23 @@ class ActivityRepository extends ServiceEntityRepository
      */
     public function findUpcomingByOrgan(
         Organ $organ,
+        int $limit,
+    ): array {
+        return $this->findUpcomingFor(
+            'lr.organ',
+            $organ->id,
+            $limit,
+        );
+    }
+
+    /**
+     * The upcoming, publicly visible activities whose live revision names the entity at $ownerPath, soonest first.
+     *
+     * @return Activity[]
+     */
+    private function findUpcomingFor(
+        string $ownerPath,
+        ?int $ownerId,
         int $limit,
     ): array {
         return $this->createQueryBuilder('a')
@@ -679,11 +664,11 @@ class ActivityRepository extends ServiceEntityRepository
                 'n',
             )
             ->andWhere('a.unpublishedAt IS NULL')
-            ->andWhere('IDENTITY(lr.organ) = :organId')
+            ->andWhere('IDENTITY(' . $ownerPath . ') = :ownerId')
             ->andWhere('lr.endTime > :now')
             ->setParameter(
-                'organId',
-                $organ->id,
+                'ownerId',
+                $ownerId,
             )
             ->setParameter(
                 'now',

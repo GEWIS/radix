@@ -752,30 +752,6 @@ parameters:
 			path: src/Repository/Checker/AnnulledSubDecisionFilter.php
 
 		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Discharge\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Discharge\>\.$#'
-			identifier: varTag.type
-			count: 1
-			path: src/Repository/Checker/InstallationRepository.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Installation\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Installation\>\.$#'
-			identifier: varTag.type
-			count: 1
-			path: src/Repository/Checker/InstallationRepository.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Key\\Granting\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Key\\Granting\>\.$#'
-			identifier: varTag.type
-			count: 1
-			path: src/Repository/Checker/KeyRepository.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Key\\Withdrawal\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Key\\Withdrawal\>\.$#'
-			identifier: varTag.type
-			count: 1
-			path: src/Repository/Checker/KeyRepository.php
-
-		-
 			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Abrogation\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Abrogation\>\.$#'
 			identifier: varTag.type
 			count: 1

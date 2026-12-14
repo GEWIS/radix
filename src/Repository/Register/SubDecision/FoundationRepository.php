@@ -7,10 +7,10 @@ namespace App\Repository\Register\SubDecision;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\SubDecision\Abrogation;
-use App\Entity\Register\SubDecision\Annulment;
 use App\Entity\Register\SubDecision\Discharge;
 use App\Entity\Register\SubDecision\Foundation;
 use App\Entity\Register\SubDecision\Installation;
+use App\Repository\Register\WhereNotAnnulledTrait;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -28,6 +28,8 @@ use function strtolower;
  */
 class FoundationRepository extends ServiceEntityRepository
 {
+    use WhereNotAnnulledTrait;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct(
@@ -80,48 +82,20 @@ class FoundationRepository extends ServiceEntityRepository
             ->andWhere('x.sequence = r.sequence');
 
         // annulled discharge decisions
-        $qbnd = $this->getEntityManager()->createQueryBuilder();
-        $qbnd->select('b')
-            ->from(
-                Annulment::class,
-                'b',
-            )
-            ->join(
-                'b.target',
-                'z',
-            )
-            ->where('z.meeting_type = d.meeting_type')
-            ->andWhere('z.meeting_number = d.meeting_number')
-            ->andWhere('z.point = d.decision_point')
-            ->andWhere('z.number = d.decision_number');
-
-        $qbn->andWhere($qbn->expr()->not(
-            $qbn->expr()->exists($qbnd->getDQL()),
-        ));
+        $this->whereNotAnnulled(
+            $qbn,
+            'd',
+        );
 
         $qb->andWhere($qb->expr()->not(
             $qb->expr()->exists($qbn->getDQL()),
         ));
 
         // annulled installation decisions
-        $qbd = $this->getEntityManager()->createQueryBuilder();
-        $qbd->select('a')
-            ->from(
-                Annulment::class,
-                'a',
-            )
-            ->join(
-                'a.target',
-                'y',
-            )
-            ->where('y.meeting_type = r.meeting_type')
-            ->andWhere('y.meeting_number = r.meeting_number')
-            ->andWhere('y.point = r.decision_point')
-            ->andWhere('y.number = r.decision_number');
-
-        $qb->andWhere($qb->expr()->not(
-            $qb->expr()->exists($qbd->getDQL()),
-        ));
+        $this->whereNotAnnulled(
+            $qb,
+            'r',
+        );
 
         $qb->setParameter(
             ':type',
@@ -323,24 +297,10 @@ class FoundationRepository extends ServiceEntityRepository
             );
 
         // annulled foundation decisions
-        $qbd = $this->getEntityManager()->createQueryBuilder();
-        $qbd->select('b')
-            ->from(
-                Annulment::class,
-                'b',
-            )
-            ->join(
-                'b.target',
-                'y',
-            )
-            ->where('y.meeting_type = o.meeting_type')
-            ->andWhere('y.meeting_number = o.meeting_number')
-            ->andWhere('y.point = o.decision_point')
-            ->andWhere('y.number = o.decision_number');
-
-        $qb->andWhere($qb->expr()->not(
-            $qb->expr()->exists($qbd->getDQL()),
-        ));
+        $this->whereNotAnnulled(
+            $qb,
+            'o',
+        );
 
         if (!$includeAbrogated) {
             // Leave out bodies that have been abrogated
@@ -361,24 +321,10 @@ class FoundationRepository extends ServiceEntityRepository
                 ->andWhere('x.sequence = o.sequence');
 
             // Leave out annulled abrogation decisions
-            $qbnd = $this->getEntityManager()->createQueryBuilder();
-            $qbnd->select('c')
-                ->from(
-                    Annulment::class,
-                    'c',
-                )
-                ->join(
-                    'c.target',
-                    'z',
-                )
-                ->where('z.meeting_type = a.meeting_type')
-                ->andWhere('z.meeting_number = a.meeting_number')
-                ->andWhere('z.point = a.decision_point')
-                ->andWhere('z.number = a.decision_number');
-
-            $qbn->andWhere($qbn->expr()->not(
-                $qbn->expr()->exists($qbnd->getDQL()),
-            ));
+            $this->whereNotAnnulled(
+                $qbn,
+                'a',
+            );
 
             $qb->andWhere($qb->expr()->not(
                 $qb->expr()->exists(

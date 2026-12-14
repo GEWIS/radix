@@ -125,8 +125,60 @@ class MemberRepository extends ServiceEntityRepository
     public function searchByName(
         string $name,
         int $maxResults = 32,
-        string $orderColumn = 'generation',
-        string $orderDirection = 'DESC',
+    ): array {
+        return $this->findByName(
+            $name,
+            $maxResults,
+            'LEFT JOIN usersettings ON usersettings.lidnr = m.lidnr',
+            'AND COALESCE(usersettings.photoTaggingOptOut, FALSE) = FALSE',
+            'generation DESC',
+        );
+    }
+
+    /**
+     * Finds members by (part of) their name for the member directory. Unlike {@see searchByName} this does not
+     * exclude members who opted out of photo tagging; that preference is about tagging, not about being findable.
+     *
+     * @return array<array-key, array{
+     *     lidnr: int,
+     *     fullName: string,
+     *     generation: int,
+     * }>
+     */
+    public function searchDirectory(
+        string $name,
+        int $maxResults = 32,
+    ): array {
+        return $this->findByName(
+            $name,
+            $maxResults,
+            '',
+            '',
+            'm.generation DESC, m.lidnr ASC',
+        );
+    }
+
+    /**
+     * The shared body of the two name searches: the name predicate, the visibility filters and the result shape. The
+     * two searches differ in the join they need, the extra filter and the order, which are passed in as fragments;
+     * that is why the SQL is assembled by interpolation rather than as a nowdoc.
+     *
+     * @param string $join        the join lines, or an empty string for none
+     * @param string $extraFilter the extra WHERE lines, or an empty string for none
+     * @param string $orderBy     the ORDER BY clause
+     *
+     * @return array<array-key, array{
+     *     lidnr: int,
+     *     fullName: string,
+     *     generation: int,
+     * }>
+     */
+    private function findByName(
+        string $name,
+        int $maxResults,
+        string $join,
+        string $extraFilter,
+        string $orderBy,
     ): array {
         $rsm = new ResultSetMapping();
         $rsm->addScalarResult(
@@ -154,7 +206,7 @@ class MemberRepository extends ServiceEntityRepository
                 ) AS "fullName",
                 m.generation
             FROM member m
-            LEFT JOIN usersettings ON usersettings.lidnr = m.lidnr
+            {$join}
             WHERE
                 (
                 CONCAT(LOWER(unaccent(m.firstName)), ' ', LOWER(unaccent(m.lastName))) LIKE unaccent(:name)
@@ -169,81 +221,8 @@ class MemberRepository extends ServiceEntityRepository
                 AND m.deleted = FALSE
                 AND m.expiration >= CURRENT_DATE
                 AND m.hidden = FALSE
-                AND COALESCE(usersettings.photoTaggingOptOut, FALSE) = FALSE
-            ORDER BY $orderColumn $orderDirection LIMIT :limit
-            QUERY;
-
-        $query = $this->getEntityManager()->createNativeQuery(
-            $sql,
-            $rsm,
-        );
-        $query->setParameter(
-            ':name',
-            '%' . strtolower($name) . '%',
-        )
-            ->setParameter(
-                ':limit',
-                $maxResults,
-            );
-
-        return $query->getArrayResult();
-    }
-
-    /**
-     * Finds members by (part of) their name for the member directory. Unlike {@see searchByName} this does not
-     * exclude members who opted out of photo tagging; that preference is about tagging, not about being findable.
-     *
-     * @return array<array-key, array{
-     *     lidnr: int,
-     *     fullName: string,
-     *     generation: int,
-     * }>
-     */
-    public function searchDirectory(
-        string $name,
-        int $maxResults = 32,
-    ): array {
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult(
-            'lidnr',
-            'lidnr',
-            'integer',
-        )
-            ->addScalarResult(
-                'fullName',
-                'fullName',
-            )
-            ->addScalarResult(
-                'generation',
-                'generation',
-                'integer',
-            );
-
-        $sql = <<<'QUERY'
-            SELECT m.lidnr,
-                CONCAT_WS(
-                    ' ',
-                    m.firstName,
-                    CASE WHEN LENGTH(m.middleName) > 0 THEN m.middleName ELSE NULL END,
-                    m.lastName
-                ) AS "fullName",
-                m.generation
-            FROM member m
-            WHERE
-                (
-                CONCAT(LOWER(unaccent(m.firstName)), ' ', LOWER(unaccent(m.lastName))) LIKE unaccent(:name)
-                OR CONCAT(
-                    LOWER(unaccent(m.firstName)),
-                    ' ',
-                    LOWER(unaccent(m.middleName)),
-                    ' ',
-                    LOWER(unaccent(m.lastName))
-                ) LIKE unaccent(:name)
-                )
-                AND m.deleted = FALSE
-                AND m.expiration >= CURRENT_DATE
-                AND m.hidden = FALSE
-            ORDER BY m.generation DESC, m.lidnr ASC LIMIT :limit
+                {$extraFilter}
+            ORDER BY {$orderBy} LIMIT :limit
             QUERY;
 
         $query = $this->getEntityManager()->createNativeQuery(

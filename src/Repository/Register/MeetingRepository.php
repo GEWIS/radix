@@ -16,7 +16,6 @@ use App\Entity\Register\SubDecision\Key\Granting as KeyGranting;
 use App\Entity\Register\SubDecision\Key\Withdrawal as KeyWithdrawal;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -34,6 +33,8 @@ use function strtolower;
  */
 class MeetingRepository extends ServiceEntityRepository
 {
+    use WhereNotAnnulledTrait;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct(
@@ -309,14 +310,10 @@ class MeetingRepository extends ServiceEntityRepository
     public function findLast(): ?Meeting
     {
         $qb = $this->createQueryBuilder('m');
-        $qb->leftJoin(
-            'm.decisions',
-            'd',
+        $qb->orderBy(
+            'm.date',
+            SortDirection::Descending,
         )
-            ->orderBy(
-                'm.date',
-                SortDirection::Descending,
-            )
             ->setMaxResults(1);
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -802,41 +799,6 @@ class MeetingRepository extends ServiceEntityRepository
         ));
 
         return $qb->getQuery()->getResult();
-    }
-
-    /**
-     * Constrain a query to subdecisions whose decision was not annulled.
-     *
-     * An annulled decision has no effect: an annulled installation is not a current one, and an annulled discharge
-     * does not end an installation that is.
-     *
-     * @param non-empty-string $alias alias of the subdecision to constrain, in $qb.
-     */
-    private function whereNotAnnulled(
-        QueryBuilder $qb,
-        string $alias,
-    ): void {
-        $annulment = 'annulment_' . $alias;
-        $target = 'target_' . $alias;
-
-        $qba = $this->getEntityManager()->createQueryBuilder();
-        $qba->select($annulment)
-            ->from(
-                Annulment::class,
-                $annulment,
-            )
-            ->join(
-                $annulment . '.target',
-                $target,
-            )
-            ->where($target . '.meeting_type = ' . $alias . '.meeting_type')
-            ->andWhere($target . '.meeting_number = ' . $alias . '.meeting_number')
-            ->andWhere($target . '.point = ' . $alias . '.decision_point')
-            ->andWhere($target . '.number = ' . $alias . '.decision_number');
-
-        $qb->andWhere($qb->expr()->not(
-            $qb->expr()->exists($qba->getDQL()),
-        ));
     }
 
     /**

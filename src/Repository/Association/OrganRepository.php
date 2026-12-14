@@ -10,6 +10,7 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
@@ -46,18 +47,7 @@ class OrganRepository extends ServiceEntityRepository
                 'oi',
             )
             ->addSelect('oi');
-        $qb->where($qb->expr()->orX(
-            $qb->expr()->isNull('o.abrogationDate'),
-            $qb->expr()->gt(
-                'o.abrogationDate',
-                ':now',
-            ),
-        ))
-            ->setParameter(
-                'now',
-                new DateTimeImmutable(),
-                Types::DATETIME_IMMUTABLE,
-            );
+        $this->applyNotAbrogated($qb);
 
         if (null !== $type) {
             $qb->andWhere('o.type = :type')
@@ -89,18 +79,7 @@ class OrganRepository extends ServiceEntityRepository
             ->addSelect('oi');
 
         if (!$includeAbrogated) {
-            $qb->andWhere($qb->expr()->orX(
-                $qb->expr()->isNull('o.abrogationDate'),
-                $qb->expr()->gt(
-                    'o.abrogationDate',
-                    ':now',
-                ),
-            ))
-                ->setParameter(
-                    'now',
-                    new DateTimeImmutable(),
-                    Types::DATETIME_IMMUTABLE,
-                );
+            $this->applyNotAbrogated($qb);
         }
 
         if (null !== $type) {
@@ -155,28 +134,10 @@ class OrganRepository extends ServiceEntityRepository
                 SortDirection::Ascending,
             );
 
-        $now = new DateTimeImmutable();
         if ($abrogated) {
-            $qb->andWhere('o.abrogationDate IS NOT NULL')
-                ->andWhere('o.abrogationDate <= :now')
-                ->setParameter(
-                    'now',
-                    $now,
-                    Types::DATETIME_IMMUTABLE,
-                );
+            $this->applyAbrogated($qb);
         } else {
-            $qb->andWhere($qb->expr()->orX(
-                $qb->expr()->isNull('o.abrogationDate'),
-                $qb->expr()->gt(
-                    'o.abrogationDate',
-                    ':now',
-                ),
-            ))
-                ->setParameter(
-                    'now',
-                    $now,
-                    Types::DATETIME_IMMUTABLE,
-                );
+            $this->applyNotAbrogated($qb);
         }
 
         $search = trim($search);
@@ -381,24 +342,13 @@ class OrganRepository extends ServiceEntityRepository
     public function findActiveById(int $id): ?Organ
     {
         $qb = $this->createQueryBuilder('o');
-        $qb->where('o.id = :id')
-            ->andWhere($qb->expr()->orX(
-                $qb->expr()->isNull('o.abrogationDate'),
-                $qb->expr()->gt(
-                    'o.abrogationDate',
-                    ':now',
-                ),
-            ));
+        $qb->where('o.id = :id');
+        $this->applyNotAbrogated($qb);
 
         $qb->setParameter(
             'id',
             $id,
-        )
-            ->setParameter(
-                'now',
-                new DateTimeImmutable(),
-                Types::DATETIME_IMMUTABLE,
-            );
+        );
 
         return $qb->getQuery()->getOneOrNullResult();
     }
@@ -418,22 +368,11 @@ class OrganRepository extends ServiceEntityRepository
                 'oi',
             )
             ->addSelect('oi');
-        $qb->where($qb->expr()->andX(
-            $qb->expr()->isNotNull('o.abrogationDate'),
-            $qb->expr()->lte(
-                'o.abrogationDate',
-                ':now',
-            ),
-        ))
-            ->setParameter(
-                'now',
-                new DateTimeImmutable(),
-                Types::DATETIME_IMMUTABLE,
-            )
-            ->orderBy(
-                'o.abrogationDate',
-                SortDirection::Descending,
-            );
+        $this->applyAbrogated($qb);
+        $qb->orderBy(
+            'o.abrogationDate',
+            SortDirection::Descending,
+        );
 
         if (null !== $type) {
             $qb->andWhere('o.type = :type')
@@ -471,5 +410,44 @@ class OrganRepository extends ServiceEntityRepository
         );
 
         return $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * The organs that are not abrogated: no abrogation date, or one still in the future. The `:now` parameter is
+     * bound here.
+     */
+    private function applyNotAbrogated(QueryBuilder $qb): QueryBuilder
+    {
+        return $qb->andWhere($qb->expr()->orX(
+            $qb->expr()->isNull('o.abrogationDate'),
+            $qb->expr()->gt(
+                'o.abrogationDate',
+                ':now',
+            ),
+        ))
+            ->setParameter(
+                'now',
+                new DateTimeImmutable(),
+                Types::DATETIME_IMMUTABLE,
+            );
+    }
+
+    /**
+     * The organs that are abrogated: an abrogation date at or before now. The `:now` parameter is bound here.
+     */
+    private function applyAbrogated(QueryBuilder $qb): QueryBuilder
+    {
+        return $qb->andWhere($qb->expr()->andX(
+            $qb->expr()->isNotNull('o.abrogationDate'),
+            $qb->expr()->lte(
+                'o.abrogationDate',
+                ':now',
+            ),
+        ))
+            ->setParameter(
+                'now',
+                new DateTimeImmutable(),
+                Types::DATETIME_IMMUTABLE,
+            );
     }
 }
