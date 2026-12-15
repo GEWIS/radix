@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository\User;
 
-use App\Entity\Register\User\ApiPrincipal;
+use App\Entity\User\ApiPrincipal;
 use App\Entity\User\DataExportRequest;
 use App\Entity\User\ExternalApp;
 use App\Entity\User\KnownDevice;
@@ -19,27 +19,9 @@ use App\Repository\User\KnownDeviceTokenRepository;
 use App\Repository\User\KnownNetworkRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
-use Doctrine\ORM\EntityManagerInterface;
-use Override;
 
 final class KnownFactRepositoriesTest extends DatabaseTestCase
 {
-    private EntityManagerInterface $register;
-
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $register = self::getContainer()->get(EntityManagerInterface::class);
-        self::assertInstanceOf(
-            EntityManagerInterface::class,
-            $register,
-        );
-
-        $this->register = $register;
-    }
-
     public function testApiPrincipalTokensAreMatchedByTheirHash(): void
     {
         $repository = self::getContainer()->get(ApiPrincipalRepository::class);
@@ -85,7 +67,7 @@ final class KnownFactRepositoriesTest extends DatabaseTestCase
         $principal->description = 'A new description';
         $repository->persist($principal);
 
-        $this->register->clear();
+        $this->entityManager->clear();
         $reloaded = $repository->findByToken('readonly-token');
         self::assertNotNull($reloaded);
         self::assertSame(

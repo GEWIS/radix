@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Controller\User;
 
 use App\Controller\User\ApiPrincipalController;
-use App\Entity\Register\User\ApiPrincipal;
+use App\Entity\User\ApiPrincipal;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;

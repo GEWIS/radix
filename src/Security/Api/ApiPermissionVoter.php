@@ -13,7 +13,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * Decides on {@see ApiPermissions} attributes, e.g. `#[IsGranted(ApiPermissions::MembersR->value)]`.
  *
- * The wildcard is not handled here: {@see \App\Entity\Register\User\ApiPrincipal::can()} owns that rule, so a principal
+ * The wildcard is not handled here: {@see \App\Entity\User\ApiPrincipal::can()} owns that rule, so a principal
  * with `ApiPermissions::All` is granted every permission through exactly one implementation.
  */
 final class ApiPermissionVoter extends Voter

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\EventListener\Api;
 
-use App\Entity\Register\User\ApiPrincipal;
+use App\Entity\User\ApiPrincipal;
 use App\EventListener\Api\RateLimitListener;
 use App\Monolog\Processor\RequestIdProcessor;
 use App\Repository\User\SecurityLogRepository;

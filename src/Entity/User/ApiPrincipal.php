@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Entity\Register\User;
+namespace App\Entity\User;
 
 use App\Entity\Application\Traits\TimestampableTrait;
 use App\Entity\User\Enums\ApiPermissions;
