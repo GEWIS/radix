@@ -13,7 +13,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_combine;
 use function array_filter;
 use function array_map;
-use function array_values;
 use function in_array;
 
 /**
@@ -60,45 +59,6 @@ enum InstallationFunctions: string implements TranslatableInterface
             ],
             true,
         );
-    }
-
-    /**
-     * The functions that can be picked when installing someone.
-     *
-     * @return self[]
-     */
-    public static function currentCases(): array
-    {
-        return array_values(array_filter(
-            self::cases(),
-            static fn (self $case): bool => !$case->isLegacy() && !$case->isAdministrative(),
-        ));
-    }
-
-    /**
-     * The functions that were used in the past but can no longer be picked.
-     *
-     * @return self[]
-     */
-    public static function legacyCases(): array
-    {
-        return array_values(array_filter(
-            self::cases(),
-            static fn (self $case): bool => $case->isLegacy(),
-        ));
-    }
-
-    /**
-     * The functions the database assigns itself.
-     *
-     * @return self[]
-     */
-    public static function administrativeCases(): array
-    {
-        return array_values(array_filter(
-            self::cases(),
-            static fn (self $case): bool => $case->isAdministrative(),
-        ));
     }
 
     /**

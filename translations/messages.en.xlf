@@ -29,6 +29,18 @@
         <source>"%name%" has been turned down; its days are free again.</source>
         <target state="translated">"%name%" has been turned down; its days are free again.</target>
       </trans-unit>
+      <trans-unit id="NTc24AD" resname="%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.">
+        <source>%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.</source>
+        <target state="translated">%BODY_TYPE% %BODY_ABBR% may continue to exist.</target>
+      </trans-unit>
+      <trans-unit id="BEw3cfQ" resname="%BODY_TYPE% %BODY_ABBR% wordt opgeheven.">
+        <source>%BODY_TYPE% %BODY_ABBR% wordt opgeheven.</source>
+        <target state="translated">%BODY_TYPE% %BODY_ABBR% is abrogated.</target>
+      </trans-unit>
+      <trans-unit id="w3YokJU" resname="%BODY_TYPE% %BODY_NAME% met afkorting %BODY_ABBR% wordt opgericht.">
+        <source>%BODY_TYPE% %BODY_NAME% met afkorting %BODY_ABBR% wordt opgericht.</source>
+        <target state="translated">%BODY_TYPE% %BODY_NAME% with abbreviation %BODY_ABBR% is established.</target>
+      </trans-unit>
       <trans-unit id="Uvxq3WQ" resname="%GRANTEE% krijgt een sleutelcode van GEWIS tot en met %UNTIL%.">
         <source>%GRANTEE% krijgt een sleutelcode van GEWIS tot en met %UNTIL%.</source>
         <target state="translated">%GRANTEE% is granted a key code of GEWIS until %UNTIL%.</target>
@@ -37,7 +49,7 @@
         <source>%MEMBER% wordt gedechargeerd als %FUNCTION% der s.v. GEWIS.</source>
         <target state="translated">%MEMBER% is discharged as %FUNCTION% of s.v. GEWIS.</target>
       </trans-unit>
-      <trans-unit id="dqOql01" resname="%MEMBER% wordt gedechargeerd als %FUNCTION% van %BODY_ABBR%.">
+      <trans-unit id="NajRlV5" resname="%MEMBER% wordt gedechargeerd als %FUNCTION% van %BODY_ABBR%.">
         <source>%MEMBER% wordt gedechargeerd als %FUNCTION% van %BODY_ABBR%.</source>
         <target state="translated">%MEMBER% is discharged as %FUNCTION% of %BODY_ABBR%.</target>
       </trans-unit>
@@ -45,11 +57,11 @@
         <source>%MEMBER% wordt geschorst van %SINCE% tot en met %UNTIL%.</source>
         <target state="translated">%MEMBER% is suspended from %SINCE% through %UNTIL%.</target>
       </trans-unit>
-      <trans-unit id="ud5TMBu" resname="%MEMBER% wordt geïnstalleerd als %FUNCTION% van %BODY_ABBR%.">
+      <trans-unit id="UWw4ssO" resname="%MEMBER% wordt geïnstalleerd als %FUNCTION% van %BODY_ABBR%.">
         <source>%MEMBER% wordt geïnstalleerd als %FUNCTION% van %BODY_ABBR%.</source>
         <target state="translated">%MEMBER% is installed as %FUNCTION% of %BODY_ABBR%.</target>
       </trans-unit>
-      <trans-unit id="yQpt.uI" resname="%MEMBER% wordt herbenoemd als %FUNCTION% van %BODY_ABBR%.">
+      <trans-unit id="NH2LlHh" resname="%MEMBER% wordt herbenoemd als %FUNCTION% van %BODY_ABBR%.">
         <source>%MEMBER% wordt herbenoemd als %FUNCTION% van %BODY_ABBR%.</source>
         <target state="translated">%MEMBER% is reappointed as %FUNCTION% of %BODY_ABBR%.</target>
       </trans-unit>
@@ -64,18 +76,6 @@
       <trans-unit id="ea_G8Nb" resname="%MEMBER%.">
         <source>%MEMBER%.</source>
         <target state="translated">%MEMBER%.</target>
-      </trans-unit>
-      <trans-unit id="QBX9Cwt" resname="%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.">
-        <source>%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.</source>
-        <target state="translated">%BODY_TYPE% %BODY_ABBR% may continue to exist.</target>
-      </trans-unit>
-      <trans-unit id="3i5Tv.K" resname="%BODY_TYPE% %BODY_ABBR% wordt opgeheven.">
-        <source>%BODY_TYPE% %BODY_ABBR% wordt opgeheven.</source>
-        <target state="translated">%BODY_TYPE% %BODY_ABBR% is abrogated.</target>
-      </trans-unit>
-      <trans-unit id="GKm_U.x" resname="%BODY_TYPE% %BODY_NAME% met afkorting %BODY_ABBR% wordt opgericht.">
-        <source>%BODY_TYPE% %BODY_NAME% met afkorting %BODY_ABBR% wordt opgericht.</source>
-        <target state="translated">%BODY_TYPE% %BODY_NAME% with abbreviation %BODY_ABBR% is established.</target>
       </trans-unit>
       <trans-unit id="Mm3I3tM" resname="%abbr% likes to keep their existence a mystery">
         <source>%abbr% likes to keep their existence a mystery</source>
@@ -1185,10 +1185,6 @@
         <source>Administration</source>
         <target state="translated">Administration</target>
       </trans-unit>
-      <trans-unit id="DZv60Aj" resname="Administrative">
-        <source>Administrative</source>
-        <target state="translated">Administrative</target>
-      </trans-unit>
       <trans-unit id="WIZcgyv" resname="Administrator">
         <source>Administrator</source>
         <target state="translated">Administrator</target>
@@ -2105,10 +2101,6 @@
         <source>Camera</source>
         <target>Camera</target>
       </trans-unit>
-      <trans-unit id="6Lvt4k." resname="Can be picked when installing someone in a committee or fraternity.">
-        <source>Can be picked when installing someone in a committee or fraternity.</source>
-        <target state="translated">Can be picked when installing someone in a committee or fraternity.</target>
-      </trans-unit>
       <trans-unit id="EhytB4v" resname="Cancel">
         <source>Cancel</source>
         <target state="translated">Cancel</target>
@@ -2136,10 +2128,6 @@
       <trans-unit id="2B4cIGb" resname="Cannot attend the upcoming GMM? Authorize another member to vote on your behalf.">
         <source>Cannot attend the upcoming GMM? Authorize another member to vote on your behalf.</source>
         <target state="translated">Cannot attend the upcoming GMM? Authorize another member to vote on your behalf.</target>
-      </trans-unit>
-      <trans-unit id="nRGTiPX" resname="Cannot be picked; the database uses them itself.">
-        <source>Cannot be picked; the database uses them itself.</source>
-        <target state="translated">Cannot be picked; the database uses them itself.</target>
       </trans-unit>
       <trans-unit id="7xfj503" resname="Capacity">
         <source>Capacity</source>
@@ -2809,10 +2797,6 @@
         <source>Cultural</source>
         <target>Cultural</target>
       </trans-unit>
-      <trans-unit id="jYqICEs" resname="Current">
-        <source>Current</source>
-        <target state="translated">Current</target>
-      </trans-unit>
       <trans-unit id="DDwzDT7" resname="Current Members">
         <source>Current Members</source>
         <target state="translated">Current Members</target>
@@ -2965,7 +2949,7 @@
         <source>De sleutelcode van %GRANTEE% van GEWIS wordt ingetrokken vanaf %WITHDRAWAL%.</source>
         <target state="translated">The key code of %GRANTEE% of GEWIS is withdrawn from %WITHDRAWAL%.</target>
       </trans-unit>
-      <trans-unit id="LQRPIfw" resname="De stemcommissie voor %BODY_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %BODY_ABBR% wordt opgericht.">
+      <trans-unit id="Giwr2ZN" resname="De stemcommissie voor %BODY_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %BODY_ABBR% wordt opgericht.">
         <source>De stemcommissie voor %BODY_PURPOSE% van de %MEETING_NUMBER%e %MEETING_TYPE% met afkorting %BODY_ABBR% wordt opgericht.</source>
         <target state="translated">The Voting Committee for %BODY_PURPOSE% of the %MEETING_NUMBER%e %MEETING_TYPE% with abbreviation %BODY_ABBR% is established.</target>
       </trans-unit>
@@ -4289,10 +4273,6 @@
         <source>Function of</source>
         <target state="translated">Function of</target>
       </trans-unit>
-      <trans-unit id="QBRfNKG" resname="Functions">
-        <source>Functions</source>
-        <target state="translated">Functions</target>
-      </trans-unit>
       <trans-unit id="h.F0hCs" resname="Funny">
         <source>Funny</source>
         <target state="translated">Funny</target>
@@ -4648,10 +4628,6 @@
       <trans-unit id="DsduDV2" resname="Hiring GEWIS members?">
         <source>Hiring GEWIS members?</source>
         <target state="translated">Hiring GEWIS members?</target>
-      </trans-unit>
-      <trans-unit id="wXL6lNc" resname="Historic">
-        <source>Historic</source>
-        <target state="translated">Historic</target>
       </trans-unit>
       <trans-unit id="7oKpSxb" resname="History">
         <source>History</source>
@@ -9225,10 +9201,6 @@
         <source>Since %date%</source>
         <target state="translated">Since %date%</target>
       </trans-unit>
-      <trans-unit id="1hOWNds" resname="Since 2024 these can only be changed in the code.">
-        <source>Since 2024 these can only be changed in the code.</source>
-        <target state="translated">Since 2024 these can only be changed in the code.</target>
-      </trans-unit>
       <trans-unit id="._stv4d" resname="Site administration">
         <source>Site administration</source>
         <target state="translated">Site administration</target>
@@ -11692,10 +11664,6 @@
       <trans-unit id="o4YsbS0" resname="Wellbeing">
         <source>Wellbeing</source>
         <target state="translated">Wellbeing</target>
-      </trans-unit>
-      <trans-unit id="i23fR0f" resname="Were used in the past and can no longer be picked.">
-        <source>Were used in the past and can no longer be picked.</source>
-        <target state="translated">Were used in the past and can no longer be picked.</target>
       </trans-unit>
       <trans-unit id="WXSDLDA" resname="What each one is gets guessed from its filename. Nothing is visible to a member until you publish it below.">
         <source>What each one is gets guessed from its filename. Nothing is visible to a member until you publish it below.</source>

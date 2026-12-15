@@ -4,7 +4,6 @@
 localised_routes:
     resource: '../src/Controller/'
     exclude:
-        - '../src/Controller/Application/ApplicationController.php'
         - '../src/Controller/Application/HealthController.php'
         - '../src/Controller/Register/'
         - '../src/Controller/Photo/ApiController.php'
@@ -50,16 +49,6 @@ admin_impersonate:
         _locale: '%app.locales%'
     defaults:
         _locale: '%kernel.default_locale%'
-
-# The reference list of installation functions.
-application_routes:
-    resource: '../src/Controller/Application/ApplicationController.php'
-    type: attribute
-    prefix: '/{_locale}/admin'
-    defaults:
-        _locale: '%kernel.default_locale%'
-    requirements:
-        _locale: '%app.locales%'
 
 # Saved queries over the register.
 database_query_routes:

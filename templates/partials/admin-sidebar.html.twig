@@ -123,8 +123,7 @@
                         'href': path('admin/bodies/index'),
                         'label': 'Overview'|trans,
                         'active': (route starts with 'admin/bodies' or route starts with 'decision_body_')
-                            and not (route starts with 'admin/bodies/approvals')
-                            and 'decision_body_functions' != route,
+                            and not (route starts with 'admin/bodies/approvals'),
                     },
                     is_granted('ROLE_BOARD') ? {
                         'href': path('admin/bodies/approvals/index'),
@@ -135,11 +134,6 @@
                         'href': path('admin/bodies/labels/index'),
                         'label': 'Labels'|trans,
                         'active': route starts with 'admin/bodies/labels',
-                    } : null,
-                    register ? {
-                        'href': path('decision_body_functions'),
-                        'label': 'Functions'|trans,
-                        'active': 'decision_body_functions' == route,
                     } : null,
                 ]|filter(child => child is not null)) }}
 
