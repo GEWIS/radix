@@ -9,7 +9,7 @@
 
 {% block admin_breadcrumbs %}
     <li class="breadcrumb-item">
-        <a href="{{ path('admin/career/vacancies/index') }}">{{ 'Vacancies'|trans }}</a>
+        <a href="{{ path('admin/career/companies/vacancies', {'company': vacancy.company.id}) }}">{{ 'Vacancies'|trans }}</a>
     </li>
     <li class="breadcrumb-item active" aria-current="page">{{ 'Edit'|trans }}</li>
 {% endblock %}
@@ -26,7 +26,7 @@
                  data-edit-lock-lost-message-value="{{ 'You no longer hold the edit lock; it was taken over or expired. Reload the page to continue editing.'|trans }}">
                 {% include 'partials/career/vacancy-form.html.twig' with {
                     'form': form,
-                    'cancelUrl': path('admin/career/vacancies/index'),
+                    'cancelUrl': path('admin/career/companies/vacancies', {'company': vacancy.company.id}),
                 } only %}
             </div>
         </div>

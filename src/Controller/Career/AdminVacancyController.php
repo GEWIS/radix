@@ -355,7 +355,10 @@ class AdminVacancyController extends AbstractController
             $this->translator->trans('Changes saved. Submit the revision for review when you are ready.'),
         );
 
-        return $this->redirectToRoute('admin/career/vacancies/index');
+        return $this->redirectToRoute(
+            'admin/career/companies/vacancies',
+            ['company' => $vacancy->getCompany()->id],
+        );
     }
 
     #[Route(

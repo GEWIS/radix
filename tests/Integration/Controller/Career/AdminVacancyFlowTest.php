@@ -453,6 +453,10 @@ final class AdminVacancyFlowTest extends DatabaseTestCase
             RedirectResponse::class,
             $response,
         );
+        self::assertStringContainsString(
+            '/admin/career/companies/' . $vacancy->getCompany()->id . '/vacancies',
+            self::redirectTarget($response),
+        );
     }
 
     /**
