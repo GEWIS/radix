@@ -4,7 +4,7 @@
 
 {% block admin_breadcrumbs %}
     <li class="breadcrumb-item">
-        <a href="{{ path('admin/career/vacancies/index') }}">{{ 'Vacancies'|trans }}</a>
+        <a href="{{ path('admin/career/companies/vacancies', {'company': vacancy.company.id}) }}">{{ 'Vacancies'|trans }}</a>
     </li>
     <li class="breadcrumb-item active" aria-current="page">{{ 'Edit'|trans }}</li>
 {% endblock %}
@@ -15,7 +15,7 @@
             {% include 'partials/application/edit-lock-notice.html.twig' with {
                 'lock': lock,
                 'subject': 'this vacancy'|trans,
-                'backUrl': path('admin/career/vacancies/index'),
+                'backUrl': path('admin/career/companies/vacancies', {'company': vacancy.company.id}),
                 'backLabel': 'Back to overview'|trans,
                 'takeOverUrl': path('admin/career/vacancies/edit', {'vacancy': vacancy.id, 'take': 1}),
             } only %}
