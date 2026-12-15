@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository\User;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use App\Entity\User\DataExportRequest;
 use App\Entity\User\ExternalApp;
 use App\Entity\User\KnownDevice;
@@ -24,20 +24,20 @@ use Override;
 
 final class KnownFactRepositoriesTest extends DatabaseTestCase
 {
-    private EntityManagerInterface $ledger;
+    private EntityManagerInterface $register;
 
     #[Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $ledger = self::getContainer()->get(EntityManagerInterface::class);
+        $register = self::getContainer()->get(EntityManagerInterface::class);
         self::assertInstanceOf(
             EntityManagerInterface::class,
-            $ledger,
+            $register,
         );
 
-        $this->ledger = $ledger;
+        $this->register = $register;
     }
 
     public function testApiPrincipalTokensAreMatchedByTheirHash(): void
@@ -85,7 +85,7 @@ final class KnownFactRepositoriesTest extends DatabaseTestCase
         $principal->description = 'A new description';
         $repository->persist($principal);
 
-        $this->ledger->clear();
+        $this->register->clear();
         $reloaded = $repository->findByToken('readonly-token');
         self::assertNotNull($reloaded);
         self::assertSame(

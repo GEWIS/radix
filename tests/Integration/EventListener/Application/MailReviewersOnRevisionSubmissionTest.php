@@ -7,7 +7,7 @@ namespace App\Tests\Integration\EventListener\Application;
 use App\Entity\Activity\ActivityRevision;
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\RevisionInterface;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Repository\Activity\ActivityRevisionRepository;
 use App\Security\User\MfaEnforcementSwitch;
@@ -22,7 +22,7 @@ use Symfony\Component\Workflow\WorkflowInterface;
 /**
  * Submitting a revision writes to the mailbox of whoever reviews it, so that something waiting is noticed by the
  * officer whose job it is rather than by the next member who signs in. The exception is the officer submitting
- * their own work, which is what made the old website's version of these easy to ignore.
+ * their own work.
  */
 final class MailReviewersOnRevisionSubmissionTest extends DatabaseTestCase
 {

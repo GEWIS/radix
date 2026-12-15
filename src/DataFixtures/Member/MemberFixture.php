@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\Member;
 
-use App\Entity\Database\Address;
-use App\Entity\Database\CheckoutSession;
-use App\Entity\Database\Enums\CheckoutSessionStates;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Database\Enums\PostalRegions;
-use App\Entity\Database\Enums\Studies;
-use App\Entity\Database\Member as MemberModel;
-use App\Entity\Database\Membership as MembershipModel;
-use App\Entity\Database\ProspectiveMember;
+use App\Entity\Register\Address;
+use App\Entity\Register\CheckoutSession;
+use App\Entity\Register\Enums\CheckoutSessionStates;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Enums\PostalRegions;
+use App\Entity\Register\Enums\Studies;
+use App\Entity\Register\Member as MemberModel;
+use App\Entity\Register\Membership as MembershipModel;
+use App\Entity\Register\ProspectiveMember;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -45,7 +45,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
 
     /**
      * Members crafted to appear on the "members requiring attention" overview. The ones that have to count as active
-     * organ members are referenced so {@see \App\DataFixtures\Database\DecisionFixture} can install them.
+     * body members are referenced so {@see \App\DataFixtures\Register\DecisionFixture} can install them.
      */
     public const string REF_MEMBER_ATTN_ORDINARY_ACTIVE = 'attn-ordinary-active';
     public const string REF_MEMBER_ATTN_EXTERNAL_ACTIVE = 'attn-external-active';
@@ -299,7 +299,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
             ),
         );
 
-        // B1: ordinary, active in an organ, expiring (the one with a renewal button).
+        // B1: ordinary, active in a body, expiring (the one with a renewal button).
         $this->addReference(
             self::REF_MEMBER_ATTN_ORDINARY_ACTIVE,
             $this->makeAttentionMember(
@@ -375,7 +375,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
             ),
         );
 
-        // B5: a graduate who is an inactive member of a fraternity. The graduate finder counts inactive organ members
+        // B5: a graduate who is an inactive member of a fraternity. The graduate finder counts inactive body members
         // as active, which is the whole point of this one.
         $this->addReference(
             self::REF_MEMBER_ATTN_GRADUATE_ACTIVE,
@@ -505,7 +505,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
             ),
         );
 
-        // D1: expired 30 days ago, active in an organ at that point, discharged 10 days ago. The finder reads activity
+        // D1: expired 30 days ago, active in a body at that point, discharged 10 days ago. The finder reads activity
         // as of today and therefore counts them as non-active.
         $this->addReference(
             self::REF_MEMBER_ATTN_MISCLASSIFIED,
@@ -753,6 +753,6 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
     #[Override]
     public static function getGroups(): array
     {
-        return ['ledger'];
+        return ['register'];
     }
 }

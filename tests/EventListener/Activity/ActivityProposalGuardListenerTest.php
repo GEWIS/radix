@@ -15,7 +15,7 @@ use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use function implode;
 
 /**
- * Which attribute the option calendar's guard asks for, per transition.
+ * Which attribute the option calendar's guard requires, per transition.
  *
  * Every case here has a user signed in, which is what a token represents. With no token at all the guard does not
  * block, because that only happens on the console: see the nightly sweep's own test.

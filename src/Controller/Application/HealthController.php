@@ -38,8 +38,8 @@ final class HealthController extends AbstractController
     ];
 
     public function __construct(
-        #[Autowire(service: 'doctrine.dbal.database_connection')]
-        private readonly Connection $ledger,
+        #[Autowire(service: 'doctrine.dbal.register_connection')]
+        private readonly Connection $register,
         #[Autowire(service: 'doctrine.dbal.application_connection')]
         private readonly Connection $application,
         #[Autowire('%kernel.project_dir%/var/.migrations-skipped')]
@@ -77,7 +77,7 @@ final class HealthController extends AbstractController
                 'healthy' => $migrated,
                 'migrations' => $migrated,
                 'databases' => [
-                    'ledger' => $this->reaches($this->ledger),
+                    'register' => $this->reaches($this->register),
                     'application' => $this->reaches($this->application),
                 ],
             ],

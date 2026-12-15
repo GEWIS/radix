@@ -109,9 +109,6 @@ final readonly class FileStorage
         if ($this->defaultStorage->fileExists($path)) {
             return new StoredFile(
                 $path,
-                $hash,
-                $mimeType,
-                $size,
                 true,
             );
         }
@@ -135,9 +132,6 @@ final readonly class FileStorage
 
         return new StoredFile(
             $path,
-            $hash,
-            $mimeType,
-            $size,
             false,
         );
     }
@@ -241,19 +235,6 @@ final readonly class FileStorage
         string $destination,
     ): void {
         $this->defaultStorage->move(
-            $source,
-            $destination,
-        );
-    }
-
-    /**
-     * Copy a file to another exact stored path, leaving the source where it is.
-     */
-    public function copy(
-        string $source,
-        string $destination,
-    ): void {
-        $this->defaultStorage->copy(
             $source,
             $destination,
         );

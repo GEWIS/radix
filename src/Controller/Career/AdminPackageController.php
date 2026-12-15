@@ -281,10 +281,10 @@ class AdminPackageController extends AbstractController
     }
 
     /**
-     * The banner of one package: what is on the site, what the company has proposed, and the form that puts a new
-     * image up. It is the same surface the company gets in its own portal, so C4 is never stuck waiting for a
+     * The banner of one package: what is on the site, what the company has proposed, and the form that uploads a new
+     * image. It is the same surface the company gets in its own portal, so C4 is never stuck waiting for a
      * representative to upload something on its behalf; the only difference is that what C4 uploads is already
-     * decided on and goes straight up.
+     * decided on and goes live straight away.
      */
     #[Replayable]
     #[Route(

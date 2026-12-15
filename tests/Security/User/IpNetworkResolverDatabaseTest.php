@@ -22,8 +22,8 @@ use function sys_get_temp_dir;
 use function unlink;
 
 /**
- * The databases are fetched locally, and a deployment without them (or with a broken copy) still has to answer: the
- * prefix is always available, and a lookup that cannot be made is logged rather than thrown.
+ * The databases are fetched locally, and a deployment without them (or with a broken copy) still works: the prefix is
+ * always available, and a lookup that cannot be made is logged rather than thrown.
  */
 final class IpNetworkResolverDatabaseTest extends TestCase
 {
@@ -58,7 +58,7 @@ final class IpNetworkResolverDatabaseTest extends TestCase
             $resolver->identify('192.0.2.10'),
         );
         self::assertNull($resolver->networkName('192.0.2.10'));
-        self::assertTrue($this->log->hasRecordThatContains('could not answer', Level::Warning));
+        self::assertTrue($this->log->hasRecordThatContains('could not be read', Level::Warning));
     }
 
     public function testABrokenLocationDatabaseNamesNoLocation(): void
@@ -66,11 +66,11 @@ final class IpNetworkResolverDatabaseTest extends TestCase
         $this->corrupt(IpNetworkResolver::LOCATION_DATABASE);
 
         self::assertNull($this->resolver()->locationName('192.0.2.10'));
-        self::assertTrue($this->log->hasRecordThatContains('could not answer', Level::Warning));
+        self::assertTrue($this->log->hasRecordThatContains('could not be read', Level::Warning));
     }
 
     /**
-     * The campus name is decided before any database is consulted, so a broken one does not take it away.
+     * The campus name is decided before any database is consulted, so a broken one does not remove it.
      */
     public function testTheCampusNameSurvivesABrokenDatabase(): void
     {

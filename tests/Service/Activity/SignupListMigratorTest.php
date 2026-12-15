@@ -12,7 +12,7 @@ use App\Entity\Activity\SignupField;
 use App\Entity\Activity\SignupFieldValue;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\SignupOption;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Service\Activity\SignupListMigrator;
 use App\Tests\Support\BuildsSignupRoles;
 use DateTimeImmutable;

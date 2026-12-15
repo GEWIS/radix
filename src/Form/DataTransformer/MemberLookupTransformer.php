@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Form\DataTransformer;
 
-use App\Entity\Database\Member;
-use App\Repository\Database\MemberRepository;
+use App\Entity\Register\Member;
+use App\Repository\Register\MemberRepository;
 use Override;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;

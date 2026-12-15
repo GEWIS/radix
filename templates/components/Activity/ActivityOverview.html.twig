@@ -24,13 +24,13 @@
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label" for="activity-overview-organ">{{ 'Organising party'|trans }}</label>
-                    <select class="form-select" id="activity-overview-organ" data-model="organFilter">
+                    <label class="form-label" for="activity-overview-body">{{ 'Organising party'|trans }}</label>
+                    <select class="form-select" id="activity-overview-body" data-model="bodyFilter">
                         <option value="">{{ 'Any'|trans }}</option>
                         {% if this.crossYear %}
                             <optgroup label="{{ 'Active'|trans }}">
                                 {% for body in this.activeBodyOptions %}
-                                    <option value="{{ body.id }}" {% if this.organFilter == body.id %}selected{% endif %}>
+                                    <option value="{{ body.id }}" {% if this.bodyFilter == body.id %}selected{% endif %}>
                                         {{ body.label }}
                                     </option>
                                 {% endfor %}
@@ -38,7 +38,7 @@
                             {% if this.abrogatedBodyOptions is not empty %}
                                 <optgroup label="{{ 'Abrogated'|trans }}">
                                     {% for body in this.abrogatedBodyOptions %}
-                                        <option value="{{ body.id }}" {% if this.organFilter == body.id %}selected{% endif %}>
+                                        <option value="{{ body.id }}" {% if this.bodyFilter == body.id %}selected{% endif %}>
                                             {{ body.label }}
                                         </option>
                                     {% endfor %}
@@ -46,7 +46,7 @@
                             {% endif %}
                         {% else %}
                             {% for body in this.bodyOptions %}
-                                <option value="{{ body.id }}" {% if this.organFilter == body.id %}selected{% endif %}>
+                                <option value="{{ body.id }}" {% if this.bodyFilter == body.id %}selected{% endif %}>
                                     {{ body.label }}
                                 </option>
                             {% endfor %}

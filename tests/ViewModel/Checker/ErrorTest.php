@@ -4,40 +4,40 @@ declare(strict_types=1);
 
 namespace App\Tests\ViewModel\Checker;
 
-use App\Entity\Database\Decision;
-use App\Entity\Database\Enums\InstallationFunctions;
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\Enums\OrganTypes;
-use App\Entity\Database\Meeting;
-use App\Entity\Database\Member;
-use App\Entity\Database\SubDecision\Annulment;
-use App\Entity\Database\SubDecision\Financial\Budget;
-use App\Entity\Database\SubDecision\Financial\Statement;
-use App\Entity\Database\SubDecision\Foundation;
-use App\Entity\Database\SubDecision\Installation;
-use App\Entity\Database\SubDecision\Key\Granting;
-use App\Entity\Database\SubDecision\Key\Withdrawal;
-use App\Entity\Database\SubDecision\OrganRegulation;
+use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\BodyTypes;
+use App\Entity\Register\Enums\InstallationFunctions;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\Member;
+use App\Entity\Register\SubDecision\Annulment;
+use App\Entity\Register\SubDecision\BodyRegulation;
+use App\Entity\Register\SubDecision\Financial\Budget;
+use App\Entity\Register\SubDecision\Financial\Statement;
+use App\Entity\Register\SubDecision\Foundation;
+use App\Entity\Register\SubDecision\Installation;
+use App\Entity\Register\SubDecision\Key\Granting;
+use App\Entity\Register\SubDecision\Key\Withdrawal;
 use App\Tests\Support\BuildsDecisions;
 use App\ViewModel\Checker\Error;
 use App\ViewModel\Checker\Error\AnnulmentOfAnnulment;
 use App\ViewModel\Checker\Error\AnnulmentOfLaterDecision;
+use App\ViewModel\Checker\Error\BodyMeetingType;
+use App\ViewModel\Checker\Error\BodyTooSmall;
+use App\ViewModel\Checker\Error\BodyWithoutChair;
 use App\ViewModel\Checker\Error\DecisionAnnulledMoreThanOnce;
 use App\ViewModel\Checker\Error\DocumentDatedAfterMeeting;
 use App\ViewModel\Checker\Error\KeyGrantedInThePast;
 use App\ViewModel\Checker\Error\KeyGrantedLongerThanOneYear;
 use App\ViewModel\Checker\Error\KeyGrantedPastBoundary;
 use App\ViewModel\Checker\Error\KeyWithdrawnPastOriginalGranting;
-use App\ViewModel\Checker\Error\MemberActiveAndInactiveInOrgan;
-use App\ViewModel\Checker\Error\MemberActiveWithRoleAndInactiveInOrgan;
-use App\ViewModel\Checker\Error\MemberExpiredButStillInOrgan;
-use App\ViewModel\Checker\Error\MemberHasRoleButNotInOrgan;
-use App\ViewModel\Checker\Error\MemberInactiveInOrganButHasOtherRole;
-use App\ViewModel\Checker\Error\MemberInactiveInOrganWithoutInactiveMembers;
-use App\ViewModel\Checker\Error\MemberInNonExistingOrgan;
-use App\ViewModel\Checker\Error\OrganMeetingType;
-use App\ViewModel\Checker\Error\OrganTooSmall;
-use App\ViewModel\Checker\Error\OrganWithoutChair;
+use App\ViewModel\Checker\Error\MemberActiveAndInactiveInBody;
+use App\ViewModel\Checker\Error\MemberActiveWithRoleAndInactiveInBody;
+use App\ViewModel\Checker\Error\MemberExpiredButStillInBody;
+use App\ViewModel\Checker\Error\MemberHasRoleButNotInBody;
+use App\ViewModel\Checker\Error\MemberInactiveInBodyButHasOtherRole;
+use App\ViewModel\Checker\Error\MemberInactiveInBodyWithoutInactiveMembers;
+use App\ViewModel\Checker\Error\MemberInNonExistingBody;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -51,16 +51,16 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(KeyGrantedLongerThanOneYear::class)]
 #[CoversClass(KeyGrantedPastBoundary::class)]
 #[CoversClass(KeyWithdrawnPastOriginalGranting::class)]
-#[CoversClass(MemberActiveAndInactiveInOrgan::class)]
-#[CoversClass(MemberActiveWithRoleAndInactiveInOrgan::class)]
-#[CoversClass(MemberExpiredButStillInOrgan::class)]
-#[CoversClass(MemberHasRoleButNotInOrgan::class)]
-#[CoversClass(MemberInNonExistingOrgan::class)]
-#[CoversClass(MemberInactiveInOrganButHasOtherRole::class)]
-#[CoversClass(MemberInactiveInOrganWithoutInactiveMembers::class)]
-#[CoversClass(OrganMeetingType::class)]
-#[CoversClass(OrganTooSmall::class)]
-#[CoversClass(OrganWithoutChair::class)]
+#[CoversClass(MemberActiveAndInactiveInBody::class)]
+#[CoversClass(MemberActiveWithRoleAndInactiveInBody::class)]
+#[CoversClass(MemberExpiredButStillInBody::class)]
+#[CoversClass(MemberHasRoleButNotInBody::class)]
+#[CoversClass(MemberInNonExistingBody::class)]
+#[CoversClass(MemberInactiveInBodyButHasOtherRole::class)]
+#[CoversClass(MemberInactiveInBodyWithoutInactiveMembers::class)]
+#[CoversClass(BodyMeetingType::class)]
+#[CoversClass(BodyTooSmall::class)]
+#[CoversClass(BodyWithoutChair::class)]
 final class ErrorTest extends TestCase
 {
     use BuildsDecisions;
@@ -158,7 +158,7 @@ final class ErrorTest extends TestCase
             new DocumentDatedAfterMeeting($statement)->asText(),
         );
 
-        $regulation = new OrganRegulation();
+        $regulation = new BodyRegulation();
         $regulation->abbr = 'TC';
         $regulation->version = '3.0';
         $regulation->date = new DateTimeImmutable('2026-11-01');
@@ -225,10 +225,10 @@ final class ErrorTest extends TestCase
     }
 
     /**
-     * A member's organ errors identify the member by number as well as name, since names change but the number does
-     * not, and the organ by the name it is known under.
+     * A member's body errors identify the member by number as well as name, since names change but the number does
+     * not, and the body by the name it is known under.
      */
-    public function testMemberErrorsNameTheMemberAndTheOrgan(): void
+    public function testMemberErrorsNameTheMemberAndTheBody(): void
     {
         $meeting = $this->meeting(
             MeetingTypes::BV,
@@ -238,7 +238,7 @@ final class ErrorTest extends TestCase
 
         self::assertSame(
             'Member Test Lid (8100) is marked as "Inactief Lid" of Dispuut Zeven but is still a "Lid".',
-            new MemberActiveAndInactiveInOrgan(
+            new MemberActiveAndInactiveInBody(
                 $meeting,
                 $installation,
             )->asText(),
@@ -246,27 +246,27 @@ final class ErrorTest extends TestCase
         self::assertSame(
             'Member Test Lid (8100) is installed as "Lid" in Dispuut Zeven with special roles but is also installed '
             . 'as "Inactief Lid".',
-            new MemberActiveWithRoleAndInactiveInOrgan(
+            new MemberActiveWithRoleAndInactiveInBody(
                 $meeting,
                 $installation,
             )->asText(),
         );
         self::assertSame(
             'Member Test Lid (8100) is installed in Dispuut Zeven, however, their GEWIS membership has expired.',
-            new MemberExpiredButStillInOrgan(
+            new MemberExpiredButStillInBody(
                 $meeting,
                 $installation,
             )->asText(),
         );
         self::assertSame(
             'Member Test Lid (8100) is installed as "Voorzitter" in Dispuut Zeven, which does not exist.',
-            new MemberInNonExistingOrgan(
+            new MemberInNonExistingBody(
                 $meeting,
                 $installation,
             )->asText(),
         );
 
-        $withRole = new MemberHasRoleButNotInOrgan(
+        $withRole = new MemberHasRoleButNotInBody(
             $meeting,
             $installation,
             'Voorzitter',
@@ -280,7 +280,7 @@ final class ErrorTest extends TestCase
             $withRole->getRole(),
         );
 
-        $inactiveWithRole = new MemberInactiveInOrganButHasOtherRole(
+        $inactiveWithRole = new MemberInactiveInBodyButHasOtherRole(
             $meeting,
             $installation,
             'Penningmeester',
@@ -297,10 +297,10 @@ final class ErrorTest extends TestCase
     }
 
     /**
-     * An inactive member is only allowed in kinds of organ that keep them; the message names the kind so a secretary
+     * An inactive member is only allowed in kinds of body that keep them; the message names the kind so a secretary
      * knows which rule applies.
      */
-    public function testAnInactiveMemberOfAnOrganThatHasNoneNamesTheOrganKind(): void
+    public function testAnInactiveMemberOfAnBodyThatHasNoneNamesTheBodyKind(): void
     {
         $meeting = $this->meeting(
             MeetingTypes::BV,
@@ -308,12 +308,12 @@ final class ErrorTest extends TestCase
         );
         $installation = $this->installation(
             $meeting,
-            OrganTypes::Committee,
+            BodyTypes::Committee,
         );
 
         self::assertSame(
             'Member Test Lid (8100) is an inactive member of DZ, which is a Commissie and does not have those.',
-            new MemberInactiveInOrganWithoutInactiveMembers(
+            new MemberInactiveInBodyWithoutInactiveMembers(
                 $meeting,
                 $installation,
             )->asText(),
@@ -321,10 +321,10 @@ final class ErrorTest extends TestCase
     }
 
     /**
-     * Founding an organ in the wrong kind of meeting, with too few members, or without a chair are three separate
-     * constitutional errors; the messages say what the organ was and what it should have been.
+     * Founding a body in the wrong kind of meeting, with too few members, or without a chair are three separate
+     * constitutional errors; the messages say what the body was and what it should have been.
      */
-    public function testOrganErrorsExplainWhichRuleTheOrganBreaks(): void
+    public function testBodyErrorsExplainWhichRuleTheBodyBreaks(): void
     {
         $meeting = $this->meeting(
             MeetingTypes::ALV,
@@ -332,17 +332,17 @@ final class ErrorTest extends TestCase
         );
         $foundation = $this->foundation(
             $meeting,
-            OrganTypes::Fraternity,
+            BodyTypes::Fraternity,
         );
 
-        $meetingType = new OrganMeetingType($foundation);
+        $meetingType = new BodyMeetingType($foundation);
         self::assertSame(
-            'Organ Dispuut Zeven of type fraternity cannot be founded during a meeting of type ALV.',
+            'Body Dispuut Zeven of type fraternity cannot be founded during a meeting of type ALV.',
             $meetingType->asText(),
         );
         self::assertSame(
-            OrganTypes::Fraternity,
-            $meetingType->getOrganType(),
+            BodyTypes::Fraternity,
+            $meetingType->getBodyType(),
         );
         self::assertSame(
             MeetingTypes::ALV,
@@ -350,10 +350,10 @@ final class ErrorTest extends TestCase
         );
         self::assertSame(
             $foundation,
-            $meetingType->getOrgan(),
+            $meetingType->getBody(),
         );
 
-        $tooSmall = new OrganTooSmall(
+        $tooSmall = new BodyTooSmall(
             $meeting,
             $foundation,
             2,
@@ -369,7 +369,7 @@ final class ErrorTest extends TestCase
 
         self::assertSame(
             'DZ has no chair.',
-            new OrganWithoutChair(
+            new BodyWithoutChair(
                 $meeting,
                 $foundation,
             )->asText(),
@@ -416,7 +416,7 @@ final class ErrorTest extends TestCase
 
     private function installation(
         Meeting $meeting,
-        OrganTypes $type = OrganTypes::Committee,
+        BodyTypes $type = BodyTypes::Committee,
     ): Installation {
         $foundation = $this->foundation(
             $meeting,
@@ -435,12 +435,12 @@ final class ErrorTest extends TestCase
 
     private function foundation(
         Meeting $meeting,
-        OrganTypes $type,
+        BodyTypes $type,
     ): Foundation {
         $foundation = new Foundation();
         $foundation->abbr = 'DZ';
         $foundation->name = 'Dispuut Zeven';
-        $foundation->organType = $type;
+        $foundation->bodyType = $type;
         $foundation->sequence = 1;
         $foundation->setDecision($this->decision($meeting, 1));
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Photo;
 
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 
 /**
- * Vote, represents a vote for a photo of the week.
+ * A vote for a photo of the week.
  *
  * @phpstan-import-type PhotoGdprArrayType from Photo as ImportedPhotoGdprArrayType
  * @phpstan-type VoteGdprArrayType = array{

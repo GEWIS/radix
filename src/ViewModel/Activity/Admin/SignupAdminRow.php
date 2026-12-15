@@ -13,7 +13,7 @@ final readonly class SignupAdminRow
      *                                                             field order
      * @param list<string>                             $priority   why this subscriber ranks where they do, one label
      *                                                             per thing the list ranks on, in the order the draw
-     *                                                             weighs them
+     *                                                             applies them
      * @param list<array{name: string, waiting: bool}> $otherLists the activity's other lists this person is in too,
      *                                                             and whether they are still waiting there
      */
@@ -34,7 +34,7 @@ final readonly class SignupAdminRow
         public array $priority = [],
         public ?int $roleId = null,
         public ?string $roleName = null,
-        // Installed in the organ organising this activity, so a place was reserved for them. Not a tier
+        // Installed in the body organising this activity, so a place was reserved for them. Not a tier
         // a subscriber is ranked in, which is why it is shown separately from the priority labels.
         public bool $organisingBody = false,
         public array $otherLists = [],

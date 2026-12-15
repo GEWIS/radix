@@ -25,9 +25,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * A short list of exceptions, not a roll call. Bodies that are on the ordinary number never appear, so the board never
  * has to fill in a number for a body it has no opinion about, and a body founded tomorrow works without anybody
- * touching this screen. Exceptions set here hold for every round until the board changes them, which is what the
- * bodies that need one (a first-year committee, say) actually want; a single round can still be treated differently
- * from the round's own screen.
+ * touching this screen. Exceptions set here remain in effect for every round until the board changes them, which is
+ * what the bodies that need one (a first-year committee, say) actually want; a single round can still be treated
+ * differently from the round's own screen.
  */
 #[IsGranted(UserRoles::Board->value)]
 #[Route(
@@ -69,7 +69,7 @@ class AdminProposalLimitController extends AbstractController
 
             $this->addFlash(
                 AlertTypes::Success->value,
-                $this->translator->trans('The exception has been recorded and holds until you change it.'),
+                $this->translator->trans('The exception has been recorded and remains in effect until you change it.'),
             );
 
             return $this->redirectToRoute('admin/activities/calendar/limits/index');
@@ -79,7 +79,7 @@ class AdminProposalLimitController extends AbstractController
             'activity/admin/calendar/limits/index.html.twig',
             [
                 'form' => $form,
-                'limits' => $this->proposalLimitRepository->findAllWithOrgan(),
+                'limits' => $this->proposalLimitRepository->findAllWithBody(),
                 'defaultMaxProposals' => $this->defaultMaxProposals,
             ],
         );

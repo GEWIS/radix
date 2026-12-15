@@ -32,7 +32,7 @@
         'asideWidth': 4,
         'actionsHeading': 'What you can do'|trans,
         'decideAction': path('company/vacancies/decide', {'vacancy': vacancy.id}),
-        'decisionsEmptyNote': 'Nothing right now: this vacancy is with your contact at GEWIS.'|trans,
+        'decisionsEmptyNote': 'Nothing right now: your contact at GEWIS is reviewing this vacancy.'|trans,
         'commentAction': path('company/vacancies/comment', {'vacancy': vacancy.id}),
         'commentToken': csrf_token('company_vacancy_comment-' ~ vacancy.id),
         'commentAudienceNote': 'Visible to you and your contact at GEWIS.'|trans,

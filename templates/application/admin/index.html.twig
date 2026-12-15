@@ -12,7 +12,7 @@
                 {% else %}
                     {{ '%count% item is waiting for a decision|%count% items are waiting for a decision'|trans({
                         '%count%': totalCount,
-                    }) }}{% if oldest is not null %} &middot;
+                    }) }}{% if oldest is not null %},
                         {{ 'oldest %duration%'|trans({'%duration%': relative_time(oldest)}) }}
                     {% endif %}
                 {% endif %}
@@ -25,7 +25,7 @@
                     <span class="fas fa-terminal" aria-hidden="true"></span> {{ 'Run a query'|trans }}
                 </a>
             {% endif %}
-            {% if is_granted('ROLE_DATABASE_ADMIN') %}
+            {% if is_granted('ROLE_REGISTER_ADMIN') %}
                 <a href="{{ path('decision_meeting_create') }}"
                    class="btn {{ showsAdministration ? 'btn-outline-secondary' : 'btn-gewis-primary' }}">
                     <span class="fas fa-plus" aria-hidden="true"></span> {{ 'New meeting'|trans }}

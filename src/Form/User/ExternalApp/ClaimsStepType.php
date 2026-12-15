@@ -35,7 +35,7 @@ final class ClaimsStepType extends AbstractType
                 [
                     'class' => JWTClaims::class,
                     'label' => t('Claims'),
-                    'help' => t('The information the token carries about the member.'),
+                    'help' => t('The information the token contains about the member.'),
                     'multiple' => true,
                     'expanded' => true,
                     'required' => false,

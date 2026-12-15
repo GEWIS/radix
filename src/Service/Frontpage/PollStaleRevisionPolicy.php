@@ -15,8 +15,8 @@ use Override;
 
 /**
  * When a question put to the members has been abandoned. A poll is dated by the expiry the reviewer gave it, so one
- * still open for answers is kept whatever the silence around it; a question that was never approved never got a date,
- * and lapses on silence alone.
+ * still open for answers is kept regardless of inactivity; a question that was never approved has no date and lapses
+ * on inactivity alone.
  *
  * Everything anyone answered with blocks its removal. A poll that was never approved should have neither votes nor
  * discussion, but both are wiped by the database along with the poll, so both are checked.

@@ -9,8 +9,8 @@ use App\Entity\Activity\Enums\ActivityCategories;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\Languages;
-use App\Entity\Decision\AssociationYear;
-use App\Entity\Decision\Member;
+use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Activity\ActivityOverview;
@@ -220,7 +220,7 @@ final class ActivityOverviewTest extends DatabaseTestCase
         $total = $unfiltered->getTotalCount();
 
         $dropped = $this->overview(crossYear: true);
-        $dropped->organFilter = 999999;
+        $dropped->bodyFilter = 999999;
         self::assertSame(
             $total,
             $dropped->getTotalCount(),
@@ -234,12 +234,12 @@ final class ActivityOverviewTest extends DatabaseTestCase
         );
 
         $narrowed = $this->overview(crossYear: true);
-        $narrowed->organFilter = $offered->id;
+        $narrowed->bodyFilter = $offered->id;
 
         foreach ($narrowed->getActivities() as $activity) {
             self::assertSame(
                 $offered->id,
-                $activity->getOrgan()?->id,
+                $activity->getBody()?->id,
             );
         }
 
@@ -299,7 +299,7 @@ final class ActivityOverviewTest extends DatabaseTestCase
             $activity,
         );
 
-        $status = $overview->getViewerSignupStatus($activity->id ?? 0);
+        $status = $overview->viewerSignupStatuses[$activity->id ?? 0] ?? null;
         self::assertNotNull($status);
         self::assertGreaterThanOrEqual(
             1,
@@ -317,7 +317,10 @@ final class ActivityOverviewTest extends DatabaseTestCase
         $overview = $this->overview(crossYear: true);
         $overview->getActivities();
 
-        self::assertNull($overview->getViewerSignupStatus(999999));
+        self::assertArrayNotHasKey(
+            999999,
+            $overview->viewerSignupStatuses,
+        );
     }
 
     public function testTheSubscribedReadingShowsNothingToANonMember(): void

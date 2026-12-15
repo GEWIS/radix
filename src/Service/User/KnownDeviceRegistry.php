@@ -132,7 +132,7 @@ final readonly class KnownDeviceRegistry
                 $this->entityManager->persist($device);
             }
 
-            // The versions are display only, so they follow the browser even though they are no part of the key.
+            // The versions are display only, so they follow the browser even though they are not part of the key.
             $device->browser = $described['browser'];
             $device->operatingSystem = $described['operatingSystem'];
             $device->lastSeenAt = $now;
@@ -208,10 +208,9 @@ final readonly class KnownDeviceRegistry
     }
 
     /**
-     * Note that the facts this account is already recognised on are still being seen. {@see self::recognise()} only
-     * runs at password sign-ins, so without this a member who stays signed in for months would be announced on the
-     * machine they never stopped using. Nothing is created and nothing is revived: a lapsed fact still results in a
-     * notice.
+     * Updates lastSeenAt on the facts this account is already recognised on. {@see self::recognise()} only runs at
+     * password sign-ins, so without this a member who stays signed in for months would be announced on the machine
+     * they never stopped using. Nothing is created and nothing is revived: a lapsed fact still results in a notice.
      */
     public function refresh(
         string $userIdentifier,
@@ -279,7 +278,7 @@ final readonly class KnownDeviceRegistry
             // On the request path of every signed-in user: an un-refreshed fact costs a needless notice, an exception
             // would end the session.
             $this->logger->warning(
-                'Could not note that this device is still in use.',
+                'Could not record that this device is still in use.',
                 [
                     'user' => $userIdentifier,
                     'firewall' => $firewallName,

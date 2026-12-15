@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 class AssociationYearTest extends TestCase
 {
     /**
-     * The rollover is the rule the rest of the ledger leans on, so both sides of July 1st are pinned down here. A
+     * The rollover is the rule the rest of the register leans on, so both sides of July 1st are pinned down here. A
      * year is named after the calendar year it starts in.
      */
     #[DataProvider('momentsAndTheYearTheyBelongTo')]

@@ -78,7 +78,7 @@ final class MarkdownExtensionTest extends TestCase
             ),
         );
         self::assertSame(
-            'Tom & Jerry…',
+            'Tom & Jerry...',
             $extension->htmlExcerpt(
                 '<p>Tom &amp; Jerry meet at the bar.</p>',
                 12,

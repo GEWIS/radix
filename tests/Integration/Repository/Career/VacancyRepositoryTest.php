@@ -24,7 +24,7 @@ final class VacancyRepositoryTest extends DatabaseTestCase
     }
 
     /**
-     * A vacancy that says nothing about when it closes runs until its package does.
+     * A vacancy with no closing day of its own runs until its package does.
      */
     public function testAVacancyInheritsItsPackagesExpiryAsItsClosingDay(): void
     {

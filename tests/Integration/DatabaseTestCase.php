@@ -30,8 +30,8 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 abstract class DatabaseTestCase extends KernelTestCase
 {
     /**
-     * The application manager, which contains everything but the ledger: the website's own data and the projection
-     * of the ledger, on PostgreSQL. A test that writes decisions into the ledger itself wants the database manager
+     * The application manager, which contains everything but the register: the website's own data and the projection
+     * of the register, on PostgreSQL. A test that writes decisions into the register itself wants the register manager
      * instead, and gets it by name.
      */
     protected EntityManagerInterface $entityManager;

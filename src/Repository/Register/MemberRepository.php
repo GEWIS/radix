@@ -1,0 +1,858 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository\Register;
+
+use App\Entity\Register\Address;
+use App\Entity\Register\Enums\AddressTypes;
+use App\Entity\Register\Enums\MemberFilter;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Member;
+use App\Entity\Register\Membership;
+use App\Entity\Register\SubDecision\Board\Installation as BoardInstallation;
+use App\Entity\Register\SubDecision\BodyRegulation;
+use App\Entity\Register\SubDecision\Financial\Budget;
+use App\Entity\Register\SubDecision\Financial\Statement;
+use App\Entity\Register\SubDecision\Installation;
+use App\Entity\Register\SubDecision\Key\Granting as KeyGranting;
+use App\Entity\Register\SubDecision\Minutes;
+use App\Repository\Register\SubDecision\FoundationRepository;
+use DateTimeImmutable;
+use DateTimeInterface;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\Persistence\ManagerRegistry;
+use InvalidArgumentException;
+use SortDirection;
+
+use function addcslashes;
+use function filter_var;
+use function is_numeric;
+use function trim;
+
+use const FILTER_VALIDATE_EMAIL;
+
+/**
+ * @extends ServiceEntityRepository<Member>
+ */
+class MemberRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct(
+            $registry,
+            Member::class,
+        );
+    }
+
+    /**
+     * Check if a member with this email exists.
+     */
+    public function hasMemberWith(string $email): bool
+    {
+        $ret = $this->findByEmail($email);
+
+        return null !== $ret;
+    }
+
+    public function findByEmail(string $email): ?Member
+    {
+        $qb = $this->createQueryBuilder('m');
+
+        $qb->where('LOWER(m.email) = LOWER(:email)')
+            ->setMaxResults(1);
+
+        $qb->setParameter(
+            ':email',
+            $email,
+        );
+
+        return $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * Search for a member, for the name lookup the decision forms type into.
+     *
+     * Capped rather than paginated on purpose: this serves a typeahead, which shows the first handful of matches
+     * while a user is still typing and never needs a second page. Narrowing the query is what finds a member who
+     * is not in the first thirty-two, not requesting more of them.
+     *
+     * Uses PostgreSQL's unaccent() function to make name search accent-insensitive.
+     *
+     * @return Member[]
+     */
+    public function search(string $query): array
+    {
+        $qb = $this->createQueryBuilder('m');
+
+        $qb->where(
+            $this->buildNameSearchPredicate(':name'),
+        )
+            ->orWhere('m.studentNumber = :name')
+            ->setMaxResults(32)
+            ->orderBy(
+                'm.lidnr',
+                SortDirection::Descending,
+            )
+            ->setFirstResult(0);
+
+        if (
+            false !== filter_var(
+                $query,
+                FILTER_VALIDATE_EMAIL,
+            )
+        ) {
+            $qb->orWhere('m.email LIKE :name');
+        }
+
+        $qb->setParameter(
+            ':name',
+            '%' . addcslashes(
+                $query,
+                '%_',
+            ) . '%',
+        );
+
+        // Also allow searching by membership number
+        if (is_numeric($query)) {
+            $qb->orWhere('m.lidnr = :nr');
+            $qb->setParameter(
+                ':nr',
+                $query,
+            );
+        }
+
+        $sq = self::getMembershipSubquery(
+            $qb,
+            includeGraduates: true,
+            includeFutureMembers: true,
+        );
+
+        $qb->andWhere(
+            $qb->expr()->in(
+                'm',
+                $sq->getDQL(),
+            ),
+        )
+            ->andWhere('m.deleted = False')
+            ->andWhere('m.hidden = False');
+
+        return $qb->getQuery()->getResult();
+    }
+
+    public function findMemberAddress(
+        Member $member,
+        AddressTypes $type,
+    ): ?Address {
+        $qb = $this->getEntityManager()->createQueryBuilder();
+
+        $qb->select('a, m')
+            ->from(
+                Address::class,
+                'a',
+            )
+            ->innerJoin(
+                'a.member',
+                'm',
+            )
+            ->where('m.lidnr = :lidnr')
+            ->andWhere('a.type = :type')
+            ->orderBy(
+                'm.lidnr',
+                SortDirection::Descending,
+            );
+
+        $qb->setParameter(
+            ':lidnr',
+            $member,
+        );
+        $qb->setParameter(
+            ':type',
+            $type,
+        );
+
+        return $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * Find a member (by lidnr).
+     *
+     * Do not calculate memberships.
+     */
+    public function findSimple(int $lidnr): ?Member
+    {
+        $qb = $this->createQueryBuilder('m');
+
+        $qb->select('m, l')
+            ->where('m.lidnr = :lidnr')
+            ->leftJoin(
+                'm.mailingListMemberships',
+                'l',
+            )
+            ->orderBy(
+                'm.lidnr',
+                SortDirection::Descending,
+            );
+
+        $qb->setParameter(
+            ':lidnr',
+            $lidnr,
+        );
+
+        return $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * Find all members whose membership expired on or before a date.
+     *
+     * @return Member[]
+     */
+    public function findExpired(DateTimeInterface $expiration): array
+    {
+        $qb = $this->createQueryBuilder('m');
+        $qb->where('m.deleted = False');
+
+        $nemqb = $this->getEntityManager()->createQueryBuilder();
+        $nemqb->select('IDENTITY(nem.member)')
+            ->distinct()
+            ->from(
+                Membership::class,
+                'nem',
+            )
+            ->where('nem.endDate > :expiration');
+
+        $qb->andWhere(
+            $qb->expr()->notIn(
+                'm.lidnr',
+                $nemqb->getDQL(),
+            ),
+        );
+
+        $qb->setParameter(
+            'expiration',
+            $expiration,
+        );
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Find members without an email address.
+     *
+     * @param int      $maxExpiredDays    Max number of days member can have been expired
+     * @param int|null $expiresWithinDays Max number of days member can expire within
+     *
+     * @return Member[]
+     */
+    public function findAttentionWithoutEmail(
+        int $maxExpiredDays = 90,
+        ?int $expiresWithinDays = null,
+    ): array {
+        $today = $this->getToday();
+
+        $qb = $this->createQueryBuilder('m');
+        $qb->where('m.deleted = False')
+            ->andWhere('m.email IS NULL');
+
+        $sq = self::getDatedMembershipSubquery(
+            $qb,
+            endsAfter: $today->modify('-' . $maxExpiredDays . ' days'),
+            endsBefore: null === $expiresWithinDays
+                ? null
+                : $today->modify('+' . $expiresWithinDays . ' days'),
+        );
+
+        $qb->andWhere(
+            $qb->expr()->in(
+                'm',
+                $sq->getDQL(),
+            ),
+        );
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Find ordinary members without a student number.
+     *
+     * @param int      $maxExpiredDays    Max number of days member can have been expired
+     * @param int|null $expiresWithinDays Max number of days member can expire within
+     *
+     * @return Member[]
+     */
+    public function findAttentionWithoutStudentNumber(
+        int $maxExpiredDays = 90,
+        ?int $expiresWithinDays = null,
+    ): array {
+        $today = $this->getToday();
+
+        $qb = $this->createQueryBuilder('m');
+        $qb->where('m.deleted = False')
+            ->andWhere('m.studentNumber IS NULL');
+
+        $sq = self::getDatedMembershipSubquery(
+            $qb,
+            endsAfter: $today->modify('-' . $maxExpiredDays . ' days'),
+            endsBefore: null === $expiresWithinDays
+                ? null
+                : $today->modify('+' . $expiresWithinDays . ' days'),
+            specificType: MembershipTypes::Ordinary,
+        );
+
+        $qb->andWhere(
+            $qb->expr()->in(
+                'm',
+                $sq->getDQL(),
+            ),
+        );
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Find members who are expiring soon (active or nonactive) (of a specific type, if specified).
+     *
+     * @param bool     $inActiveIsActive  Also includes inactive body members.
+     * @param int      $maxExpiredDays    Max number of days member can have been expired
+     * @param int|null $expiresWithinDays Max number of days member can expire within
+     *
+     * @return Member[]
+     */
+    public function findAttentionExpiring(
+        bool $includeActive = true,
+        bool $includeNonActive = true,
+        bool $inActiveIsActive = false,
+        ?MembershipTypes $specificType = null,
+        int $maxExpiredDays = 90,
+        ?int $expiresWithinDays = null,
+    ): array {
+        $qb = $this->createQueryBuilder('m');
+        $qb->where('m.deleted = False');
+
+        $today = $this->getToday();
+
+        $sqM = self::getDatedMembershipSubquery(
+            $qb,
+            endsAfter: $today->modify('-' . $maxExpiredDays . ' days'),
+            endsBefore: null === $expiresWithinDays
+                ? null
+                : $today->modify('+' . $expiresWithinDays . ' days'),
+            specificType: $specificType,
+        );
+
+        $qb->andWhere(
+            $qb->expr()->in(
+                'm',
+                $sqM->getDQL(),
+            ),
+        );
+
+        if (
+            !$includeActive
+            && !$includeNonActive
+        ) {
+            return [];
+        }
+
+        if (
+            !$includeActive
+            || !$includeNonActive
+        ) {
+            // Check membership against today's date: the membership end date would be more accurate, but it would
+            // require more complex queries and no future decisions are expected in the database.
+            $sqA = FoundationRepository::getIsActiveWithinSubQuery(
+                qb: $qb,
+                activeBefore: $today,
+                activeAfter: $today,
+                inActiveIsActive: $inActiveIsActive,
+            );
+
+            if (!$includeActive) {
+                $qb->andWhere(
+                    $qb->expr()->notIn(
+                        'm',
+                        $sqA->getDQL(),
+                    ),
+                );
+            } else {
+                $qb->andWhere(
+                    $qb->expr()->in(
+                        'm',
+                        $sqA->getDQL(),
+                    ),
+                );
+            }
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Check whether a member can be fully removed.
+     *
+     * A member named by a sub-decision can only be stripped of their data, never removed: the decision stands and
+     * names them. Every sub-decision that names one is listed here, because the projection of the register refuses
+     * the removal outright for the same reason, and would fail with an integrity-constraint violation halfway
+     * through the deletion rather than fall back to {@see \App\Service\Register\Member::clear()}.
+     */
+    public function canRemove(Member $member): bool
+    {
+        foreach (
+            [
+                Budget::class,
+                Statement::class,
+                Installation::class,
+                BoardInstallation::class,
+                KeyGranting::class,
+                Minutes::class,
+                BodyRegulation::class,
+            ] as $subDecision
+        ) {
+            $qb = $this->getEntityManager()->createQueryBuilder();
+
+            $qb->select('COUNT(s)')
+                ->from(
+                    $subDecision,
+                    's',
+                )
+                ->where('s.member = :member')
+                ->setParameter(
+                    'member',
+                    $member,
+                );
+
+            if (0 !== (int) $qb->getQuery()->getSingleScalarResult()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Count the members who still have an active membership (and graduate status if `includeGraduates`): not
+     * deleted, with an `expiration` later than now.
+     *
+     * If `isExpired`, this only counts expired members (and graduate status if `includeGraduates`).
+     */
+    public function countMembers(
+        bool $includeGraduates = false,
+        bool $includeFutureMembers = false,
+        bool $includeExpired = false,
+    ): int {
+        $qb = $this->createQueryBuilder('m');
+        $qb->select('COUNT(m.lidnr)')
+            ->where('m.deleted = False');
+
+        $sq = self::getMembershipSubquery(
+            $qb,
+            includeGraduates: $includeGraduates,
+            includeFutureMembers: $includeFutureMembers,
+            includeExpired: $includeExpired,
+        );
+
+        $qb->andWhere(
+            $qb->expr()->in(
+                'm',
+                $sq->getDQL(),
+            ),
+        );
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * How many members have a current membership of each type.
+     *
+     * Counts members rather than memberships, and a member who has two current memberships of different types is
+     * counted under both, so these do not add up to the number of members and are not rendered as a share of one.
+     *
+     * @return array<string, int> keyed by the value of `MembershipTypes`, in the order that enum declares them
+     */
+    public function countByMembershipType(): array
+    {
+        $qb = $this->getEntityManager()->createQueryBuilder();
+        $qb->select(
+            'ms.type AS type',
+            'COUNT(DISTINCT ms.member) AS total',
+        )
+            ->from(
+                Membership::class,
+                'ms',
+            )
+            ->innerJoin(
+                Member::class,
+                'm',
+                Join::ON,
+                'm = ms.member',
+            )
+            ->where('m.deleted = False')
+            ->andWhere('ms.startDate <= CURRENT_TIMESTAMP()')
+            ->andWhere('ms.endDate >= CURRENT_TIMESTAMP()')
+            ->groupBy('ms.type');
+
+        $counts = [];
+        foreach ($qb->getQuery()->getResult() as $row) {
+            $counts[$row['type']->value] = (int) $row['total'];
+        }
+
+        // A type no member has does not come back from a `GROUP BY`, and it is still a type: it is a zero, not a
+        // missing row.
+        $breakdown = [];
+        foreach (MembershipTypes::cases() as $type) {
+            $breakdown[$type->value] = $counts[$type->value] ?? 0;
+        }
+
+        return $breakdown;
+    }
+
+    /**
+     * Returns a subquery containing IDENTITY(m) of all members that have a membership (with optional constraints).
+     *
+     * Builds a subquery, sets its parameters on the given QueryBuilder $qb, and returns it.
+     *
+     * If subqueries are nested more than one level deep, copy the parameters with getParameters(): setParameters()
+     * replaces all parameters rather than adding them.
+     *
+     * foreach ($sq->getParameters() as $parameter) {
+     *     $qb->setParameter($parameter->getName(), $parameter->getValue());
+     * }
+     */
+    public static function getMembershipSubquery(
+        QueryBuilder $qb,
+        bool $includeGraduates = true,
+        bool $includeFutureMembers = false,
+        bool $includeExpired = false,
+        ?MembershipTypes $specificType = null,
+        string $membershipAlias = 'nemems',
+        string $parameterPrefix = 'nems',
+    ): QueryBuilder {
+        $sq = $qb->getEntityManager()->createQueryBuilder();
+
+        $sq->select('IDENTITY(' . $membershipAlias . '.member)')
+            ->distinct()
+            ->from(
+                Membership::class,
+                $membershipAlias,
+            );
+
+        if (!$includeGraduates) {
+            $sq->andWhere($membershipAlias . '.type != :' . $parameterPrefix . 'graduate');
+            $qb->setParameter(
+                $parameterPrefix . 'graduate',
+                MembershipTypes::Graduate,
+            );
+        }
+
+        if (!$includeFutureMembers) {
+            $sq->andWhere($membershipAlias . '.startDate <= CURRENT_TIMESTAMP()');
+        }
+
+        if (!$includeExpired) {
+            $sq->andWhere($membershipAlias . '.endDate >= CURRENT_TIMESTAMP()');
+        }
+
+        if (
+            MembershipTypes::Graduate === $specificType
+            && !$includeGraduates
+        ) {
+            throw new InvalidArgumentException('Cannot specify graduate type if graduates are not included');
+        }
+
+        if (null !== $specificType) {
+            $sq->andWhere($membershipAlias . '.type = :' . $parameterPrefix . 'specificType');
+            $qb->setParameter(
+                $parameterPrefix . 'specificType',
+                $specificType,
+            );
+        }
+
+        return $sq;
+    }
+
+    /**
+     * Returns a subquery of all members that have a membership meeting certain date or type conditions.
+     *
+     * Not suitable for a negative check (members whose memberships are expired): use this subquery to find members
+     * whose memberships have not expired and filter those in the main query, which also covers members without a
+     * membership.
+     */
+    private static function getDatedMembershipSubquery(
+        QueryBuilder $qb,
+        ?DateTimeInterface $endsAfter = null,
+        ?DateTimeInterface $endsBefore = null,
+        ?MembershipTypes $specificType = null,
+        bool $onlyLastMembership = true,
+        string $membershipAlias = 'daMems',
+        string $parameterPrefix = 'daMs',
+    ): QueryBuilder {
+        $sq = $qb->getEntityManager()->createQueryBuilder();
+
+        $sq->select('IDENTITY(' . $membershipAlias . '.member)')
+            ->distinct()
+            ->from(
+                Membership::class,
+                $membershipAlias,
+            );
+
+        if (null !== $specificType) {
+            $sq->andWhere($membershipAlias . '.type = :' . $parameterPrefix . 'SpecificType');
+            $qb->setParameter(
+                $parameterPrefix . 'SpecificType',
+                $specificType,
+            );
+        }
+
+        if (null !== $endsBefore) {
+            $sq->andWhere($membershipAlias . '.endDate <= :' . $parameterPrefix . 'EndsBefore');
+            $qb->setParameter(
+                $parameterPrefix . 'EndsBefore',
+                $endsBefore,
+            );
+        }
+
+        if (null !== $endsAfter) {
+            $sq->andWhere($membershipAlias . '.endDate > :' . $parameterPrefix . 'EndsAfter');
+            $qb->setParameter(
+                $parameterPrefix . 'EndsAfter',
+                $endsAfter,
+            );
+        }
+
+        // And for which there does not exist a later membership (of any type, as long as it is after the current one)
+        if ($onlyLastMembership) {
+            $ssq = $qb->getEntityManager()->createQueryBuilder();
+            $ssq->select('1') // any value will do; only existence is checked
+                ->from(
+                    Membership::class,
+                    $membershipAlias . 'Later',
+                )
+                ->where($membershipAlias . 'Later.member = ' . $membershipAlias . '.member')
+                ->andWhere($membershipAlias . 'Later.startDate >= ' . $membershipAlias . '.endDate');
+
+            $sq->andWhere($sq->expr()->not(
+                $sq->expr()->exists($ssq->getDQL()),
+            ));
+        }
+
+        return $sq;
+    }
+
+    private function getToday(): DateTimeImmutable
+    {
+        return new DateTimeImmutable()->setTime(
+            0,
+            0,
+            0,
+        );
+    }
+
+    /**
+     * One page of the member overview, filtered the way the overview offers.
+     *
+     * @return Paginator<Member>
+     */
+    public function paginateForOverview(
+        string $search,
+        MemberFilter $filter,
+        int $page,
+        int $pageSize,
+    ): Paginator {
+        // The memberships come along: every row states the membership a member has, and reading that from a lazy
+        // collection is one query per row. `Paginator` pages the members first and fetches their memberships after,
+        // so the join does not cut the page short.
+        $qb = $this->createQueryBuilder('m')
+            ->addSelect('memberships')
+            ->leftJoin(
+                'm.memberships',
+                'memberships',
+            )
+            ->orderBy(
+                'm.lidnr',
+                SortDirection::Descending,
+            )
+            ->setFirstResult(($page - 1) * $pageSize)
+            ->setMaxResults($pageSize);
+
+        $this->applyOverviewFilter(
+            $qb,
+            $filter,
+        );
+        $this->applyOverviewSearch(
+            $qb,
+            $search,
+        );
+
+        return new Paginator($qb->getQuery());
+    }
+
+    /**
+     * How many records each filter would return, so the chips can show it before they are clicked.
+     *
+     * @return array<string, int>
+     */
+    public function countsForOverview(string $search): array
+    {
+        $counts = [];
+
+        foreach (MemberFilter::cases() as $filter) {
+            $qb = $this->createQueryBuilder('m')->select('COUNT(m.lidnr)');
+
+            $this->applyOverviewFilter(
+                $qb,
+                $filter,
+            );
+            $this->applyOverviewSearch(
+                $qb,
+                $search,
+            );
+
+            $counts[$filter->value] = (int) $qb->getQuery()->getSingleScalarResult();
+        }
+
+        return $counts;
+    }
+
+    /**
+     * A removed member is only ever reached through its own filter: they are kept so the decisions that mention them
+     * stay readable, not so they appear while searching for a member.
+     */
+    private function applyOverviewFilter(
+        QueryBuilder $qb,
+        MemberFilter $filter,
+    ): void {
+        if (MemberFilter::Removed === $filter) {
+            $qb->andWhere('m.deleted = true');
+
+            return;
+        }
+
+        $qb->andWhere('m.deleted = false');
+
+        $membership = static function (bool $expired) use ($qb): void {
+            $sq = self::getMembershipSubquery(
+                $qb,
+                includeGraduates: true,
+                includeFutureMembers: true,
+                includeExpired: $expired,
+            );
+
+            $qb->andWhere($qb->expr()->in('m', $sq->getDQL()));
+        };
+
+        match ($filter) {
+            MemberFilter::Everyone => null,
+            MemberFilter::Active => $membership(false),
+            // Had a membership at some point but has none now, which is the difference between the two subqueries.
+            MemberFilter::Expired => (static function () use ($qb, $membership): void {
+                $membership(true);
+
+                $current = self::getMembershipSubquery(
+                    $qb,
+                    includeGraduates: true,
+                    includeFutureMembers: true,
+                    membershipAlias: 'curmems',
+                    parameterPrefix: 'curms',
+                );
+
+                $qb->andWhere($qb->expr()->notIn('m', $current->getDQL()));
+            })(),
+            MemberFilter::MissingData => $qb->andWhere(
+                $qb->expr()->orX(
+                    'm.email IS NULL',
+                    "m.email = ''",
+                    $qb->expr()->andX(
+                        'm.studentNumber IS NULL',
+                        $qb->expr()->in(
+                            'm',
+                            self::getMembershipSubquery(
+                                $qb,
+                                includeGraduates: false,
+                                specificType: MembershipTypes::Ordinary,
+                                membershipAlias: 'ordmems',
+                                parameterPrefix: 'ordms',
+                            )->getDQL(),
+                        ),
+                    ),
+                ),
+            ),
+        };
+    }
+
+    /**
+     * Builds the accent-insensitive name search predicate (first+last and first+middle+last).
+     *
+     * @param string $paramName The parameter name to use (e.g. ':name' or ':needle')
+     */
+    private function buildNameSearchPredicate(string $paramName): string
+    {
+        return 'CONCAT(LOWER(UNACCENT(m.firstName)), \' \', LOWER(UNACCENT(m.lastName)))'
+            . ' LIKE LOWER(UNACCENT(' . $paramName . '))'
+            . ' OR CONCAT(LOWER(UNACCENT(m.firstName)), \' \', '
+            . 'LOWER(UNACCENT(m.middleName)), \' \', LOWER(UNACCENT(m.lastName)))'
+            . ' LIKE LOWER(UNACCENT(' . $paramName . '))';
+    }
+
+    private function applyOverviewSearch(
+        QueryBuilder $qb,
+        string $search,
+    ): void {
+        $search = trim($search);
+
+        if ('' === $search) {
+            return;
+        }
+
+        $needle = '%' . addcslashes(
+            $search,
+            '%_',
+        ) . '%';
+
+        $matches = $qb->expr()->orX(
+            $this->buildNameSearchPredicate(':needle'),
+            'LOWER(UNACCENT(m.email)) LIKE LOWER(UNACCENT(:needle))',
+            'm.studentNumber LIKE :needle',
+        );
+
+        if (is_numeric($search)) {
+            $matches->add('m.lidnr = :lidnr');
+            $qb->setParameter(
+                'lidnr',
+                (int) $search,
+            );
+        }
+
+        $qb->andWhere($matches)
+            ->setParameter(
+                'needle',
+                $needle,
+            );
+    }
+
+    public function persist(Member $member): void
+    {
+        $this->getEntityManager()->persist($member);
+        $this->getEntityManager()->flush();
+    }
+
+    public function remove(Member $member): void
+    {
+        $this->getEntityManager()->remove($member);
+        $this->getEntityManager()->flush();
+    }
+
+    public function persistAddress(Address $address): void
+    {
+        $this->getEntityManager()->persist($address);
+        $this->getEntityManager()->flush();
+    }
+
+    public function removeAddress(Address $address): void
+    {
+        $this->getEntityManager()->remove($address);
+        $this->getEntityManager()->flush();
+    }
+}

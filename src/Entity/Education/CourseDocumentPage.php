@@ -47,7 +47,6 @@ class CourseDocumentPage
     #[Column(type: Types::INTEGER)]
     public int $height;
 
-    /** Decides the orientation of the rebuilt PDF page. */
     public function isPortrait(): bool
     {
         return $this->height >= $this->width;

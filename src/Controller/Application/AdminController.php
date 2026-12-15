@@ -120,7 +120,7 @@ class AdminController extends AbstractController
                 'showsAdministration' => $isAdmin,
                 // Only assembled for a reader who administers the register: it is several queries, and the section
                 // it feeds is not rendered for anybody else.
-                ...($this->isGranted(UserRoles::DatabaseReadOnly->value)
+                ...($this->isGranted(UserRoles::RegisterReadOnly->value)
                     ? ['register' => $this->register()]
                     : []),
             ],
@@ -128,7 +128,7 @@ class AdminController extends AbstractController
     }
 
     /**
-     * The register's own status, for the section of the dashboard that used to be its own front page.
+     * The register's own status, for the register status section of the dashboard.
      *
      * @return array<string, mixed>
      */
@@ -138,7 +138,7 @@ class AdminController extends AbstractController
         // Every one of these is something to go and do: approve a prospective member, work through the proposed
         // changes, restart a sync. A reader who may only read the register can act on none of them, so they are not
         // shown any.
-        $data['notifications'] = $this->isGranted(UserRoles::DatabaseAdmin->value)
+        $data['notifications'] = $this->isGranted(UserRoles::RegisterAdmin->value)
             ? Notification::fromRegisterStatus($data)
             : [];
         $data['membership_breakdown'] = $this->registerStatus->getMembershipBreakdown();

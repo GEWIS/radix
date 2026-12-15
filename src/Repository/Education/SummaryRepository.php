@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Education;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Education\Summary;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;

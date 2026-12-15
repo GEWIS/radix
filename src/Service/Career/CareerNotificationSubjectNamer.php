@@ -12,8 +12,8 @@ use App\Service\Application\AbstractNotificationSubjectNamer;
 use Override;
 
 /**
- * A vacancy under review reads by its own title; a company profile and a proposed banner have no name of their own, so
- * both read by the company that put them forward.
+ * A vacancy under review is named by its own title; a company profile and a proposed banner have no name of their
+ * own, so both are named by the company that put them forward.
  */
 final class CareerNotificationSubjectNamer extends AbstractNotificationSubjectNamer
 {

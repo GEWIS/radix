@@ -11,9 +11,9 @@ use App\Entity\Career\CompanyFeaturedPackage;
 use App\Entity\Career\CompanyPackage;
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
-use App\Entity\Database\CheckoutSession;
-use App\Entity\Database\ProspectiveMember;
-use App\Entity\Database\SubDecision\Other;
+use App\Entity\Register\CheckoutSession;
+use App\Entity\Register\ProspectiveMember;
+use App\Entity\Register\SubDecision\Other;
 use App\Repository\Application\AnnouncementRepository;
 use App\Repository\Application\MaintenanceWindowRepository;
 use App\Repository\Career\CompanyFeaturedPackageRepository;
@@ -31,7 +31,7 @@ use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Drops the cached values the layout renders on every page when what they are about is written.
+ * Drops the cached values the layout renders on every page when the data behind them is written.
  *
  * Both ways those values are cached account for time passing on their own: the queries returning rows are cached by
  * the day and narrowed to the instant by their caller, and the career badges expire when their count changes. Neither
@@ -54,15 +54,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 )]
 #[AsDoctrineListener(
     event: Events::postPersist,
-    connection: 'database',
+    connection: 'register',
 )]
 #[AsDoctrineListener(
     event: Events::postUpdate,
-    connection: 'database',
+    connection: 'register',
 )]
 #[AsDoctrineListener(
     event: Events::postRemove,
-    connection: 'database',
+    connection: 'register',
 )]
 final readonly class LayoutCacheInvalidationListener
 {

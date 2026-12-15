@@ -17,8 +17,7 @@ use function sprintf;
 
 /**
  * The social links on a revision, as one box per platform rather than a list rows are added to. A body is either on a
- * platform or it is not, and asking which platform a row is for is a question with an obvious answer, so the platform
- * is fixed per box and an empty box means "not there".
+ * platform or it is not, so the platform is fixed per box and an empty box means the body is not on it.
  *
  * The form's data is the handle per platform, which is how a revision reads and writes them
  * ({@see \App\Entity\Application\Traits\HasSocialLinksTrait}); turning that map into rows is the revision's business,

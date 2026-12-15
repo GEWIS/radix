@@ -35,9 +35,9 @@ use const PHP_URL_QUERY;
  *  - otherwise the app-level {@see \App\Entity\Application\MaintenanceWindow} covering right now decides, with admins
  *    bypassing it so they can keep working and turn it off again.
  *
- * Runs after the firewall so the admin bypass can see the authenticated user. Under full maintenance a non-admin login
- * is refused earlier, by {@see \App\Security\User\UserChecker}, because the firewall handles the login before this
- * listener runs.
+ * Runs after the firewall, so the admin bypass has the authenticated user available. Under full maintenance a
+ * non-admin login is refused earlier, by {@see \App\Security\User\UserChecker}, because the firewall handles the
+ * login before this listener runs.
  */
 #[AsEventListener(
     event: RequestEvent::class,
@@ -102,10 +102,8 @@ final readonly class MaintenanceListener
 
         $request = $event->getRequest();
 
-        // A logged-out admin must still reach the sign-in flow (login, MFA, sudo) to authenticate and lift
-        // maintenance. Under full maintenance a non-admin who reaches it is refused at the credential check by the
-        // user checker. The sudo form is a page of the application's own rather than one the firewall handles, so
-        // read-only has to say this as well or confirming a password is refused as a write.
+        // The sudo form is a page of the application's own rather than one the firewall handles, so it must stay
+        // reachable in read-only mode as well, or confirming a password is refused as a write.
         if ($this->isAuthenticationRoute($request)) {
             return;
         }
@@ -120,7 +118,7 @@ final readonly class MaintenanceListener
             return;
         }
 
-        // Read-only: keep the user on the site and show them the write was refused, rather than dropping them on the
+        // Read-only: flash that the write was refused and redirect back into the site, rather than serving the
         // maintenance page.
         $this->flashReadOnly($request);
         $event->setResponse(new RedirectResponse(
@@ -208,7 +206,7 @@ final readonly class MaintenanceListener
                 $path,
                 '/',
             )
-            // A path of its own, never one that reads as `//host` and leaves the site.
+            // A path of its own, never a protocol-relative `//host` that leaves the site.
             || str_starts_with(
                 $path,
                 '//',

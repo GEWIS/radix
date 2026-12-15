@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\EventListener\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\EventListener\User\MfaEnforcementListener;
@@ -271,7 +271,7 @@ final class MfaEnforcementListenerTest extends TestCase
         return $denial;
     }
 
-    /** A board member, which the policy puts in scope whether or not they hold an explicit role. */
+    /** A board member, which the policy puts in scope whether or not they have an explicit role. */
     private function inScopeUser(): User
     {
         $member = self::createStub(Member::class);

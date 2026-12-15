@@ -228,8 +228,8 @@ class AdminController extends AbstractController
     }
 
     /**
-     * Rendering fails on an upload poppler cannot read; replacing the binary or the file is the fix, and this is how
-     * the result is picked up without editing anything.
+     * Rendering fails on an upload poppler cannot read; replacing the binary or the file is the fix, and reprocessing
+     * reruns the rendering to pick up the result without editing the document.
      */
     #[Route(
         path: '/documents/{document}/reprocess',

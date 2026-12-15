@@ -22,7 +22,7 @@ final class SudoComponentsTest extends KernelTestCase
 
     public function testAComponentThatRequiresABoardSeatWithSudoIsCovered(): void
     {
-        self::assertTrue($this->components()->covers($this->request('Decision:Admin:MeetingManage')));
+        self::assertTrue($this->components()->covers($this->request('Association:Admin:MeetingManage')));
     }
 
     public function testAComponentThatDoesNotRequireSudoIsNotCovered(): void

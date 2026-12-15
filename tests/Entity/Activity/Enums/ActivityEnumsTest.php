@@ -15,7 +15,7 @@ use App\Entity\Activity\Enums\MembershipTier;
 use App\Entity\Activity\Enums\ProposalLimitSource;
 use App\Entity\Activity\Enums\RecipientScope;
 use App\Entity\Activity\Enums\SignupFilter;
-use App\Entity\Database\Enums\MembershipTypes;
+use App\Entity\Register\Enums\MembershipTypes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;

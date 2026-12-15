@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Twig\Extensions;
 
-use App\Service\Database\Meeting as MeetingService;
-use App\Service\Database\Member as MemberService;
+use App\Service\Register\Meeting as MeetingService;
+use App\Service\Register\Member as MemberService;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Cache\CacheInterface;

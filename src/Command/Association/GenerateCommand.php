@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Command\Association;
+
+use App\Command\LockingCommand;
+use App\Service\Api\ApiService;
+use App\Service\Association\MeetingService;
+use App\Service\Association\MemberService;
+use App\Service\Association\MiscService;
+use Closure;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\ProgressBar;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Scheduler\Attribute\AsCronTask;
+
+#[AsCommand(
+    name: 'app:decision:generate',
+    description: 'Rebuild the projection from scratch by replaying the whole register.',
+)]
+#[AsCronTask(
+    expression: '0 1 * * *',
+    transports: 'maintenance',
+)]
+class GenerateCommand extends LockingCommand
+{
+    /**
+     * How long the API is kept from syncing while the projection is being rebuilt.
+     *
+     * Generous on purpose: the pause is lifted again as soon as the rebuild is done, so the only thing this bounds is
+     * how long a crashed run can keep the API waiting.
+     */
+    private const int SYNC_PAUSE_MINUTES = 120;
+
+    public function __construct(
+        private readonly ApiService $apiService,
+        #[Autowire(service: 'doctrine.orm.application_entity_manager')]
+        private readonly EntityManagerInterface $entityManager,
+        private readonly MeetingService $meetingService,
+        private readonly MemberService $memberService,
+        private readonly MiscService $miscService,
+    ) {
+        parent::__construct();
+    }
+
+    protected function executeExclusively(
+        InputInterface $input,
+        OutputInterface $output,
+    ): int {
+        // Halfway through a rebuild the projection describes a moment in the past, so nothing should be syncing
+        // from it. A pause set elsewhere is left alone, including how long it still has to run.
+        $syncWasPaused = $this->apiService->isSyncPaused();
+        $this->apiService->pauseSync(self::SYNC_PAUSE_MINUTES);
+
+        // The projection's entities are second-level cached, and a rebuild cannot assume anything about what
+        // is in those tables (they may have been emptied since the cache last saw them). A lookup served from a stale
+        // cache reads as a row that already exists and is therefore never written, and the rows naming it then fail
+        // on a foreign key with nothing to point at.
+        $this->entityManager->getCache()?->evictEntityRegions();
+
+        try {
+            $output->writeln('generating mailing list tables');
+            $this->miscService->generateLists();
+
+            // Generating a member generates their mailing list memberships along with them, which is why the lists
+            // themselves have to exist by now.
+            $output->writeln('generating members table');
+            $this->withProgressBar(
+                $output,
+                $this->memberService->generate(...),
+            );
+
+            // Replaying the meetings builds the decision tables and, along with them, everything derived from those
+            // decisions: bodies and their members, board members, and keyholders.
+            $output->writeln('replaying meetings and decisions');
+            $this->withProgressBar(
+                $output,
+                $this->meetingService->generate(...),
+            );
+        } finally {
+            if (!$syncWasPaused) {
+                $this->apiService->resumeSyncNow();
+            }
+        }
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * Run a generation step behind a progress bar.
+     *
+     * The report services report progress through a callback instead of writing to the console themselves, and the
+     * total is only known once they have started, so the bar's size is taken from the first callback rather than set
+     * before the call. Progress is not necessarily reported for every unit of work either, hence finishing the bar
+     * here instead of relying on it reaching its maximum on its own.
+     *
+     * @param Closure((Closure(int $current, int $total): void)|null): void $generate
+     */
+    private function withProgressBar(
+        OutputInterface $output,
+        Closure $generate,
+    ): void {
+        $progressBar = new ProgressBar($output);
+
+        $generate(static function (int $current, int $total) use ($progressBar): void {
+            if (0 === $progressBar->getMaxSteps()) {
+                $progressBar->start($total);
+            }
+
+            $progressBar->setProgress($current);
+        });
+
+        $progressBar->finish();
+        $output->writeln('');
+    }
+}

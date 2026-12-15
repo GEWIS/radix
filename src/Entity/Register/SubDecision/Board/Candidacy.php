@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Entity\Register\SubDecision\Board;
+
+use App\Entity\Application\Enums\Languages;
+use App\Entity\Register\SubDecision;
+use App\Repository\Register\SubDecision\Board\CandidacyRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping\Column;
+use Doctrine\ORM\Mapping\Entity;
+use Override;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function sprintf;
+
+/**
+ * The board puts candidates forward for the board of an association year.
+ *
+ * The opening of the decision, and the only place the year is named: the candidates that follow it are
+ * {@see Candidate} sub-decisions naming nothing but who stands for what.
+ */
+#[Entity(repositoryClass: CandidacyRepository::class)]
+class Candidacy extends SubDecision
+{
+    /**
+     * The first calendar year of the association year the candidates stand for.
+     */
+    #[Column(type: Types::INTEGER)]
+    public int $boardYear;
+
+    #[Override]
+    protected function getTranslatedTemplate(
+        TranslatorInterface $translator,
+        Languages $language,
+    ): string {
+        return $translator->trans(
+            'Het bestuur stelt, op constitutievolgorde, de volgende kandidaten voor het bestuur %BOARD_YEAR%:',
+            locale: $language->getLangParam(),
+        );
+    }
+
+    #[Override]
+    public function getTranslatedContent(
+        TranslatorInterface $translator,
+        Languages $language,
+    ): string {
+        $replacements = [
+            '%BOARD_YEAR%' => sprintf(
+                '%d - %d',
+                $this->boardYear,
+                $this->boardYear + 1,
+            ),
+        ];
+
+        return $this->replaceContentPlaceholders(
+            $this->getTranslatedTemplate(
+                $translator,
+                $language,
+            ),
+            $replacements,
+        );
+    }
+}

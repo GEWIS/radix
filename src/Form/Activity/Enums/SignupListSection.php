@@ -44,7 +44,7 @@ enum SignupListSection: string implements TranslatableInterface
     }
 
     /**
-     * Whether the section has been answered, which is the same question the form asks when the section is submitted: a
+     * Whether the section has been answered, which is the same question asked when the section is submitted: a
      * name in every language the activity is written in, and a window.
      *
      * @param list<Languages> $languages

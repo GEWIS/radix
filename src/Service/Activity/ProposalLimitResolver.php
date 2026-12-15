@@ -7,7 +7,7 @@ namespace App\Service\Activity;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\ProposalLimitSource;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
 use App\Repository\Activity\ActivityProposalRepository;
 use App\Repository\Activity\PeriodProposalLimitRepository;
 use App\Repository\Activity\ProposalLimitRepository;
@@ -18,11 +18,9 @@ use App\ViewModel\Activity\ProposalAllowance;
  *
  * A ladder from the most specific rule to the least: an exception the board wrote for this body in this period, then
  * one it wrote for this body full stop, then the number the board set for this period, then the number every body
- * gets. Nothing is ever written down in advance, so a rule that was never written simply does not match and the next
- * rung applies. That is the whole difference from the calendar this replaces, which wrote a row per body when a period
- * was opened, started every one of them at zero, and read a missing row as zero as well, so a body founded after the
- * period opened was silently shut out. Here a body with no rows anywhere gets the ordinary number, and zero is only
- * ever reached by the board writing it down on purpose.
+ * gets. Nothing is written down in advance, so a rule that was never written does not match and the next rung
+ * applies. A body with no rows anywhere therefore gets the ordinary number, and zero only happens when the board
+ * writes it down on purpose.
  *
  * Deciding who may act for which body, and whether the period is even open, is left to the callers.
  */
@@ -43,20 +41,20 @@ final readonly class ProposalLimitResolver
      * to save a change to the proposal that used it.
      */
     public function allowanceFor(
-        Organ $organ,
+        Body $body,
         OptionPeriod $period,
         ?ActivityProposal $excluding = null,
     ): ProposalAllowance {
         return $this->decide(
-            $this->periodLimitRepository->findForPeriodAndOrgan(
+            $this->periodLimitRepository->findForPeriodAndBody(
                 $period,
-                $organ,
+                $body,
             )?->maxProposals,
-            $this->limitRepository->findForOrgan($organ)?->maxProposals,
+            $this->limitRepository->findForBody($body)?->maxProposals,
             $period,
-            $this->proposalRepository->countForPeriodAndOrgan(
+            $this->proposalRepository->countForPeriodAndBody(
                 $period,
-                $organ,
+                $body,
                 $excluding,
             ),
         );
@@ -66,37 +64,37 @@ final readonly class ProposalLimitResolver
      * The same for a set of bodies, in a fixed number of queries however many bodies there are. The body picker lists
      * every body the user may act for, so this must not grow with that list.
      *
-     * @param Organ[] $organs
+     * @param Body[] $bodies
      *
      * @return array<int, ProposalAllowance> keyed by body
      */
     public function allowancesFor(
-        array $organs,
+        array $bodies,
         OptionPeriod $period,
     ): array {
-        $periodLimits = $this->periodLimitRepository->findForPeriodAndOrgans(
+        $periodLimits = $this->periodLimitRepository->findForPeriodAndBodies(
             $period,
-            $organs,
+            $bodies,
         );
-        $standingLimits = $this->limitRepository->findForOrgans($organs);
-        $used = $this->proposalRepository->countPerOrganForPeriod(
+        $standingLimits = $this->limitRepository->findForBodies($bodies);
+        $used = $this->proposalRepository->countPerBodyForPeriod(
             $period,
-            $organs,
+            $bodies,
         );
 
         $allowances = [];
-        foreach ($organs as $organ) {
-            $organId = $organ->id;
+        foreach ($bodies as $body) {
+            $bodyId = $body->id;
 
-            if (null === $organId) {
+            if (null === $bodyId) {
                 continue;
             }
 
-            $allowances[$organId] = $this->decide(
-                ($periodLimits[$organId] ?? null)?->maxProposals,
-                ($standingLimits[$organId] ?? null)?->maxProposals,
+            $allowances[$bodyId] = $this->decide(
+                ($periodLimits[$bodyId] ?? null)?->maxProposals,
+                ($standingLimits[$bodyId] ?? null)?->maxProposals,
                 $period,
-                $used[$organId] ?? 0,
+                $used[$bodyId] ?? 0,
             );
         }
 

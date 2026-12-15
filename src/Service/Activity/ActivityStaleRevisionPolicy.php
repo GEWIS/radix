@@ -14,9 +14,8 @@ use DateTimeImmutable;
 use Override;
 
 /**
- * When an activity has been abandoned. What keeps one in existence is its own schedule: a draft for next month's drink
- * that has not been opened for a month looks the same as a finished draft, and the evening itself determines whether
- * anyone is still waiting on it.
+ * When an activity has been abandoned. A revision is kept until its schedule ends: a draft for a future event may
+ * stay unopened for weeks and still matter, and the end time decides when it no longer does.
  */
 final readonly class ActivityStaleRevisionPolicy implements StaleRevisionPolicyInterface
 {
@@ -33,8 +32,7 @@ final readonly class ActivityStaleRevisionPolicy implements StaleRevisionPolicyI
             return null;
         }
 
-        // A revision that never got as far as a schedule is a draft a user opened and closed again; there is nothing it
-        // is ahead of.
+        // A revision without an end time is a draft a user opened and closed again; no event depends on it.
         return $revision->endTime;
     }
 
@@ -48,10 +46,9 @@ final readonly class ActivityStaleRevisionPolicy implements StaleRevisionPolicyI
         // Sign-ups are only ever on the live revision's lists, so an activity that was never approved should not have
         // any; check every revision's lists anyway before destroying anything.
         //
-        // Forceable, because a sign-up that got onto a list of an activity nobody ever approved is not reachable from
-        // anywhere on the site: nobody can see it, withdraw from it or be drawn on it, and the activity it belongs to
-        // is never going to happen. Left alone it is skipped every night for good, so an operator who has looked at
-        // what a dry run names may delete it with the activity.
+        // Forceable: a sign-up on the list of an activity nobody ever approved is not reachable from anywhere on the
+        // site and the activity will never happen, so the nightly sweep skips it forever. An operator who has checked
+        // a dry run may delete it with the activity.
         foreach ($revisable->getRevisions() as $revision) {
             foreach ($revision->getSignupLists() as $signupList) {
                 if ($signupList->hasSignUps()) {

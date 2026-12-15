@@ -1,0 +1,328 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Integration\Controller\Association;
+
+use App\Controller\Association\BodyController;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyInformation;
+use App\Entity\Register\Enums\BodyTypes;
+use App\Entity\User\CompanyUser;
+use App\Entity\User\User;
+use App\Repository\User\CompanyUserRepository;
+use App\Tests\Integration\DatabaseTestCase;
+use DateTimeImmutable;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+
+use function str_contains;
+
+/**
+ * Who is shown a body's roll call. The page itself is public, so the members panel is what the account decides: a
+ * member sees it and everybody else is offered the login instead.
+ *
+ * The panel requires the member role rather than IS_AUTHENTICATED_FULLY, because a remember-me session does not have
+ * that role. The member role also keeps out a company representative, which full authentication did not.
+ */
+final class BodyControllerTest extends DatabaseTestCase
+{
+    private const string BODY_ABBR = 'GETÉST';
+
+    public function testAMemberOnARememberMeSessionSeesTheMembers(): void
+    {
+        $user = $this->entityManager->getRepository(User::class)->find(8030);
+        self::assertInstanceOf(
+            User::class,
+            $user,
+            'The seed is expected to contain a user for the member.',
+        );
+
+        self::getContainer()->get('security.token_storage')->setToken(
+            new RememberMeToken(
+                $user,
+                'main',
+            ),
+        );
+        $this->pushRequest();
+
+        $content = $this->render();
+
+        self::assertStringContainsString(
+            'id="body-members"',
+            $content,
+        );
+        self::assertStringContainsString(
+            'BÖDY Smits',
+            $content,
+        );
+    }
+
+    public function testAVisitorWithoutAnAccountIsOfferedTheLogin(): void
+    {
+        $this->pushRequest();
+
+        $content = $this->render();
+
+        self::assertStringNotContainsString(
+            'id="body-members"',
+            $content,
+        );
+        self::assertStringNotContainsString(
+            'BÖDY Smits',
+            $content,
+        );
+    }
+
+    /**
+     * A representative signs in on their own firewall and is a fully authenticated user, but is not a member. The
+     * names of a body's members are not theirs to read.
+     */
+    public function testACompanyRepresentativeIsNotShownTheMembers(): void
+    {
+        $companyUser = self::getContainer()->get(CompanyUserRepository::class)
+            ->loadUserByIdentifier('recruitment@nexunt.example.com');
+        self::assertInstanceOf(
+            CompanyUser::class,
+            $companyUser,
+        );
+
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken(
+                $companyUser,
+                'company',
+                $companyUser->getRoles(),
+            ),
+        );
+        $this->pushRequest();
+
+        $content = $this->render();
+
+        self::assertStringNotContainsString(
+            'id="body-members"',
+            $content,
+        );
+        self::assertStringNotContainsString(
+            'BÖDY Smits',
+            $content,
+        );
+    }
+
+    /**
+     * A body that has not written a page yet, or whose page is still awaiting approval, must not crash the body page.
+     * The summary, banner and logo are derived from the live revision, which is null in that case.
+     */
+    public function testABodyWithoutALiveRevisionRendersWithoutACrash(): void
+    {
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy([
+            'abbr' => 'NOINFO',
+        ]);
+
+        if (null === $body) {
+            $body = new Body();
+            $body->abbr = 'NOINFO';
+            $body->type = BodyTypes::Committee;
+            $body->foundationDate = new DateTimeImmutable('2025-01-15');
+            $body->name = 'No Info Committee';
+
+            $info = new BodyInformation();
+            $info->body = $body;
+            $body->bodyInformation = $info;
+
+            $this->entityManager->persist($body);
+            $this->entityManager->flush();
+        }
+
+        $this->pushRequest();
+
+        $response = $this->controller()->body(
+            'committee',
+            'NOINFO',
+        );
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+
+        $content = (string) $response->getContent();
+        self::assertStringContainsString(
+            'NOINFO',
+            $content,
+        );
+        self::assertStringContainsString(
+            'meta name="description"',
+            $content,
+            'The page is expected to have a description meta tag.',
+        );
+    }
+
+    public function testABodyThatDoesNotExistIsNotFound(): void
+    {
+        $this->pushRequest();
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->controller()->body(
+            'committee',
+            'DOESNOTEXIST',
+        );
+    }
+
+    /**
+     * A reused abbreviation may name a body by its founding year, which is what the overviews link with when it is
+     * unambiguous.
+     */
+    public function testAFoundingYearSelectsTheBodyFoundedThen(): void
+    {
+        $this->pushRequest();
+        $body = $this->iteration();
+
+        $response = $this->controller()->body(
+            'committee',
+            self::BODY_ABBR,
+            $body->foundationDate->format('Y'),
+        );
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+        self::assertStringContainsString(
+            self::BODY_ABBR,
+            (string) $response->getContent(),
+        );
+    }
+
+    /**
+     * Two bodies founded in the same year are told apart by their whole founding date.
+     */
+    public function testAFullFoundingDateSelectsTheBodyFoundedThatDay(): void
+    {
+        $this->pushRequest();
+        $body = $this->iteration();
+
+        $response = $this->controller()->body(
+            'committee',
+            self::BODY_ABBR,
+            $body->foundationDate->format('Y-m-d'),
+        );
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+        self::assertStringContainsString(
+            self::BODY_ABBR,
+            (string) $response->getContent(),
+        );
+    }
+
+    public function testAFoundingYearWithoutABodyIsNotFound(): void
+    {
+        $this->pushRequest();
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $this->controller()->body(
+            'committee',
+            self::BODY_ABBR,
+            '1900',
+        );
+    }
+
+    /**
+     * A body's roll call: who the decisions installed and discharged, which is a page of its own.
+     */
+    public function testTheInstallationsOfABodyAreListed(): void
+    {
+        $this->pushRequest();
+
+        // Every seeded body has mutations, and their meeting links use the type token the route does not accept.
+        // A body with no mutations is a page of its own and has nothing to link.
+        $body = new Body();
+        $body->abbr = 'TESTBODY';
+        $body->type = BodyTypes::Committee;
+        $body->foundationDate = new DateTimeImmutable('2026-01-05');
+        $body->name = 'Test Body';
+        $this->entityManager->persist($body);
+        $this->entityManager->flush();
+
+        $response = $this->controller()->bodyById($body);
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+
+        $content = (string) $response->getContent();
+        self::assertStringContainsString(
+            'TESTBODY',
+            $content,
+        );
+        self::assertStringContainsString(
+            'Test Body',
+            $content,
+        );
+    }
+
+    private function iteration(): Body
+    {
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy([
+            'abbr' => self::BODY_ABBR,
+        ]);
+        self::assertInstanceOf(
+            Body::class,
+            $body,
+            'The seed is expected to contain the body the page is written about.',
+        );
+
+        return $body;
+    }
+
+    private function render(): string
+    {
+        $response = $this->controller()->body(
+            'committee',
+            self::BODY_ABBR,
+        );
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+
+        $content = (string) $response->getContent();
+        self::assertTrue(
+            str_contains(
+                $content,
+                self::BODY_ABBR,
+            ),
+            'The body page is expected to render the body it was asked for.',
+        );
+
+        return $content;
+    }
+
+    private function pushRequest(): void
+    {
+        $session = self::getContainer()->get('session.factory')->createSession();
+        self::assertInstanceOf(
+            FlashBagAwareSessionInterface::class,
+            $session,
+        );
+
+        $request = new Request();
+        $request->setSession($session);
+        self::getContainer()->get('request_stack')->push($request);
+    }
+
+    private function controller(): BodyController
+    {
+        return self::getContainer()->get(BodyController::class);
+    }
+}

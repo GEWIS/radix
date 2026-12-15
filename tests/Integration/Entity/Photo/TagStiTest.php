@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Entity\Photo;
 
 use App\DataFixtures\Photo\PhotoFixture;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\Tag;
 use App\Repository\Photo\MemberTagRepository;
@@ -19,15 +19,15 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use function array_filter;
 
 /**
- * Exercises the {@see Tag} single-table-inheritance mapping against the seeded photo tree: that member and organ tags
+ * Exercises the {@see Tag} single-table-inheritance mapping against the seeded photo tree: that member and body tags
  * coexist in one table, that each subtype's uniqueness holds independently (NULLs being distinct in a unique
  * index), that point-in-image positions round-trip, and that the member-tags inverse (the GDPR entry point) never
- * surfaces organ
+ * surfaces body
  * tags.
  */
 final class TagStiTest extends DatabaseTestCase
 {
-    public function testMemberAndOrganTagsCoexistOnOnePhoto(): void
+    public function testMemberAndBodyTagsCoexistOnOnePhoto(): void
     {
         $photo = $this->dinnerPhoto();
 
@@ -36,12 +36,12 @@ final class TagStiTest extends DatabaseTestCase
             $tags,
             static fn (Tag $tag): bool => $tag instanceof MemberTag,
         );
-        $organs = array_filter(
+        $bodies = array_filter(
             $tags,
-            static fn (Tag $tag): bool => $tag instanceof OrganTag,
+            static fn (Tag $tag): bool => $tag instanceof BodyTag,
         );
 
-        // The seed tags the dinner photo with two members (a graduate + an ordinary member) and one organ.
+        // The seed tags the dinner photo with two members (a graduate + an ordinary member) and one body.
         self::assertCount(
             2,
             $members,
@@ -49,8 +49,8 @@ final class TagStiTest extends DatabaseTestCase
         );
         self::assertCount(
             1,
-            $organs,
-            'The dinner photo is seeded with one organ tag.',
+            $bodies,
+            'The dinner photo is seeded with one body tag.',
         );
     }
 
@@ -93,42 +93,42 @@ final class TagStiTest extends DatabaseTestCase
         );
     }
 
-    public function testDuplicateOrganTagViolatesItsUniqueConstraint(): void
+    public function testDuplicateBodyTagViolatesItsUniqueConstraint(): void
     {
         $photo = $this->dinnerPhoto();
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy(['abbr' => 'GETÉST']);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy(['abbr' => 'GETÉST']);
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
-            'The seed is expected to contain the GETÉST organ.',
+            Body::class,
+            $body,
+            'The seed is expected to contain the GETÉST body.',
         );
 
-        // The GETÉST organ is already tagged on the dinner photo; a second row is a (photo_id, organ_id) collision.
+        // The GETÉST body is already tagged on the dinner photo; a second row is a (photo_id, body_id) collision.
         $this->expectException(UniqueConstraintViolationException::class);
         $this->entityManager->getConnection()->insert(
             'Tag',
             [
-                'dtype' => 'organ',
+                'dtype' => 'body',
                 'photo_id' => $photo->id,
-                'organ_id' => $organ->id,
+                'body_id' => $body->id,
             ],
         );
     }
 
-    public function testMemberAndOrganTagOnTheSamePhotoDoNotCollide(): void
+    public function testMemberAndBodyTagOnTheSamePhotoDoNotCollide(): void
     {
         $photo = $this->dinnerPhoto();
 
-        // Both a member tag and an organ tag already reference the dinner photo in the seed, proving the two unique
+        // Both a member tag and a body tag already reference the dinner photo in the seed, proving the two unique
         // indexes coexist (each other's discriminating column is NULL, which the unique index treats as distinct).
-        $organTags = $this->entityManager->getRepository(OrganTag::class)->findBy(['photo' => $photo->id]);
+        $bodyTags = $this->entityManager->getRepository(BodyTag::class)->findBy(['photo' => $photo->id]);
         $memberTags = $this->entityManager->getRepository(MemberTag::class)->findBy(['photo' => $photo->id]);
 
-        self::assertNotEmpty($organTags);
+        self::assertNotEmpty($bodyTags);
         self::assertNotEmpty($memberTags);
     }
 
-    public function testMemberTagsInverseExcludesOrganTags(): void
+    public function testMemberTagsInverseExcludesBodyTags(): void
     {
         // Member 8030 is tagged in three photos in the seed; the inverse must return MemberTags only (the GDPR walk).
         $member = $this->entityManager->getRepository(Member::class)->find(8030);
@@ -139,7 +139,7 @@ final class TagStiTest extends DatabaseTestCase
         );
 
         // The inverse is typed Collection<MemberTag>; the seed tags 8030 in exactly three photos (dinner, trip,
-        // draft). An organ tag leaking through the member inverse would push the count above three.
+        // draft). A body tag leaking through the member inverse would push the count above three.
         self::assertCount(
             3,
             $member->getTags(),

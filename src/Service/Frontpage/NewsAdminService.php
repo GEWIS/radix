@@ -9,8 +9,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Writing and removing a news item. The counterpart of {@see \App\Service\Frontpage\HomePageService}, which is what
- * reads them back out onto the front page.
+ * Writing and removing a news item. The counterpart of {@see \App\Service\Frontpage\HomePageService}, which gathers
+ * them for the front page.
  *
  * `save()` covers both a new item and an edit to one that already exists: persisting something the entity manager is
  * already tracking does nothing, so the two cases do not need to be told apart here.

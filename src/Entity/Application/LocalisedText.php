@@ -12,7 +12,7 @@ use InvalidArgumentException;
 use NoDiscard;
 
 /**
- * Class LocalisedText: stores Dutch and English versions of text fields.
+ * Stores Dutch and English versions of text fields.
  *
  * @phpstan-type LocalisedTextGdprArrayType = array{
  *     valueEN: ?string,

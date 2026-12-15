@@ -11,7 +11,6 @@ use App\ViewModel\Application\Review\RevisionDateRange;
 use App\ViewModel\Application\Review\RevisionFieldKind;
 use App\ViewModel\Application\Review\RevisionFlag;
 use App\ViewModel\Application\Review\RevisionSection;
-use App\ViewModel\Application\Review\RevisionTag;
 use Override;
 
 use function assert;
@@ -47,10 +46,10 @@ final class ActivityRevisionDescriber extends AbstractRevisionDescriber
                 t('General information'),
                 [
                     $this->field(
-                        t('Organising organ'),
+                        t('Organising body'),
                         RevisionFieldKind::Reference,
-                        $previous?->organ?->abbr,
-                        $revision->organ?->abbr,
+                        $previous?->body?->abbr,
+                        $revision->body?->abbr,
                         $comparable,
                         ['width' => 'half'],
                         emptyLabel: t('None'),
@@ -89,8 +88,8 @@ final class ActivityRevisionDescriber extends AbstractRevisionDescriber
                     $this->field(
                         t('Labels'),
                         RevisionFieldKind::Tags,
-                        $this->labels($previous),
-                        $this->labels($revision),
+                        $this->tags($previous?->getLabels()),
+                        $this->tags($revision->getLabels()),
                         $comparable,
                         emptyLabel: t('No labels.'),
                     ),
@@ -152,22 +151,5 @@ final class ActivityRevisionDescriber extends AbstractRevisionDescriber
                 $comparable,
             ),
         ];
-    }
-
-    /**
-     * @return list<RevisionTag>
-     */
-    private function labels(?ActivityRevision $revision): array
-    {
-        $tags = [];
-
-        foreach ($revision?->getLabels() ?? [] as $label) {
-            $tags[] = new RevisionTag(
-                $label->id,
-                $label->name,
-            );
-        }
-
-        return $tags;
     }
 }

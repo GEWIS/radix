@@ -11,7 +11,7 @@ radix is one Symfony application serving two things that belong to the same asso
 - **The register**: meetings, decisions, members, memberships, bodies and mailing lists. The authoritative record of what GEWIS decided and who its members are, written by the board and read by every other GEWIS system through the API.
 - **The website**: activities, photos, course documents, custom pages, the careers portal, and the public face of the decisions above.
 
-They used to be two applications (GEWISDB, GEWISWEB) joined by a sync script. Here they are one codebase, one container image, one deployment: the ledger and the website are two entity managers in the same kernel, no sync command, no second repository.
+They used to be two applications (GEWISDB, GEWISWEB) joined by a sync script. Here they are one codebase, one container image, one deployment: the register and the website are two entity managers in the same kernel, no sync command, no second repository.
 
 ## Quick start
 
@@ -21,12 +21,12 @@ make seed       # load fixtures into both databases, rebuild the projection, pre
 ```
 
 - The app answers at `http://localhost:$APP_PORT` (`APP_PORT` defaults to 80). `GET /health` is the liveness check; Swagger UI is at `/api-docs`. Other services (MailPit, RabbitMQ, Mercure, databases) and their ports are in `compose.yaml`.
-- Seeded login: member number `8000`, password `gewiswebgewis`. `8000` holds both `ROLE_ADMIN` and `ROLE_DATABASE_ADMIN`, `8001` only the former, `8002` only the latter. The register is reached with the same account.
+- Seeded login: member number `8000`, password `gewiswebgewis`. `8000` holds both `ROLE_ADMIN` and `ROLE_REGISTER_ADMIN`, `8001` only the former, `8002` only the latter. The register is reached with the same account.
 - Migrations already ran: they fire one-shot on container start. `make migrate` runs both sets by hand.
 - Outbound mail lands in MailPit.
 - Hot reload covers almost everything: FrankenPHP reloads workers on source changes and the dev entrypoint watches `assets/`. Reach for `make cc` or a restart only if something genuinely will not budge.
 
-Everyday commands: `make bash` (shell in the `app` container), `make exec cmd="…"`, `make sf c=…`, `make composer c='…'`, `make cc` (clear cache, restart worker), `make logs`, `make stop`. Most targets shell into the `app` container; run tools there, not on the host.
+Everyday commands: `make bash` (shell in the `app` container), `make exec cmd="..."`, `make sf c=...`, `make composer c='...'`, `make cc` (clear cache, restart worker), `make logs`, `make stop`. Most targets shell into the `app` container; run tools there, not on the host.
 
 ## Definition of done
 
@@ -56,16 +56,16 @@ Run these before reporting work complete. The condition column says when each is
 
 The two PostgreSQL connections the code reads; the distinction governs anything that touches data.
 
-- **`database`**: PostgreSQL, the **ledger**. The editable source of truth: members, prospective members, memberships, meetings, decisions, bodies, mailing lists. Entities in `src/Entity/Database`, migrations in `migrations/database`.
-- **`application`**: PostgreSQL, everything else. The website's own data *and* the **projection** of the ledger that the site and the API read (`src/Entity/Decision`). Migrations in `migrations/application`.
+- **`register`**: PostgreSQL, the **register**. The editable source of truth: members, prospective members, memberships, meetings, decisions, bodies, mailing lists. Entities in `src/Entity/Register`, migrations in `migrations/register`.
+- **`application`**: PostgreSQL, everything else. The website's own data *and* the **projection** of the register that the site and the API read (`src/Entity/Association`). Migrations in `migrations/application`.
 
 Rules that apply everywhere:
 
-- A change to a ledger entity MUST come with the matching change on the projection side (`src/Entity/Decision`, `src/Service/Decision`). Change one without the other and the website quietly renders an association that no longer exists.
+- A change to a register entity MUST come with the matching change on the projection side (`src/Entity/Association`, `src/Service/Association`). Change one without the other and the website quietly renders an association that no longer exists.
 - A query MUST NOT span both connections. DQL, joins and associations stay inside one entity manager; ask the other for what you need and match up in PHP.
-- The `database` manager is the ledger's, usually the wrong one. Inject the manager or repository you want; do not let `ManagerRegistry` hand you the default manager. The `application` manager is the website's — it maps the site's classes, so repository services bound to them resolve to it.
-- Both the website and the API read the projection, never the ledger directly.
-- After a bulk change to the ledger, run `app:decision:generate` to rebuild the projection.
+- The `register` manager is the register's, usually the wrong one. Inject the manager or repository you want; do not let `ManagerRegistry` hand you the default manager. The `application` manager is the website's: it maps the site's classes, so repository services bound to them resolve to it.
+- Both the website and the API read the projection, never the register directly.
+- After a bulk change to the register, run `app:decision:generate` to rebuild the projection.
 
 How the projection is maintained, migration commands and caching: `src/Entity/AGENTS.md` and `migrations/AGENTS.md`.
 
@@ -83,7 +83,7 @@ How the projection is maintained, migration commands and caching: `src/Entity/AG
 
 ## Layout
 
-Classes are grouped by the role they play, then by domain. The entity domains are **Activity**, **Application**, **Career**, **Database** (the ledger), **Decision** (the projection), **Education**, **Frontpage**, **Photo** and **User**. `Api` and `Checker` are machinery without entities: `Api` is the API contract (versioning, the envelope, the OpenAPI document, the hand-written endpoints), `Checker` enforces consistency over the ledger, `Application` is what is shared. A member, a meeting or an organ is an entity *in* a domain, never a domain of its own.
+Classes are grouped by the role they play, then by domain. The entity domains are **Activity**, **Application**, **Career**, **Register** (the source of truth), **Association** (the register's mirror), **Education**, **Frontpage**, **Photo** and **User**. `Api` and `Checker` are machinery without entities: `Api` is the API contract (versioning, the envelope, the OpenAPI document, the hand-written endpoints), `Checker` enforces consistency over the register, `Application` is what is shared. A member, a meeting or a body is an entity *in* a domain, never a domain of its own.
 
 ```
 src/
@@ -132,7 +132,7 @@ Twig: `templates/components/<Namespace>/` holds Live component templates paired 
 
 ## Configuration variables
 
-`.env` is committed and holds almost nothing (only `APP_ENV`): Docker compose reads it too, so a value there would silently satisfy the `${VAR:?…}` guards in `compose.yaml`, and `composer dump-env prod` would bake it into the production image. So:
+`.env` is committed and holds almost nothing (only `APP_ENV`): Docker compose reads it too, so a value there would silently satisfy the `${VAR:?...}` guards in `compose.yaml`, and `composer dump-env prod` would bake it into the production image. So:
 
 - **`config/services.yaml`** as `env(NAME): default`, for a constant with a sane fallback that a deployment does not set.
 - **`.env.local`** for the whole of development (Symfony and compose both read it).
@@ -156,6 +156,7 @@ These rules apply to prose the agent writes: code comments and docblocks, user-f
 - State behaviour, not a story about a person. Not "somebody who had just typed their password was sent back to the prompt" but "forcing a user who just authenticated to re-enter their password".
 - Use the vocabulary already in the codebase. If the method is `terminateSession()`, the word is "terminated", not "when the session it belongs to ends".
 - Do not name a code shape with community jargon. Not "withers" for `withX()` methods; name the methods, or say "the methods that return a modified copy".
+- Keep prose punctuation ASCII: no middle dots, em or en dashes, curly quotes, Unicode arrows or emoji in comments, docblocks, templates, docs or user-facing strings. Use commas, colons, parentheses or periods instead, and straight quotes. Write `...` rather than the Unicode ellipsis; ASCII `->` is fine in code notation such as state machines.
 
 ## AI contribution
 
@@ -167,4 +168,4 @@ This project follows [AI_POLICY.md](./AI_POLICY.md). For an agent working here:
 
 ## Commits
 
-Conventional-commit prefixes (`feat:`, `fix:`, `chore:`, …), with scopes (often a `<namespace>` or component).
+Conventional-commit prefixes (`feat:`, `fix:`, `chore:`, ...), with scopes (often a `<namespace>` or component).

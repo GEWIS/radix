@@ -30,14 +30,14 @@ use const JSON_THROW_ON_ERROR;
  * component declares {@see WritesOnRender}, and an action that only changes what is displayed declares
  * {@see ReadOnlySafe}.
  *
- * Two listeners need that answer and have to agree on it:
+ * Two listeners need that classification and have to agree on it:
  * {@see \App\EventListener\Application\MaintenanceListener} refuses a write while a read-only window is open, and
- * {@see \App\EventListener\User\SudoRefreshListener} extends a sudo grant for one. They were written separately and
- * had already diverged on batched requests.
+ * {@see \App\EventListener\User\SudoRefreshListener} extends a sudo grant for one. They had already diverged on
+ * batched requests.
  *
- * {@see writes()} returns null where the answer cannot be decided, because the safe answer differs between the two
+ * {@see writes()} returns null where that cannot be decided, because the safe default differs between the two
  * callers: maintenance refuses a request it cannot classify, and a sudo grant is not extended for one. Each caller
- * compares against the answer it acts on rather than reading null as a decision.
+ * compares against the classification it acts on rather than reading null as a decision.
  */
 final readonly class LiveComponentAction
 {

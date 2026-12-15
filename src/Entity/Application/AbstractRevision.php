@@ -7,7 +7,7 @@ namespace App\Entity\Application;
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Application\Traits\TimestampableTrait;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use App\Entity\User\CompanyUser as CompanyUserModel;
 use App\Entity\User\User as UserModel;
 use DateTimeImmutable;
@@ -28,7 +28,7 @@ use Override;
  * self-referencing `previousRevision` link.
  *
  * Only unidirectional, owning-side associations to a *concrete* entity may be defined on a mapped superclass, so
- * `author` and `reviewer` (both -> {@see MemberModel}) are declared here; `previousRevision` (a self-reference) and the
+ * `author` and `reviewer` (both to {@see MemberModel}) are declared here; `previousRevision` (a self-reference) and the
  * aggregate back-reference are declared per subclass.
  *
  * Everyone a revision names is named for attribution; the text itself is on the revision and outlives the person who
@@ -291,7 +291,7 @@ abstract class AbstractRevision implements RevisionInterface
     /**
      * What visitors are seeing while this revision is not: the live revision, unless that is this one.
      *
-     * A revision that was rejected, or is still with the reviewers, does not indicate what is public, so a screen
+     * A revision that was rejected, or is still under review, does not indicate what is public, so a screen
      * showing one can name the live revision instead of leaving the reader to assume the worst.
      */
     #[Override]

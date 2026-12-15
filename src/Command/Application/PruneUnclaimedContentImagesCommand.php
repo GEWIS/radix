@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Command\Application;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Service\Career\CompanyContentImageStore;
 use App\Service\Frontpage\PageImageStore;
 use DateTimeImmutable;
-use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -32,10 +31,8 @@ use function sprintf;
     expression: '15 4 * * *',
     transports: 'maintenance',
 )]
-final class PruneUnclaimedContentImagesCommand extends Command
+final class PruneUnclaimedContentImagesCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly PageImageStore $pageImageStore,
         private readonly CompanyContentImageStore $companyContentImageStore,
@@ -44,21 +41,7 @@ final class PruneUnclaimedContentImagesCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

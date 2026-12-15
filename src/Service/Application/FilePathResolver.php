@@ -40,8 +40,8 @@ final readonly class FilePathResolver
             ) => StorageNamespace::PhotoWeekly,
             str_starts_with(
                 $path,
-                'organs/images/',
-            ) => StorageNamespace::OrganImage,
+                'bodies/images/',
+            ) => StorageNamespace::BodyImage,
             str_starts_with(
                 $path,
                 'activities/share/',
@@ -118,7 +118,7 @@ final readonly class FilePathResolver
         return match ($this->namespaceForPath($path)) {
             StorageNamespace::PhotoOriginal, StorageNamespace::PhotoWeekly => ImageProfile::AlbumPhoto,
             StorageNamespace::PhotoCover => ImageProfile::AlbumCover,
-            StorageNamespace::OrganImage => ImageProfile::OrganImage,
+            StorageNamespace::BodyImage => ImageProfile::BodyImage,
             StorageNamespace::ActivityShareImage => ImageProfile::ActivityShare,
             StorageNamespace::PageImage => ImageProfile::PageImage,
             StorageNamespace::CompanyContentImage => ImageProfile::CompanyContentImage,

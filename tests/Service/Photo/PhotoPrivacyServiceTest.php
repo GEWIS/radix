@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Photo;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Photo\Photo;
 use App\Entity\User\Enums\PhotoVisibility;
 use App\Entity\User\User;

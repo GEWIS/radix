@@ -36,9 +36,8 @@ class NotificationRepository extends ServiceEntityRepository
      * actually be shown: clearing ten notifications must not leave them with an empty centre while older ones are
      * still within the window.
      *
-     * Deliberately not result-cached. One list used to serve every member, which made caching worth it; now that it is
-     * per-member the saving is small, and a cached list would keep being returned after the notification centre has
-     * already been instructed to refresh itself.
+     * Deliberately not result-cached: the list is per-member, so the saving is small, and a cached list would outlive
+     * an instruction to refresh the notification centre.
      *
      * @param UserRoles[] $roles every role the viewer has, hierarchy included
      *

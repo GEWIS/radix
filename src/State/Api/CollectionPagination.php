@@ -95,8 +95,8 @@ final readonly class CollectionPagination
             1,
             $operation->getPaginationMaximumItemsPerPage() ?? self::MAXIMUM_ITEMS_PER_PAGE,
         );
-        // API Platform turns the page into the offset `($page - 1) * $itemsPerPage`, which overflows to a float and
-        // aborts the request; the last page that still multiplies out to an integer returns an empty page instead.
+        // The offset `($page - 1) * $itemsPerPage` overflows to a float for large pages and aborts the request, so
+        // clamp the page to the last value that still multiplies out to an integer (an empty page).
         $filters = $this->clamped(
             $filters,
             'page',

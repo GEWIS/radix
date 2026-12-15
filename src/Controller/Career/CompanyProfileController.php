@@ -39,7 +39,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use function assert;
 
 /**
- * A company's own profile: what is live, what it is working on, and the status of a proposal with the committee.
+ * A company's own profile: what is live, what it is working on, and the status of a proposal under review.
  *
  * A company never edits what is public. It works on a draft, submits it, and the committee decides; until then the
  * approved version is what visitors see. Every action here resolves the company from the signed-in representative
@@ -323,7 +323,7 @@ class CompanyProfileController extends AbstractRevisionReviewController
 
         $refusal = $current->getStatus()->reviseRefusal();
 
-        // A draft that is already there is what the representative wants to work on, which is not worth a warning.
+        // The edit page opens the existing draft, so no warning is needed.
         if (ReviseRefusal::AlreadyADraft === $refusal) {
             return $this->redirectToRoute('company/profile/edit');
         }
@@ -332,7 +332,7 @@ class CompanyProfileController extends AbstractRevisionReviewController
             $this->addFlash(
                 AlertTypes::Warning->value,
                 $this->translator->trans(
-                    'Your profile is with the committee. Wait for their decision before revising it again.',
+                    'Your profile is under review by the committee. Wait for their decision before revising it again.',
                 ),
             );
 
@@ -414,28 +414,16 @@ class CompanyProfileController extends AbstractRevisionReviewController
         $company = $companyUser->company;
         $current = $this->requireCurrentRevision($company);
 
-        $this->denyAccessUnlessGranted(
-            RevisionVoter::EDIT,
+        return $this->discardDraft(
             $current,
+            'company/profile',
         );
+    }
 
-        if (!$this->revisionActions($current)->isDiscardable) {
-            $this->addFlash(
-                AlertTypes::Warning->value,
-                $this->translator->trans('This draft cannot be discarded.'),
-            );
-
-            return $this->redirectToRoute('company/profile/status');
-        }
-
-        $this->revisionReviewService->discard($current);
-
-        $this->addFlash(
-            AlertTypes::Success->value,
-            $this->translator->trans('The draft was discarded and your live profile restored.'),
-        );
-
-        return $this->redirectToRoute('company/profile');
+    #[Override]
+    protected function discardFlash(): string
+    {
+        return 'The draft was discarded and your live profile restored.';
     }
 
     #[Route(

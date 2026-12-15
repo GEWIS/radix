@@ -199,7 +199,7 @@ class SecurityLogRepository extends ServiceEntityRepository
 
     /**
      * Everything older than the retention period. The one thing that keeps this table from growing without end, and
-     * the reason we may keep as much per row as we do.
+     * the reason a row may carry as much detail as it does.
      */
     public function deleteOccurredBefore(DateTimeImmutable $before): int
     {

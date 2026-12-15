@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\SubDecision;
-use App\Entity\Database\SubDecision\Financial\Budget as BudgetModel;
-use App\Entity\Database\SubDecision\Financial\Statement as StatementModel;
-use App\Entity\Database\SubDecision\OrganRegulation as OrganRegulationModel;
+use App\Entity\Register\SubDecision;
+use App\Entity\Register\SubDecision\BodyRegulation as BodyRegulationModel;
+use App\Entity\Register\SubDecision\Financial\Budget as BudgetModel;
+use App\Entity\Register\SubDecision\Financial\Statement as StatementModel;
 use App\ViewModel\Checker\Error;
 use Override;
 
@@ -26,7 +26,7 @@ class DocumentDatedAfterMeeting extends Error
      * Declared again beside the parent's, which is every kind of subdecision there is: the version and the date this
      * error reports are only on these two.
      */
-    public function __construct(private readonly BudgetModel|OrganRegulationModel $document)
+    public function __construct(private readonly BudgetModel|BodyRegulationModel $document)
     {
         parent::__construct(
             $document->decision->meeting,
@@ -57,7 +57,8 @@ class DocumentDatedAfterMeeting extends Error
     }
 
     /**
-     * What the document is called: a budget has a name of its own, a body regulation is known by the body it is of.
+     * What the document is called: a budget has a name of its own, a body regulation is known by the abbreviation
+     * of its body.
      */
     private function name(): string
     {

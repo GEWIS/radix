@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\User;
 
-use App\Entity\Database\Enums\BoardFunctions;
-use App\Entity\Database\Enums\InstallationFunctions;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Decision\BoardMember;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\OrganMember;
+use App\Entity\Association\BoardMember;
+use App\Entity\Association\BodyMember;
+use App\Entity\Association\Member;
+use App\Entity\Register\Enums\BoardFunctions;
+use App\Entity\Register\Enums\InstallationFunctions;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\ColourVision;
 use App\Entity\User\Enums\PhotoVisibility;
 use App\Entity\User\Enums\UserRoles;
@@ -64,19 +64,19 @@ final class UserTest extends TestCase
             $ordinary->getRoles(),
         );
 
-        $inAnOrgan = $this->user(MembershipTypes::Ordinary);
-        $seat = new OrganMember();
+        $inAnBody = $this->user(MembershipTypes::Ordinary);
+        $seat = new BodyMember();
         $seat->function = InstallationFunctions::Member;
         $seat->installDate = new DateTimeImmutable('-1 month');
-        $inAnOrgan->member->getOrganInstallations()->add($seat);
+        $inAnBody->member->getBodyInstallations()->add($seat);
 
         self::assertContains(
             UserRoles::ActiveMember->value,
-            $inAnOrgan->getRoles(),
+            $inAnBody->getRoles(),
         );
         self::assertNotContains(
             UserRoles::Member->value,
-            $inAnOrgan->getRoles(),
+            $inAnBody->getRoles(),
         );
     }
 
@@ -126,7 +126,7 @@ final class UserTest extends TestCase
             $user->getRoles(),
         );
         self::assertContains(
-            UserRoles::DatabaseMemberReadOnly->value,
+            UserRoles::RegisterMemberReadOnly->value,
             $user->getRoles(),
         );
 
@@ -148,22 +148,22 @@ final class UserTest extends TestCase
         $user->member->getBoardInstallations()->add($seat);
 
         self::assertContains(
-            UserRoles::DatabaseAdmin->value,
+            UserRoles::RegisterAdmin->value,
             $user->getRoles(),
         );
         self::assertNotContains(
-            UserRoles::DatabaseReadOnly->value,
+            UserRoles::RegisterReadOnly->value,
             $user->getRoles(),
         );
 
         $seat->releaseDate = new DateTimeImmutable('-1 day');
 
         self::assertNotContains(
-            UserRoles::DatabaseAdmin->value,
+            UserRoles::RegisterAdmin->value,
             $user->getRoles(),
         );
         self::assertContains(
-            UserRoles::DatabaseReadOnly->value,
+            UserRoles::RegisterReadOnly->value,
             $user->getRoles(),
             'A relieved secretary whose year is not yet discharged can still read the register.',
         );
@@ -171,7 +171,7 @@ final class UserTest extends TestCase
         $seat->dischargeDate = new DateTimeImmutable('-1 day');
 
         self::assertNotContains(
-            UserRoles::DatabaseReadOnly->value,
+            UserRoles::RegisterReadOnly->value,
             $user->getRoles(),
         );
     }

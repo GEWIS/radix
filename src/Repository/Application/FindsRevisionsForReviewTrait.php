@@ -14,8 +14,8 @@ use function intval;
  * What "waiting for a reviewer" means, in one place: submitted, or already in review. Every revisable domain has a
  * queue built on it, and which statuses belong in one is a property of the workflow rather than of any single domain.
  *
- * A repository still writes its own selects and joins, because what a queue row needs in order to name its subject
- * differs per domain.
+ * A repository still writes its own selects and joins, because what a queue row needs to name its subject differs
+ * per domain.
  */
 trait FindsRevisionsForReviewTrait
 {
@@ -53,9 +53,8 @@ trait FindsRevisionsForReviewTrait
     }
 
     /**
-     * Longest waiting first, so nothing stays in a queue unreviewed while later submissions are dealt with. By when it
-     * was submitted rather than by when it was written: a draft an author spent a week on is not older than one
-     * submitted the day it was started.
+     * Longest waiting first, so nothing stays in a queue unreviewed while later submissions are dealt with. Ordered by
+     * submission time rather than creation time: a long-standing draft does not outrank a recent submission.
      */
     protected function orderOldestFirst(
         QueryBuilder $builder,

@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import type { OrganInfo, OrganInstallation } from './organ_lookup_controller.ts';
+import type { BodyInfo, BodyInstallation } from './body_lookup_controller.ts';
 
 interface MemberMatch {
     lidnr: number;
@@ -61,8 +61,8 @@ export default class extends Controller<HTMLElement> {
     private subject: HTMLTableRowElement | null = null;
     private counts: Record<Collection, number> = { installations: 0, reappointments: 0, discharges: 0 };
 
-    /** A different organ means different membership, so everything recorded so far is dropped along with it. */
-    organSelected(event: CustomEvent<OrganInfo>): void {
+    /** A different body means different membership, so everything recorded so far is dropped along with it. */
+    bodySelected(event: CustomEvent<BodyInfo>): void {
         this.names.clear();
         this.counts = { installations: 0, reappointments: 0, discharges: 0 };
         this.currentMembersTarget.replaceChildren();
@@ -75,7 +75,7 @@ export default class extends Controller<HTMLElement> {
             const lidnr = String(member.member.lidnr);
             this.names.set(lidnr, member.member.fullName);
 
-            // Ordinary membership of the organ comes first; the extra functions hang off it.
+            // Ordinary membership of the body comes first; the extra functions hang off it.
             const installations = [...member.installations].sort(
                 (left, right) => this.rank(left) - this.rank(right),
             );
@@ -116,7 +116,7 @@ export default class extends Controller<HTMLElement> {
 
     /**
      * Discharging someone's ordinary membership discharges the functions that hang off it as well: a function without a
-     * membership behind it is not something the organ can have.
+     * membership behind it is not something the body can have.
      */
     confirmDischarge(): void {
         const row = this.subject;
@@ -161,7 +161,7 @@ export default class extends Controller<HTMLElement> {
         }));
     }
 
-    /** Whatever is not reappointed is discharged: a function left unchecked is one the organ will not have any more. */
+    /** Whatever is not reappointed is discharged: a function left unchecked is one the body will not have any more. */
     confirmReappoint(): void {
         const row = this.subject;
 
@@ -258,7 +258,7 @@ export default class extends Controller<HTMLElement> {
     private createInstallation(lidnr: string, value: string, name: string): void {
         const rows = this.rowsFor(lidnr);
 
-        // A member can have a function in an organ only once, so an installation that is already there is not repeated.
+        // A member can have a function in a body only once, so an existing installation is not repeated.
         if (rows.some((row) => row.dataset.function === value)) {
             return;
         }
@@ -351,7 +351,7 @@ export default class extends Controller<HTMLElement> {
 
     private currentRow(
         lidnr: string,
-        installation: OrganInstallation,
+        installation: BodyInstallation,
         first: boolean,
     ): HTMLTableRowElement {
         const row = this.clone(this.currentRowTemplateTarget) as HTMLTableRowElement;
@@ -362,7 +362,7 @@ export default class extends Controller<HTMLElement> {
 
     private resultRow(
         lidnr: string,
-        installation: Pick<OrganInstallation, 'function' | 'functionName'> & Partial<OrganInstallation>,
+        installation: Pick<BodyInstallation, 'function' | 'functionName'> & Partial<BodyInstallation>,
         first: boolean,
     ): HTMLTableRowElement {
         const row = this.clone(this.resultRowTemplateTarget) as HTMLTableRowElement;
@@ -456,7 +456,7 @@ export default class extends Controller<HTMLElement> {
         };
     }
 
-    private rank(installation: OrganInstallation): number {
+    private rank(installation: BodyInstallation): number {
         return this.memberFunctionValue === installation.function ? 0 : 1;
     }
 }

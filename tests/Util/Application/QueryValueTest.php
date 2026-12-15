@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class QueryValueTest extends TestCase
 {
-    public function testATextValueIsHandedBackAsItWasTyped(): void
+    public function testATextValueIsReturnedAsItWasTyped(): void
     {
         self::assertSame(
             'Half a page',

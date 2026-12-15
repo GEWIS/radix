@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity\Application\Traits;
 
-use App\Entity\Application\Enums\AppLanguages;
+use App\Entity\Application\Enums\Languages;
 use DateTimeImmutable;
 use IntlDateFormatter;
 
@@ -13,14 +13,12 @@ use function date_default_timezone_get;
 trait FormattableDateTrait
 {
     /**
-     * Format a `DateTimeImmutable` in a specified locale.
-     *
-     * With {@see IntlDateFormatter::LONG} the date will be formatted using the day of the month, full month, and
-     * 4-digit year. For example, for
+     * Format a `DateTimeImmutable` in a specified locale, using the day of the month, full month and 4-digit year
+     * ({@see IntlDateFormatter::LONG}).
      */
     private function formatDate(
         DateTimeImmutable $date,
-        AppLanguages $language = AppLanguages::Dutch,
+        Languages $language = Languages::Dutch,
     ): string {
         $formatter = new IntlDateFormatter(
             $language->getLocale(),

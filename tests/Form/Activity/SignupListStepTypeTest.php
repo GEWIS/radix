@@ -334,8 +334,8 @@ final class SignupListStepTypeTest extends TypeTestCase
     }
 
     /**
-     * A form that is not for an activity has nothing to check the window or the names against, and says so by not
-     * checking at all rather than by refusing everything.
+     * A form that is not for an activity has nothing to check the window or the names against, and so skips those
+     * checks rather than refusing everything.
      */
     public function testAFreshListWithoutAnActivityBehindItIsNotChecked(): void
     {

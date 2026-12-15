@@ -17,11 +17,11 @@ use function is_array;
 use function strval;
 
 /**
- * The rectangle a crop picker chose, as fractions of the image it was shown. Fractions rather than pixels, so the
- * rectangle means the same thing whichever rendition of the original the picker happened to display.
+ * The rectangle chosen by the crop picker, as fractions of the image shown. Fractions rather than pixels, so the
+ * rectangle means the same thing whichever rendition of the original the picker displayed.
  *
  * The four boxes are hidden: they are written by the `image-crop` Stimulus controller, never typed into. An untouched
- * field comes back as null, which means "leave the crop alone".
+ * field is submitted as null, which means "leave the crop alone".
  *
  * @extends AbstractType<array<string, float>|null>
  */

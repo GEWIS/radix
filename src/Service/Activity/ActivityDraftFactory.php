@@ -8,7 +8,7 @@ use App\Entity\Activity\Activity;
 use App\Entity\Activity\ActivityLocalisedText;
 use App\Entity\Activity\ActivityRevision;
 use App\Entity\Activity\Enums\ActivityCategories;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 
 /**
  * Builds a blank activity draft: the four localised texts and the fields the mapping insists on, and nothing else.
@@ -45,7 +45,7 @@ final readonly class ActivityDraftFactory
         $activity = new Activity();
 
         // A proposal can outlive the member who submitted it, and the day the body reserved is still the body's to use,
-        // so the activity is created either way and simply has no organiser.
+        // so the activity is created either way and has no organiser.
         if (null !== $creator) {
             $activity->setCreator($creator);
         }

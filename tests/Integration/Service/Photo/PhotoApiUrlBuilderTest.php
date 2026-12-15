@@ -16,8 +16,8 @@ use function str_starts_with;
 
 /**
  * The absolute addresses an API consumer is handed. They are built against the host the request came in on, because
- * the same deployment answers to more than one name, and they fall back to a relative address when there is no request
- * (a worker, a console command).
+ * the same deployment is reachable under more than one name, and they fall back to a relative address when there is
+ * no request (a worker, a console command).
  */
 final class PhotoApiUrlBuilderTest extends DatabaseTestCase
 {

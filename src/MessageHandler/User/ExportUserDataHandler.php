@@ -6,7 +6,7 @@ namespace App\MessageHandler\User;
 
 use App\Entity\Application\Enums\NotificationType;
 use App\Message\User\ExportUserDataMessage;
-use App\Repository\Decision\MemberRepository;
+use App\Repository\Association\MemberRepository;
 use App\Repository\User\UserRepository;
 use App\Service\Application\FileStorage;
 use App\Service\Application\NotificationPublisher;
@@ -88,9 +88,9 @@ class ExportUserDataHandler
     }
 
     /**
-     * The export is only downloadable for a few days, so it is worth saying somewhere the member will see it even if
-     * the email goes unread. A member projected from the ledger who never activated an account has nowhere to show
-     * it.
+     * The export is only downloadable for a few days, so it is also announced in the notification centre, which the
+     * member sees even if the email goes unread. A member projected from the register who never activated an account
+     * has no notification centre to show it in.
      */
     private function announce(int $lidnr): void
     {

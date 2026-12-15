@@ -6,7 +6,7 @@ namespace App\Tests\Serializer\Api;
 
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\State\SerializerContextBuilderInterface;
-use App\ApiResource\Decision\Member;
+use App\ApiResource\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Serializer\Api\ApiSerializerContextBuilder;
 use App\Serializer\Api\MemberSerializationGroups;
@@ -29,7 +29,7 @@ final class ApiSerializerContextBuilderTest extends TestCase
     public function testTheJsonIsWrittenTheSameWayForEveryResource(): void
     {
         $context = $this->builder([])->createFromRequest(
-            Request::create('/api/organs'),
+            Request::create('/api/bodies'),
             true,
         );
 
@@ -83,7 +83,7 @@ final class ApiSerializerContextBuilderTest extends TestCase
     {
         $context = $this->builder([ApiPermissions::MembersPropertyEmail->value])
             ->createFromRequest(
-                Request::create('/api/organs'),
+                Request::create('/api/bodies'),
                 true,
                 ['resource_class' => stdClass::class],
             );

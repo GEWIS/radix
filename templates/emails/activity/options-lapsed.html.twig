@@ -6,12 +6,12 @@
 {% block subheading %}From the option calendar{% endblock %}
 {% block body %}
     <p>L.s.,</p>
-    <p>The days below were being held, but nothing was settled about their budget in time, so they are free again. Whoever handed each one in has been told separately.</p>
+    <p>The days below were reserved, but no budget was settled in time, so they are free again. Whoever submitted each one has been told separately.</p>
     <ul>
         {% for proposal in proposals %}
             <li>
                 {{ proposal.name }}
-                ({{ proposal.organ ? proposal.organ.abbr : 'the board' }})
+                ({{ proposal.body ? proposal.body.abbr : 'the board' }})
                 {% if proposal.chosenOption %}
                     on {{ proposal.chosenOption.beginsAt|date('j F Y') }}
                 {% endif %}

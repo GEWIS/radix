@@ -18,9 +18,6 @@ use SortDirection;
 use function array_filter;
 use function count;
 
-/**
- * CompanyPackage model.
- */
 #[Entity(repositoryClass: CompanyJobPackageRepository::class)]
 class CompanyJobPackage extends CompanyPackage
 {
@@ -48,8 +45,6 @@ class CompanyJobPackage extends CompanyPackage
     }
 
     /**
-     * Get the vacancies in the package.
-     *
      * @return Collection<array-key, Vacancy>
      */
     public function getVacancies(): Collection
@@ -57,19 +52,12 @@ class CompanyJobPackage extends CompanyPackage
         return $this->vacancies;
     }
 
-    /**
-     * Get the number of vacancies in the package.
-     *
-     * @return int of vacancies in the package
-     */
     public function getNumberOfActiveJobs(?VacancyCategories $category = null): int
     {
         return count($this->getJobsInCategory($category));
     }
 
     /**
-     * Get the vacancies that are part of the given category.
-     *
      * @return Vacancy[]
      */
     public function getJobsInCategory(?VacancyCategories $category = null): array
@@ -90,8 +78,6 @@ class CompanyJobPackage extends CompanyPackage
     }
 
     /**
-     * Adds a vacancy to the package.
-     *
      * @param Vacancy $vacancy vacancy to be added
      */
     public function addVacancy(Vacancy $vacancy): void
@@ -100,8 +86,6 @@ class CompanyJobPackage extends CompanyPackage
     }
 
     /**
-     * Removes a vacancy from the package.
-     *
      * @param Vacancy $vacancy vacancy to be removed
      */
     public function removeVacancy(Vacancy $vacancy): void

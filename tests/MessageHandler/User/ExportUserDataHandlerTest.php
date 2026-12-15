@@ -6,11 +6,11 @@ namespace App\Tests\MessageHandler\User;
 
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Message\User\ExportUserDataMessage;
 use App\MessageHandler\User\ExportUserDataHandler;
-use App\Repository\Decision\MemberRepository;
+use App\Repository\Association\MemberRepository;
 use App\Repository\User\UserRepository;
 use App\Service\Application\FileStorage;
 use App\Service\Application\NotificationPublisher;

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Command\User;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Security\User\IpNetworkResolver;
 use MaxMind\Db\Reader;
-use Override;
 use PharData;
 use RuntimeException;
 use SensitiveParameter;
@@ -48,10 +47,8 @@ use function unlink;
     expression: '20 4 * * 1,4',
     transports: 'maintenance',
 )]
-final class UpdateIpDatabasesCommand extends Command
+final class UpdateIpDatabasesCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     private const array MAXMIND_EDITIONS = [
         IpNetworkResolver::ASN_DATABASE => 'GeoLite2-ASN',
         IpNetworkResolver::LOCATION_DATABASE => 'GeoLite2-City',
@@ -82,21 +79,7 @@ final class UpdateIpDatabasesCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {
@@ -216,7 +199,7 @@ final class UpdateIpDatabasesCommand extends Command
                 || [] === $databases
             ) {
                 throw new RuntimeException(sprintf(
-                    'The %s archive holds no database.',
+                    'The %s archive contains no database.',
                     $edition,
                 ));
             }
@@ -288,7 +271,7 @@ final class UpdateIpDatabasesCommand extends Command
         try {
             if (null === $reader->get(self::PROOF_ADDRESS)) {
                 throw new RuntimeException(sprintf(
-                    'The download does not answer for %s.',
+                    'The download contains no entry for %s.',
                     self::PROOF_ADDRESS,
                 ));
             }

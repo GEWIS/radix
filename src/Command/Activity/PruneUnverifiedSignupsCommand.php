@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Command\Activity;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Repository\Activity\ExternalSignupVerificationRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -22,7 +21,7 @@ use function sprintf;
 
 /**
  * Delete external sign-ups whose double-opt-in (Verify) token has expired without being confirmed. Until confirmed an
- * external sign-up is hidden everywhere, so this just clears never-completed sign-ups (and their answers + token);
+ * external sign-up is hidden everywhere, so this only clears never-completed sign-ups (and their answers + token);
  * confirmed sign-ups, which have a long-lived Manage token instead, are never touched.
  */
 #[AsCommand(
@@ -33,10 +32,8 @@ use function sprintf;
     expression: '50 3 * * *',
     transports: 'gdpr',
 )]
-final class PruneUnverifiedSignupsCommand extends Command
+final class PruneUnverifiedSignupsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly ExternalSignupVerificationRepository $verificationRepository,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
@@ -46,21 +43,7 @@ final class PruneUnverifiedSignupsCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

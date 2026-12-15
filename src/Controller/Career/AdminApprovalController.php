@@ -267,9 +267,9 @@ class AdminApprovalController extends AbstractRevisionReviewController
     }
 
     /**
-     * Both career aggregates share one screen, so the branch that used to be inside the template's context array is
-     * defined here: which subject is named, whose thread is shown, and which of the two route families the decision,
-     * comment and discard forms post to.
+     * Both career aggregates share one screen, so the branch between the two revision types is defined here: which
+     * subject is named, whose thread is shown, and which of the two route families the decision, comment and discard
+     * forms post to.
      *
      * @return array<string, mixed>
      */

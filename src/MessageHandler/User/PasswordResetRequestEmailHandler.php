@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\MessageHandler\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\SecurityEventType;
 use App\Entity\User\Enums\UserTypes;
 use App\Entity\User\PasswordReset;
 use App\Message\User\PasswordResetRequestEmail;
-use App\Repository\Decision\MemberRepository;
+use App\Repository\Association\MemberRepository;
 use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\PasswordResetRepository;
 use App\Service\User\SecurityEventLogger;
@@ -58,8 +58,8 @@ class PasswordResetRequestEmailHandler
             $membershipNumber = $message->getMembershipNumber();
             assert(null !== $membershipNumber);
 
-            // Look up the Member directly. A User row does not need to exist yet, it will be created on confirmation
-            // when no User exists (first-time activation flow for members projected from the ledger).
+            // Look up the Member directly: a User row need not exist yet; it is created on confirmation
+            // (first-time activation flow for members projected from the register).
             $member = $this->memberRepository->findForReset(
                 $message->getEmail(),
                 $membershipNumber,
@@ -76,9 +76,9 @@ class PasswordResetRequestEmailHandler
             }
         }
 
-        // If a still-valid token exists with > grace period remaining, do not generate a new one and do not resend.
-        // The plain verifier is not stored (only the hash), so we cannot rebuild the same email. This is a deliberate
-        // tradeoff: callers see the success flash regardless, and the previously-mailed link remains usable.
+        // A still-valid token with more than the grace period left is not replaced or resent: only the hash is
+        // stored, so the same email cannot be rebuilt. Deliberate tradeoff: callers see the success flash
+        // regardless, and the previously-mailed link remains usable.
         if (
             null !== $existingReset
             && !$existingReset->isExpired()
@@ -95,15 +95,14 @@ class PasswordResetRequestEmailHandler
             null === $member
             && null === $companyUser
         ) {
-            // No subject found. Stay silent so we don't leak whether the email/lidnr exists. The flash in the
-            // controller already shows the generic "if there is an account..." message.
+            // No subject found. Stay silent so the response does not reveal whether the email/lidnr exists; the
+            // controller's flash already shows the generic "if there is an account..." message.
             return;
         }
 
-        // Recorded here rather than in the controller that requested it, because this is the first point at which the
-        // account is known: the request itself gets the same response whether one exists or not, and recording what was
-        // entered would mean keeping addresses belonging to people who are not members. The cost is that the row has no
-        // address of its own, because a worker has no request to read one from.
+        // Recorded here rather than in the controller: the request gets the same response whether the account
+        // exists or not, and recording the entered address would keep addresses of people who are not members.
+        // The row has no address because a worker has no request to read one from.
         $this->securityEvents->record(
             SecurityEventType::PasswordResetRequested,
             $member instanceof Member

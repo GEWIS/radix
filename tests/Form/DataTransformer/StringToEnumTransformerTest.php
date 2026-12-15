@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Form\DataTransformer;
 
-use App\Entity\Database\Enums\MembershipTypes;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Form\DataTransformer\StringToEnumTransformer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

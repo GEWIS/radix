@@ -12,7 +12,7 @@
     {%- set labels = {
         inThisPhoto: 'In this photo'|trans,
         noTags: 'No one is tagged in this photo yet'|trans,
-        loadingTags: 'Loading tags…'|trans,
+        loadingTags: 'Loading tags...'|trans,
         tagsError: 'Could not load tags'|trans,
         member: 'Member'|trans,
         body: 'Body'|trans,
@@ -61,7 +61,7 @@
     data-gallery-vote-url-value="{{ path('photo/vote', { photo: 2100000000 })|replace({'2100000000': '__PHOTO__'}) }}"
     data-gallery-profile-url-value="{{ path('photo/profile_photo_set', { photo: 2100000000 })|replace({'2100000000': '__PHOTO__'}) }}"
     data-gallery-member-search-url-value="{{ path('members/search') }}"
-    data-gallery-organs-url-value="{{ path('photo/organs') }}"
+    data-gallery-bodies-url-value="{{ path('photo/bodies') }}"
     data-gallery-member-url-value="{{ path('members/view', { member: 99999 })|replace({'99999': '__LIDNR__'}) }}"
     data-gallery-icon-sprite-url-value="{{ asset('sprites/fontawesome/solid.svg') }}"
     data-gallery-labels-value="{{ labels|json_encode }}"

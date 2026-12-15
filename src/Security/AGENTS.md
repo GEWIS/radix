@@ -8,19 +8,19 @@ Any new authorization logic MUST reason about which one it has. Never assume `$t
 
 - `App\Entity\User\User`: website members, keyed by `lidnr` (membership number); roles derived from member type, explicit `UserRole` rows, and self-assigned role.
 - `App\Entity\User\CompanyUser`: corporate users, keyed by company id; always `ROLE_COMPANY_USER`.
-- `App\Entity\Database\User\ApiPrincipal`: principals and tokens for machine access, on the ledger.
+- `App\Entity\Register\User\ApiPrincipal`: principals and tokens for machine access, on the register.
 
 ## The register has no accounts of its own
 
 It is reached with a member's own `User`. Who may read or change it is decided by roles granted for as long as somebody is board member, derived in `User::getRoles()` from board installations rather than written against an account:
 
-- `UserRoles::DatabaseAdmin` (`ROLE_DATABASE_ADMIN`) follows a serving secretary.
-- `UserRoles::DatabaseReadOnly` (`ROLE_DATABASE_READ_ONLY`) a secretary who has been relieved but whose year is not yet discharged.
-- `UserRoles::DatabaseMemberReadOnly` the current board.
+- `UserRoles::RegisterAdmin` (`ROLE_REGISTER_ADMIN`) follows a serving secretary.
+- `UserRoles::RegisterReadOnly` (`ROLE_REGISTER_READ_ONLY`) a secretary who has been relieved but whose year is not yet discharged.
+- `UserRoles::RegisterMemberReadOnly` the current board.
 
 When MFA enforcement is on, an in-scope user who has not enrolled has their protective roles stripped in `getRoles()`, so every `#[IsGranted]` and `access_control` check fails until they enrol; `MfaEnforcementListener` converts the exception into the redirect.
 
-`ROLE_DATABASE_ADMIN` and `ROLE_DATABASE_READ_ONLY` are also withheld from a request that did not arrive from one of the subnets in `REGISTER_IP_RANGES`: `App\Security\Database\RegisterNetworkRoleHierarchy` filters them out of the reachable role set, so every check naming them fails and the register's menu links disappear. An empty list restricts nothing (what dev and tests run). The check refuses an address belonging to a trusted proxy, so getting `SYMFONY_TRUSTED_PROXIES` wrong shuts the register rather than opening it.
+`ROLE_REGISTER_ADMIN` and `ROLE_REGISTER_READ_ONLY` are also withheld from a request that did not arrive from one of the subnets in `REGISTER_IP_RANGES`: `App\Security\Register\RegisterNetworkRoleHierarchy` filters them out of the reachable role set, so every check naming them fails and the register's menu links disappear. An empty list restricts nothing (what dev and tests run). The check refuses an address belonging to a trusted proxy, so getting `SYMFONY_TRUSTED_PROXIES` wrong shuts the register rather than opening it.
 
 `App\Security\User\UserChecker` blocks login for deleted, hidden or expired members and members without an email. Authorization beyond roles lives in voters under `src/Security/`.
 
@@ -34,7 +34,7 @@ The `SUDO` attribute stays custom rather than using `IS_AUTHENTICATED_RECENTLY`:
 - Deliberately **outside** the area: signing in, resetting a password and confirming sudo (under `/user` and `/company` but outside `/security`, so somebody without a grant can still get one); the live components an admin page is built from (under `/{_locale}/_components`, which carry the attribute themselves); and `/user/cosmetics`, which every page `fetch`es.
 - Two places keep the attribute because the rule is about the object, not the URL: the review screens in `AbstractRevisionReviewController` and the administrative actions on `ProspectiveMemberController`.
 - `App\EventListener\User\SudoGrantOnLoginListener` grants the permission on fresh sign-in so the just-typed password is not asked again. It follows the passport credentials, not the login: a remember-me cookie presents nothing to check. Do not reach for `InteractiveLoginEvent`; Symfony calls the remember-me authenticator interactive as well.
-- **An XHR endpoint inside a guarded area answers a lapsed grant with a `401` and a confirmation URL, not a redirect**, because `fetch` follows a redirect and would report the confirmation page as a result. Check this before putting a new `fetch` target inside one of these areas.
+- **An XHR endpoint inside a guarded area returns a `401` and a confirmation URL for a lapsed grant, not a redirect**, because `fetch` follows a redirect and would report the confirmation page as a result. Check this before putting a new `fetch` target inside one of these areas.
 
 ## Remember-me
 

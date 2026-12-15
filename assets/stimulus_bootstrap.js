@@ -81,7 +81,7 @@ loadControllers(
         'member-lookup': () => import('./controllers/decision/member_lookup_controller.ts'),
         'member-search': () => import('./controllers/decision/member_search_controller.ts'),
         'body-lookup': () => import('./controllers/decision/body_lookup_controller.ts'),
-        'organ-members': () => import('./controllers/decision/organ_members_controller.ts'),
+        'body-members': () => import('./controllers/decision/body_members_controller.ts'),
         'revision-filter': () => import('./controllers/decision/revision_filter_controller.ts'),
         'subdecision-choice': () => import('./controllers/decision/subdecision_choice_controller.ts'),
 

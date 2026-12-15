@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\Meeting;
-use App\Entity\Database\SubDecision\Discharge;
-use App\Entity\Database\SubDecision\Installation;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\Discharge;
+use App\Entity\Register\SubDecision\Installation;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -34,22 +35,12 @@ class InstallationRepository extends ServiceEntityRepository
     {
         $qb = $this->getEntityManager()->getRepository(Discharge::class)->createQueryBuilder('d');
 
-        $qb->where('m.date <= :meeting_date')
-            ->innerJoin(
-                'd.decision',
-                'dec',
-            )
-            ->innerJoin(
-                'dec.meeting',
-                'm',
-            )
-            ->setParameter(
-                'meeting_date',
-                $meeting->date->format('Y-m-d'),
-            );
-
         /** @var Discharge[] $result */
-        $result = $qb->getQuery()->getResult();
+        $result = $this->decisionAtOrBefore(
+            $qb,
+            'd',
+            $meeting,
+        )->getQuery()->getResult();
 
         return $this->filter->filterDeleted($result);
     }
@@ -63,23 +54,36 @@ class InstallationRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('i');
 
-        $qb->where('m.date <= :meeting_date')
+        /** @var Installation[] $result */
+        $result = $this->decisionAtOrBefore(
+            $qb,
+            'i',
+            $meeting,
+        )->getQuery()->getResult();
+
+        return $this->filter->filterDeleted($result);
+    }
+
+    /**
+     * The decisions taken at or before $meeting, reached through the given root's own decision.
+     */
+    private function decisionAtOrBefore(
+        QueryBuilder $qb,
+        string $rootAlias,
+        Meeting $meeting,
+    ): QueryBuilder {
+        return $qb->where('m.date <= :meeting_date')
             ->innerJoin(
-                'i.decision',
-                'd',
+                $rootAlias . '.decision',
+                'dec',
             )
             ->innerJoin(
-                'd.meeting',
+                'dec.meeting',
                 'm',
             )
             ->setParameter(
                 'meeting_date',
                 $meeting->date->format('Y-m-d'),
             );
-
-        /** @var Installation[] $result */
-        $result = $qb->getQuery()->getResult();
-
-        return $this->filter->filterDeleted($result);
     }
 }

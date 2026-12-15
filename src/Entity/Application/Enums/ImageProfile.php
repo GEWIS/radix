@@ -20,18 +20,18 @@ enum ImageProfile: string
     case AlbumCover = 'album-cover';
 
     /**
-     * Organ images: the width-fit ladder, because a body chooses the crop itself and what is stored already has the
+     * Body images: the width-fit ladder, because a body chooses the crop itself and what is stored already has the
      * shape it will be shown in. The same ladder serves the uploaded original, which the crop is chosen on.
      */
-    case OrganImage = 'organ-image';
+    case BodyImage = 'body-image';
 
     /** Company logos: small renditions at near-lossless quality (flat colour/text smears under lossy). */
     case CompanyLogo = 'company-logo';
 
-    /** Company banner-package images: the leaderboard box, and twice it. */
+    /** Company banner-package images: the leaderboard box, and twice it for a denser screen. */
     case CompanyBannerLeaderboard = 'company-banner-leaderboard';
 
-    /** Company banner-package images: the billboard box, and twice it. */
+    /** Company banner-package images: the billboard box, and twice it for a denser screen. */
     case CompanyBannerBillboard = 'company-banner-billboard';
 
     /** Images embedded in custom pages/markdown. */
@@ -48,7 +48,7 @@ enum ImageProfile: string
      */
     private const int PHOTO_QUALITY = 85;
 
-    /** Near-lossless quality for flat colour / text (true lossless awaits the vips-driver encoder). */
+    /** Near-lossless quality for flat colour / text (true lossless needs the vips-driver encoder). */
     private const int FLAT_QUALITY = 100;
 
     /**
@@ -71,7 +71,7 @@ enum ImageProfile: string
                 ImageVariant::Cover,
                 ImageVariant::Cover2x,
             ],
-            self::OrganImage => [
+            self::BodyImage => [
                 ImageVariant::W320,
                 ImageVariant::W640,
                 ImageVariant::W960,

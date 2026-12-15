@@ -108,7 +108,7 @@ class SignupFieldType extends AbstractType
         ));
 
         // After binding, drop the bounds only the number type uses, so a question whose type changed cannot keep
-        // values nothing shows any more and the cloner would carry into future revisions.
+        // bounds of the old type that the cloner would carry into future revisions.
         $builder->addEventListener(
             FormEvents::POST_SUBMIT,
             $this->clearInapplicableBounds(...),

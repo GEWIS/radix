@@ -45,7 +45,7 @@ final class LoadFixturesCommandTest extends TestCase
             $display,
         );
         self::assertStringNotContainsString(
-            'Loading fixtures into the ledger',
+            'Loading fixtures into the register',
             $display,
         );
     }
@@ -54,7 +54,7 @@ final class LoadFixturesCommandTest extends TestCase
      * A group that no fixture is tagged with is a deployment mistake, not a reason to purge one database and leave
      * the other empty.
      */
-    public function testAnEmptyLedgerGroupStopsTheRunBeforeAnythingIsPurged(): void
+    public function testAnEmptyRegisterGroupStopsTheRunBeforeAnythingIsPurged(): void
     {
         $fixtures = self::createStub(FixturesProvider::class);
         $fixtures->method('getFixtures')->willReturn([]);
@@ -74,7 +74,7 @@ final class LoadFixturesCommandTest extends TestCase
             $tester->execute([]),
         );
         self::assertStringContainsString(
-            'Could not find any fixture services in the "ledger"',
+            'Could not find any fixture services in the "register"',
             $tester->getDisplay(),
         );
     }

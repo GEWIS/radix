@@ -63,14 +63,6 @@ final class FileStorageTest extends TestCase
             'sha256',
             $this->pngBytes(),
         );
-        self::assertSame(
-            $expectedHash,
-            $stored->hash,
-        );
-        self::assertSame(
-            'image/png',
-            $stored->mimeType,
-        );
         self::assertFalse($stored->deduplicated);
         self::assertSame(
             'photos/albums/1/' . $expectedHash . '.png',
@@ -115,7 +107,10 @@ final class FileStorageTest extends TestCase
         self::assertTrue(str_starts_with($stored->path, 'career/42/images/'));
         // Company assets are scoped per company id.
         self::assertSame(
-            'career/42/images/' . $stored->hash . '.png',
+            'career/42/images/' . hash(
+                'sha256',
+                $this->pngBytes(),
+            ) . '.png',
             $stored->path,
         );
     }

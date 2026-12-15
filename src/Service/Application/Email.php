@@ -13,12 +13,11 @@ use Symfony\Component\Mime\Address;
  *
  * Every template extends `email/_base.html.twig` and fills its blocks, so the branding is in one file and a message
  * cannot go out without it. The template is named here and rendered by the mailer, rather than rendered to a string
- * first and passed to a wrapper. That arrangement let a caller send a body on its own, which is how five of these
- * went out unbranded.
+ * first and passed to a wrapper: a pre-rendered string lets a caller send a body without the branding.
  *
  * A message has no reply-to unless the caller provides one. The register's mail about a member or a prospective
- * member does, {@see self::secretary()} being the secretary who is responsible for it; everything else is the
- * association writing, and a reply to it belongs wherever the message itself says.
+ * member does, {@see self::secretary()} being the secretary who is responsible for it; everything else is written
+ * by the association, and the message itself states where a reply belongs.
  */
 class Email
 {
@@ -65,7 +64,7 @@ class Email
             return;
         }
 
-        // The footer of the register's base template offers this address as the way to reach a person.
+        // The footer of the register's base template shows this address as the way to reach a person.
         $message->replyTo($replyTo)
             ->context($context + ['secretary_email' => $replyTo->getAddress()]);
 
@@ -78,7 +77,7 @@ class Email
 
     /**
      * The secretary, who is responsible for what the register sends about a member, and the only reply-to the
-     * application has: every other message is the association writing, and says in its own words where a reply belongs.
+     * application has: every other message is written by the association and states where a reply belongs.
      */
     public function secretary(): Address
     {

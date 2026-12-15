@@ -1,6 +1,3 @@
-{#
-
-#}
 {% import 'partials/application/revision-diff.html.twig' as diffmacro %}
 {% set empty = field.emptyLabel is not null ? field.emptyLabel|trans : 'Not filled in'|trans %}
 
@@ -90,7 +87,7 @@
         {{ activity_date_range(value.new.start, value.new.end) }}
     {% else %}
         {{ value.new.start is not null ? value.new.start|date('j M Y') : 'on approval'|trans }}
-        &ndash;
+        -
         {{ value.new.end is not null ? value.new.end|date('j M Y') : '-' }}
     {% endif %}
     {% if field.comparable and value.old is not null and value.isChanged %}
@@ -99,7 +96,7 @@
                 {{ activity_date_range(value.old.start, value.old.end) }}
             {% else %}
                 {{ value.old.start is not null ? value.old.start|date('j M Y') : 'on approval'|trans }}
-                &ndash;
+                -
                 {{ value.old.end is not null ? value.old.end|date('j M Y') : '-' }}
             {% endif %}
         </del>

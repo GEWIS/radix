@@ -10,7 +10,7 @@ use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\ProposalStatus;
 use App\Entity\Activity\OptionPeriod;
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -139,7 +139,7 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
     }
 
     /**
-     * An ordinary member only acts for the bodies they are installed in, which is what the form offers them.
+     * An ordinary member only acts for the bodies they are installed in, which is what the form shows them.
      */
     public function testAnActiveMemberSeesOnlyTheBodiesTheyAreInstalledIn(): void
     {
@@ -195,7 +195,7 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
     public function testABoardHostedProposalHasNoAllowance(): void
     {
         $proposal = $this->aProposal('Bestuursdiner');
-        self::assertNull($proposal->organ);
+        self::assertNull($proposal->body);
 
         $this->authenticate();
         $this->pushRequestWithSession();
@@ -367,7 +367,7 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
             [
                 'activity_proposal' => [
                     '_csrf_token' => 'csrf-token',
-                    'organ' => (string) $proposal->organ?->id,
+                    'body' => (string) $proposal->body?->id,
                     'period' => (string) $proposal->period->id,
                     'name' => $name,
                     'description' => '',
@@ -452,13 +452,13 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
         $this->authenticate();
 
         $period = $this->openPeriod();
-        $organ = $this->body('KEUR');
+        $body = $this->body('KEUR');
         $before = $this->proposalCount();
 
         $key = crc32(sprintf(
             'activity_proposal_%d_%d',
             $period->id,
-            $organ->id,
+            $body->id,
         ));
         $other = DriverManager::getConnection($this->entityManager->getConnection()->getParams());
 
@@ -469,7 +469,7 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
             );
 
             $response = $this->submit(
-                $organ,
+                $body,
                 'Tegelijkertijd ingediend',
             );
         } finally {
@@ -501,7 +501,7 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
     }
 
     private function submit(
-        Organ $organ,
+        Body $body,
         string $name,
         ?DateTimeImmutable $day = null,
     ): mixed {
@@ -516,7 +516,7 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
             [
                 'activity_proposal' => [
                     '_csrf_token' => 'csrf-token',
-                    'organ' => (string) $organ->id,
+                    'body' => (string) $body->id,
                     'period' => (string) $period->id,
                     'name' => $name,
                     'description' => '',
@@ -553,22 +553,22 @@ final class AdminActivityCalendarControllerTest extends DatabaseTestCase
 
         self::assertNotEmpty(
             $periods,
-            'The seed is expected to hold a round that is taking proposals.',
+            'The seed is expected to contain a round that is taking proposals.',
         );
 
         return $periods[0];
     }
 
-    private function body(string $abbr): Organ
+    private function body(string $abbr): Body
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy(['abbr' => $abbr]);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy(['abbr' => $abbr]);
 
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
-        return $organ;
+        return $body;
     }
 
     private function proposalCount(): int

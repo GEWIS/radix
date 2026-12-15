@@ -48,7 +48,7 @@ final class SudoGrantOnLoginListenerTest extends TestCase
     }
 
     /**
-     * The password is in but the second factor is not, so this is not a login yet.
+     * The password was accepted but the second factor was not, so this is not a login yet.
      */
     public function testAPendingSecondFactorGrantsNothing(): void
     {

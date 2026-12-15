@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Photo;
 
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
@@ -61,7 +61,7 @@ class ProfilePhoto
     public DateTimeImmutable $dateTime;
 
     /**
-     * Date and time when the photo was taken.
+     * Whether the photo is explicit.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $explicit;

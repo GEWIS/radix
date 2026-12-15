@@ -9,10 +9,10 @@ use App\Entity\Activity\Enums\ActivityCategories;
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\RevisionStatus;
+use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\Career\Company;
-use App\Entity\Decision\AssociationYear;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -22,10 +22,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
 
 use function addcslashes;
-use function array_keys;
 use function array_map;
 use function mb_strtolower;
-use function rsort;
 use function trim;
 
 /**
@@ -46,20 +44,20 @@ class ActivityRepository extends ServiceEntityRepository
      * rejected, closed), most recently touched first, paginated. Scoped to the member unless $all (the board "show
      * everything").
      *
-     * @param int[] $organIds
+     * @param int[] $bodyIds
      *
      * @return Paginator<Activity>
      */
     public function findPendingForAdmin(
         Member $member,
-        array $organIds,
+        array $bodyIds,
         bool $all,
         int $page,
         int $pageSize,
     ): Paginator {
         $qb = $this->adminOverviewQuery(
             $member,
-            $organIds,
+            $bodyIds,
             $all,
         );
         $qb->andWhere('cr.status <> :approved')
@@ -86,20 +84,20 @@ class ActivityRepository extends ServiceEntityRepository
     /**
      * Approved activities for the admin overview, newest start first, paginated. Scoped to the member unless $all.
      *
-     * @param int[] $organIds
+     * @param int[] $bodyIds
      *
      * @return Paginator<Activity>
      */
     public function findApprovedForAdmin(
         Member $member,
-        array $organIds,
+        array $bodyIds,
         bool $all,
         int $page,
         int $pageSize,
     ): Paginator {
         $qb = $this->adminOverviewQuery(
             $member,
-            $organIds,
+            $bodyIds,
             $all,
         );
         $qb->andWhere('cr.status = :approved')
@@ -170,15 +168,15 @@ class ActivityRepository extends ServiceEntityRepository
     }
 
     /**
-     * Base query for the admin overview: fetch-join the working revision (and its name text, organ, company and
-     * author) so the row columns hydrate in one query, and scope to the member's own + their organs' activities (by the
-     * working revision's organ) unless `$all`.
+     * Base query for the admin overview: fetch-join the working revision (and its name text, body, company and
+     * author) so the row columns hydrate in one query, and scope to the member's own + their bodies' activities (by the
+     * working revision's body) unless `$all`.
      *
-     * @param int[] $organIds
+     * @param int[] $bodyIds
      */
     private function adminOverviewQuery(
         Member $member,
-        array $organIds,
+        array $bodyIds,
         bool $all,
     ): QueryBuilder {
         $qb = $this->createQueryBuilder('a')
@@ -199,7 +197,7 @@ class ActivityRepository extends ServiceEntityRepository
                 'n',
             )
             ->leftJoin(
-                'cr.organ',
+                'cr.body',
                 'org',
             )
             ->leftJoin(
@@ -221,21 +219,21 @@ class ActivityRepository extends ServiceEntityRepository
                 $member->lidnr,
             );
 
-            if ([] === $organIds) {
+            if ([] === $bodyIds) {
                 $qb->andWhere(
                     '(IDENTITY(a.creator) = :creatorLidnr OR IDENTITY(cr.author) = :creatorLidnr)',
                 );
             } else {
-                // Scope organ visibility by the WORKING (current) revision's organ, matching the voter
-                // (RevisionVoter): an organ's members see (and may edit) the drafts assigned to their organ.
+                // Scope body visibility by the WORKING (current) revision's body, matching the voter
+                // (RevisionVoter): a body's members see (and may edit) the drafts assigned to their body.
                 $qb->andWhere(
                     '(IDENTITY(a.creator) = :creatorLidnr'
                     . ' OR IDENTITY(cr.author) = :creatorLidnr'
-                    . ' OR IDENTITY(cr.organ) IN (:organIds))',
+                    . ' OR IDENTITY(cr.body) IN (:bodyIds))',
                 )
                     ->setParameter(
-                        'organIds',
-                        $organIds,
+                        'bodyIds',
+                        $bodyIds,
                     );
             }
         }
@@ -332,15 +330,12 @@ class ActivityRepository extends ServiceEntityRepository
      */
     private function associationYears(array $rows): array
     {
-        $years = [];
-        foreach ($rows as $row) {
-            $years[AssociationYear::fromDate($row['beginTime'])->getYear()] = true;
-        }
-
-        $years = array_keys($years);
-        rsort($years);
-
-        return $years;
+        return AssociationYear::yearsFromDates(
+            array_map(
+                static fn (array $row): DateTimeImmutable => $row['beginTime'],
+                $rows,
+            ),
+        );
     }
 
     /**
@@ -354,7 +349,7 @@ class ActivityRepository extends ServiceEntityRepository
      * @param Member|null $subscribedBy when set, only activities this member has a (user) signup for
      * @param string      $locale       'nl' searches the Dutch name, anything else the English name
      * @param int[]       $labelIds     match activities having ANY of these labels
-     * @param int|null    $organId      identifier of the organising organ to filter on
+     * @param int|null    $bodyId       identifier of the organising body to filter on
      *
      * @return Paginator<Activity>
      */
@@ -365,7 +360,7 @@ class ActivityRepository extends ServiceEntityRepository
         string $locale,
         ?ActivityCategories $category,
         array $labelIds,
-        ?int $organId,
+        ?int $bodyId,
         bool $openSignupOnly,
         ?DateTimeImmutable $from,
         ?DateTimeImmutable $until,
@@ -469,11 +464,11 @@ class ActivityRepository extends ServiceEntityRepository
                 );
         }
 
-        if (null !== $organId) {
-            $qb->andWhere('IDENTITY(lr.organ) = :organId')
+        if (null !== $bodyId) {
+            $qb->andWhere('IDENTITY(lr.body) = :bodyId')
                 ->setParameter(
-                    'organId',
-                    $organId,
+                    'bodyId',
+                    $bodyId,
                 );
         }
 
@@ -621,38 +616,11 @@ class ActivityRepository extends ServiceEntityRepository
         Company $company,
         int $limit,
     ): array {
-        return $this->createQueryBuilder('a')
-            ->addSelect(
-                'lr',
-                'n',
-            )
-            ->join(
-                'a.liveRevision',
-                'lr',
-            )
-            ->join(
-                'lr.name',
-                'n',
-            )
-            ->andWhere('a.unpublishedAt IS NULL')
-            ->andWhere('IDENTITY(lr.company) = :companyId')
-            ->andWhere('lr.endTime > :now')
-            ->setParameter(
-                'companyId',
-                $company->id,
-            )
-            ->setParameter(
-                'now',
-                new DateTimeImmutable(),
-                Types::DATETIME_IMMUTABLE,
-            )
-            ->orderBy(
-                'lr.beginTime',
-                SortDirection::Ascending,
-            )
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+        return $this->findUpcomingFor(
+            'lr.company',
+            $company->id,
+            $limit,
+        );
     }
 
     /**
@@ -661,8 +629,25 @@ class ActivityRepository extends ServiceEntityRepository
      *
      * @return Activity[]
      */
-    public function findUpcomingByOrgan(
-        Organ $organ,
+    public function findUpcomingByBody(
+        Body $body,
+        int $limit,
+    ): array {
+        return $this->findUpcomingFor(
+            'lr.body',
+            $body->id,
+            $limit,
+        );
+    }
+
+    /**
+     * The upcoming, publicly visible activities whose live revision names the entity at $ownerPath, soonest first.
+     *
+     * @return Activity[]
+     */
+    private function findUpcomingFor(
+        string $ownerPath,
+        ?int $ownerId,
         int $limit,
     ): array {
         return $this->createQueryBuilder('a')
@@ -679,11 +664,11 @@ class ActivityRepository extends ServiceEntityRepository
                 'n',
             )
             ->andWhere('a.unpublishedAt IS NULL')
-            ->andWhere('IDENTITY(lr.organ) = :organId')
+            ->andWhere('IDENTITY(' . $ownerPath . ') = :ownerId')
             ->andWhere('lr.endTime > :now')
             ->setParameter(
-                'organId',
-                $organ->id,
+                'ownerId',
+                $ownerId,
             )
             ->setParameter(
                 'now',
@@ -756,8 +741,8 @@ class ActivityRepository extends ServiceEntityRepository
      * The activities that are already fixed in the agenda anywhere in the given stretch of days, whether they start
      * before it, end after it, or cover it whole.
      *
-     * This is what the option calendar draws behind the days bodies are requesting: a day that already has the weekly
-     * drink or an exam week is not really free, however empty the option side of it looks.
+     * The option calendar draws these behind the days bodies are requesting: a day that already has the weekly drink
+     * or an exam week is not free.
      *
      * @return Activity[]
      */
@@ -882,21 +867,21 @@ class ActivityRepository extends ServiceEntityRepository
      * is the one {@see self::findForOverview()} applies, so a body without an activity in it is not offered: an
      * abrogated committee is left out of the upcoming overview but is still offered in an old archive.
      *
-     * @return Organ[]
+     * @return Body[]
      */
-    public function findOrganisingOrgans(
+    public function findOrganisingBodies(
         ?bool $past,
         ?DateTimeImmutable $from,
         ?DateTimeImmutable $until,
     ): array {
         $qb = $this->createQueryBuilder('a')
-            ->select('DISTINCT IDENTITY(lr.organ) AS organId')
+            ->select('DISTINCT IDENTITY(lr.body) AS bodyId')
             ->join(
                 'a.liveRevision',
                 'lr',
             )
-            ->where('lr.organ IS NOT NULL')
-            // Unpublished activities are hidden from the overview, so they must not seed its organ filter either.
+            ->where('lr.body IS NOT NULL')
+            // Unpublished activities are hidden from the overview, so they must not seed its body filter either.
             ->andWhere('a.unpublishedAt IS NULL');
 
         if (null !== $past) {
@@ -928,17 +913,17 @@ class ActivityRepository extends ServiceEntityRepository
 
         $rows = $qb->getQuery()->getScalarResult();
 
-        $organIds = array_map(
-            static fn (array $row): int => (int) $row['organId'],
+        $bodyIds = array_map(
+            static fn (array $row): int => (int) $row['bodyId'],
             $rows,
         );
 
-        if ([] === $organIds) {
+        if ([] === $bodyIds) {
             return [];
         }
 
-        return $this->getEntityManager()->getRepository(Organ::class)->findBy(
-            ['id' => $organIds],
+        return $this->getEntityManager()->getRepository(Body::class)->findBy(
+            ['id' => $bodyIds],
             [
                 'abbr' => 'ASC',
                 'foundationDate' => 'ASC',

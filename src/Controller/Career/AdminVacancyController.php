@@ -391,7 +391,7 @@ class AdminVacancyController extends AbstractController
                 match ($refusal) {
                     ReviseRefusal::AlreadyADraft => $this->translator->trans('There is already a draft to work on.'),
                     ReviseRefusal::UnderReview => $this->translator->trans(
-                        'This vacancy is with the committee and cannot be revised until they have decided.',
+                        'This vacancy is under review by the committee and cannot be revised until they have decided.',
                     ),
                     ReviseRefusal::Closed => $this->translator->trans(
                         'This vacancy was closed by the board and can no longer be revised.',
@@ -399,7 +399,7 @@ class AdminVacancyController extends AbstractController
                 },
             );
 
-            // The draft that is already there is what the reader wants; anything else has nothing to edit yet.
+            // The edit page opens the existing draft; anything else has nothing to edit yet.
             return ReviseRefusal::AlreadyADraft === $refusal
                 ? $this->backToEdit($vacancy)
                 : $this->redirectToRoute('admin/career/vacancies/index');

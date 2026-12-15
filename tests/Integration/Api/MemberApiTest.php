@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\ApiResource\Decision\Member;
+use App\ApiResource\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Serializer\Api\MemberSerializationGroups;
-use App\State\Decision\MemberProvider;
+use App\State\Association\MemberProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
@@ -139,30 +139,30 @@ final class MemberApiTest extends ApiTestCase
     {
         $token = $this->principalWith([
             ApiPermissions::MembersR,
-            ApiPermissions::OrgansMembershipR,
+            ApiPermissions::MemberBodiesR,
         ]);
 
-        $withoutOrgans = $this->json($this->get(
+        $withoutBodies = $this->json($this->get(
             '/api/members',
             $token,
             ['itemsPerPage' => 1],
         ));
         self::assertArrayNotHasKey(
-            'organs',
-            $withoutOrgans['data'][0],
+            'bodies',
+            $withoutBodies['data'][0],
         );
 
-        $withOrgans = $this->json($this->get(
+        $withBodies = $this->json($this->get(
             '/api/members',
             $token,
             [
                 'itemsPerPage' => 1,
-                'includeOrgans' => 'true',
+                'includeBodies' => 'true',
             ],
         ));
         self::assertArrayHasKey(
-            'organs',
-            $withOrgans['data'][0],
+            'bodies',
+            $withBodies['data'][0],
         );
     }
 
@@ -173,12 +173,12 @@ final class MemberApiTest extends ApiTestCase
             $this->principalWith([ApiPermissions::MembersR]),
             [
                 'itemsPerPage' => 1,
-                'includeOrgans' => 'true',
+                'includeBodies' => 'true',
             ],
         ));
 
         self::assertArrayNotHasKey(
-            'organs',
+            'bodies',
             $body['data'][0],
         );
     }
@@ -187,7 +187,7 @@ final class MemberApiTest extends ApiTestCase
     {
         $token = $this->principalWith([
             ApiPermissions::MembersR,
-            ApiPermissions::OrgansMembershipR,
+            ApiPermissions::MemberBodiesR,
         ]);
 
         $lidnr = $this->json($this->get(
@@ -202,7 +202,7 @@ final class MemberApiTest extends ApiTestCase
         ));
 
         self::assertArrayHasKey(
-            'organs',
+            'bodies',
             $body['data'],
         );
     }

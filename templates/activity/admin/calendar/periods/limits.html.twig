@@ -20,7 +20,7 @@
         <div class="panel-heading">
             <h3 class="mb-0">{{ 'Exceptions for %period%'|trans({'%period%': period.name}) }}</h3>
             <p class="text-muted small mb-0">
-                {{ 'Only bodies that should get a different number in this round. Anything set here beats that body\'s standing exception and the number set for the round. Every other body is answered without a row.'|trans }}
+                {{ 'Only bodies that should get a different number in this round. Anything set here takes precedence over that body\'s standing exception and the number set for the round. Every other body needs no row here.'|trans }}
             </p>
         </div>
         <div class="panel-body">
@@ -41,7 +41,7 @@
                         <tbody>
                             {% for limit in limits %}
                                 <tr>
-                                    <td>{{ limit.organ.abbr }} <small class="text-muted">{{ limit.organ.name }}</small></td>
+                                    <td>{{ limit.body.abbr }} <small class="text-muted">{{ limit.body.name }}</small></td>
                                     <td>
                                         {{ limit.maxProposals }}
                                         {% if limit.maxProposals == 0 %}
@@ -79,7 +79,7 @@
             {{ form_start(form) }}
             {{ form_errors(form) }}
             <div class="row align-items-end">
-                <div class="col-md-6">{{ form_row(form.organ) }}</div>
+                <div class="col-md-6">{{ form_row(form.body) }}</div>
                 <div class="col-md-4">{{ form_row(form.maxProposals) }}</div>
                 <div class="col-md-2 mb-3">
                     <button type="submit" class="btn btn-gewis-primary w-100">{{ 'Add'|trans }}</button>

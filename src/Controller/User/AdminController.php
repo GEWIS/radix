@@ -129,14 +129,7 @@ class AdminController extends AbstractController
             'main',
         );
 
-        $this->addFlash(
-            $success ? AlertTypes::Success->value : AlertTypes::Warning->value,
-            $this->translator->trans(
-                $success
-                    ? 'Session terminated.'
-                    : 'Session not found or already expired.',
-            ),
-        );
+        $this->flashSessionTerminated($success);
 
         return $this->redirectToRoute(
             'admin/users/sessions',
@@ -162,13 +155,7 @@ class AdminController extends AbstractController
             'main',
         );
 
-        $this->addFlash(
-            AlertTypes::Success->value,
-            $this->translator->trans(
-                '%count% session(s) terminated.',
-                ['%count%' => $count],
-            ),
-        );
+        $this->flashAllSessionsTerminated($count);
 
         return $this->redirectToRoute(
             'admin/users/sessions',
@@ -227,14 +214,7 @@ class AdminController extends AbstractController
             'company',
         );
 
-        $this->addFlash(
-            $success ? AlertTypes::Success->value : AlertTypes::Warning->value,
-            $this->translator->trans(
-                $success
-                    ? 'Session terminated.'
-                    : 'Session not found or already expired.',
-            ),
-        );
+        $this->flashSessionTerminated($success);
 
         return $this->redirectToRoute(
             'admin/users/company-users/sessions',
@@ -260,13 +240,7 @@ class AdminController extends AbstractController
             'company',
         );
 
-        $this->addFlash(
-            AlertTypes::Success->value,
-            $this->translator->trans(
-                '%count% session(s) terminated.',
-                ['%count%' => $count],
-            ),
-        );
+        $this->flashAllSessionsTerminated($count);
 
         return $this->redirectToRoute(
             'admin/users/company-users/sessions',
@@ -289,10 +263,7 @@ class AdminController extends AbstractController
         $user = $this->requireUser($lidnr);
 
         if (!$user->isTotpAuthenticationEnabled()) {
-            $this->addFlash(
-                AlertTypes::Warning->value,
-                $this->translator->trans('Multi-factor authentication is not enabled for this user.'),
-            );
+            $this->flashMfaNotEnabled();
 
             return $this->redirectToRoute('admin/users/index');
         }
@@ -304,10 +275,7 @@ class AdminController extends AbstractController
             'main',
         );
 
-        $this->addFlash(
-            AlertTypes::Success->value,
-            $this->translator->trans('MFA reset and all sessions terminated.'),
-        );
+        $this->flashMfaReset();
 
         return $this->redirectToRoute('admin/users/index');
     }
@@ -327,10 +295,7 @@ class AdminController extends AbstractController
         $companyUser = $this->requireCompanyUser($id);
 
         if (!$companyUser->isTotpAuthenticationEnabled()) {
-            $this->addFlash(
-                AlertTypes::Warning->value,
-                $this->translator->trans('Multi-factor authentication is not enabled for this user.'),
-            );
+            $this->flashMfaNotEnabled();
 
             return $this->redirectToRoute('admin/users/company-users/index');
         }
@@ -342,12 +307,51 @@ class AdminController extends AbstractController
             'company',
         );
 
+        $this->flashMfaReset();
+
+        return $this->redirectToRoute('admin/users/company-users/index');
+    }
+
+    /**
+     * The flashes the session and MFA screens show, worded once for both account types.
+     */
+    private function flashSessionTerminated(bool $success): void
+    {
+        $this->addFlash(
+            $success ? AlertTypes::Success->value : AlertTypes::Warning->value,
+            $this->translator->trans(
+                $success
+                    ? 'Session terminated.'
+                    : 'Session not found or already expired.',
+            ),
+        );
+    }
+
+    private function flashAllSessionsTerminated(int $count): void
+    {
+        $this->addFlash(
+            AlertTypes::Success->value,
+            $this->translator->trans(
+                '%count% session(s) terminated.',
+                ['%count%' => $count],
+            ),
+        );
+    }
+
+    private function flashMfaNotEnabled(): void
+    {
+        $this->addFlash(
+            AlertTypes::Warning->value,
+            $this->translator->trans('Multi-factor authentication is not enabled for this user.'),
+        );
+    }
+
+    private function flashMfaReset(): void
+    {
         $this->addFlash(
             AlertTypes::Success->value,
             $this->translator->trans('MFA reset and all sessions terminated.'),
         );
-
-        return $this->redirectToRoute('admin/users/company-users/index');
     }
 
     private function requireUser(int $lidnr): User

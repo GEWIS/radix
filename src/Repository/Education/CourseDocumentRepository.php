@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository\Education;
 
-use App\Entity\Education\Course;
 use App\Entity\Education\CourseDocument;
 use App\Entity\Education\Enums\DocumentFlattenStatus;
-use App\Entity\Education\Exam;
-use App\Entity\Education\Summary;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -26,31 +23,6 @@ class CourseDocumentRepository extends ServiceEntityRepository
             $registry,
             CourseDocument::class,
         );
-    }
-
-    /**
-     * @phpstan-param class-string<Exam>|class-string<Summary> $type
-     *
-     * @return CourseDocument[]
-     */
-    public function findDocumentsByCourse(
-        Course $course,
-        string $type,
-    ): array {
-        $qb = $this->createQueryBuilder('d');
-        $qb->where('d.course = :course')
-            ->andWhere('d INSTANCE OF :type')
-            ->setParameter(
-                'course',
-                $course,
-                Course::class,
-            )
-            ->setParameter(
-                'type',
-                $this->getEntityManager()->getClassMetadata($type),
-            );
-
-        return $qb->getQuery()->getResult();
     }
 
     /**
@@ -103,8 +75,8 @@ class CourseDocumentRepository extends ServiceEntityRepository
      */
     public function countNotReady(): int
     {
-        // The shared builder orders by status for the table's benefit. On a count that sorts nothing, and it is a
-        // non-aggregated column that a strict `ONLY_FULL_GROUP_BY` would reject outright, so it goes first.
+        // The shared builder orders by status for the table's benefit. The count resets that order: it sorts
+        // nothing, and a non-aggregated status column would be rejected by a strict `ONLY_FULL_GROUP_BY`.
         return (int) $this->notReadyQueryBuilder()
             ->select('COUNT(d.id)')
             ->resetDQLPart('orderBy')

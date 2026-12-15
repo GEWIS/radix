@@ -6,7 +6,7 @@ namespace App\Twig\Components\Activity;
 
 use App\Entity\Activity\SignupList as SignupListEntity;
 use App\Entity\Activity\UserSignup;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Form\Activity\SignupType;

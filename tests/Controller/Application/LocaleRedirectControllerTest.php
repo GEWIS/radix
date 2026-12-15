@@ -32,7 +32,7 @@ final class LocaleRedirectControllerTest extends TestCase
     }
 
     /**
-     * Losing this would leave the visitor on a page that cannot show what happened to their payment.
+     * Without the query string the visitor lands on a page that cannot show what happened to their payment.
      */
     public function testTheQueryStringIsCarriedOver(): void
     {

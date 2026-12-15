@@ -89,8 +89,8 @@ final readonly class SudoReplay
             return null;
         }
 
-        // Tested before the uploads are copied out of storage, which a record that does not match what wrote it
-        // would otherwise be charged for.
+        // Tested before the uploads are copied out of storage, so that a record which does not match what wrote it
+        // does not trigger a copy.
         if (!$this->canReplay($path)) {
             return null;
         }

@@ -20,13 +20,13 @@ use function sprintf;
 /**
  * Turns a reserved day into the activity it is meant to become.
  *
- * The whole point of connecting the two. A body that has just been given a day would otherwise have to go to another
- * screen and type its own proposal in again; instead the activity is already there as a draft with the body, the
- * working title, the description and the days, and the body finishes it through the ordinary revision workflow. It is
- * also what the budget reminder measures against.
+ * A body that has just been given a day would otherwise have to go to another screen and type its own proposal in
+ * again; instead an activity draft already exists with the body, the working title, the description and the
+ * days, and the body finishes it through the ordinary revision workflow. It is also what the budget reminder measures
+ * against.
  *
  * The days have no clock time, because the calendar reserves days rather than hours, so the draft opens at midnight
- * and the schedule is the first thing left to fill in. Creating a time from "evening" would be making data up.
+ * and the schedule is the first thing left to fill in. A clock time inferred from "evening" would be invented data.
  */
 #[AsEventListener(event: 'workflow.activity_proposal.entered.scheduled')]
 final readonly class SeedActivityFromProposalListener
@@ -74,7 +74,7 @@ final readonly class SeedActivityFromProposalListener
             return;
         }
 
-        $revision->organ = $proposal->organ;
+        $revision->body = $proposal->body;
         $revision->name = new ActivityLocalisedText(
             $proposal->name,
             $proposal->name,

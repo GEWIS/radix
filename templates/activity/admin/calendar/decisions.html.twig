@@ -21,11 +21,11 @@
             <span class="badge {{ rank == 1 ? 'text-bg-primary' : 'text-bg-secondary' }}">{{ rank }}</span>
             <strong>{{ option.proposal.name }}</strong>
             <div class="text-muted small">
-                {{ option.proposal.organ ? option.proposal.organ.abbr : 'The board'|trans }}
-                &middot; {{ option.timeOfDay|trans }}
-                &middot; {{ 'asked %when%'|trans({'%when%': option.proposal.createdAt|format_datetime(pattern: 'd MMM yyyy HH:mm', locale: app.request.locale)}) }}
+                {{ option.proposal.body ? option.proposal.body.abbr : 'The board'|trans }},
+                {{ option.timeOfDay|trans }},
+                {{ 'asked %when%'|trans({'%when%': option.proposal.createdAt|format_datetime(pattern: 'd MMM yyyy HH:mm', locale: app.request.locale)}) }},
                 {% if rank == 1 %}
-                    &middot; {{ 'first in line'|trans }}
+                    {{ 'first in line'|trans }}
                 {% endif %}
             </div>
         </div>
@@ -48,7 +48,7 @@
         <div class="panel-heading">
             <h3 class="mb-0">{{ 'Days more than one body wants'|trans }}</h3>
             <p class="text-muted small mb-0">
-                {{ 'In the order they asked. Whoever asked first has first dibs, but you decide, and you may always make an exception.'|trans }}
+                {{ 'In the order they asked. Whoever asked first has priority, but you decide, and you may always make an exception.'|trans }}
             </p>
         </div>
         <div class="panel-body">
@@ -95,7 +95,7 @@
                                             {{ proposal.name }}
                                         </a>
                                     </td>
-                                    <td>{{ proposal.organ ? proposal.organ.abbr : 'The board'|trans }}</td>
+                                    <td>{{ proposal.body ? proposal.body.abbr : 'The board'|trans }}</td>
                                     <td>{{ proposal.period.name }}</td>
                                     <td>
                                         {% for option in proposal.dateOptions %}
@@ -127,7 +127,7 @@
                         path('admin/activities/calendar/decisions/decline', {'proposal': proposal.id}),
                         csrf_token('activity_proposal_decline-' ~ proposal.id),
                         'Turn this proposal down?'|trans,
-                        'Every day it asked for is freed for whoever is next in line. The body can be put back in the running afterwards.'|trans,
+                        'Every day it asked for is freed for whoever is next in line. The body can propose again afterwards.'|trans,
                         'Turn down'|trans,
                         'danger',
                     ) }}
@@ -138,14 +138,14 @@
 
     <div class="panel">
         <div class="panel-heading">
-            <h3 class="mb-0">{{ 'Holding a day, nothing settled yet'|trans }}</h3>
+            <h3 class="mb-0">{{ 'Reserving a day, nothing settled yet'|trans }}</h3>
             <p class="text-muted small mb-0">
-                {{ 'These lose their day if the financial side is not settled in time. Record an approved budget, or that there is no budget to approve.'|trans }}
+                {{ 'These lose their day if the budget is not settled in time. Record an approved budget, or that there is no budget to approve.'|trans }}
             </p>
         </div>
         <div class="panel-body">
-            {% if holding is empty %}
-                <p class="text-muted mb-0">{{ 'Everything holding a day has been settled.'|trans }}</p>
+            {% if reserving is empty %}
+                <p class="text-muted mb-0">{{ 'Everything reserving a day has been settled.'|trans }}</p>
             {% else %}
                 <div class="table-responsive">
                     <table class="table align-middle">
@@ -158,14 +158,14 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for proposal in holding %}
+                            {% for proposal in reserving %}
                                 <tr>
                                     <td>
                                         <a href="{{ path('admin/activities/calendar/proposal', {'proposal': proposal.id}) }}">
                                             {{ proposal.name }}
                                         </a>
                                     </td>
-                                    <td>{{ proposal.organ ? proposal.organ.abbr : 'The board'|trans }}</td>
+                                    <td>{{ proposal.body ? proposal.body.abbr : 'The board'|trans }}</td>
                                     <td>
                                         {{ proposal.chosenOption.beginsAt|format_date(pattern: 'd MMM yyyy', locale: app.request.locale) }}
                                     </td>

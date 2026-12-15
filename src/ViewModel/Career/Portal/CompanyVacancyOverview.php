@@ -11,9 +11,9 @@ use function array_key_exists;
 use function count;
 
 /**
- * A company's vacancies split over the tabs of its own overview: what is on the website, what is with the committee,
+ * A company's vacancies split over the tabs of its own overview: what is on the website, what is under review,
  * what it has not finished, and what has run its course. A vacancy is in one tab only, the one that shows what has to
- * happen to it next, so a live posting with an unsubmitted draft over it is filed under drafts.
+ * happen to it next, so a live posting that has an unsubmitted draft is filed under drafts.
  */
 final readonly class CompanyVacancyOverview
 {

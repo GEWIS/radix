@@ -134,8 +134,7 @@ final class CompanyProfileControllerTest extends DatabaseTestCase
             $response->getStatusCode(),
         );
         $content = (string) $response->getContent();
-        // The company is shown the same sections its reviewer is. Its contact details and its logo used to be diffed
-        // on the committee's screen only, so a company could not see what it had proposed for them.
+        // The company is shown the same sections its reviewer is, so it can see what it proposed for the committee.
         self::assertStringContainsString(
             'Contact details',
             $content,
@@ -144,7 +143,7 @@ final class CompanyProfileControllerTest extends DatabaseTestCase
             'Logo',
             $content,
         );
-        // A draft is the company's to submit, so the workflow offers exactly that.
+        // A draft is the company's to submit, so the workflow allows exactly that.
         self::assertStringContainsString(
             'submit',
             $content,

@@ -61,14 +61,14 @@
                                     <td>
                                         <small class="text-muted">
                                             {{ period.submissionOpensAt|format_datetime(pattern: 'd MMM yyyy HH:mm', locale: app.request.locale) }}
-                                            &ndash;
+                                            to
                                             {{ period.submissionClosesAt|format_datetime(pattern: 'd MMM yyyy HH:mm', locale: app.request.locale) }}
                                         </small>
                                     </td>
                                     <td>
                                         <small class="text-muted">
                                             {{ period.startsAt|format_date(pattern: 'd MMM yyyy', locale: app.request.locale) }}
-                                            &ndash;
+                                            to
                                             {{ period.endsAt|format_date(pattern: 'd MMM yyyy', locale: app.request.locale) }}
                                         </small>
                                     </td>

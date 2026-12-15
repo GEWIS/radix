@@ -13,14 +13,14 @@ use function assert;
 
 /**
  * Read-model view of an {@see Activity} row for the admin overview. Pre-computes the working revision's columns
- * (organ, both localised names, company, submitter, status, schedule) so the Twig stays declarative.
+ * (body, both localised names, company, submitter, status, schedule) so the Twig stays declarative.
  */
 final readonly class ActivityAdminRow
 {
     public function __construct(
         public int $id,
         public int $revisionId,
-        public ?string $organAbbr,
+        public ?string $bodyAbbr,
         public ?string $nameNL,
         public ?string $nameEN,
         public ?string $companyName,
@@ -83,9 +83,9 @@ final readonly class ActivityAdminRow
         return new self(
             id: $id,
             revisionId: $revisionId,
-            // Organ/company are now on the revision; the overview shows the working revision's values (not the
-            // activity proxy, which would resolve to the live revision and hide a pending organ/company change).
-            organAbbr: $revision->organ?->abbr,
+            // Body/company are on the revision; the overview shows the working revision's values (not the activity
+            // proxy, which would resolve to the live revision and hide a pending body/company change).
+            bodyAbbr: $revision->body?->abbr,
             nameNL: $revision->name->getValueNL(),
             nameEN: $revision->name->getValueEN(),
             companyName: $revision->company?->name,

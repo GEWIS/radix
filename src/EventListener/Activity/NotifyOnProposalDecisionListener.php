@@ -17,8 +17,8 @@ use function strval;
 /**
  * Notifies the body of what the board decided about its proposal.
  *
- * A body that has requested a day and is not notified has no way of knowing whether to plan around it, which is how the
- * old calendar left everybody: the decision existed only as a colour on a page a member had to remember to open.
+ * A body that has requested a day and is not notified has no way of knowing whether to plan around it: without a
+ * notification, the decision exists only as a colour on a page a member has to remember to open.
  *
  * The member who submitted it is the one notified. Notifications reach an account or a role, never a body, and that
  * member is the one who will be finishing the activity.
@@ -43,7 +43,7 @@ final readonly class NotifyOnProposalDecisionListener
             return;
         }
 
-        $this->tell(
+        $this->notify(
             $event,
             NotificationType::ActivityProposalScheduled,
             AlertTypes::Success,
@@ -56,7 +56,7 @@ final readonly class NotifyOnProposalDecisionListener
     #[AsEventListener(event: 'workflow.activity_proposal.entered.declined')]
     public function onDeclined(Event $event): void
     {
-        $this->tell(
+        $this->notify(
             $event,
             NotificationType::ActivityProposalDeclined,
             AlertTypes::Info,
@@ -66,7 +66,7 @@ final readonly class NotifyOnProposalDecisionListener
     /**
      * @param Event<object> $event
      */
-    private function tell(
+    private function notify(
         Event $event,
         NotificationType $type,
         AlertTypes $level,

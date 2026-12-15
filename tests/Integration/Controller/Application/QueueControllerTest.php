@@ -41,7 +41,7 @@ final class QueueControllerTest extends DatabaseTestCase
             'Unknown',
             $content,
         );
-        // The failure list is its own component now; the page renders it, so its empty state still shows here.
+        // The failure list is its own component; the page renders it, so its empty state still shows here.
         self::assertStringContainsString(
             'Nothing has failed every one of its retries.',
             $content,

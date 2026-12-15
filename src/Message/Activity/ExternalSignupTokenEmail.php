@@ -7,10 +7,9 @@ namespace App\Message\Activity;
 use App\Entity\Activity\Enums\ExternalSignupVerificationPurpose;
 
 /**
- * Asynchronously email an external subscriber the link for a freshly-issued sign-up token. The token row is created
- * synchronously when the sign-up is made (so the sign-up is immediately treated as unverified); only the mail is
- * queued. The plaintext token is passed on the bus because only its hash is stored and the link cannot otherwise be
- * rebuilt.
+ * Emails an external subscriber the link for a freshly-issued sign-up token. The token row is created synchronously
+ * with the sign-up (so the sign-up is immediately treated as unverified); only the mail is queued. The plaintext
+ * token is passed on the bus because only its hash is stored and the link cannot otherwise be rebuilt.
  */
 class ExternalSignupTokenEmail
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Activity;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
@@ -36,8 +36,8 @@ use function strval;
  * Releases a day whose owner never settled the financial side, so the next body in line can have it.
  *
  * The rule of the paper calendar: a body that has reserved a day and does not submit its budget loses the day, rather
- * than keeping it until it is too late for anybody else. The old site chased this with an email to the web committee
- * and left the releasing to a human, which is why the calendar filled up with claims nobody was going to use.
+ * than keeping it until it is too late for anybody else. The old site left the releasing to a human, and the
+ * calendar filled up with claims nobody was going to use.
  *
  * A proposal the board has settled either way is never touched, and that includes one settled by the board saying
  * there is no budget to approve, because an activity that costs nothing has no budget to submit.
@@ -50,10 +50,8 @@ use function strval;
     expression: '35 8 * * *',
     transports: 'cron',
 )]
-final class LapseOverdueOptionsCommand extends Command
+final class LapseOverdueOptionsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly Email $email,
         private readonly AssociationMailboxes $mailboxes,
@@ -81,21 +79,7 @@ final class LapseOverdueOptionsCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {
@@ -118,7 +102,7 @@ final class LapseOverdueOptionsCommand extends Command
             $ui->text(sprintf(
                 '%s (%s) on %s',
                 $proposal->name,
-                $proposal->organ->abbr ?? 'the board',
+                $proposal->body->abbr ?? 'the board',
                 $proposal->chosenOption?->beginsAt->format('Y-m-d') ?? '?',
             ));
 

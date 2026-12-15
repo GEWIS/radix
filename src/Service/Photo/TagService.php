@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Service\Photo;
 
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\Tag;
-use App\Repository\Decision\MemberRepository;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\BodyRepository;
+use App\Repository\Association\MemberRepository;
+use App\Repository\Photo\BodyTagRepository;
 use App\Repository\Photo\MemberTagRepository;
-use App\Repository\Photo\OrganTagRepository;
 use App\Repository\User\UserSettingsRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -19,15 +19,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Creates and removes photo tags. Authorization (who may tag or remove which tag, including the graduate rule) is
  * decided by {@see \App\Security\Photo\PhotoVoter} and {@see \App\Security\Photo\TagVoter}; this service only enforces
- * the data rules: the member or organ must exist and must not already be tagged on the photo.
+ * the data rules: the member or body must exist and must not already be tagged on the photo.
  */
 final readonly class TagService
 {
     public function __construct(
         private MemberRepository $memberRepository,
-        private OrganRepository $organRepository,
+        private BodyRepository $bodyRepository,
         private MemberTagRepository $memberTagRepository,
-        private OrganTagRepository $organTagRepository,
+        private BodyTagRepository $bodyTagRepository,
         private UserSettingsRepository $userSettingsRepository,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private EntityManagerInterface $entityManager,
@@ -72,28 +72,28 @@ final readonly class TagService
     }
 
     /**
-     * Tag an organ on a photo, optionally at a point. Returns null when the organ is not active or is already tagged.
+     * Tag a body on a photo, optionally at a point. Returns null when the body is not active or is already tagged.
      */
-    public function addOrganTag(
+    public function addBodyTag(
         Photo $photo,
-        int $organId,
+        int $bodyId,
         ?float $x,
         ?float $y,
-    ): ?OrganTag {
-        $organ = $this->organRepository->findActiveById($organId);
+    ): ?BodyTag {
+        $body = $this->bodyRepository->findActiveById($bodyId);
         if (
-            null === $organ
-            || null !== $this->organTagRepository->findTag(
+            null === $body
+            || null !== $this->bodyTagRepository->findTag(
                 (int) $photo->id,
-                $organId,
+                $bodyId,
             )
         ) {
             return null;
         }
 
-        $tag = new OrganTag();
+        $tag = new BodyTag();
         $tag->photo = $photo;
-        $tag->organ = $organ;
+        $tag->body = $body;
         $tag->setPosition(
             $x,
             $y,

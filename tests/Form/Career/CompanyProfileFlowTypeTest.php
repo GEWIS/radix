@@ -30,8 +30,8 @@ use function assert;
 
 /**
  * One flow serves the board and the company itself. What separates them is not a permission check inside the form but
- * which steps exist at all: how a company is identified and whether it is shown is the board's call, so a
- * representative's flow is simply not built with that step.
+ * which steps exist at all: how a company is identified and whether it is shown is the board's decision, so a
+ * representative's flow is not built with that step.
  */
 // TypeTestCase creates an unconfigured EventDispatcher mock internally; opt out of the no-expectations notice.
 #[AllowMockObjectsWithoutExpectations]

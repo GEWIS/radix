@@ -71,8 +71,8 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
                 PreviousFlowType::class,
                 [
                     'label' => t('Back'),
-                    // Symfony's own back button throws the submission away, which writes the step being left to the
-                    // data object as emptiness. Keep it, and skip the checks instead.
+                    // Symfony's own back button discards the submission, leaving the step being left empty on the
+                    // data object. Keep the submission, and skip the checks instead.
                     'clear_submission' => false,
                     'validate' => false,
                     'validation_groups' => false,
@@ -110,7 +110,7 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
                 ['label' => false],
             );
 
-        // A stored step may have lost its record; landing on the last step that is always there beats refusing.
+        // A stored step may no longer have its record; fall back to a step that is always there instead of refusing.
         $builder->setStepAccessor(new KnownStepAccessor(
             $builder->getStepAccessor(),
             $builder,
@@ -128,9 +128,9 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
     }
 
     /**
-     * Submitting a step validates that step alone, so a step that is left behind is never validated again. Finishing is
-     * the one moment the whole thing has to be true at once, and the incomplete step is named, because it is not the
-     * step on screen and there is nothing on screen for the message to point at.
+     * Submitting a step validates that step alone, so a step that is left behind is never validated again. Finishing
+     * validates every step; the incomplete step is named, because it is not the step on screen and there is nothing
+     * on screen for the message to point at.
      *
      * @param array<string, mixed>                $labels
      * @param array<string, array<string, mixed>> $groups
@@ -156,7 +156,7 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
 
         foreach ($flow->getCursor()->getSteps() as $step) {
             if (
-                $this->holds(
+                $this->isValid(
                     $step,
                     $data,
                     $groups,
@@ -192,12 +192,13 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
     }
 
     /**
-     * Whether a step holds together: by the rules in the group named after it, or, for a step built from a record the
-     * data object does not contain, by the step's `complete` callback. One check for the tick, the jump and the finish.
+     * Whether a step is valid: by the rules in the group named after it, or, for a step built from a record the
+     * data object does not contain, by the step's `complete` callback. The same check decides whether a step counts
+     * as done, which steps may be jumped to, and whether the form may be finished.
      *
      * @param array<string, array<string, mixed>> $groups
      */
-    private function holds(
+    private function isValid(
         string $name,
         mixed $data,
         array $groups,
@@ -338,7 +339,7 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
     }
 
     /**
-     * Which steps may be moved to straight away: a step is offered as soon as every step before it holds together.
+     * Which steps may be moved to straight away: a step is offered as soon as every step before it is valid.
      *
      * @param array<string, array{index: int}>    $visible
      * @param array<string, array<string, mixed>> $groups
@@ -361,7 +362,7 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
                 continue;
             }
 
-            $behind = $this->holds(
+            $behind = $this->isValid(
                 $name,
                 $data,
                 $groups,
@@ -372,12 +373,12 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
     }
 
     private function state(
-        bool $holdsCurrent,
+        bool $isValid,
         int $index,
         int $currentIndex,
     ): string {
         if (
-            $holdsCurrent
+            $isValid
             || $index === $currentIndex
         ) {
             return 'current';
@@ -452,7 +453,7 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
                 'name' => $name,
                 'label' => $view->vars['step_labels'][$name] ?? $name,
                 'position' => count($byGroup[$group['group']]) + 1,
-                'done' => $this->holds(
+                'done' => $this->isValid(
                     $name,
                     $data,
                     $groups,
@@ -534,7 +535,7 @@ abstract class AbstractStepperFlowType extends AbstractFlowType
         );
 
         // Symfony keys a flow by form type alone. A form that edits needs the record in the key too, or opening a
-        // second one carries on where the first was left off.
+        // second one would continue where the first was left off.
         $resolver->setDefault(
             'data_storage',
             function (Options $options): ?SessionDataStorage {

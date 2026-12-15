@@ -160,7 +160,7 @@
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('photo_admin_bulk') }}">
                         <div class="album-search">
                             <select name="destination" class="form-select form-select-sm"
-                                    placeholder="{{ 'Move selected to…'|trans }}"
+                                    placeholder="{{ 'Move selected to...'|trans }}"
                                     data-controller="symfony--ux-autocomplete--autocomplete"
                                     data-symfony--ux-autocomplete--autocomplete-url-value="{{ path('ux_autocomplete', { alias: 'album', exclude: album.id }) }}"
                                     data-symfony--ux-autocomplete--autocomplete-min-characters-value="2"

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Frontpage;
 
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\Frontpage\Enums\NewsCategory;
 use App\Entity\Frontpage\NewsItem;
 use DateTimeImmutable;
@@ -16,9 +16,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
 
 use function addcslashes;
-use function array_keys;
 use function mb_strtolower;
-use function rsort;
 use function sprintf;
 use function trim;
 
@@ -156,20 +154,16 @@ class NewsItemRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
 
-        $years = [];
+        $dates = [];
         foreach ($rows as $row) {
-            $month = new DateTimeImmutable(sprintf(
+            $dates[] = new DateTimeImmutable(sprintf(
                 '%d-%d-15',
                 $row['y'],
                 $row['m'],
             ));
-            $years[AssociationYear::fromDate($month)->getYear()] = true;
         }
 
-        $years = array_keys($years);
-        rsort($years);
-
-        return $years;
+        return AssociationYear::yearsFromDates($dates);
     }
 
     private function feedQuery(): QueryBuilder

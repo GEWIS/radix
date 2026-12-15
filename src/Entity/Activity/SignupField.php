@@ -21,8 +21,6 @@ use Doctrine\ORM\Mapping\OrderBy;
 use SortDirection;
 
 /**
- * SignupField model.
- *
  * @phpstan-type SignupFieldArrayType = array{
  *     id: ?int,
  *     sensitive: bool,
@@ -51,9 +49,6 @@ class SignupField
 {
     use IdentifiableTrait;
 
-    /**
-     * Activity that the SignupField belongs to.
-     */
     #[ManyToOne(
         targetEntity: SignupList::class,
         cascade: ['persist'],
@@ -66,9 +61,6 @@ class SignupField
     )]
     public SignupList $signupList;
 
-    /**
-     * The name of the SignupField.
-     */
     #[OneToOne(
         targetEntity: ActivityLocalisedText::class,
         cascade: [
@@ -92,9 +84,6 @@ class SignupField
     #[Column(type: Types::BOOLEAN)]
     public bool $isSensitive = false;
 
-    /**
-     * The type of the SignupField.
-     */
     #[Column(
         type: Types::STRING,
         enumType: SignupFieldTypes::class,
@@ -102,7 +91,7 @@ class SignupField
     public SignupFieldTypes $type = SignupFieldTypes::Text;
 
     /**
-     * The minimal value constraint for the ``number'' type.
+     * The minimum value constraint for the number type.
      */
     #[Column(
         type: Types::INTEGER,
@@ -111,7 +100,7 @@ class SignupField
     public ?int $minimumValue = null;
 
     /**
-     * The maximal value constraint for the ``number'' type.
+     * The maximum value constraint for the number type.
      */
     #[Column(
         type: Types::INTEGER,
@@ -122,7 +111,7 @@ class SignupField
     /**
      * The position of this field among the sign-up list's fields; the organiser reorders them in the editor and this
      * fixes the display order (lower first) everywhere the fields are listed. The id is the tiebreaker (see the
-     * ``SignupList::$fields'' ordering) so pre-existing fields keep their relative order.
+     * SignupList::$fields ordering) so pre-existing fields keep their relative order.
      */
     #[Column(
         type: Types::INTEGER,
@@ -131,7 +120,7 @@ class SignupField
     public int $position = 0;
 
     /**
-     * The allowed options for the SignupField of the ``option'' type.
+     * The allowed options for fields of the option type.
      *
      * @var Collection<array-key, SignupOption>
      */
@@ -181,8 +170,6 @@ class SignupField
     }
 
     /**
-     * Returns an associative array representation of this object.
-     *
      * @return SignupFieldArrayType
      */
     public function toArray(): array

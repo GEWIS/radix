@@ -172,7 +172,7 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
                 'sync_paused' => [
                     'type' => 'boolean',
                     'description' => 'The register is being modified; consumers that sync in the background are '
-                        . 'asked to hold off.',
+                        . 'asked to wait.',
                 ],
             ],
         ];
@@ -289,7 +289,7 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
                 continue;
             }
 
-            // API Platform's own 404 advertises a `problem+json` document this API never produces.
+            // API Platform's own 404 describes a `problem+json` document this API never produces.
             $responses[$status] = 404 === (int) $status
                 ? $this->errorResponse($this->notFoundDescription($response))
                 : $response;
@@ -303,12 +303,12 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
             )
             ->withResponse(
                 403,
-                $this->errorResponse('The principal does not hold the permission this endpoint needs.'),
+                $this->errorResponse('The principal does not have the permission this endpoint needs.'),
             )
             ->withResponse(
                 429,
                 $this->errorResponse(
-                    'The principal asked for more than it is allowed in a minute. `Retry-After` says how long to '
+                    'The principal asked for more than it is allowed in a minute. `Retry-After` gives how long to '
                         . 'wait.',
                 ),
             )
@@ -435,7 +435,7 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
             tags: ['Health'],
             responses: [
                 200 => new Response(
-                    description: 'The API is answering.',
+                    description: 'The API is up.',
                     content: new ArrayObject([
                         'application/json' => new MediaType(
                             new ArrayObject(['$ref' => '#/components/schemas/Health']),
@@ -443,11 +443,11 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
                     ]),
                 ),
                 401 => $this->challengeResponse(),
-                403 => $this->errorResponse('The principal does not hold the permission this endpoint needs.'),
+                403 => $this->errorResponse('The principal does not have the permission this endpoint needs.'),
                 500 => $this->errorResponse('Something went wrong. Most likely permanently.'),
             ],
             summary: 'Health endpoint',
-            description: 'Whether the API is answering, and whether consumers should pause their synchronisation. '
+            description: 'Whether the API is up, and whether consumers should pause their synchronisation. '
                 . 'The only endpoint whose envelope has no `data`.',
             security: [[self::SECURITY_SCHEME => [ApiPermissions::HealthR->value]]],
         );
@@ -468,9 +468,9 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
 
         foreach (
             [
-                '/api/organFunctions' => [
-                    'operationId' => 'getOrganFunctions',
-                    'permission' => ApiPermissions::OrganFunctionsListR,
+                '/api/bodyFunctions' => [
+                    'operationId' => 'getBodyFunctions',
+                    'permission' => ApiPermissions::BodyFunctionsListR,
                     'summary' => 'Get body functions',
                     'description' => 'Every function a member can be installed in, with its Dutch and English name.',
                 ],
@@ -515,7 +515,7 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
                             'No bearer token was given, or it is not known. The body is empty.',
                         ),
                         403 => $this->errorResponse(
-                            'The principal does not hold the permission this endpoint needs.',
+                            'The principal does not have the permission this endpoint needs.',
                         ),
                         406 => $this->errorResponse(
                             'The `Accept` header named no API version, named one this endpoint does not serve, or '
@@ -553,7 +553,7 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
                         ]),
                     ),
                     401 => $this->challengeResponse(),
-                    403 => $this->errorResponse('The principal does not hold the permission this endpoint needs.'),
+                    403 => $this->errorResponse('The principal does not have the permission this endpoint needs.'),
                     404 => $this->errorResponse(
                         'No such photo, no such rendition, or the album it belongs to is not published.',
                     ),
@@ -599,7 +599,7 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
                         ]),
                     ),
                     401 => $this->challengeResponse(),
-                    403 => $this->errorResponse('The principal does not hold the permission this endpoint needs.'),
+                    403 => $this->errorResponse('The principal does not have the permission this endpoint needs.'),
                     404 => $this->errorResponse(
                         'No such album, no cover generated for it, no such rendition, or the album is not published.',
                     ),
@@ -636,7 +636,7 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
                 tags: ['Error'],
                 responses: [
                     401 => $this->challengeResponse(),
-                    404 => $this->errorResponse('What any address under `/api` that answers nothing looks like.'),
+                    404 => $this->errorResponse('What any address under `/api` that returns nothing looks like.'),
                 ],
                 summary: 'Example 404',
                 description: 'Nothing is stored here; it exists so a consumer can see what a wrong address returns.',

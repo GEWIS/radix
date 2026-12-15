@@ -99,7 +99,7 @@ final class HealthControllerTest extends KernelTestCase
     }
 
     /**
-     * The entrypoint and the queue page read more than the status: a probe that answers 200 while a database is
+     * The entrypoint and the queue page read more than the status: a probe that returns 200 while a database is
      * unreachable would hide the outage from them.
      */
     public function testTheAnswerNamesBothDatabasesAndTheMigrationState(): void
@@ -125,7 +125,7 @@ final class HealthControllerTest extends KernelTestCase
                     'healthy' => true,
                     'migrations' => true,
                     'databases' => [
-                        'ledger' => true,
+                        'register' => true,
                         'application' => true,
                     ],
                 ],
@@ -177,7 +177,7 @@ final class HealthControllerTest extends KernelTestCase
             );
             self::assertFalse($payload['healthy']);
             self::assertFalse($payload['migrations']);
-            self::assertTrue($payload['databases']['ledger']);
+            self::assertTrue($payload['databases']['register']);
             self::assertTrue($payload['databases']['application']);
         } finally {
             if (file_exists($marker)) {
@@ -207,11 +207,11 @@ final class HealthControllerTest extends KernelTestCase
             $application,
         );
 
-        $ledger = self::createStub(Connection::class);
-        $ledger->method('executeQuery')->willThrowException(new RuntimeException('connection refused'));
+        $register = self::createStub(Connection::class);
+        $register->method('executeQuery')->willThrowException(new RuntimeException('connection refused'));
 
         $response = (new HealthController(
-            $ledger,
+            $register,
             $application,
             '/nonexistent/.migrations-skipped',
         ))(Request::create(
@@ -234,7 +234,7 @@ final class HealthControllerTest extends KernelTestCase
             $response->getStatusCode(),
         );
         self::assertTrue($payload['healthy']);
-        self::assertFalse($payload['databases']['ledger']);
+        self::assertFalse($payload['databases']['register']);
         self::assertTrue($payload['databases']['application']);
     }
 

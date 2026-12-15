@@ -371,7 +371,7 @@ class CompanyRepository extends ServiceEntityRepository
     }
 
     /**
-     * The same overview, a page at a time. GEWIS has enough companies on the books for the full list to be unwieldy,
+     * The same overview, a page at a time. GEWIS has enough companies that the full list is unwieldy,
      * so the administrative overview pages through it.
      *
      * @return Paginator<Company>

@@ -12,7 +12,7 @@ use Symfony\Component\Clock\MockClock;
 /**
  * In-memory stand-in for Valkey.
  *
- * Expiry is kept, because a key whose own expiry has passed is gone whatever its value says, and a grant writes that
+ * Expiry is kept, because a key whose own expiry has passed is gone whatever its value is, and a grant writes that
  * expiry from a window that moves. The clock is the same one the caller reads, so a test that moves time forward sees
  * a key disappear at the moment the real one would.
  */

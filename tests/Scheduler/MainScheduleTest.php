@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Scheduler;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\HasRunLockTrait;
 use App\Scheduler\MainSchedule;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -20,6 +20,7 @@ use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 
+use function array_merge;
 use function ksort;
 
 /**
@@ -29,8 +30,8 @@ use function ksort;
 class MainScheduleTest extends KernelTestCase
 {
     /**
-     * Stated here rather than read from twenty-eight attributes. The transport decides which consumers run a job, and
-     * keeps `app:decision:generate` off the queue with the every-minute jobs.
+     * Stated here rather than read from twenty-eight attributes. The transport determines which consumers run a
+     * job, and keeps `app:decision:generate` off the queue with the every-minute jobs.
      */
     private const array EXPECTED = [
         'app:activity:delete-old-signups' => 'gdpr',
@@ -94,10 +95,10 @@ class MainScheduleTest extends KernelTestCase
     }
 
     /**
-     * The serial worker used to be the mutual exclusion. Now that consumers scale, a command without a lock can run
-     * twice, so this stops a new `#[AsCronTask]` arriving without one.
+     * Consumers scale, so a command without a lock can run twice. This stops a new `#[AsCronTask]` arriving without
+     * one.
      */
-    public function testEveryScheduledCommandHoldsALockOverItsOwnRun(): void
+    public function testEveryScheduledCommandHasALockOverItsOwnRun(): void
     {
         $scheduled = 0;
 
@@ -111,10 +112,21 @@ class MainScheduleTest extends KernelTestCase
 
             ++$scheduled;
 
+            // The run lock lives on LockingCommand and is inherited rather than used directly, so the trait scan
+            // covers the whole hierarchy.
+            $traits = [];
+
+            for ($class = $reflection; false !== $class; $class = $class->getParentClass()) {
+                $traits = array_merge(
+                    $traits,
+                    $class->getTraitNames(),
+                );
+            }
+
             self::assertContains(
-                HoldsRunLockTrait::class,
-                $reflection->getTraitNames(),
-                $command->getName() . ' is scheduled but does not hold a lock over its own run.',
+                HasRunLockTrait::class,
+                $traits,
+                $command->getName() . ' is scheduled but does not have a lock over its own run.',
             );
         }
 
@@ -154,10 +166,9 @@ class MainScheduleTest extends KernelTestCase
      * and the workers restart every ten minutes. A trigger that returns a different date each time it is asked
      * therefore loses due times: `JitterTrigger` reconstructs the base cron date by subtracting its maximum offset
      * from the probe and then skips anything at or before it, so a rebuild between a due time and its jittered
-     * dispatch advances the task to the next date and the run never happens. That lost roughly two in three runs of
-     * every daily and weekly task.
+     * dispatch advances the task to the next date and the run never happens.
      */
-    public function testEveryTriggerAnswersTheSameThingTwice(): void
+    public function testEveryTriggerReturnsTheSameThingTwice(): void
     {
         $probe = new DateTimeImmutable('2026-09-07 04:20:30');
 
@@ -167,7 +178,7 @@ class MainScheduleTest extends KernelTestCase
             self::assertEquals(
                 $trigger->getNextRunDate($probe),
                 $trigger->getNextRunDate($probe),
-                $trigger . ' does not answer the same thing twice, so a worker restart loses its due times.',
+                $trigger . ' does not return the same thing twice, so a worker restart loses its due times.',
             );
         }
     }

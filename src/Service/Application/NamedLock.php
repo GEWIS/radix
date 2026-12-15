@@ -27,7 +27,7 @@ final readonly class NamedLock
     }
 
     /**
-     * Takes the named lock, waiting up to the timeout. False means somebody else holds it; an error throws rather
+     * Takes the named lock, waiting up to the timeout. False means another principal holds it; an error throws rather
      * than falling through unguarded, because the caller's find-then-write is the race the mutex closes.
      */
     public function acquire(

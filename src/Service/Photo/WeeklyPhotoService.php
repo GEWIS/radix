@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Photo;
 
 use App\Entity\Application\Enums\ImageProfile;
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\WeeklyPhoto;
 use App\Message\Photo\ProcessImageVariantsMessage;
@@ -50,7 +50,7 @@ final readonly class WeeklyPhotoService
     /**
      * Choose and store the photo of the week from a week's votes (default: the week that just passed), publishing its
      * public copy. Returns null when no photo was voted on that week (not a failure). The previous public copy is
-     * expired either way, so a logged-out visitor never sees a stale photo of the week: a week with no votes simply has
+     * expired either way, so a logged-out visitor never sees a stale photo of the week: a week with no votes has
      * no public photo of the week.
      */
     public function generatePhotoOfTheWeek(?DateTimeImmutable $weekStart = null): ?WeeklyPhoto

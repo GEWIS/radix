@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Form\Activity;
 
 use App\Entity\Activity\ProposalLimit;
-use App\Entity\Decision\Organ;
-use App\Repository\Decision\OrganRepository;
+use App\Entity\Association\Body;
+use App\Repository\Association\BodyRepository;
 use Override;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -19,7 +19,7 @@ use Symfony\Component\Validator\Constraints\NotNull;
 use function Symfony\Component\Translation\t;
 
 /**
- * A standing exception for one body, which holds until the board changes it.
+ * A standing exception for one body, which remains in effect until the board changes it.
  *
  * Only the exceptions are ever written down. There is no row, and no field on this form, for a body on the ordinary
  * number, so opening a round costs the board nothing and a body founded halfway through one still gets an allowance.
@@ -28,7 +28,7 @@ use function Symfony\Component\Translation\t;
  */
 class ProposalLimitType extends AbstractType
 {
-    public function __construct(private readonly OrganRepository $organRepository)
+    public function __construct(private readonly BodyRepository $bodyRepository)
     {
     }
 
@@ -39,12 +39,12 @@ class ProposalLimitType extends AbstractType
     ): void {
         $builder
             ->add(
-                'organ',
+                'body',
                 EntityType::class,
                 [
                     'label' => t('Body'),
-                    'class' => Organ::class,
-                    'choices' => $this->organRepository->findActive(),
+                    'class' => Body::class,
+                    'choices' => $this->bodyRepository->findActive(),
                     'choice_label' => 'abbr',
                     'autocomplete' => true,
                     'placeholder' => t('Select a body'),

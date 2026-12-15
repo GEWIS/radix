@@ -23,7 +23,7 @@ use function iterator_to_array;
 
 /**
  * @phpstan-import-type ActivityApiText from ActivityResource
- * @phpstan-import-type ActivityApiOrgan from ActivityResource
+ * @phpstan-import-type ActivityApiBody from ActivityResource
  * @phpstan-import-type ActivityApiCompany from ActivityResource
  * @phpstan-import-type ActivityApiLabel from ActivityResource
  * @phpstan-import-type ActivityApiSignupList from ActivityResource
@@ -79,9 +79,9 @@ final readonly class ActivityProvider implements ProviderInterface
         $offset = $window[1];
         $limit = $window[2];
 
-        $organId = QueryValue::number(
+        $bodyId = QueryValue::number(
             $request,
-            'organ',
+            'body',
         );
 
         $paginator = $this->activityRepository->findForOverview(
@@ -94,7 +94,7 @@ final readonly class ActivityProvider implements ProviderInterface
             locale: self::SEARCH_LOCALE,
             category: $this->category($request),
             labelIds: [],
-            organId: 0 === $organId ? null : $organId,
+            bodyId: 0 === $bodyId ? null : $bodyId,
             openSignupOnly: false,
             from: null,
             until: null,
@@ -192,7 +192,7 @@ final readonly class ActivityProvider implements ProviderInterface
             beginTime: $beginTime->format(DateTimeInterface::ATOM),
             endTime: $endTime->format(DateTimeInterface::ATOM),
             category: $revision->category->value,
-            organ: $this->organ($revision),
+            body: $this->body($revision),
             company: $this->company($revision),
             requireGEFLITST: $revision->requireGEFLITST,
             requireZettle: $revision->requireZettle,
@@ -214,23 +214,23 @@ final readonly class ActivityProvider implements ProviderInterface
     }
 
     /**
-     * @return ActivityApiOrgan|null
+     * @return ActivityApiBody|null
      */
-    private function organ(ActivityRevision $revision): ?array
+    private function body(ActivityRevision $revision): ?array
     {
-        $organ = $revision->organ;
+        $body = $revision->body;
 
-        if (null === $organ) {
+        if (null === $body) {
             return null;
         }
 
-        $id = $organ->id;
+        $id = $body->id;
         assert(null !== $id);
 
         return [
             'id' => $id,
-            'abbreviation' => $organ->abbr,
-            'name' => $organ->name,
+            'abbreviation' => $body->abbr,
+            'name' => $body->name,
         ];
     }
 

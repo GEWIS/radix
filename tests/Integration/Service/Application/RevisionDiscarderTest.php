@@ -24,7 +24,7 @@ use function intval;
  * them first.
  *
  * Exercised against all three revisable domains. The discarder reads the comment class from the revision, so a domain
- * that gets it wrong loses its thread rows silently, which is exactly what the career half of this had no coverage for.
+ * that gets it wrong loses its thread rows silently.
  */
 final class RevisionDiscarderTest extends DatabaseTestCase
 {

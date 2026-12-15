@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Entity\Association;
+
+use App\Doctrine\Query\Queryable;
+use App\Entity\Association\SubDecision\Minutes;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Repository\Association\MeetingRepository;
+use DateTimeImmutable;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping\Column;
+use Doctrine\ORM\Mapping\Entity;
+use Doctrine\ORM\Mapping\Id;
+use Doctrine\ORM\Mapping\OneToMany;
+use Doctrine\ORM\Mapping\OneToOne;
+use Doctrine\ORM\Mapping\OrderBy;
+use SortDirection;
+
+use function sprintf;
+
+/**
+ * Meeting model.
+ */
+#[Entity(repositoryClass: MeetingRepository::class)]
+#[Queryable]
+class Meeting
+{
+    /**
+     * Meeting type.
+     */
+    #[Id]
+    #[Column(type: Types::ENUM)]
+    public MeetingTypes $type;
+
+    /**
+     * Meeting number.
+     */
+    #[Id]
+    #[Column(type: Types::INTEGER)]
+    public int $number;
+
+    /**
+     * Meeting date.
+     */
+    #[Column(type: Types::DATE_IMMUTABLE)]
+    public DateTimeImmutable $date;
+
+    /**
+     * Decisions.
+     *
+     * @var Collection<array-key, Decision>
+     */
+    #[OneToMany(
+        targetEntity: Decision::class,
+        mappedBy: 'meeting',
+        cascade: [
+            'persist',
+            'remove',
+        ],
+    )]
+    #[OrderBy(value: [
+        'point' => SortDirection::Ascending,
+        'number' => SortDirection::Ascending,
+    ])]
+    private Collection $decisions;
+
+    #[OneToOne(
+        targetEntity: Minutes::class,
+        mappedBy: 'meeting',
+    )]
+    private Minutes $minutes;
+
+    /**
+     * Agenda points.
+     *
+     * @var Collection<array-key, MeetingPoint>
+     */
+    #[OneToMany(
+        targetEntity: MeetingPoint::class,
+        mappedBy: 'meeting',
+    )]
+    #[OrderBy(value: ['displayPosition' => SortDirection::Ascending])]
+    private Collection $points;
+
+    /**
+     * Documents.
+     *
+     * @var Collection<array-key, MeetingDocument>
+     */
+    #[OneToMany(
+        targetEntity: MeetingDocument::class,
+        mappedBy: 'meeting',
+    )]
+    #[OrderBy(value: ['displayPosition' => SortDirection::Ascending])]
+    private Collection $documents;
+
+    /**
+     * The minutes for this meeting.
+     */
+    #[OneToOne(
+        targetEntity: MeetingMinutes::class,
+        mappedBy: 'meeting',
+    )]
+    private ?MeetingMinutes $meetingMinutes = null;
+
+    /**
+     * The locally-owned details of this meeting.
+     */
+    #[OneToOne(
+        targetEntity: MeetingLocalDetails::class,
+        mappedBy: 'meeting',
+    )]
+    public ?MeetingLocalDetails $localDetails = null;
+
+    public function __construct()
+    {
+        $this->decisions = new ArrayCollection();
+        $this->points = new ArrayCollection();
+        $this->documents = new ArrayCollection();
+    }
+
+    /**
+     * The per-meeting segment of the scoped storage namespaces, e.g. `ALV-42`.
+     */
+    public function getStorageScope(): string
+    {
+        return sprintf(
+            '%s-%d',
+            $this->type->value,
+            $this->number,
+        );
+    }
+
+    /**
+     * Get the decisions.
+     *
+     * @return Collection<array-key, Decision>
+     */
+    public function getDecisions(): Collection
+    {
+        return $this->decisions;
+    }
+
+    /**
+     * Add a decision.
+     */
+    public function addDecision(Decision $decision): void
+    {
+        $this->decisions[] = $decision;
+    }
+
+    /**
+     * Get the agenda points.
+     *
+     * @return Collection<array-key, MeetingPoint>
+     */
+    public function getPoints(): Collection
+    {
+        return $this->points;
+    }
+
+    /**
+     * Add an agenda point.
+     */
+    public function addPoint(MeetingPoint $point): void
+    {
+        $this->points[] = $point;
+    }
+
+    /**
+     * Get the documents.
+     *
+     * @return Collection<array-key, MeetingDocument>
+     */
+    public function getDocuments(): Collection
+    {
+        return $this->documents;
+    }
+
+    /**
+     * Add a document.
+     */
+    public function addDocument(MeetingDocument $document): void
+    {
+        $this->documents[] = $document;
+    }
+
+    public function getMinutes(): ?MeetingMinutes
+    {
+        return $this->meetingMinutes;
+    }
+
+    /**
+     * Keeps the inverse side in sync, so a change is visible within the same request (a live component re-renders
+     * without a fresh entity load).
+     */
+    public function setMeetingMinutes(?MeetingMinutes $meetingMinutes): void
+    {
+        $this->meetingMinutes = $meetingMinutes;
+    }
+}

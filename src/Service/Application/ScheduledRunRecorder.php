@@ -22,7 +22,7 @@ use function substr;
  *
  * On `cache.app`, which is Valkey and so is shared between the workers and the web containers and survives a
  * deploy. A run is a fact about the deployment rather than about one container. A record lost to a flushed cache
- * reports a task as not having run, which is wrong in the direction that gets looked at.
+ * reports a task as not having run, which is the safe direction for an error.
  */
 final readonly class ScheduledRunRecorder
 {

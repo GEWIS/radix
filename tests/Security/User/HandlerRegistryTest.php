@@ -9,11 +9,11 @@ use App\Security\User\PersistentSignatureRememberMeHandler;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The map is immutable at runtime, and a firewall without a handler is answered with null rather than an error.
+ * The map is immutable at runtime, and a lookup for a firewall without a handler returns null rather than an error.
  */
 final class HandlerRegistryTest extends TestCase
 {
-    public function testTheHandlerOfAFirewallIsHandedBack(): void
+    public function testTheHandlerOfAFirewallIsReturned(): void
     {
         $handler = self::createStub(PersistentSignatureRememberMeHandler::class);
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Entity\Application;
 
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\Career\Company;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
 use App\Entity\User\Enums\UserRoles;
 
 /**
@@ -40,9 +40,9 @@ interface RevisableInterface
     public function getReviewerRoles(): array;
 
     /**
-     * The organ that owns/organises this resource, if any (used for organ-scoped edit rights).
+     * The body that owns/organises this resource, if any (used for body-scoped edit rights).
      */
-    public function getResourceOrgan(): ?Organ;
+    public function getResourceBody(): ?Body;
 
     /**
      * The member who created this resource, if any (null for company-owned resources such as vacancies).
@@ -50,7 +50,7 @@ interface RevisableInterface
     public function getResourceCreator(): ?Member;
 
     /**
-     * The company that owns this resource, if any (a vacancy/company profile); null for member/organ-owned resources
+     * The company that owns this resource, if any (a vacancy/company profile); null for member/body-owned resources
      * such as activities. Used to grant a company's users edit rights over their own resources.
      */
     public function getResourceCompany(): ?Company;

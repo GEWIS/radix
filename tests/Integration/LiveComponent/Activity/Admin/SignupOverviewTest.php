@@ -338,8 +338,8 @@ final class SignupOverviewTest extends DatabaseTestCase
             [
                 'ACTIVITY_NAME',
                 'SIGNUPLIST_NAME',
-                'ORGAN_NAME',
-                'ORGAN_ABBR',
+                'BODY_NAME',
+                'BODY_ABBR',
                 'COMPANY_NAME',
                 'LOCATION',
                 'COSTS',
@@ -437,7 +437,7 @@ final class SignupOverviewTest extends DatabaseTestCase
             [
                 $replacements['8006@example.com']['ACTIVITY_NAME'],
                 $replacements['8006@example.com']['SIGNUPLIST_NAME'],
-                $replacements['8006@example.com']['ORGAN_NAME'],
+                $replacements['8006@example.com']['BODY_NAME'],
                 $replacements['8006@example.com']['COMPANY_NAME'],
                 $replacements['8006@example.com']['LOCATION'],
             ],
@@ -672,7 +672,7 @@ final class SignupOverviewTest extends DatabaseTestCase
     public function testTheExpectedScopesOfAListWithReservedPlacesReachWhatTheDrawWillDecide(): void
     {
         $this->authenticate(['ROLE_BOARD']);
-        $component = $this->overviewFor(21); // B2: capacity eight, thirteen sign-ups, places held back.
+        $component = $this->overviewFor(21); // B2: capacity eight, thirteen sign-ups, places reserved.
 
         $component->setScope('expected-admitted');
         $component->emailSubject = 'You have a place';

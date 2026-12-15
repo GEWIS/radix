@@ -17,6 +17,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 
 use function file_get_contents;
 use function mkdir;
+use function preg_replace;
 use function scandir;
 use function sys_get_temp_dir;
 use function tempnam;
@@ -133,13 +134,18 @@ final class UpdateIpDatabasesCommandTest extends TestCase
             $tester->execute([]),
         );
 
-        $display = $tester->getDisplay();
+        // The console wraps the message at 80 columns, so normalise whitespace before matching the full text.
+        $display = (string) preg_replace(
+            '/\s+/',
+            ' ',
+            $tester->getDisplay(),
+        );
         self::assertStringContainsString(
-            'The GeoLite2-ASN archive holds no',
+            'The GeoLite2-ASN archive contains no database.',
             $display,
         );
         self::assertStringContainsString(
-            'The GeoLite2-City archive holds',
+            'The GeoLite2-City archive contains no database.',
             $display,
         );
         self::assertSame(

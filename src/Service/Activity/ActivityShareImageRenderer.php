@@ -450,9 +450,9 @@ final readonly class ActivityShareImageRenderer
             ),
         };
 
-        $organiser = $revision->organ->abbr ?? $revision->company->name ?? null;
+        $organiser = $revision->body->abbr ?? $revision->company->name ?? null;
         if (null !== $organiser) {
-            $kicker .= ' · ' . $this->translator->trans(
+            $kicker .= ', ' . $this->translator->trans(
                 'by %name%',
                 ['%name%' => $organiser],
                 locale: $locale,
@@ -598,7 +598,7 @@ final readonly class ActivityShareImageRenderer
                 self::TITLE_LINES - 1,
             );
             $kept[] = $this->fit(
-                $lines[self::TITLE_LINES - 1] . '…',
+                $lines[self::TITLE_LINES - 1] . '...',
                 self::EXTRA_BOLD,
                 self::TITLE_SIZE_SMALL,
                 $width,
@@ -688,7 +688,7 @@ final readonly class ActivityShareImageRenderer
                 0,
                 -2,
             );
-            $characters[] = '…';
+            $characters[] = '...';
         }
 
         return implode($characters);

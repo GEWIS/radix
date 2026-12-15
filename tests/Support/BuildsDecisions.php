@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
-use App\Entity\Database\Decision;
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\Meeting;
-use App\Entity\Database\SubDecision\Other;
+use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\Other;
 use DateTimeImmutable;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Builds the meeting → decision → subdecision chain the ledger is made of.
+ * Builds the chain of meeting, decision and subdecision the register is made of.
  *
- * The order in which the parts are put together is not free: each level copies the identity of the one above it when
+ * The order in which the parts are put together is not arbitrary: each level copies the identity of the one above
  * it is attached, so a decision has to know its meeting before a subdecision joins it, and its point and number
  * before that. Every builder here attaches in that order.
  */
@@ -42,7 +42,7 @@ trait BuildsDecisions
         int $number = 1,
     ): Decision {
         $decision = new Decision();
-        // Also what gives the decision its collection of subdecisions, so nothing may be added before this.
+        // setMeeting also initializes the subdecision collection, so it must run before any subdecision is added.
         $decision->setMeeting($meeting ?? $this->meeting());
         $decision->point = $point;
         $decision->number = $number;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\ExternalApp;
 use App\Entity\User\ExternalAppAuthentication;
 use App\Entity\User\User;
@@ -96,8 +96,8 @@ class ExternalAppAuthenticationRepository extends ServiceEntityRepository
      */
     public function getMemberAuthenticationsPerExternalApp(Member $member): array
     {
-        // The latest authentication per app, what a grouped select used to produce, as a subquery: PostgreSQL
-        // refuses a `GROUP BY` over a non-aggregated entity.
+        // The latest authentication per app as a subquery, because PostgreSQL refuses a `GROUP BY` over a
+        // non-aggregated entity.
         $qb = $this->createQueryBuilder('a');
         $qb->select('a')
             ->where('a.user = :user_id')

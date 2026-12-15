@@ -1,0 +1,63 @@
+{% extends 'layout.html.twig' %}
+
+{% block page_title %}{{ 'Bodies'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Bodies'|trans }}</li>
+{% endblock %}
+
+{% block contents %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="mb-0">{{ 'Bodies'|trans }}</h2>
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a class="nav-link{{ historical ? '' : ' active' }}" href="{{ path('bodies/index') }}">
+                    {{ 'Active'|trans }}
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{{ historical ? ' active' : '' }}" href="{{ path('bodies/history') }}">
+                    {{ 'Abrogated'|trans }}
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="panel">
+        <div class="panel-body">
+            {% if bodies is empty %}
+                <p class="text-muted mb-0">{{ 'There is nothing to show here.'|trans }}</p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{{ 'Abbreviation'|trans }}</th>
+                                <th>{{ 'Name'|trans }}</th>
+                                <th>{{ 'Type'|trans }}</th>
+                                {% if historical %}
+                                    <th>{{ 'Abrogation'|trans }}</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for body in bodies %}
+                                {% set url = path('bodies/view', {'body': body.id}) %}
+                                <tr>
+                                    <td><a href="{{ url }}"><strong>{{ body.abbr }}</strong></a></td>
+                                    <td><a href="{{ url }}">{{ body.name }}</a></td>
+                                    <td class="text-muted small">{{ body.type.getName|trans }}</td>
+                                    {% if historical %}
+                                        <td class="text-muted small">
+                                            {{ body.abrogationDate|date('Y-m-d') }}
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

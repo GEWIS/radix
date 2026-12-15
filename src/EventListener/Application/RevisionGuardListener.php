@@ -10,11 +10,8 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Workflow\Event\GuardEvent;
 
 /**
- * Enforces who may drive each `revision` workflow transition, by delegating to {@see RevisionVoter}. Keeping the
+ * Enforces who may perform each `revision` workflow transition, by delegating to {@see RevisionVoter}. Keeping the
  * decision in the voter means that `#[IsGranted(...)]` checks in controllers/templates and the workflow agree.
- *
- * `submit` is author-side ({@see RevisionVoter::SUBMIT}); the board-side transitions (`start_review`,
- * `request_changes`, `reject`, `approve`, `close`) all require {@see RevisionVoter::APPROVE}.
  */
 final readonly class RevisionGuardListener
 {

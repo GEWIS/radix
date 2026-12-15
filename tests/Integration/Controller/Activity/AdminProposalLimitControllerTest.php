@@ -7,7 +7,7 @@ namespace App\Tests\Integration\Controller\Activity;
 use App\Controller\Activity\AdminProposalLimitController;
 use App\Entity\Activity\ProposalLimit;
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -50,12 +50,12 @@ final class AdminProposalLimitControllerTest extends DatabaseTestCase
 
     public function testAnExceptionCanBeRecordedForABodyThatHasNone(): void
     {
-        $organ = $this->organ('BAC');
-        self::assertNull($this->limitFor($organ));
+        $body = $this->body('BAC');
+        self::assertNull($this->limitFor($body));
 
         $this->authenticate();
         $request = $this->submit([
-            'organ' => (string) $organ->id,
+            'body' => (string) $body->id,
             'maxProposals' => '3',
         ]);
 
@@ -65,7 +65,7 @@ final class AdminProposalLimitControllerTest extends DatabaseTestCase
             RedirectResponse::class,
             $response,
         );
-        $stored = $this->limitFor($organ);
+        $stored = $this->limitFor($body);
         self::assertInstanceOf(
             ProposalLimit::class,
             $stored,
@@ -79,11 +79,11 @@ final class AdminProposalLimitControllerTest extends DatabaseTestCase
 
     public function testANegativeNumberIsRefused(): void
     {
-        $organ = $this->organ('BAC');
+        $body = $this->body('BAC');
 
         $this->authenticate();
         $request = $this->submit([
-            'organ' => (string) $organ->id,
+            'body' => (string) $body->id,
             'maxProposals' => '-1',
         ]);
 
@@ -102,14 +102,14 @@ final class AdminProposalLimitControllerTest extends DatabaseTestCase
             'negative number of activities',
             (string) $response->getContent(),
         );
-        self::assertNull($this->limitFor($organ));
+        self::assertNull($this->limitFor($body));
     }
 
     public function testABodyHasToBePicked(): void
     {
         $this->authenticate();
         $request = $this->submit([
-            'organ' => '',
+            'body' => '',
             'maxProposals' => '2',
         ]);
 
@@ -282,7 +282,7 @@ final class AdminProposalLimitControllerTest extends DatabaseTestCase
 
     private function aSeededLimit(): ProposalLimit
     {
-        $limit = $this->limitFor($this->organ('KEUR'));
+        $limit = $this->limitFor($this->body('KEUR'));
         self::assertInstanceOf(
             ProposalLimit::class,
             $limit,
@@ -292,22 +292,22 @@ final class AdminProposalLimitControllerTest extends DatabaseTestCase
         return $limit;
     }
 
-    private function limitFor(Organ $organ): ?ProposalLimit
+    private function limitFor(Body $body): ?ProposalLimit
     {
         return $this->entityManager->getRepository(ProposalLimit::class)->findOneBy([
-            'organ' => $organ,
+            'body' => $body,
         ]);
     }
 
-    private function organ(string $abbr): Organ
+    private function body(string $abbr): Body
     {
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy(['abbr' => $abbr]);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy(['abbr' => $abbr]);
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
-        return $organ;
+        return $body;
     }
 
     private function controller(): AdminProposalLimitController

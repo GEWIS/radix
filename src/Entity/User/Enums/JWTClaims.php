@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Entity\User\Enums;
 
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use Override;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Enum for keeping track of the claims that can be present in the JWT for ExternalApps.
+ * The claims that can be present in the JWT for ExternalApps.
  */
 enum JWTClaims: string implements TranslatableInterface
 {

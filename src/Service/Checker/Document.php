@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Service\Checker;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision\Financial\Budget as BudgetModel;
-use App\Entity\Database\SubDecision\OrganRegulation as OrganRegulationModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision\BodyRegulation as BodyRegulationModel;
+use App\Entity\Register\SubDecision\Financial\Budget as BudgetModel;
 use App\Repository\Checker\DocumentRepository;
 
 class Document
@@ -24,10 +24,10 @@ class Document
     }
 
     /**
-     * @return array<array-key, OrganRegulationModel>
+     * @return array<array-key, BodyRegulationModel>
      */
-    public function getOrganRegulationsDuringMeeting(MeetingModel $meeting): array
+    public function getBodyRegulationsDuringMeeting(MeetingModel $meeting): array
     {
-        return $this->documentRepository->findOrganRegulationsDuringMeeting($meeting);
+        return $this->documentRepository->findBodyRegulationsDuringMeeting($meeting);
     }
 }

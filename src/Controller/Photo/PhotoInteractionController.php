@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller\Photo;
 
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\Photo\Photo;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\BodyRepository;
+use App\Repository\Photo\BodyTagRepository;
 use App\Repository\Photo\MemberTagRepository;
-use App\Repository\Photo\OrganTagRepository;
 use App\Repository\Photo\PhotoRepository;
 use App\Repository\Photo\TagRepository;
 use App\Repository\Photo\VoteRepository;
@@ -51,9 +51,9 @@ class PhotoInteractionController extends AbstractController
         private readonly PhotoRepository $photoRepository,
         private readonly TagRepository $tagRepository,
         private readonly MemberTagRepository $memberTagRepository,
-        private readonly OrganTagRepository $organTagRepository,
+        private readonly BodyTagRepository $bodyTagRepository,
         private readonly VoteRepository $voteRepository,
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly TagService $tagService,
         private readonly VoteService $voteService,
         private readonly ProfilePhotoService $profilePhotoService,
@@ -75,7 +75,7 @@ class PhotoInteractionController extends AbstractController
         $photoEntity = $this->viewablePhoto($photo);
         $member = $this->member();
 
-        // The member and organ tags are loaded with their subject fetch-joined (one query each), so reading a name
+        // The member and body tags are loaded with their subject fetch-joined (one query each), so reading a name
         // below never triggers a per-tag lazy load; the viewer re-fetches this on every photo it opens.
         $memberTags = [];
         $taggedSelf = false;
@@ -94,13 +94,13 @@ class PhotoInteractionController extends AbstractController
             ];
         }
 
-        $organTags = [];
-        foreach ($this->organTagRepository->findByPhotoWithOrgan($photo) as $tag) {
-            $organTags[] = [
+        $bodyTags = [];
+        foreach ($this->bodyTagRepository->findByPhotoWithBody($photo) as $tag) {
+            $bodyTags[] = [
                 'id' => $tag->id,
-                'organId' => $tag->organ->id,
-                'name' => $tag->organ->name,
-                'abbr' => $tag->organ->abbr,
+                'bodyId' => $tag->body->id,
+                'name' => $tag->body->name,
+                'abbr' => $tag->body->abbr,
                 'x' => $tag->positionX,
                 'y' => $tag->positionY,
                 'canRemove' => $this->isGranted(
@@ -112,7 +112,7 @@ class PhotoInteractionController extends AbstractController
 
         return new JsonResponse([
             'memberTags' => $memberTags,
-            'organTags' => $organTags,
+            'bodyTags' => $bodyTags,
             'canTag' => $this->isGranted(
                 PhotoVoter::TAG,
                 $photoEntity,
@@ -165,8 +165,8 @@ class PhotoInteractionController extends AbstractController
         );
 
         try {
-            $tag = 'organ' === $payload->getString('type')
-                ? $this->tagService->addOrganTag(
+            $tag = 'body' === $payload->getString('type')
+                ? $this->tagService->addBodyTag(
                     $photoEntity,
                     $id,
                     $x,
@@ -288,22 +288,22 @@ class PhotoInteractionController extends AbstractController
     }
 
     /**
-     * The active organs, for the organ tag select.
+     * The active bodies, for the body tag select.
      */
     #[Route(
-        path: '/organs',
-        name: 'organs',
+        path: '/bodies',
+        name: 'bodies',
         methods: ['GET'],
     )]
-    public function organs(): JsonResponse
+    public function bodies(): JsonResponse
     {
         return new JsonResponse(array_map(
-            static fn (Organ $organ): array => [
-                'id' => $organ->id,
-                'abbr' => $organ->abbr,
-                'name' => $organ->name,
+            static fn (Body $body): array => [
+                'id' => $body->id,
+                'abbr' => $body->abbr,
+                'name' => $body->name,
             ],
-            $this->organRepository->findActive(),
+            $this->bodyRepository->findActive(),
         ));
     }
 

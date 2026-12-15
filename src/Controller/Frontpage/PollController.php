@@ -54,7 +54,7 @@ class PollController extends AbstractController
     {
         // The archive component keeps the whole of this page's state in the query string, so the only thing passed to
         // this page is what is running: it is rendered above the archive and is the same whatever is searched for,
-        // which is why it is not the component's to fetch again on every keystroke.
+        // which is why the page fetches it instead of the component doing so on every keystroke.
         return $this->render(
             'frontpage/poll/index.html.twig',
             ['activePolls' => $this->pollRepository->findActivePolls()],
@@ -88,7 +88,7 @@ class PollController extends AbstractController
         );
         $revision = new PollRevision();
 
-        // A brand-new question starts with somewhere to type the first two answers, since a poll needs at least two.
+        // A brand-new question starts with two answer fields, since a poll needs at least two.
         if (null === $previous) {
             $revision->addOption(new PollOption());
             $revision->addOption(new PollOption());
@@ -188,7 +188,8 @@ class PollController extends AbstractController
 
     /**
      * The poll this request continues, when the reader came from one of their own that was turned down. Anything else
-     * starts a new poll, since a chain belongs to the member who asked and only continues where the board said no.
+     * starts a new poll, since a chain belongs to the member who asked and continues only after the board has
+     * refused.
      */
     private function resubmittablePoll(
         Request $request,
@@ -234,7 +235,7 @@ class PollController extends AbstractController
     }
 
     /**
-     * Start the new question off with what the previous one said, so a rejected question is edited rather than typed
+     * Start the new question with the texts of the previous one, so a rejected question is edited rather than typed
      * again from scratch. The texts are copied rather than shared: the revision they came from is a record now.
      */
     private function prefillFrom(

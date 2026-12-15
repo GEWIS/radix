@@ -9,7 +9,7 @@ use App\Form\Activity\ActivityFlow\ActivityData;
 use DateTimeImmutable;
 
 /**
- * The activity form with every question its general and details steps ask answered, on the given step.
+ * An activity form on the given step, with every question its general and details steps ask answered.
  */
 trait AnswersActivityForm
 {
@@ -17,7 +17,7 @@ trait AnswersActivityForm
     {
         $data = new ActivityData();
         $data->step = $step;
-        $data->organId = ActivityData::NONE;
+        $data->bodyId = ActivityData::NONE;
         $data->companyId = ActivityData::NONE;
         $data->beginTime = new DateTimeImmutable('2030-06-01 18:00');
         $data->endTime = new DateTimeImmutable('2030-06-01 22:00');

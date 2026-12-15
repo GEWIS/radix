@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Entity\Register\SubDecision;
+
+use App\Entity\Application\Enums\Languages;
+use App\Repository\Register\SubDecision\ContinuationRepository;
+use Doctrine\ORM\Mapping\Entity;
+use Override;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/**
+ * The continuation of a body.
+ *
+ * A body that is continued carries on under the foundation it has had since it was established rather than being
+ * founded again, which is why this refers to that foundation. This is recorded for fraternities every year; it is
+ * not restricted to them.
+ */
+#[Entity(repositoryClass: ContinuationRepository::class)]
+class Continuation extends FoundationReference
+{
+    #[Override]
+    protected function getTranslatedTemplate(
+        TranslatorInterface $translator,
+        Languages $language,
+    ): string {
+        return $translator->trans(
+            '%BODY_TYPE% %BODY_ABBR% mag blijven voortbestaan.',
+            locale: $language->getLangParam(),
+        );
+    }
+}

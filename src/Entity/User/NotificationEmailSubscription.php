@@ -18,7 +18,7 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
 
 /**
  * A member's opt-in to receive email for one notification category, together with how often those emails should be
- * batched. A row present means "email me about this category"; a category the member has not enabled simply has no row.
+ * batched. A row present means "email me about this category"; a category the member has not enabled has no row.
  * Website notifications are always on and are not represented here.
  */
 #[Entity(repositoryClass: NotificationEmailSubscriptionRepository::class)]

@@ -133,7 +133,7 @@ final class PagePathExtensionTest extends TestCase
     }
 
     /**
-     * The real router needs a kernel. The extension decides which words go into which parameter, so the generator
+     * The real router needs a kernel. The extension determines which words go into which parameter, so the generator
      * only writes the parameters in the route's order.
      */
     private function urlGenerator(): UrlGeneratorInterface

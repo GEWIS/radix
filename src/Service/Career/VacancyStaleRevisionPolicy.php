@@ -13,8 +13,8 @@ use DateTimeImmutable;
 use Override;
 
 /**
- * When a vacancy has been walked away from. A posting is dated the way an activity is: while applications can still
- * come in, silence from the company means the advertisement is doing its job, not that it was forgotten. The
+ * When a vacancy has been abandoned. A posting is dated the way an activity is: it is kept until the application
+ * window closes, because a vacancy still taking applications is still live however quiet the company has been. The
  * attachment a vacancy names is a link the company hosts itself, so there is nothing stored to reclaim.
  */
 final readonly class VacancyStaleRevisionPolicy implements StaleRevisionPolicyInterface

@@ -8,20 +8,15 @@ use App\Entity\Application\Enums\ImageVariant;
 use App\Entity\Application\Enums\StorageNamespace;
 use App\Message\Application\GenerateImageVariantMessage;
 use Psr\Cache\CacheItemPoolInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Messenger\MessageBusInterface;
 
-use function fpassthru;
 use function hash;
-use function is_file;
 use function sprintf;
 
 /**
- * A web worker never encodes an image. It used to, synchronously on a miss, and a page of uncached thumbnails was
- * enough to saturate the host; a miss now queues one message and returns 503.
+ * A web worker never encodes an image: encoding synchronously on a miss saturated the host when pages of uncached
+ * thumbnails arrived. A miss queues one message and returns 503.
  */
 final readonly class ImageVariantResponder
 {
@@ -39,8 +34,7 @@ final readonly class ImageVariantResponder
         private FileStorage $fileStorage,
         private MessageBusInterface $messageBus,
         private CacheItemPoolInterface $cache,
-        #[Autowire('%kernel.project_dir%/data')]
-        private string $storageRootDir,
+        private StoredFileResponder $storedFileResponder,
     ) {
     }
 
@@ -140,16 +134,7 @@ final readonly class ImageVariantResponder
         ImageVariant $variant,
         StorageNamespace $namespace,
     ): Response {
-        $absolutePath = $this->storageRootDir . '/' . $cachePath;
-
-        if (is_file($absolutePath)) {
-            $response = new BinaryFileResponse($absolutePath);
-        } else {
-            $stream = $this->fileStorage->readStream($cachePath);
-            $response = new StreamedResponse(static function () use ($stream): void {
-                fpassthru($stream);
-            });
-        }
+        $response = $this->storedFileResponder->respond($cachePath);
 
         $response->headers->set(
             'Content-Type',

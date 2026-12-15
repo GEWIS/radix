@@ -9,9 +9,9 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 /**
- * Pushes the bound `app.mfa.enforcement_enabled` value into {@see MfaEnforcementSwitch} at the very start of every
+ * Sets the bound `app.mfa.enforcement_enabled` value on {@see MfaEnforcementSwitch} at the very start of every
  * request, so that subsequent {@see \App\Entity\User\User::getRoles()} calls (issued by Symfony's authorization stack)
- * see the correct value before any role-based decision is made.
+ * use the correct value before any role-based decision is made.
  *
  * Runs at priority 4096, well ahead of the firewall (priority 8) and the role voters that follow it.
  */

@@ -106,7 +106,7 @@ final class ApiDocumentationTest extends KernelTestCase
             self::assertArrayHasKey(
                 $route->getPath(),
                 $committed['paths'],
-                $name . ' answers under /api but openapi.yaml does not describe it',
+                $name . ' is served under /api but openapi.yaml does not describe it',
             );
         }
     }

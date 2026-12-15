@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 
 /**
  * A canary that the test database was prepared (schema + fixtures) before the suite ran. If this fails, every other

@@ -10,8 +10,8 @@ use function in_array;
 use function is_string;
 
 /**
- * Which language a visitor wants, for the few addresses with no room for it: the bare `/`, the short `/join`, and the
- * ones kept serving links sent before the language moved into the path.
+ * Which language a visitor wants, for the few addresses that carry no locale: the bare `/`, the short `/join`, and
+ * the ones kept for links sent before the locale became part of the path.
  */
 final readonly class LocalePreference
 {

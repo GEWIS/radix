@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Form\DataTransformer;
 
-use App\Entity\Database\Decision;
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Repository\Database\MeetingRepository;
+use App\Entity\Register\Decision;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Repository\Register\MeetingRepository;
 use Override;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;

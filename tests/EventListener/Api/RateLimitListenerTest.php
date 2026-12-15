@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\EventListener\Api;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use App\EventListener\Api\RateLimitListener;
 use App\Monolog\Processor\RequestIdProcessor;
 use App\Repository\User\SecurityLogRepository;
@@ -50,7 +50,7 @@ final class RateLimitListenerTest extends TestCase
             )($event);
             self::fail('The request was allowed past a spent budget.');
         } catch (TooManyRequestsHttpException) {
-            // The thrown exception is the effect of the rate limit. Check that it is logged properly.
+            // The thrown exception is the effect of the rate limit; its logging is asserted below.
         }
 
         self::assertTrue($this->logged('api_rate_limit_exceeded'));

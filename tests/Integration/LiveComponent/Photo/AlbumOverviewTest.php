@@ -161,7 +161,7 @@ final class AlbumOverviewTest extends DatabaseTestCase
         self::assertGreaterThan(
             1,
             $this->albumsIn($wider->getAlbumsByMonth()),
-            'The year holds more than one published album.',
+            'The year contains more than one published album.',
         );
 
         $wider->loadMore();

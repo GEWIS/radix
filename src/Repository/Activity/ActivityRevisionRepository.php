@@ -65,7 +65,7 @@ class ActivityRevisionRepository extends ServiceEntityRepository
     }
 
     /**
-     * The same queue, one page at a time: what the approvals page lists. The organ and company columns it shows come
+     * The same queue, one page at a time: what the approvals page lists. The body and company columns it shows come
      * from the revision, so those are fetched with it.
      *
      * @return Paginator<ActivityRevision>
@@ -100,7 +100,7 @@ class ActivityRevisionRepository extends ServiceEntityRepository
                 'lr',
             )
             ->leftJoin(
-                'r.organ',
+                'r.body',
                 'o',
             )
             ->leftJoin(

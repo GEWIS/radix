@@ -10,15 +10,15 @@ use App\Entity\Activity\ActivityRevisionComment;
 use App\Entity\Application\AbstractRevisionComment;
 use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
+use App\Entity\Association\BodyInformation;
+use App\Entity\Association\BodyInformationRevision;
+use App\Entity\Association\BodyInformationRevisionComment;
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\CompanyRevisionComment;
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
 use App\Entity\Career\VacancyRevisionComment;
-use App\Entity\Decision\OrganInformation;
-use App\Entity\Decision\OrganInformationRevision;
-use App\Entity\Decision\OrganInformationRevisionComment;
 use App\Entity\Frontpage\Poll;
 use App\Entity\Frontpage\PollRevision;
 use App\Entity\Frontpage\PollRevisionComment;
@@ -84,15 +84,15 @@ final class RevisionContractsTest extends TestCase
             $vacancyDraft,
         ];
 
-        $information = new OrganInformation();
-        $informationLive = new OrganInformationRevision();
-        $informationDraft = new OrganInformationRevision();
+        $information = new BodyInformation();
+        $informationLive = new BodyInformationRevision();
+        $informationDraft = new BodyInformationRevision();
         $information->addRevision($informationLive);
         $information->addRevision($informationDraft);
         $information->setLiveRevision($informationLive);
         $information->setCurrentRevision($informationDraft);
 
-        yield 'organ information' => [
+        yield 'body information' => [
             $information,
             $informationLive,
             $informationDraft,
@@ -182,7 +182,7 @@ final class RevisionContractsTest extends TestCase
         );
         self::assertSame(
             [],
-            new OrganInformation()->getReviewerRoles(),
+            new BodyInformation()->getReviewerRoles(),
         );
         self::assertSame(
             [],
@@ -205,8 +205,8 @@ final class RevisionContractsTest extends TestCase
             new VacancyRevision()->getCommentClass(),
         );
         self::assertSame(
-            OrganInformationRevisionComment::class,
-            new OrganInformationRevision()->getCommentClass(),
+            BodyInformationRevisionComment::class,
+            new BodyInformationRevision()->getCommentClass(),
         );
         self::assertSame(
             PollRevisionComment::class,
@@ -224,7 +224,7 @@ final class RevisionContractsTest extends TestCase
             new Activity()->getResourceId(),
             new Company()->getResourceId(),
             new Vacancy()->getResourceId(),
-            new OrganInformation()->getResourceId(),
+            new BodyInformation()->getResourceId(),
             new Poll()->getResourceId(),
         ];
 

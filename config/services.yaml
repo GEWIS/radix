@@ -39,7 +39,7 @@ parameters:
     # education's, so the two may diverge.
     app.user.campus_ranges: '%env(csv:TUE_IP_RANGES)%'
     # Fallback contact for board/committee correspondence with no more specific sender/reply-to (e.g. a bulk email to
-    # an activity's sign-ups when the organising organ has no public email).
+    # an activity's sign-ups when the organising body has no public email).
     app.email.internal_affairs: 'cib@gewis.nl'
     # Who a company writes to about its profile, vacancies, banner and package. Read by the company area templates
     # through the `external_affairs_email` Twig global.
@@ -77,7 +77,7 @@ parameters:
     # arrangement under which the department shares its exams: on campus, or logged in as a member. CIDR notation.
     env(TUE_IP_RANGES): '131.155.0.0/16,100.64.0.0/10'
     app.education.tue_ranges: '%env(csv:TUE_IP_RANGES)%'
-    # Where the register may be reached from: outside these subnets `ROLE_DATABASE_ADMIN` and `ROLE_DATABASE_READ_ONLY`
+    # Where the register may be reached from: outside these subnets `ROLE_REGISTER_ADMIN` and `ROLE_REGISTER_READ_ONLY`
     # are not granted at all, however the person is signed in. Never the same list as TUE_IP_RANGES above. CIDR
     # notation. Empty restricts nothing, which is what development and the tests run with; production states it in
     # `compose.yaml`.
@@ -121,7 +121,7 @@ parameters:
     # The faces the activity share cards are drawn in. Shipped by `fonts-inter`, which the Dockerfile installs.
     app.share_card_font_dir: '/usr/share/fonts/opentype/inter'
     # The association's own agenda, which the option calendar draws behind the days bodies request. Defaulted
-    # so a machine without a key runs perfectly well with that layer simply absent; production requires both
+    # so a machine without a key runs perfectly well with that layer absent; production requires both
     # for real (see compose.yaml).
     env(GOOGLE_API_KEY): 'unknown'
     env(GOOGLE_CALENDAR_KEY): 'unknown'

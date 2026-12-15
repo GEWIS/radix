@@ -66,7 +66,7 @@ final class StaleSessionGuardListenerTest extends DatabaseTestCase
             $this->row($administrator),
         );
 
-        // Not an impersonation: a token that simply is not the account the row was stamped for.
+        // Not an impersonation: a token that is not the account the row was stamped for.
         $this->tokenStorage()->setToken(new UsernamePasswordToken(
             $other,
             'main',

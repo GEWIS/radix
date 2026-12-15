@@ -147,8 +147,8 @@ abstract class AbstractSecurityController extends AbstractController
             );
         }
 
-        // Consume both limiters at the same time. To ensure that if an IP gets limited, the credentials also gets
-        // limited. Otherwise, changing IPs is always cheaper.
+        // Consume both limiters at the same time, so that limiting an IP also limits the credentials; otherwise
+        // changing IP addresses is always the cheaper way around the limit.
         $ipLimit = $passwordResetIpLimiter->create($request->getClientIp())->consume();
         $credLimit = $passwordResetCredentialsLimiter->create($this->buildPasswordResetCredentialKey($form))->consume();
         if (
@@ -185,15 +185,13 @@ abstract class AbstractSecurityController extends AbstractController
     }
 
     /**
-     * When users request a link to reset their password, we do not want the token in that URL to end up in the
-     * browser's history or accessible to any third-party resources loaded by the page.
+     * The reset token in the URL must not end up in the browser's history or be accessible to third-party resources
+     * loaded by the page. The token is therefore validated here, exchanged for a single-use temp hash that is
+     * stored, and the browser redirected to the temp-hash URL, so the original token never appears on a page that
+     * may load third-party resources.
      *
-     * As such, we validate the token, generate a single-use temp hash, persists it, and 302-redirects to the temp-hash
-     * URL so the original token never appears on the page that may load third-party resources.
-     *
-     * It does not suffice to simply store the original token in a session, because the session cookie is
-     * `SameSite=Strict` and thus not sent on the initial navigation from the email (which will be from a different
-     * origin, e.g. gmail.com).
+     * Storing the original token in the session instead is not enough: the session cookie is `SameSite=Strict` and
+     * thus not sent on the initial navigation from the email, which comes from a different origin (e.g. gmail.com).
      */
     #[Route(
         path: '/reset-password/{token}',
@@ -209,7 +207,8 @@ abstract class AbstractSecurityController extends AbstractController
         assert(null !== $split);
         $passwordReset = $passwordResetRepository->findBySelector($split['selector']);
 
-        // Any validation failure must result in a 404 (never leak which check failed - though timing can be an issue).
+        // Every validation failure returns the same 404, so the response does not reveal which check failed; timing
+        // can still reveal it.
         if (
             null === $passwordReset
             || $this->userType !== $passwordReset->userType
@@ -239,13 +238,13 @@ abstract class AbstractSecurityController extends AbstractController
     }
 
     /**
-     * This is stage 2 (GET with ?th=...) for the password (re)set. We consume the temp hash, bind the `PasswordReset`
-     * id to the session, and render the form.
+     * Stage 2 of the password (re)set (GET with `?th=`): the temp hash is consumed, the `PasswordReset` id is bound
+     * to the session, and the form is rendered.
      *
-     * Finally, on POST we read the bound id from the session and apply the new password. Because the form action is the
-     * bare `/reset-password` URL (no `?th=`), the POST is a same-origin navigation initiated from the rendered stage-2
-     * page. That is the request on which the SameSite=Strict session cookie can finally be sent, even if the original
-     * click came from another origin.
+     * On POST the bound id is read from the session and the new password applied. The form action is the bare
+     * `/reset-password` URL (no `?th=`), so the POST is a same-origin navigation from the rendered stage-2 page; that
+     * is the request on which the SameSite=Strict session cookie can be sent, even if the original click came from
+     * another origin.
      */
     #[Route(
         path: '/reset-password',
@@ -287,7 +286,8 @@ abstract class AbstractSecurityController extends AbstractController
                 return $this->withNoLeakHeaders($this->renderPasswordResetForm());
             }
 
-            // No `?th=`: render from session (e.g. user navigated back), else send them to request a new link.
+            // No `?th=`: render from the session (e.g. after navigating back), otherwise redirect to the form that
+            // requests a new link.
             if (!is_int($session->get($sessionKey))) {
                 return $this->staleLinkRedirect();
             }
@@ -625,8 +625,8 @@ abstract class AbstractSecurityController extends AbstractController
             );
         }
 
-        // Consume both limiters at the same time. To ensure that if an IP gets limited, the credentials also gets
-        // limited. Otherwise, changing IPs is always cheaper.
+        // Consume both limiters at the same time, so that limiting an IP also limits the credentials; otherwise
+        // changing IP addresses is always the cheaper way around the limit.
         $ipLimit = $sudoConfirmIpLimiter->create($request->getClientIp())->consume();
         $credLimit = $sudoConfirmCredentialsLimiter->create(bin2hex($user->getUserIdentifier()))->consume();
         if (
@@ -682,7 +682,7 @@ abstract class AbstractSecurityController extends AbstractController
             || !$mfaOk
         ) {
             // Attach the same generic error to every credential field so the response body never reveals which factor
-            // was wrong. Pairs with the always-run-every-check block above (which closes the timing side-channel).
+            // was wrong; the always-run-every-check block above closes the timing side-channel.
             $this->securityEvents->record(
                 SecurityEventType::SudoRefused,
                 $user->getUserIdentifier(),
@@ -709,8 +709,8 @@ abstract class AbstractSecurityController extends AbstractController
             );
         }
 
-        // Invalidate the backup code only after BOTH factors confirmed. An attacker with a stolen backup code but the
-        // wrong password must not be able to invalidate the code by submitting it.
+        // Invalidate the backup code only after both factors are confirmed: an attacker with a stolen backup code but
+        // the wrong password must not be able to invalidate it by submitting it.
         if ($backupOk) {
             $backupCodeManager->invalidateBackupCode(
                 $user,
@@ -758,7 +758,8 @@ abstract class AbstractSecurityController extends AbstractController
         string $stash,
         string $next,
     ): Response {
-        // The confirmation the entry point started is over, whether this request granted it or found it already live.
+        // The confirmation started by the entry point is complete, whether this request completed it or it was
+        // already confirmed.
         $request->getSession()->remove(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE);
 
         if (
@@ -1136,8 +1137,8 @@ abstract class AbstractSecurityController extends AbstractController
     }
 
     /**
-     * Whether the member is securing an account they believe has been compromised or an intruder has already taken it
-     * over, nothing should stay signed in or stay trusted across a credential change.
+     * A credential change ends every other session and forgets every known device: whether it follows a believed
+     * compromise or an actual takeover, nothing may stay signed in or trusted on the old credentials.
      */
     private function credentialsChanged(
         SecurityNotifier $securityNotifier,
@@ -1158,7 +1159,7 @@ abstract class AbstractSecurityController extends AbstractController
             $firewall->value,
         );
 
-        // Without this the guard on the next request reads the caller's own session as one of the stale ones.
+        // Without this the caller's own session would count as stale on the next request.
         $this->sessionManager->refreshCredentials(
             $user,
             $request,

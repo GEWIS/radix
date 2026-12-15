@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Photo;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Photo\MemberTag;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\Query\ResultSetMapping;
 use Doctrine\Persistence\ManagerRegistry;
 
 use function array_values;
@@ -31,7 +30,7 @@ class MemberTagRepository extends ServiceEntityRepository
 
     /**
      * Whether the member is tagged in any photo anywhere in the album's subtree (the album itself or any descendant).
-     * This is the recursive form the graduate-subtree fix requires: a graduate tagged in a sub-album may view the
+     * This is the recursive form the graduate-subtree rule requires: a graduate tagged in a sub-album may view the
      * parent album, not only the album that directly contains the photo they are in.
      */
     public function isTaggedInAlbumTree(
@@ -159,42 +158,8 @@ class MemberTagRepository extends ServiceEntityRepository
     }
 
     /**
-     * Get all unique albums a certain member is tagged in.
-     *
-     * @return array<array-key, array{album_id: int}>
-     */
-    public function getAlbumsByMember(int $lidnr): array
-    {
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult(
-            'album_id',
-            'album_id',
-            'integer',
-        );
-
-        $sql = <<<'QUERY'
-            SELECT DISTINCT
-                p.album_id AS album_id
-            FROM photo p
-            LEFT JOIN tag t ON t.photo_id = p.id
-            WHERE t.member_id = :member_id
-            QUERY;
-
-        $query = $this->getEntityManager()->createNativeQuery(
-            $sql,
-            $rsm,
-        );
-        $query->setParameter(
-            ':member_id',
-            $lidnr,
-        );
-
-        return $query->getArrayResult();
-    }
-
-    /**
      * The newest photo each of these members is tagged in, at most one per member. A member who has never been tagged
-     * simply does not appear, which is what lets the birthday panel rotate between the members it can show rather than
+     * does not appear, which is what lets the birthday panel rotate between the members it can show rather than
      * showing the same one all day.
      *
      * @param Member[] $members

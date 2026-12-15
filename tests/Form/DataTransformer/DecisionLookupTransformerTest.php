@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Form\DataTransformer;
 
-use App\Entity\Database\Enums\MeetingTypes;
+use App\Entity\Register\Enums\MeetingTypes;
 use App\Form\DataTransformer\DecisionLookupTransformer;
-use App\Repository\Database\MeetingRepository;
+use App\Repository\Register\MeetingRepository;
 use App\Tests\Integration\DatabaseTestCase;
-use App\Tests\Support\LedgerBuilder;
+use App\Tests\Support\RegisterBuilder;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 
 /**
- * A decision form asks for the four parts of a decision's identity rather than for the decision itself, so the four
+ * A decision form takes the four parts of a decision's identity rather than the decision itself, so the four
  * parts have to be written out from one and read back into the one they name, and refused when they name nothing.
  */
 #[CoversClass(DecisionLookupTransformer::class)]
@@ -23,14 +23,14 @@ final class DecisionLookupTransformerTest extends DatabaseTestCase
 {
     private DecisionLookupTransformer $transformer;
 
-    private LedgerBuilder $build;
+    private RegisterBuilder $build;
 
     #[Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $entityManager = self::getContainer()->get('doctrine')->getManager('database');
+        $entityManager = self::getContainer()->get('doctrine')->getManager('register');
         self::assertInstanceOf(
             EntityManagerInterface::class,
             $entityManager,
@@ -40,7 +40,7 @@ final class DecisionLookupTransformerTest extends DatabaseTestCase
         $this->transformer = new DecisionLookupTransformer(
             self::getContainer()->get(MeetingRepository::class),
         );
-        $this->build = new LedgerBuilder($this->entityManager);
+        $this->build = new RegisterBuilder($this->entityManager);
     }
 
     public function testNothingIsWrittenOutForNoDecision(): void

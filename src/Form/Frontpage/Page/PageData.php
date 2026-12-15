@@ -15,8 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 use function trim;
 
 /**
- * What the page form asks. Every field is kept as its two halves rather than as a localised text, so each language
- * can have its own rule: a page is addressed by its own words, and the two addresses are checked separately.
+ * The page form's fields. Every field is kept as its two halves rather than as a localised text, so each language
+ * can have its own rule: the two addresses are built from the words of each language and checked separately.
  */
 #[UnclaimedPageAddress(
     reservedMessage: 'The website already answers to this address, so a page cannot take it.',
@@ -39,8 +39,8 @@ final class PageData
     public UserRoles $requiredRole = UserRoles::Guest;
 
     // Each part of the address is a segment of a public URL, so it must match what a slug may look like. An empty one
-    // is how a page higher up the tree indicates it has no sub-category or name, which is why the rule only applies to
-    // what was actually written.
+    // means a page higher up the tree has no sub-category or name, which is why the rule only applies to what was
+    // actually written.
     #[Assert\Regex(
         pattern: SlugRule::BOUNDED_PATTERN,
         message: self::SLUG_MESSAGE,

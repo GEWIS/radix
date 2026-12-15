@@ -56,7 +56,7 @@ export default class extends Controller<HTMLElement> {
         voteUrl: String,
         profileUrl: String,
         memberSearchUrl: String,
-        organsUrl: String,
+        bodiesUrl: String,
         memberUrl: String,
         iconSpriteUrl: String,
         labels: Object,
@@ -72,7 +72,7 @@ export default class extends Controller<HTMLElement> {
     declare readonly voteUrlValue: string;
     declare readonly profileUrlValue: string;
     declare readonly memberSearchUrlValue: string;
-    declare readonly organsUrlValue: string;
+    declare readonly bodiesUrlValue: string;
     declare readonly memberUrlValue: string;
     declare readonly iconSpriteUrlValue: string;
     declare readonly labelsValue: Record<string, string>;
@@ -231,7 +231,7 @@ export default class extends Controller<HTMLElement> {
             voteUrlTemplate: this.voteUrlValue,
             profileUrlTemplate: this.profileUrlValue,
             memberSearchUrl: this.memberSearchUrlValue,
-            organsUrl: this.organsUrlValue,
+            bodiesUrl: this.bodiesUrlValue,
             memberUrlTemplate: this.memberUrlValue,
             iconSpriteUrl: this.iconSpriteUrlValue,
             labels: this.labelsValue,

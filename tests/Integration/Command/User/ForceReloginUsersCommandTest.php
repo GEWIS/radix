@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Command\User;
 
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\SecurityEventType;
 use App\Entity\User\SecurityLog;
@@ -139,8 +139,8 @@ final class ForceReloginUsersCommandTest extends DatabaseTestCase
     }
 
     /**
-     * An argument that is not a date is refused; "yesterday" parses as a date and would sign everybody out at a
-     * moment nobody chose.
+     * An argument that is not a date is refused. "yesterday" parses as a date, so a relative date would sign
+     * everybody out at a moment nobody chose.
      */
     public function testAnUnparseableDateUpdatesNothing(): void
     {

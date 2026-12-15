@@ -28,7 +28,7 @@ use function trim;
  * Nothing is fetched on a miss either, deliberately: a cold cache would otherwise make the first visitor wait
  * for the fetch.
  *
- * With no key configured the whole thing is simply off, which is what a development machine wants.
+ * With no key configured the feed is off, which suits a development machine.
  */
 final readonly class AgendaFeed
 {
@@ -57,8 +57,8 @@ final readonly class AgendaFeed
     }
 
     /**
-     * Whether an agenda is configured at all. A machine without a key shows the calendar without this layer rather
-     * than complaining about it.
+     * Whether an agenda is configured at all. A machine without a key shows the calendar without this layer instead
+     * of failing.
      */
     public function isConfigured(): bool
     {
@@ -206,8 +206,7 @@ final readonly class AgendaFeed
         }
 
         // An all-day event's end is the day *after* it finishes, so a Friday-only event comes back ending on the
-        // Saturday. Drawn as it arrives it would take a day nobody is actually using, which is a mistake this
-        // calendar has made before.
+        // Saturday. Drawn as it arrives it would take a day nobody is actually using.
         if (null !== ($item['end']['date'] ?? null)) {
             $end = $end->modify('-1 day');
         }

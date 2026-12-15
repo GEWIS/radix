@@ -6,7 +6,7 @@ namespace App\Twig\Components\Activity\Admin;
 
 use App\Attribute\Application\ReadOnlySafe;
 use App\Entity\Activity\Activity;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Activity\ActivityRepository;
@@ -27,7 +27,7 @@ use function assert;
 
 /**
  * Admin activity overview, split into a "pending" table (drafts/submitted/in-review/rejected/closed) and an
- * "approved" table, both paginated. Each member sees the activities they created or that one of their organs
+ * "approved" table, both paginated. Each member sees the activities they created or that one of their bodies
  * organises; a board member can flip {@see self::$showAll} to see every activity.
  *
  * @extends AbstractDoctrinePaginatedOverview<Activity>
@@ -111,7 +111,7 @@ final class ActivityOverview extends AbstractDoctrinePaginatedOverview
     ): Paginator {
         return $this->activityRepository->findApprovedForAdmin(
             $this->getMember(),
-            $this->getOrganIds(),
+            $this->getBodyIds(),
             $this->showingAll(),
             $page,
             $pageSize,
@@ -130,7 +130,7 @@ final class ActivityOverview extends AbstractDoctrinePaginatedOverview
                 int $pageSize,
             ): Paginator => $this->activityRepository->findPendingForAdmin(
                 $this->getMember(),
-                $this->getOrganIds(),
+                $this->getBodyIds(),
                 $this->showingAll(),
                 $page,
                 $pageSize,
@@ -154,11 +154,11 @@ final class ActivityOverview extends AbstractDoctrinePaginatedOverview
     /**
      * @return int[]
      */
-    private function getOrganIds(): array
+    private function getBodyIds(): array
     {
         $ids = [];
-        foreach ($this->getMember()->getCurrentOrganInstallations() as $installation) {
-            $id = $installation->organ->id;
+        foreach ($this->getMember()->getCurrentBodyInstallations() as $installation) {
+            $id = $installation->body->id;
             if (null === $id) {
                 continue;
             }

@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\ViewModel\Checker\Error;
+
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\Member as MemberModel;
+use App\Entity\Register\SubDecision\Foundation as FoundationModel;
+use App\Entity\Register\SubDecision\Installation as InstallationModel;
+use App\ViewModel\Checker\Error;
+use Override;
+
+use function sprintf;
+
+/**
+ * Error for when a member is installed in a body while their GEWIS membership has expired.
+ *
+ * @extends Error<InstallationModel>
+ */
+class MemberExpiredButStillInBody extends Error
+{
+    public function __construct(
+        MeetingModel $meeting,
+        InstallationModel $installation,
+    ) {
+        parent::__construct(
+            $meeting,
+            $installation,
+        );
+    }
+
+    /**
+     * Get the member who is no longer a member of GEWIS (i.e., their expiry has lapsed).
+     */
+    public function getMember(): MemberModel
+    {
+        return $this->getSubDecision()->getMember();
+    }
+
+    /**
+     * Get the body that the member is still installed in.
+     */
+    public function getBody(): FoundationModel
+    {
+        return $this->getSubDecision()->foundation;
+    }
+
+    #[Override]
+    public function asText(): string
+    {
+        return sprintf(
+            'Member %s (%d) is installed in %s, however, their GEWIS membership has expired.',
+            $this->getMember()->getFullName(),
+            $this->getMember()->lidnr,
+            $this->getBody()->name,
+        );
+    }
+}

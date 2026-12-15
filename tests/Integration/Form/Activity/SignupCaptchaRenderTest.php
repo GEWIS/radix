@@ -16,7 +16,7 @@ use function preg_match;
  * The captcha on the guest sign-up form is rendered inside a live component that re-renders on every field change.
  * The widget is a custom element that keeps the solved proof of work in a DOM of its own, and the bundle gives it a
  * random id on every render, which is what the live morph reads before it reads the `data-live-ignore` the bundle
- * puts on the widget. Filling in a field therefore emptied the widget and left nothing to solve.
+ * puts on the widget. Filling in a field therefore empties the widget and leaves nothing to solve.
  *
  * The form theme wraps it in a container whose id is the field's, so these pin that the container is there and that
  * its id is the same on a re-render while the widget's own is not.

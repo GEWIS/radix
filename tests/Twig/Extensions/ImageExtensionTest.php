@@ -22,7 +22,7 @@ final class ImageExtensionTest extends TestCase
 {
     public function testPublicImageUrlIsUnsigned(): void
     {
-        // The weekly photo copy is public (covers are now members-only, hence signed).
+        // The weekly photo copy is public (covers are members-only, hence signed).
         $url = $this->extension()->imageUrl(
             'photos/weekly/abc.webp',
             ImageVariant::W320,

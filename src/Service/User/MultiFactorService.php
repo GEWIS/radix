@@ -16,8 +16,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * does for an account owner who has lost their second factor and cannot get back in.
  *
  * The secret, the backup codes and the forced re-login go together in one commit: an account left with a secret it can
- * no longer produce codes for, or one that is not made to sign in again, is half changed and either locked out or still
- * trusting a factor that is gone.
+ * no longer produce codes for, or without a forced re-login, is in an inconsistent state, either locked out or still
+ * accepting a factor that is gone.
  */
 final readonly class MultiFactorService
 {

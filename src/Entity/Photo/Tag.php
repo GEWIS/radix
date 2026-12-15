@@ -22,12 +22,12 @@ use function sprintf;
 
 /**
  * A tag placed on a photo. Single-table inheritance splits it into a {@see MemberTag} (a member appearing in the photo)
- * and an {@see OrganTag} (an organ the photo belongs to or features). A tag optionally has a normalized point-in-image
+ * and an {@see BodyTag} (a body the photo belongs to or features). A tag optionally has a normalised point-in-image
  * position (`positionX`/`positionY` in the range [0, 1]); a whole-photo tag leaves both null.
  *
- * Both `member_id` and `organ_id` are on the single `Tag` table (one is always NULL for a given row). NULLs are
- * distinct in a unique index, so `UNIQUE(photo_id, member_id)` and `UNIQUE(photo_id, organ_id)` coexist: a member row
- * (NULL organ_id) and an organ row (NULL member_id) never collide.
+ * Both `member_id` and `body_id` are on the single `Tag` table (one is always NULL for a given row). NULLs are
+ * distinct in a unique index, so `UNIQUE(photo_id, member_id)` and `UNIQUE(photo_id, body_id)` coexist: a member row
+ * (NULL body_id) and a body row (NULL member_id) never collide.
  */
 #[Entity(repositoryClass: TagRepository::class)]
 #[InheritanceType(value: 'SINGLE_TABLE')]
@@ -38,7 +38,7 @@ use function sprintf;
 #[DiscriminatorMap(
     value: [
         'member' => MemberTag::class,
-        'organ' => OrganTag::class,
+        'body' => BodyTag::class,
     ],
 )]
 #[Table(name: 'Tag')]
@@ -50,10 +50,9 @@ use function sprintf;
     ],
 )]
 #[UniqueConstraint(
-    name: 'tag_organ_uniq',
     columns: [
         'photo_id',
-        'organ_id',
+        'body_id',
     ],
 )]
 abstract class Tag
@@ -102,7 +101,7 @@ abstract class Tag
 
     /**
      * Set (or clear, by passing null for both) the point-in-image position. Both coordinates must be given together and
-     * lie within the normalized [0, 1] range.
+     * lie within the normalised [0, 1] range.
      */
     public function setPosition(
         ?float $x,
@@ -125,7 +124,7 @@ abstract class Tag
             )
         ) {
             throw new InvalidArgumentException(sprintf(
-                'Tag position (%f, %f) is outside the normalized [0, 1] range.',
+                'Tag position (%f, %f) is outside the normalised [0, 1] range.',
                 $x,
                 $y,
             ));

@@ -76,7 +76,7 @@ final class AdminApprovalControllerTest extends DatabaseTestCase
             RedirectResponse::class,
             $response,
         );
-        // The activity is back on its live revision, the draft is gone ...
+        // The activity is back on its live revision and the draft is gone.
         self::assertSame(
             $live,
             $activity->getCurrentRevision(),
@@ -84,7 +84,7 @@ final class AdminApprovalControllerTest extends DatabaseTestCase
         self::assertNull(
             $this->entityManager->getRepository(ActivityRevision::class)->find($draftId),
         );
-        // ... and the now-meaningless edit lock was purged with it.
+        // The now-meaningless edit lock was purged with the draft.
         self::assertNull(
             $this->editLocks()->findOneByResource(
                 $activity->getResourceId(),
@@ -119,7 +119,7 @@ final class AdminApprovalControllerTest extends DatabaseTestCase
     {
         $draft = $this->aNeverApprovedDraft();
 
-        // 8027 is in KEUR, not the organising organ (GETÉST), and neither created the activity nor reviews it, so
+        // 8027 is in KEUR, not the organising body (GETÉST), and neither created the activity nor reviews it, so
         // editing it away is denied.
         $this->authenticate(
             ['ROLE_ACTIVE_MEMBER'],

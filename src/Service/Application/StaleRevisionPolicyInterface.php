@@ -31,9 +31,9 @@ interface StaleRevisionPolicyInterface
 
     /**
      * The moment up to which this revision is kept however long it has been untouched, or null when nothing about it
-     * is dated. Silence about something that has not happened yet says nothing: an activity still to come, a vacancy
-     * still open for applications and a poll still being voted on are all being waited on by someone. Once that
-     * moment is past, the silence is all there is to go on.
+     * is dated. Inactivity before the moment arrives means nothing: an activity still to come, a vacancy still open
+     * for applications and a poll still being voted on are all being waited on. Once that moment is past, the
+     * absence of any further revision is all there is to go on.
      */
     public function keepUntil(RevisionInterface $revision): ?DateTimeImmutable;
 
@@ -42,7 +42,7 @@ interface StaleRevisionPolicyInterface
      * the last check before rows are removed, so decide from what the aggregate contains (sign-ups, votes, a sold
      * package) rather than from what it is.
      *
-     * An objection also says whether an operator running the cleanup by hand may overrule it; see
+     * An objection also states whether an operator running the cleanup by hand may overrule it; see
      * {@see StaleRevisionDeletionBlock}. Use {@see StaleRevisionDeletionBlock::hard()} when what would go with the
      * aggregate belongs to someone else.
      */
@@ -51,7 +51,7 @@ interface StaleRevisionPolicyInterface
     /**
      * Every stored file path this revision names, so that whatever nothing points at any more can be reclaimed with
      * the row. Paths are content-addressed and a clone copies them by value, so several revisions routinely name one
-     * file; deletion is reference-checked by {@see FileStorage::remove()}, and a policy simply lists what it sees
+     * file; deletion is reference-checked by {@see FileStorage::remove()}, and a policy lists what it sees
      * without deciding whether the bytes may go.
      *
      * @return list<string>

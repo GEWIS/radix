@@ -15,8 +15,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToOne;
 
 /**
- * SignupOption model.
- * Contains the possible options of a field of type ``option''.
+ * Contains the possible options of a field of type option.
  *
  * @phpstan-import-type LocalisedTextGdprArrayType from LocalisedTextModel as ImportedLocalisedTextGdprArrayType
  * @phpstan-type SignupOptionGdprArrayType = array{
@@ -29,9 +28,6 @@ class SignupOption
 {
     use IdentifiableTrait;
 
-    /**
-     * Field that the option belongs to.
-     */
     #[ManyToOne(
         targetEntity: SignupField::class,
         cascade: ['persist'],
@@ -44,9 +40,6 @@ class SignupOption
     )]
     public SignupField $field;
 
-    /**
-     * The value of the option.
-     */
     #[OneToOne(
         targetEntity: ActivityLocalisedText::class,
         cascade: [
@@ -65,7 +58,7 @@ class SignupOption
 
     /**
      * The position of this option among its field's options; the organiser reorders them in the editor and this fixes
-     * the order they are offered in (lower first). The id is the tiebreaker (see the ``SignupField::$options''
+     * the order they are offered in (lower first). The id is the tiebreaker (see the SignupField::$options
      * ordering) so pre-existing options keep their relative order.
      */
     #[Column(
@@ -89,8 +82,6 @@ class SignupOption
     }
 
     /**
-     * Returns an associative array representation of this object.
-     *
      * @return array{
      *     id: ?int,
      *     value: ?string,

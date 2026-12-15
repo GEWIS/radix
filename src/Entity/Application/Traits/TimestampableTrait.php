@@ -11,7 +11,7 @@ use Doctrine\ORM\Mapping\PrePersist;
 use Doctrine\ORM\Mapping\PreUpdate;
 
 /**
- * A trait which can be used to keep track of when changes where made to an entity.
+ * Keeps track of when changes were made to an entity.
  *
  * Requires the usage of {@link HasLifecycleCallbacks} on the entity using this trait.
  */
@@ -48,9 +48,6 @@ trait TimestampableTrait
         $this->updatedAt = $now;
     }
 
-    /**
-     * Automatically update the `updatedAt` `DateTimeImmutable` when doing an update to the entity.
-     */
     #[PreUpdate]
     public function preUpdate(): void
     {

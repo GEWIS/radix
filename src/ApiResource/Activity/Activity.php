@@ -19,7 +19,7 @@ use App\State\Api\ApiVersion;
  *     en: string|null,
  *     nl: string|null,
  * }
- * @phpstan-type ActivityApiOrgan = array{
+ * @phpstan-type ActivityApiBody = array{
  *     id: int,
  *     abbreviation: string,
  *     name: string,
@@ -55,7 +55,7 @@ use App\State\Api\ApiVersion;
                 summary: 'Get activities',
                 description: 'The publicly visible activities, paged. Upcoming ones by default, the one starting '
                     . 'soonest first; `past=true` asks for the ones that have already finished, the most recent '
-                    . 'first. `category` narrows to a single category and `organ` to the body organising it, by its '
+                    . 'first. `category` narrows to a single category and `body` to the body organising it, by its '
                     . 'identifier; a `category` naming no known category is ignored rather than refused. A cancelled '
                     . 'activity is listed, with `cancelled` set; an activity the board unpublished is not listed at '
                     . 'all.',
@@ -80,17 +80,17 @@ use App\State\Api\ApiVersion;
                         schema: ['type' => 'string'],
                     ),
                     new Parameter(
-                        name: 'organ',
+                        name: 'body',
                         in: 'query',
-                        description: 'Narrow the list to the body organising the activity, by the id `/bodies/{id}` '
-                            . 'answers to. A value that is not a whole number is ignored rather than refused.',
+                        description: 'Narrow the list to the body organising the activity, by the id used in '
+                            . '`/bodies/{id}`. A value that is not a whole number is ignored rather than refused.',
                         schema: ['type' => 'integer'],
                     ),
                 ],
             ),
             security: "is_granted('" . ApiPermissions::ActivitiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::ActivitiesR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -100,12 +100,12 @@ use App\State\Api\ApiVersion;
             openapi: new OpenApiOperation(
                 summary: 'Get an activity',
                 description: 'A single activity by identifier. An activity that has never been approved, and one the '
-                    . 'board has unpublished, are both not public and answer 404 — the same as an identifier that '
+                    . 'board has unpublished, are both not public and return 404, the same as an identifier that '
                     . 'names nothing.',
             ),
             security: "is_granted('" . ApiPermissions::ActivitiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::ActivitiesR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_ITEM,
         ),
@@ -140,7 +140,7 @@ final readonly class Activity
      * @param ActivityApiText             $description
      * @param ActivityApiText             $location
      * @param ActivityApiText             $costs
-     * @param ActivityApiOrgan|null       $organ
+     * @param ActivityApiBody|null        $body
      * @param ActivityApiCompany|null     $company
      * @param list<ActivityApiLabel>      $labels
      * @param list<ActivityApiSignupList> $signupLists
@@ -196,7 +196,7 @@ final readonly class Activity
                 ],
             ],
         )]
-        public ?array $organ,
+        public ?array $body,
         #[ApiProperty(
             description: 'The company organising the activity, or null when no company does. Naming a company is '
                 . 'presentation only; it never means the company owns the activity.',

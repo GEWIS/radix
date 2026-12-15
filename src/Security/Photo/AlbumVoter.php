@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Security\Photo;
 
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Photo\Album;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Photo\MemberTagRepository;

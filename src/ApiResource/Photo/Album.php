@@ -27,7 +27,7 @@ use App\State\Photo\AlbumProvider;
             ),
             security: "is_granted('" . ApiPermissions::PhotoAlbumsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::PhotoAlbumsR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
@@ -41,7 +41,7 @@ use App\State\Photo\AlbumProvider;
             ),
             security: "is_granted('" . ApiPermissions::PhotoAlbumsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::PhotoAlbumsR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_ITEM,
         ),
@@ -71,7 +71,7 @@ final readonly class Album
         public string $name,
         #[ApiProperty(
             description: 'When the earliest photo in the album was taken, in the `Y-m-d\TH:i:sP` format. Null for an '
-                . 'album that holds no dated photos yet.',
+                . 'album that has no dated photos yet.',
         )]
         public ?string $startDateTime,
         #[ApiProperty(description: 'When the last photo in the album was taken, in the `Y-m-d\TH:i:sP` format.')]
@@ -86,10 +86,10 @@ final readonly class Album
         #[ApiProperty(description: 'The number of published albums directly below this one.')]
         public int $albumCount,
         #[ApiProperty(
-            description: 'Where the album\'s cover mosaic is served from, for the same bearer token that read this '
-                . 'album. The last segment of that address is the rendition; swap it for another of the pipeline\'s '
-                . 'variants to be served the cover at a different size. Null for an album no cover has been '
-                . 'generated for yet.',
+            description: 'Where the album\'s cover mosaic is served from, for the same bearer token used to read '
+                . 'this album. The last segment of that address is the rendition; swap it for another of the '
+                . 'pipeline\'s variants to be served the cover at a different size. Null for an album no cover '
+                . 'has been generated for yet.',
         )]
         public ?string $coverUrl,
         #[ApiProperty(

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Activity;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
@@ -47,10 +47,8 @@ use function strval;
     expression: '25 8 * * *',
     transports: 'cron',
 )]
-final class RemindOptionBudgetCommand extends Command
+final class RemindOptionBudgetCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly ActivityProposalRepository $activityProposalRepository,
         private readonly UserRepository $userRepository,
@@ -73,21 +71,7 @@ final class RemindOptionBudgetCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {
@@ -109,7 +93,7 @@ final class RemindOptionBudgetCommand extends Command
             $ui->text(sprintf(
                 '%s (%s) on %s',
                 $proposal->name,
-                $proposal->organ->abbr ?? 'the board',
+                $proposal->body->abbr ?? 'the board',
                 $proposal->chosenOption?->beginsAt->format('Y-m-d') ?? '?',
             ));
 
@@ -156,7 +140,7 @@ final class RemindOptionBudgetCommand extends Command
             ? null
             : $this->userRepository->find($creator->lidnr);
 
-        // A body whose member no longer has an account still gets its day released on time; there is simply nobody to
+        // A body whose member no longer has an account still gets its day released on time; there is nobody to
         // warn first, so the timestamp is set anyway rather than re-checking the proposal every night.
         $proposal->budgetRemindedAt = new DateTimeImmutable();
 

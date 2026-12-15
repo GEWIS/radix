@@ -19,7 +19,7 @@ use function array_values;
  * notifications that stand on their own.
  *
  * Lookups are grouped per type, so showing a feed costs one query per kind of notification rather than one per row. A
- * subject that has since been removed simply drops out of the result and its notification is not shown.
+ * subject that has since been removed drops out of the result and its notification is not shown.
  */
 final readonly class NotificationSubjectResolver
 {

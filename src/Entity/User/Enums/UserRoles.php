@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Enum for all the possible roles that exist within the ACL.
+ * The roles that exist within the ACL.
  */
 enum UserRoles: string implements TranslatableInterface
 {
@@ -33,21 +33,21 @@ enum UserRoles: string implements TranslatableInterface
      * Granted for as long as a member is the serving secretary rather than written down against an account, and taken
      * away again the day they are relieved. {@see \App\Entity\User\User::getRoles()} is where that is decided.
      */
-    case DatabaseAdmin = 'ROLE_DATABASE_ADMIN';
+    case RegisterAdmin = 'ROLE_REGISTER_ADMIN';
 
     /**
      * What a secretary keeps between being relieved and being discharged: the register stays readable, so the
      * questions their annual report raises can still be answered, but nothing can be changed with it.
      */
-    case DatabaseReadOnly = 'ROLE_DATABASE_READ_ONLY';
+    case RegisterReadOnly = 'ROLE_REGISTER_READ_ONLY';
 
     /**
      * The register's member pages, granted for as long as a member sits on the board.
      *
-     * {@see \App\Security\Database\RegisterNetworkRoleHierarchy} does not withhold this one outside the
+     * {@see \App\Security\Register\RegisterNetworkRoleHierarchy} does not withhold this one outside the
      * register's networks, because a board member needs the member pages away from them.
      */
-    case DatabaseMemberReadOnly = 'ROLE_DATABASE_MEMBER_READ_ONLY';
+    case RegisterMemberReadOnly = 'ROLE_REGISTER_MEMBER_READ_ONLY';
 
     public function label(): TranslatableMessage
     {
@@ -63,9 +63,9 @@ enum UserRoles: string implements TranslatableInterface
             self::CompanyAdmin => new TranslatableMessage('Company Admin'),
             self::Board => new TranslatableMessage('Board'),
             self::Admin => new TranslatableMessage('Admin'),
-            self::DatabaseAdmin => new TranslatableMessage('Register Admin'),
-            self::DatabaseReadOnly => new TranslatableMessage('Register Read-only'),
-            self::DatabaseMemberReadOnly => new TranslatableMessage('Register Members Read-only'),
+            self::RegisterAdmin => new TranslatableMessage('Register Admin'),
+            self::RegisterReadOnly => new TranslatableMessage('Register Read-only'),
+            self::RegisterMemberReadOnly => new TranslatableMessage('Register Members Read-only'),
         };
     }
 
@@ -94,7 +94,7 @@ enum UserRoles: string implements TranslatableInterface
             self::User->value => $translator->trans('User - Authenticated member or graduate'),
             self::Member->value => $translator->trans('Member - Authenticated member'),
             self::Graduate->value => $translator->trans('Graduate - Authenticated graduate'),
-            self::ActiveMember->value => $translator->trans('Active Member - Authenticated member and in an organ'),
+            self::ActiveMember->value => $translator->trans('Active Member - Authenticated member and in a body'),
             self::CompanyAdmin->value => $translator->trans('Company Admin - C4 members'),
             self::Board->value => $translator->trans('Admin - Board'),
             self::Admin->value => $translator->trans('Admin - Tom'),

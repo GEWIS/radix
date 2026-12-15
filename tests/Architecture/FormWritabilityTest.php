@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
-use App\Entity\Database\Decision;
+use App\Entity\Register\Decision;
 use App\Form\Activity\PeriodProposalLimitType;
 use App\Form\Activity\ProposalLimitType;
 use App\Form\Application\Flow\AbstractStepperFlowType;

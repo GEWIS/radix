@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Repository\Checker;
 
 use App\Entity\Application\AssociationYear;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Database\Member;
-use App\Entity\Database\Membership;
-use App\Entity\Database\RenewalLink;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Member;
+use App\Entity\Register\Membership;
+use App\Entity\Register\RenewalLink;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -83,9 +83,8 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * This helper query is used for multiple queries to get the LAST membership of a member.
-     * This is not necessarily the current membership.
-     * We use the startDate because it is guaranteed to be unique in combination with member.lidnr.
+     * Helper query for the most recent membership of a member, which is not necessarily the current membership.
+     * startDate is guaranteed to be unique in combination with member.lidnr.
      */
     private function lastMembershipQuery(string $memberAlias = 'm'): QueryBuilder
     {

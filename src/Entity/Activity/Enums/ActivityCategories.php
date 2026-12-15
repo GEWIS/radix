@@ -11,7 +11,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_filter;
 
 /**
- * Enum for the (single, mandatory) category of an activity.
+ * The single, mandatory category of an activity.
  */
 enum ActivityCategories: string implements TranslatableInterface
 {

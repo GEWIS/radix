@@ -13,8 +13,8 @@ use Symfony\Component\Workflow\Event\EnteredEvent;
  * Records the moment a revision reached the reviewers. The caller that applies the transition flushes afterwards, so
  * the stamp is persisted together with the new status.
  *
- * A draft can be written on Monday and submitted on Friday, so when it was written says nothing about how long the
- * board has had it: the queues are ordered and coloured by this moment instead.
+ * A draft can be written on Monday and submitted on Friday, so the write date does not reflect how long the board
+ * has had it: the queues are ordered and coloured by this moment instead.
  */
 #[AsEventListener(event: 'workflow.revision.entered.submitted')]
 final readonly class RevisionSubmissionStampListener

@@ -11,7 +11,7 @@ use Override;
 /**
  * Retirement for the shared reference data of {@see \App\Entity\Application\LabelInterface}, which is kept where it is
  * already applied and is no longer offered anywhere else. Whether something is still in use is left to the entity,
- * because only it knows the collection that answers it.
+ * because only it knows the collection that uses it.
  */
 trait RetirableTrait
 {

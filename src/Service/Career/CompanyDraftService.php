@@ -18,15 +18,16 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  * Writing a company's draft, from either surface: the committee's admin screens and the company's own portal both
  * reach this, because what is saved and in what order does not depend on who is looking at it.
  *
- * Storing the logos, recording who edited, committing and releasing the edit lock are one operation. They only look
- * like four because they used to be sequenced by a controller: a save that commits but does not release the lock blocks
- * the author out of their own draft until the lock's TTL lapses.
+ * Storing the logos, recording who edited, committing and releasing the edit lock are one operation: a save that
+ * commits but does not release the lock blocks the author out of their own draft until the lock's TTL lapses.
  *
  * A logo that could not be stored does not cost the author their text. The rest of the edit is saved and the previous
  * logo stays in use, which is what these methods return so the author can be notified.
  */
 final readonly class CompanyDraftService
 {
+    use DraftSaveTrait;
+
     public function __construct(
         private CompanyAuditLogger $auditLogger,
         private CompanyImageUploadService $imageUploadService,
@@ -104,18 +105,8 @@ final readonly class CompanyDraftService
             $bannerLogo,
         );
 
-        if ($actor instanceof User) {
-            $draft->setLastEditedBy($actor);
-        } else {
-            $draft->setLastEditedByCompanyUser($actor);
-        }
-
-        $draft->touch();
-
-        $this->entityManager->flush();
-
-        // Releasing a lock the actor does not hold does nothing, so this is safe on the surfaces that never took one.
-        $this->editLockService->release(
+        $this->completeDraftSave(
+            $draft,
             $company,
             $actor,
         );

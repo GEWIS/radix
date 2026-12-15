@@ -27,17 +27,14 @@ class OrganiserAnnouncementEmailHandler
     {
         $replyTo = $message->getReplyTo();
 
-        // One personalised email per recipient (no shared To/BCC, so no recipient sees the others, and the greeting is
-        // by name). A single recipient failing (a bad address, a transient transport error) is logged and skipped, not
-        // thrown: throwing would make Messenger retry the whole message and re-send to everyone already mailed.
+        // One personalised email per recipient (no shared To/BCC, so recipients cannot see each other and the
+        // greeting uses each one's name). A failing send is logged and skipped rather than thrown: throwing would
+        // make Messenger retry the whole message and re-send to everyone already mailed.
         foreach ($message->getRecipients() as $recipient) {
             try {
-                // Build inside the try too: a malformed stored address makes `new Address()` throw an
-                // RfcComplianceException, which outside the try would abort the whole batch and (on Messenger retry)
-                // re-send to everyone already mailed. Skip just this recipient instead.
-                //
-                // The placeholders are replaced here rather than at dispatch, so the message stores one subject and
-                // one body, and only the replacements differ per recipient.
+                // Built inside the try too: a malformed stored address makes `new Address()` throw an
+                // RfcComplianceException, which would otherwise abort the whole batch. The placeholders are
+                // replaced here rather than at dispatch, so the message stores one subject and one body.
                 $subject = AnnouncementPlaceholders::apply(
                     $message->getSubject(),
                     $recipient['replacements'],

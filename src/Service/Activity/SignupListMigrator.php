@@ -67,7 +67,7 @@ final readonly class SignupListMigrator
                 continue;
             }
 
-            // Carry the live list's draw/presence state onto the incoming clone, independent of whether it has any
+            // Copy the live list's draw/presence state onto the incoming clone, independent of whether it has any
             // sign-ups: the clone snapshots these at clone time, but the live list stays authoritative until approval
             // (a draw or a presence sweep may have happened in between), so re-sync them here for every lineage match.
             $newList->drawnAt = $oldList->drawnAt;

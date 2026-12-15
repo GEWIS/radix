@@ -113,7 +113,7 @@ final class VersionExceptionsTest extends TestCase
         $exception = new NotAllowed(ApiPermissions::MembersR);
 
         self::assertSame(
-            'Permission `members_read` is needed but is not currently held.',
+            'Permission `members_read` is needed but is not currently granted.',
             $exception->getMessage(),
         );
         self::assertSame(

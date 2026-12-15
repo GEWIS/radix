@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\User;
 
-use App\DataFixtures\Decision\ProjectionReferenceFixture;
-use App\Entity\Decision\Member;
+use App\DataFixtures\Association\ProjectionReferenceFixture;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;

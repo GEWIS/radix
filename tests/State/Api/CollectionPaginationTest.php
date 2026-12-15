@@ -21,7 +21,7 @@ use const PHP_INT_MAX;
  */
 final class CollectionPaginationTest extends TestCase
 {
-    public function testTheRequestedWindowIsHandedBack(): void
+    public function testTheRequestedWindowIsReturned(): void
     {
         self::assertSame(
             [
@@ -302,7 +302,7 @@ final class CollectionPaginationTest extends TestCase
     }
 
     /**
-     * Not every caller hands in an array; the paginator has to read a generator without materialising it first.
+     * Not every caller passes an array; the paginator has to read a generator without materialising it first.
      */
     public function testThePaginatorReadsAGenerator(): void
     {

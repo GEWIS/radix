@@ -4,11 +4,11 @@ framework:
         failure_transport: '%app.messenger.failure_transport%'
 
         transports:
-            # On the application database, not the ledger: a failed message is the application's own bookkeeping.
+            # On the application database, not the register: a failed message is the application's own bookkeeping.
             #
             # `auto_setup` is off because the application migrations own the table, and leaving it on makes
             # `doctrine:schema:create --em=database` probe through the transport, take the `TableNotFoundException`
-            # it hits on the ledger for a missing transport table, and create `messenger_messages` on `application`,
+            # it hits on the register for a missing transport table, and create `messenger_messages` on `application`,
             # which the schema builds then fail on.
             failed:
                 dsn: 'doctrine://application?queue_name=failed&auto_setup=false'
@@ -138,8 +138,8 @@ framework:
             'App\Message\Activity\ExternalSignupResendVerificationEmail': high_priority
             'App\Message\Activity\OrganiserAnnouncementEmail': bulk
             'App\Message\Application\PublishDomainNotificationMessage': normal_priority
-            'App\Message\Decision\AuthorizationCreatedEmail': normal_priority
-            'App\Message\Decision\AuthorizationRevokedEmail': normal_priority
+            'App\Message\Association\AuthorizationCreatedEmail': normal_priority
+            'App\Message\Association\AuthorizationRevokedEmail': normal_priority
             'App\Message\Application\SendNotificationDigestMessage': bulk
             'App\Message\Photo\ProcessImageVariantsMessage': images
             'App\Message\Application\ProcessContentImageMessage': images
@@ -159,8 +159,8 @@ framework:
             # reports back about a membership fee. Raised from the Stripe webhook and from the secretary's approval
             # request, where a blocking SMTP round-trip buys the sender nothing and costs a webhook redelivery (for
             # which Stripe repeats the same event) or a page that hangs on the MTA.
-            'App\Message\Database\RegistrationUpdateEmail': high_priority
-            'App\Message\Database\RefundProblemEmail': high_priority
+            'App\Message\Register\RegistrationUpdateEmail': high_priority
+            'App\Message\Register\RefundProblemEmail': high_priority
             'App\Message\User\ExportUserDataMessage': bulk
             'App\Message\User\RevokeSessionsRealtimeMessage': high_priority
             # A security notice is worth little late, and it must not delay whatever raised it.

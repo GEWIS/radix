@@ -79,7 +79,7 @@ final readonly class VendorAcceptListener
 
     /**
      * The vendor range on its own, because an `Accept` naming it alongside anything else is spec-legal and the
-     * version parser only understands a header that is nothing but the vendor type.
+     * version parser only understands a header that contains the vendor type alone.
      */
     private function vendorRange(string $accept): ?string
     {

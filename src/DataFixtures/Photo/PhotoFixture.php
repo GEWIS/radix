@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\DataFixtures\Photo;
 
 use App\DataFixtures\Activity\ActivityFixture;
-use App\DataFixtures\Decision\ProjectionReferenceFixture;
+use App\DataFixtures\Association\ProjectionReferenceFixture;
 use App\Entity\Activity\Activity;
 use App\Entity\Application\Enums\StorageNamespace;
-use App\Entity\Decision\AssociationYear;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\Photo\Album;
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\ProfilePhoto;
 use App\Entity\Photo\Vote;
@@ -49,7 +49,7 @@ use function tempnam;
 use function unlink;
 
 /**
- * Seeds a photo tree so the authorization matrix (published/unpublished, sub-albums, member and organ tags, the
+ * Seeds a photo tree so the authorization matrix (published/unpublished, sub-albums, member and body tags, the
  * graduate-in-subtree rule), voting, the weekly photo and profile photos can all be exercised by integration tests and
  * browsed in dev.
  *
@@ -123,12 +123,11 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
     /**
      * How many distinct placeholders the demo albums draw between them.
      *
-     * Drawing one image per photo is what the seed used to spend nearly all of its time on: close to a thousand demo
-     * photos, at some seventy milliseconds each to rasterise and encode, and none of it interesting: they are flat
-     * colour, a band and a caption. So the demo albums cycle through a fixed set instead, drawn once and reused,
-     * which is a few seconds of the minute and a half `make seed` took. A multiple of the number of {@see SHAPES},
-     * so every shape comes round as often as it did when each photo was drawn for itself, and enough of them that
-     * the whole of {@see PALETTE} is reached and an album is not visibly the same picture twice over.
+     * Drawing one image per photo would spend nearly all of `make seed`'s time: close to a thousand demo photos, at
+     * some seventy milliseconds each to rasterise and encode. So the demo albums cycle through a fixed set instead,
+     * drawn once and reused, which brings it down to a few seconds. A multiple of the number of {@see SHAPES}, so
+     * every shape comes round as often as it did when each photo was drawn for itself, and enough of them that the
+     * whole of {@see PALETTE} is reached and an album is not visibly the same picture twice over.
      *
      * Photos outside the demo albums (the tree the integration tests assert against, and all there is under `test`)
      * keep an image of their own, so what the tests see is unchanged.
@@ -377,10 +376,10 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
             '-6 months 20:15',
         );
         $manager->persist($dinnerPhoto);
-        // A graduate pinned to a point in the image, plus a whole-photo tag and an organ tag.
+        // A graduate pinned to a point in the image, plus a whole-photo tag and a body tag.
         $manager->persist($this->memberTag($dinnerPhoto, self::GRADUATE_TAGGED_IN_SUBTREE, 0.52, 0.41));
         $manager->persist($this->memberTag($dinnerPhoto, 8030, null, null));
-        $manager->persist($this->organTag($dinnerPhoto, 'organ-getest'));
+        $manager->persist($this->bodyTag($dinnerPhoto, 'body-getest'));
 
         $dinnerPhoto2 = $this->makePhoto(
             $dinner,
@@ -415,7 +414,7 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
         );
         $manager->persist($tripPhoto);
         $manager->persist($this->memberTag($tripPhoto, 8030, 0.3, 0.6));
-        $manager->persist($this->organTag($tripPhoto, 'organ-keur'));
+        $manager->persist($this->bodyTag($tripPhoto, 'body-keur'));
         $manager->persist(new Vote($tripPhoto, $this->member(8025)));
         $manager->persist(new Vote($tripPhoto, $this->member(8026)));
         $manager->persist(new Vote($tripPhoto, $this->member(8027)));
@@ -868,15 +867,15 @@ class PhotoFixture extends Fixture implements DependentFixtureInterface, Fixture
         return $tag;
     }
 
-    private function organTag(
+    private function bodyTag(
         Photo $photo,
-        string $organReference,
-    ): OrganTag {
-        $tag = new OrganTag();
+        string $bodyReference,
+    ): BodyTag {
+        $tag = new BodyTag();
         $tag->photo = $photo;
-        $tag->organ = $this->getReference(
-            $organReference,
-            Organ::class,
+        $tag->body = $this->getReference(
+            $bodyReference,
+            Body::class,
         );
 
         return $tag;

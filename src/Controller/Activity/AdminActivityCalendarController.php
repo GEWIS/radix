@@ -8,13 +8,13 @@ use App\Attribute\User\Replayable;
 use App\Entity\Activity\ActivityDateOption;
 use App\Entity\Activity\ActivityProposal;
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Form\Activity\ActivityProposalType;
 use App\Repository\Activity\ActivityProposalRepository;
 use App\Repository\Activity\OptionPeriodRepository;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Security\Activity\ActivityProposalVoter;
 use App\Service\Activity\ActivityProposalManager;
 use App\Service\Activity\ProposalAllowanceExhausted;
@@ -56,7 +56,7 @@ class AdminActivityCalendarController extends AbstractController
     public function __construct(
         private readonly ActivityProposalRepository $activityProposalRepository,
         private readonly OptionPeriodRepository $optionPeriodRepository,
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly ActivityProposalManager $proposalManager,
         private readonly ProposalLimitResolver $limitResolver,
         private readonly Security $security,
@@ -75,7 +75,7 @@ class AdminActivityCalendarController extends AbstractController
         User $user,): Response
     {
         $openPeriods = $this->optionPeriodRepository->findOpenAt(new DateTimeImmutable());
-        $organs = $this->actableOrgans($user);
+        $bodies = $this->actableBodies($user);
 
         return $this->render(
             'activity/admin/calendar/index.html.twig',
@@ -84,15 +84,15 @@ class AdminActivityCalendarController extends AbstractController
                 'allowances' => [] === $openPeriods
                     ? []
                     : $this->limitResolver->allowancesFor(
-                        $organs,
+                        $bodies,
                         $openPeriods[0],
                     ),
-                'organs' => $organs,
+                'bodies' => $bodies,
                 'mine' => [] === $openPeriods
                     ? []
-                    : $this->activityProposalRepository->findForOrgansInPeriod(
+                    : $this->activityProposalRepository->findForBodiesInPeriod(
                         $openPeriods[0],
-                        $organs,
+                        $bodies,
                     ),
             ],
         );
@@ -177,10 +177,10 @@ class AdminActivityCalendarController extends AbstractController
                     $proposal,
                     'withdraw',
                 ),
-                'allowance' => null === $proposal->organ
+                'allowance' => null === $proposal->body
                     ? null
                     : $this->limitResolver->allowanceFor(
-                        $proposal->organ,
+                        $proposal->body,
                         $proposal->period,
                     ),
             ],
@@ -282,20 +282,20 @@ class AdminActivityCalendarController extends AbstractController
     /**
      * The bodies this person may put an activity forward for, which is the same rule the form and the voter use.
      *
-     * @return Organ[]
+     * @return Body[]
      */
-    private function actableOrgans(User $user): array
+    private function actableBodies(User $user): array
     {
         if ($this->security->isGranted(UserRoles::Board->value)) {
-            return $this->organRepository->findActive();
+            return $this->bodyRepository->findActive();
         }
 
-        $organs = [];
-        foreach ($user->member->getCurrentOrganInstallations() as $installation) {
-            $organ = $installation->organ;
-            $organs[intval($organ->id)] = $organ;
+        $bodies = [];
+        foreach ($user->member->getCurrentBodyInstallations() as $installation) {
+            $body = $installation->body;
+            $bodies[intval($body->id)] = $body;
         }
 
-        return array_values($organs);
+        return array_values($bodies);
     }
 }

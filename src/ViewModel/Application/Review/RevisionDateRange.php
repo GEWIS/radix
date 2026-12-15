@@ -18,7 +18,7 @@ final readonly class RevisionDateRange
     ) {
     }
 
-    public function holds(): bool
+    public function isPresent(): bool
     {
         return null !== $this->start
             || null !== $this->end;

@@ -18,9 +18,9 @@ use App\Entity\Activity\SignupList;
 use App\Entity\Activity\SignupOption;
 use App\Entity\Activity\SignupRole;
 use App\Entity\Application\Enums\RevisionStatus;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\Career\Company;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
 use App\Service\Activity\ActivityRevisionCloner;
 use DateTimeImmutable;
 use Override;
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Spawning draft N+1 must produce an *independent* copy of the source revision's content: the localised texts have to
  * become fresh rows (the relations are orphan-removing, so a shared row would be deleted with the source), the
- * schedule must be cloned by value, the reference entities (organ, company, labels) must be carried over by reference,
+ * schedule must be cloned by value, the reference entities (body, company, labels) must be carried over by reference,
  * and the sign-up lists must be deep-cloned, keeping their lineage id so approval can migrate the live sign-ups onto
  * them, but never carrying the sign-ups themselves (those stay on the live revision until approval). These tests pin
  * that contract; a regression here silently blanks an editor's draft or, worse, lets a draft delete live content.
@@ -167,11 +167,11 @@ final class ActivityRevisionClonerTest extends TestCase
 
     public function testCarriesTheReferenceEntitiesOverByReference(): void
     {
-        $organ = self::createStub(Organ::class);
+        $body = self::createStub(Body::class);
         $company = self::createStub(Company::class);
         $label = self::createStub(ActivityLabel::class);
         $source = $this->approvedSource(
-            organ: $organ,
+            body: $body,
             company: $company,
             label: $label,
         );
@@ -182,11 +182,11 @@ final class ActivityRevisionClonerTest extends TestCase
             $draft,
         );
 
-        // Organ, company and labels are shared reference entities (not owned content), so the draft points at the very
+        // Body, company and labels are shared reference entities (not owned content), so the draft points at the very
         // same instances rather than copies.
         self::assertSame(
-            $organ,
-            $draft->organ,
+            $body,
+            $draft->body,
         );
         self::assertSame(
             $company,
@@ -299,7 +299,7 @@ final class ActivityRevisionClonerTest extends TestCase
         );
         self::assertSame(
             [MembershipTier::Ordinary->value => 3],
-            $draftList->getHeldMembershipPlaces(),
+            $draftList->getReservedMembershipPlaces(),
         );
         self::assertSame(
             2,
@@ -356,7 +356,7 @@ final class ActivityRevisionClonerTest extends TestCase
      */
     private function approvedSource(
         ?Member $author = null,
-        ?Organ $organ = null,
+        ?Body $body = null,
         ?Company $company = null,
         ?ActivityLabel $label = null,
     ): ActivityRevision {
@@ -390,7 +390,7 @@ final class ActivityRevisionClonerTest extends TestCase
         $source->category = ActivityCategories::Workshop;
         $source->requireGEFLITST = true;
         $source->requireZettle = true;
-        $source->organ = $organ ?? self::createStub(Organ::class);
+        $source->body = $body ?? self::createStub(Body::class);
         $source->company = $company ?? self::createStub(Company::class);
         $source->addLabel($label ?? self::createStub(ActivityLabel::class));
         $source->addSignupList($this->signupListWithSignup());
@@ -437,7 +437,7 @@ final class ActivityRevisionClonerTest extends TestCase
         ]);
         $list->onlyGEWIS = false;
         $list->membershipPriorityMode = MembershipPriorityMode::ReservedPlaces;
-        $list->setHeldMembershipPlaces([MembershipTier::Ordinary->value => 3]);
+        $list->setReservedMembershipPlaces([MembershipTier::Ordinary->value => 3]);
         $list->organisingCommitteePlaces = 2;
 
         $signup = new ExternalSignup();

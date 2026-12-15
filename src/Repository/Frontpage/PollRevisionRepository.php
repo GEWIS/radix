@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Frontpage;
 
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Frontpage\PollRevision;
 use App\Repository\Application\FindsRevisionsForReviewTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;

@@ -46,7 +46,7 @@ final class AdminApprovalControllerTest extends DatabaseTestCase
             'Logo',
             $content,
         );
-        // The language columns are the review layout; losing them means the diff collapsed into one column.
+        // The language columns are the review layout; losing them collapses the diff into one column.
         self::assertStringContainsString(
             'flag-icon-nl',
             $content,

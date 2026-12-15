@@ -43,8 +43,8 @@ final readonly class MaintenanceWindowService
     }
 
     /**
-     * Take the window down. Reports whether there was still one to take down, which is what decides if the operator is
-     * notified anything happened.
+     * Take the window down. Reports whether there was still one to take down, which is what decides whether the
+     * operator is notified anything happened.
      */
     public function remove(int $id): bool
     {

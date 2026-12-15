@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Security\Api;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use App\Monolog\Processor\RequestIdProcessor;
 use App\Repository\User\ApiPrincipalRepository;
 use App\Repository\User\SecurityLogRepository;

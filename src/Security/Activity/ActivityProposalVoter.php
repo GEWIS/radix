@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Security\Activity;
 
 use App\Entity\Activity\ActivityProposal;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use Override;
@@ -113,22 +113,22 @@ final class ActivityProposalVoter extends Voter
             return true;
         }
 
-        return $this->isOrganMember(
+        return $this->isBodyMember(
             $member,
-            $proposal->organ,
+            $proposal->body,
         );
     }
 
-    private function isOrganMember(
+    private function isBodyMember(
         Member $member,
-        ?Organ $organ,
+        ?Body $body,
     ): bool {
-        if (null === $organ) {
+        if (null === $body) {
             return false;
         }
 
-        foreach ($member->getCurrentOrganInstallations() as $installation) {
-            if ($installation->organ->id === $organ->id) {
+        foreach ($member->getCurrentBodyInstallations() as $installation) {
+            if ($installation->body->id === $body->id) {
                 return true;
             }
         }

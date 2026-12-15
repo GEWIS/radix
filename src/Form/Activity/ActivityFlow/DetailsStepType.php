@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Form\Activity\ActivityFlow;
 
+use App\Form\Application\BuildsLanguageTogglesTrait;
 use Override;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -22,6 +22,8 @@ use function Symfony\Component\Translation\t;
  */
 class DetailsStepType extends AbstractType
 {
+    use BuildsLanguageTogglesTrait;
+
     /**
      * @param array<string, mixed> $options
      */
@@ -30,23 +32,7 @@ class DetailsStepType extends AbstractType
         FormBuilderInterface $builder,
         array $options,
     ): void {
-        $builder
-            ->add(
-                'languageDutch',
-                CheckboxType::class,
-                [
-                    'label' => t('Dutch'),
-                    'required' => false,
-                ],
-            )
-            ->add(
-                'languageEnglish',
-                CheckboxType::class,
-                [
-                    'label' => t('English'),
-                    'required' => false,
-                ],
-            );
+        $this->addLanguageToggles($builder);
 
         foreach (
             [

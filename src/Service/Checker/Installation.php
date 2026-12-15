@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Checker;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision\Installation as InstallationModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision\Installation as InstallationModel;
 use App\Repository\Checker\InstallationRepository;
 use Override;
 use Symfony\Contracts\Service\ResetInterface;
@@ -16,7 +16,7 @@ class Installation implements ResetInterface
      * The installations of the meeting most recently queried.
      *
      * A single slot rather than a full cache: the checker runs four separate checks on one meeting before it moves
-     * on, and the set for one meeting spans the whole ledger up to that point, so keeping every meeting's set would
+     * on, and the set for one meeting spans the whole register up to that point, so keeping every meeting's set would
      * grow without bound.
      *
      * @var array<string, InstallationModel>|null
@@ -29,7 +29,7 @@ class Installation implements ResetInterface
     {
     }
 
-    /** A memo from an earlier request can predate a change to the ledger. */
+    /** A memo from an earlier request can predate a change to the register. */
     #[Override]
     public function reset(): void
     {
@@ -38,8 +38,6 @@ class Installation implements ResetInterface
     }
 
     /**
-     * Fetch all the existing organs after $meeting
-     *
      * @return array<string, InstallationModel>
      */
     public function getAllInstallations(MeetingModel $meeting): array
@@ -78,11 +76,11 @@ class Installation implements ResetInterface
     }
 
     /**
-     * Returns the different roles for each user in each organ
+     * Returns the different roles for each user in each body
      *
      * @return array<string, array<int, array<string, InstallationModel>>>
      */
-    public function getCurrentRolesPerOrgan(MeetingModel $meeting): array
+    public function getCurrentRolesPerBody(MeetingModel $meeting): array
     {
         $installations = $this->getAllInstallations($meeting);
 
@@ -91,9 +89,9 @@ class Installation implements ResetInterface
         foreach ($installations as $installation) {
             $memberId = $installation->getMember()->lidnr;
             $function = $installation->function->value;
-            $organName = $installation->foundation->abbr;
+            $bodyName = $installation->foundation->abbr;
 
-            $roles[$organName][$memberId][$function] = $installation;
+            $roles[$bodyName][$memberId][$function] = $installation;
         }
 
         return $roles;

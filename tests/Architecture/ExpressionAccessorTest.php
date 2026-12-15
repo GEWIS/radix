@@ -36,10 +36,9 @@ use const T_WHITESPACE;
 /**
  * An ExpressionLanguage string is not PHP: it is not type-checked, no refactoring tool can see into it, and a method
  * it names that no longer exists fails only when the expression is evaluated. Entity state is therefore read from an
- * expression as a property and never through an accessor, so that removing one cannot leave a string calling it.
- *
- * This is not hypothetical. Forty-nine of these read an identifier through `getId()`, and when the entities lost that
- * method every page whose lock or token id was built this way failed instead of rendering.
+ * expression as a property and never through an accessor, so that removing one cannot leave a string calling it:
+ * forty-nine expressions read an identifier through `getId()`, and every page built that way failed when the
+ * entities lost that method.
  */
 final class ExpressionAccessorTest extends TestCase
 {

@@ -13,7 +13,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Contracts\Service\Attribute\Required;
 
 /**
- * The two endpoints every edit screen needs behind it: the browser saying it is still there, and saying it has gone.
+ * The two endpoints every edit screen needs behind it: the browser reporting that it is still present, and reporting
+ * that it has left.
  * The `edit-lock` Stimulus controller reads `held` and `released`, so the responses are the same for every screen.
  *
  * The routes stay on the concrete actions: each screen has its own path and its own CSRF token id, and only the

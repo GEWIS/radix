@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace App\Entity\Activity;
 
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use App\Repository\Activity\UserSignupRepository;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Override;
 
-/**
- * Signup model.
- */
 #[Entity(repositoryClass: UserSignupRepository::class)]
 class UserSignup extends Signup
 {
@@ -31,18 +28,12 @@ class UserSignup extends Signup
     )]
     public MemberModel $user;
 
-    /**
-     * Get the full name of the user whom signed up for the activity.
-     */
     #[Override]
     public function getFullName(): string
     {
         return $this->user->getFullName();
     }
 
-    /**
-     * Get the email address of the user whom signed up for the activity.
-     */
     #[Override]
     public function getEmail(): ?string
     {

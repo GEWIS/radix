@@ -6,7 +6,7 @@ namespace App\Repository\Activity;
 
 use App\Entity\Activity\ActivityDateOption;
 use App\Entity\Activity\Enums\DateOptionStatus;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -32,16 +32,16 @@ class ActivityDateOptionRepository extends ServiceEntityRepository
      * it whole. A month grid needs all four cases or an option running across the turn of the month vanishes from both
      * months.
      *
-     * Ordered by when the proposal was submitted, so first dibs is simply the order they come back in.
+     * Ordered by when the proposal was submitted, earliest first.
      *
      * @return ActivityDateOption[]
      */
     public function findOverlapping(
         DateTimeImmutable $from,
         DateTimeImmutable $until,
-        ?Organ $organ = null,
+        ?Body $body = null,
     ): array {
-        return $this->standing($organ)
+        return $this->standing($body)
             ->andWhere('o.beginsAt <= :until')
             ->andWhere('o.endsAt >= :from')
             ->setParameter(
@@ -59,28 +59,9 @@ class ActivityDateOptionRepository extends ServiceEntityRepository
     }
 
     /**
-     * Who is in line for one particular day, in the order they requested it.
-     *
-     * @return ActivityDateOption[]
-     */
-    public function findStandingOn(DateTimeImmutable $day): array
-    {
-        return $this->standing()
-            ->andWhere('o.beginsAt <= :day')
-            ->andWhere('o.endsAt >= :day')
-            ->setParameter(
-                'day',
-                $day,
-                Types::DATE_IMMUTABLE,
-            )
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
      * Options that still stand, with their proposal and body fetch-joined; a calendar cell reads all three.
      */
-    private function standing(?Organ $organ = null): QueryBuilder
+    private function standing(?Body $body = null): QueryBuilder
     {
         $qb = $this->createQueryBuilder('o')
             ->select(
@@ -93,7 +74,7 @@ class ActivityDateOptionRepository extends ServiceEntityRepository
                 'p',
             )
             ->leftJoin(
-                'p.organ',
+                'p.body',
                 'g',
             )
             ->where('o.status IN (:statuses)')
@@ -113,11 +94,11 @@ class ActivityDateOptionRepository extends ServiceEntityRepository
                 SortDirection::Ascending,
             );
 
-        if (null !== $organ) {
-            $qb->andWhere('p.organ = :organ')
+        if (null !== $body) {
+            $qb->andWhere('p.body = :body')
                 ->setParameter(
-                    'organ',
-                    $organ,
+                    'body',
+                    $body,
                 );
         }
 

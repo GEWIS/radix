@@ -41,10 +41,10 @@ final readonly class SignupAdminListView
      *                                             stay aligned to this full list by index
      * @param int               $visibleFieldCount number of non-hidden field columns
      * @param SignupAdminRow[]  $rows              the subscribers, narrowed by the search and the quick filter
-     * @param list<RolePlaces>  $roles             the parts this activity cannot go ahead without, in the order the
-     *                                             draw makes up their shortfall, with how many people have taken each
+     * @param list<RolePlaces>  $roles             the roles this activity cannot go ahead without, in the order the
+     *                                             draw fills their shortfalls, with how many people have taken each
      * @param list<string>      $priorityOrders    the orders this list admits in, best first, one sentence each
-     * @param list<string>      $reservedPlaces    the places reserved, one per thing they are reserved for
+     * @param list<string>      $reservedPlaces    the places reserved, one per membership tier or organising body
      */
     public function __construct(
         public int $listId,
@@ -209,8 +209,8 @@ final readonly class SignupAdminListView
         $multiCount = 0;
         $selectedCount = 0;
         foreach ($signupList->getSignUpsInAdmissionOrder() as $signup) {
-            // Hide externals that have not confirmed their email: not real subscribers, must not be counted or drawn. A
-            // confirmed sign-up is exactly one with a set verification moment (manual entries have it set immediately).
+            // Hide externals that have not confirmed their email: they are not counted or drawn. A confirmed sign-up
+            // is exactly one with a set verification moment (manual entries have it set immediately).
             if (
                 $signup instanceof ExternalSignup
                 && null === $signup->verifiedAt
@@ -401,7 +401,7 @@ final readonly class SignupAdminListView
     }
 
     /**
-     * Whether the search finds this sign-up: in their name, their address, what they are, or anything they answered.
+     * Whether the search finds this sign-up: in their name, email address, membership type, or any answer they gave.
      *
      * @param list<array{value: string}> $cells
      */

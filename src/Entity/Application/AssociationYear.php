@@ -13,9 +13,9 @@ use function sprintf;
 /**
  * The association year, which runs from July 1st to June 30th.
  *
- * Mirrors {@see \App\Entity\Decision\AssociationYear}, so a year is named the same thing everywhere: after the calendar
+ * Mirrors {@see \App\Entity\Association\AssociationYear}, so a year is named the same everywhere: after the calendar
  * year it *starts* in, the first half of "2026-2027". The rollover halfway through the calendar year is the single most
- * repeated rule in the ledger, and it is defined here so that every place that needs it states it the same way.
+ * repeated rule in the register, and it is defined here so that every place that needs it states it the same way.
  *
  * What that class does not have is added on top: the exclusive end, which is what a date column should be compared
  * against, and the September 1st the key policy is based on.

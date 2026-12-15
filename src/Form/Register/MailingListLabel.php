@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Form\Register;
+
+use App\Entity\Register\MailingList;
+use Override;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function htmlspecialchars;
+use function sprintf;
+
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
+
+/**
+ * Label of a mailing list checkbox on the registration form.
+ *
+ * The name goes on its own line above a muted description, so the two read as a heading and its explanation rather
+ * than as one run-on sentence. Both come from the database and are escaped here, as the label is rendered as HTML.
+ *
+ * The description is not a translatable string but a pair of columns on the list itself, so which one to show can
+ * only be decided once the locale the form renders in is known.
+ */
+final readonly class MailingListLabel implements TranslatableInterface
+{
+    public function __construct(private MailingList $list)
+    {
+    }
+
+    #[Override]
+    public function trans(
+        TranslatorInterface $translator,
+        ?string $locale = null,
+    ): string {
+        $description = 'en' === ($locale ?? $translator->getLocale())
+            ? $this->list->getEnDescription()
+            : $this->list->getNlDescription();
+
+        return sprintf(
+            '<span class="d-block fw-semibold">%s</span><span class="d-block small text-body-secondary">%s</span>',
+            htmlspecialchars(
+                $this->list->name,
+                ENT_QUOTES | ENT_SUBSTITUTE,
+            ),
+            htmlspecialchars(
+                $description,
+                ENT_QUOTES | ENT_SUBSTITUTE,
+            ),
+        );
+    }
+}

@@ -9,7 +9,7 @@ namespace App\ViewModel\Application;
  *
  * This is all a paginated overview ever needs from whatever it lists. A Doctrine `Paginator` is one way of producing
  * it, an array a repository built by hand is another, and a list sliced in PHP because the source takes no offset is
- * a third; the paging itself does not depend on which, so it takes this instead.
+ * a third; the paging itself does not depend on which, so it is written against this instead.
  *
  * @template T
  */

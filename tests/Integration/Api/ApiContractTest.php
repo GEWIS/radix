@@ -46,7 +46,7 @@ final class ApiContractTest extends ApiTestCase
     {
         $response = $this->get(
             '/api/health',
-            'not-a-token-anybody-holds',
+            'not-a-token-anybody-has',
         );
 
         self::assertSame(
@@ -96,7 +96,7 @@ final class ApiContractTest extends ApiTestCase
                 'status' => 'forbidden',
                 'error' => [
                     'type' => 'User\\Model\\Exception\\NotAllowed',
-                    'exception' => 'Permission `health_read` is needed but is not currently held.',
+                    'exception' => 'Permission `health_read` is needed but is not currently granted.',
                 ],
             ],
             $this->json($response),
@@ -247,7 +247,7 @@ final class ApiContractTest extends ApiTestCase
         self::assertSame(
             Response::HTTP_FORBIDDEN,
             $response->getStatusCode(),
-            'the hand-written endpoints answer in that order, and these have to agree with them',
+            'the hand-written endpoints respond in that order, and these have to agree with them',
         );
     }
 
@@ -256,7 +256,7 @@ final class ApiContractTest extends ApiTestCase
         foreach (
             [
                 '/api/bodies' => ApiPermissions::BodiesR,
-                '/api/organFunctions' => ApiPermissions::OrganFunctionsListR,
+                '/api/bodyFunctions' => ApiPermissions::BodyFunctionsListR,
             ] as $path => $permission
         ) {
             $response = $this->get(
@@ -364,10 +364,10 @@ final class ApiContractTest extends ApiTestCase
 
     public function testAVersionIsExpectedOnTheFunctionLists(): void
     {
-        $token = $this->principalWith([ApiPermissions::OrganFunctionsListR]);
+        $token = $this->principalWith([ApiPermissions::BodyFunctionsListR]);
 
         $response = $this->get(
-            '/api/organFunctions',
+            '/api/bodyFunctions',
             $token,
             withVersion: false,
         );
@@ -388,7 +388,7 @@ final class ApiContractTest extends ApiTestCase
         );
 
         $accepted = $this->get(
-            '/api/organFunctions',
+            '/api/bodyFunctions',
             $token,
             headers: ['HTTP_ACCEPT' => 'application/vnd.gewis.gewisdb+json;version=4.3.3'],
         );

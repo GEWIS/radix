@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Service\Checker;
 
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision\Key\Granting as KeyGrantingModel;
-use App\Entity\Database\SubDecision\Key\Withdrawal as KeyWithdrawalModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision\Key\Granting as KeyGrantingModel;
+use App\Entity\Register\SubDecision\Key\Withdrawal as KeyWithdrawalModel;
 use App\Repository\Checker\KeyRepository;
 
 class Key

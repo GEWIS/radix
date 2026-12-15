@@ -81,8 +81,8 @@ final class HighlightSearchExtensionTest extends TestCase
     }
 
     /**
-     * A match can start at the first character; the range state must treat that as an open range, not as “no range
-     * yet”.
+     * A match can start at the first character; the range state must treat that as an open range, not as "no range
+     * yet".
      */
     public function testAMatchAtTheStartIsMarked(): void
     {

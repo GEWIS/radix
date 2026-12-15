@@ -36,7 +36,7 @@ final class ImageControllerTest extends DatabaseTestCase
 {
     public function testPublicNamespaceIsServedWithoutSignatureOrSession(): void
     {
-        // Company images are public (covers are now members-only, so no longer a valid "public" example here).
+        // Company images are public; covers are members-only and so not a public example here.
         $path = $this->storeSource(StorageNamespace::CompanyImage);
         $this->pregenerate($path);
 

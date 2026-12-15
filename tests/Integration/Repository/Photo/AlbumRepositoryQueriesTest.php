@@ -17,7 +17,7 @@ use function ksort;
 
 /**
  * The album queries a page is built from: which albums fall in a date range or under a parent, how many sub-albums and
- * photos they hold, and which of them are published at all.
+ * photos they have, and which of them are published at all.
  *
  * Most albums are built here rather than taken from the seed, so that "in range", "root" and "unpublished" each have
  * an album that is exactly one of those things. The descendant query reads the seeded badge tree instead, because its
@@ -165,7 +165,7 @@ final class AlbumRepositoryQueriesTest extends DatabaseTestCase
             '2031-05-01 12:00',
             $dates,
         );
-        // A draft has no public year to hang in the switcher, and neither has an album without a date.
+        // A draft has no public year to show in the switcher, and neither has an album without a date.
         self::assertCount(
             (int) $this->entityManager->createQueryBuilder()
                 ->select('COUNT(a.id)')

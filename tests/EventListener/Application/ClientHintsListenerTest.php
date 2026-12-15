@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 /**
- * The high-entropy hints have to be asked for; they are what tells Windows 11 apart from Windows 10.
+ * The high-entropy hints have to be asked for; they are what distinguishes Windows 11 from Windows 10.
  */
 final class ClientHintsListenerTest extends TestCase
 {

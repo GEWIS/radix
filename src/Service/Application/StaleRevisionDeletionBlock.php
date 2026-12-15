@@ -8,13 +8,13 @@ namespace App\Service\Application;
  * A domain's objection to removing a never-approved aggregate, and whether an operator may overrule it.
  *
  * Most objections are about someone else's record: a package a company was sold, an account a representative still
- * signs in with, a vote a member cast on a poll. Those are not for the cleanup to remove at any prompting, and they
- * say so with {@see self::hard()}.
+ * signs in with, a vote a member cast on a poll. Those are not for the cleanup to remove at any prompting, so they
+ * are raised with {@see self::hard()}.
  *
  * A {@see self::forceable()} objection is one the domain raises because the state is not supposed to occur, rather
  * than because something valuable hangs on it. Sign-ups on an activity nobody ever approved are the case this exists
  * for: they cannot be reached from anywhere in the site, so the activity appears in the skipped column of every nightly
- * run and stays there. An operator who has looked at what is left may pass `--force` to have it go with the rest.
+ * run and stays there. `--force` lets an operator remove it with the rest.
  */
 final readonly class StaleRevisionDeletionBlock
 {

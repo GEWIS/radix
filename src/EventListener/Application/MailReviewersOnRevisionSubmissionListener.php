@@ -17,14 +17,14 @@ use Symfony\Component\Workflow\Event\EnteredEvent;
 use function in_array;
 
 /**
- * Writes to the mailbox responsible for a domain when one of its revisions is submitted.
+ * Writes to the domain's review mailbox when one of its revisions is submitted.
  *
- * {@see NotifyOnRevisionSubmissionListener} already notifies the users with the reviewing role, but only once they sign
- * in. This reaches the mailbox, so that something waiting is noticed by the officer whose job it is rather than by the
- * next user who logs in.
+ * {@see NotifyOnRevisionSubmissionListener} already notifies the users with the reviewing role, but only once they
+ * sign in. This reaches the mailbox as well, so the officer whose job it is notices the pending review rather than
+ * the next user who logs in.
  *
  * Nothing is sent when the user who submitted it reviews this domain themselves: they know already, and the old
- * website's habit of mailing an officer about their own submission is what made these easy to ignore.
+ * website mailed officers about their own submissions, which made such mail easy to ignore.
  */
 #[AsEventListener(event: 'workflow.revision.entered.submitted')]
 final readonly class MailReviewersOnRevisionSubmissionListener

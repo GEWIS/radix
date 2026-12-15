@@ -96,8 +96,7 @@ final class AdminRepresentativeControllerTest extends DatabaseTestCase
     }
 
     /**
-     * The board writes to the primary contact and expects an answer, which a representative who cannot
-     * sign in will not give.
+     * The board writes to the primary contact, so a representative who cannot sign in cannot be made into one.
      */
     public function testSomebodyWhoCannotSignInCannotBecomeThePrimaryContact(): void
     {

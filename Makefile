@@ -1,14 +1,13 @@
 # Executables (local)
 DOCKER = docker
-# Both env files are passed explicitly: `.env` holds almost nothing, so the values compose.yaml's guards ask for come
-# from `.env.local`, and so do the services that are not the application — the Stripe CLI, postgres, pgadmin, Matomo —
-# which do not read Symfony's dotenv chain. `setuplocalenv` guarantees the second file exists.
+# Both env files are passed explicitly: `.env` contains almost nothing, so the values compose.yaml's guards ask for
+# come from `.env.local`, and so do the services that are not the application (the Stripe CLI, postgres, pgadmin,
+# Matomo), which do not read Symfony's dotenv chain. `setuplocalenv` guarantees the second file exists.
 DOCKER_COMP      = $(DOCKER) compose --env-file=.env --env-file=.env.local
 
 # Docker containers
 # The image runs as `nonroot`, whose uid matches the host user's, which is what owns the bind-mounted source.
-# Running the console as `www-data` instead cannot write to it, which is what used to break `seed` and `translations`
-# on a permission error.
+# Running the console as `www-data` instead cannot write to it.
 PHP_CONT = $(DOCKER_COMP) exec app
 
 # Executables
@@ -31,7 +30,7 @@ HOST_UID        := $(shell id -u)
 HOST_GID        := $(shell id -g)
 SHELL           := /bin/bash
 
-## —— radix ————————————————————————————————————————————————————————————————————
+## -- radix --------------------------------------------------------------------
 help: ## Outputs this help screen
 	@grep -E '(^[a-zA-Z0-9\./_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
 
@@ -45,14 +44,13 @@ seed: ## Reset the development databases: drop the schemas, migrate them back up
 	@$(SYMFONY) doctrine:schema:drop --force --full-database
 	@$(SYMFONY) doctrine:schema:drop --force --full-database --em=application
 	@$(MAKE) migrate MIGRATE_FLAGS=--no-interaction
-	@# One command for all of it: the ledger, then the replay into the projection, then the application fixtures
-	@# that hang off it. The projection is never seeded directly, so there is nothing to regenerate afterwards.
+	@# One command for all of it: the register, then the replay into the projection, then the application fixtures
+	@# that depend on it. The projection is never seeded directly, so there is nothing to regenerate afterwards.
 	@$(SYMFONY) app:fixtures:load --no-interaction
-	@# The fixture load itself replays the projection, so there is nothing to regenerate.
 	@$(MAKE) preparemailman
 	@$(DOCKER_COMP) exec mailman-web bash -c '(python3 ./manage.py createsuperuser --no-input 2>/dev/null || true)'
 	@# Removed and made again rather than left alone: the fixtures put every membership back as still to be
-	@# carried across, and Mailman answers 409 to a subscription it already has, which ends the whole run.
+	@# carried across, and Mailman returns 409 for a subscription it already has, which ends the whole run.
 	@$(DOCKER_COMP) exec -u mailman mailman-core bash -c 'for l in $(SEEDED_LISTS); do mailman remove $$l@$$MAILMAN_DOMAIN; mailman create $$l@$$MAILMAN_DOMAIN; done 2>/dev/null; true'
 	@$(MAKE) preparelistmonk
 	@$(SYMFONY) database:mailinglist:fetch
@@ -118,18 +116,18 @@ test-coverage: ## Print the coverage of src/, which is the number CI compares ag
 
 # The schemas are built from the mapping metadata rather than by the migrations: what the tests run against is what
 # the entities say, and the migrations are checked separately by the migration workflow. The projection is filled by
-# replaying the ledger, exactly as `seed` does, because its listeners stand down while fixtures load.
+# replaying the register, exactly as `seed` does, because its listeners stand down while fixtures load.
 test-prepare: ## Prepare the isolated test databases: (re)build both schemas and load the seed. Run once, and again after a schema or fixture change (the tests roll back their own writes, so the seed survives a run)
 	@$(SYMFONY_TEST) doctrine:database:create --if-not-exists
 	@$(SYMFONY_TEST) doctrine:database:create --if-not-exists --connection=application
 	@$(SYMFONY_TEST) doctrine:schema:drop --force --full-database
 	@$(SYMFONY_TEST) doctrine:schema:drop --force --full-database --em=application
-	@$(SYMFONY_TEST) doctrine:migrations:migrate --no-interaction $(DATABASE_MIGRATIONS)
+	@$(SYMFONY_TEST) doctrine:migrations:migrate --no-interaction $(REGISTER_MIGRATIONS)
 	@$(SYMFONY_TEST) doctrine:migrations:migrate --no-interaction $(APPLICATION_MIGRATIONS)
 	@$(SYMFONY_TEST) app:fixtures:load --no-interaction
 	@$(SYMFONY_TEST) app:decision:generate --no-interaction
 
-## —— Docker ———————————————————————————————————————————————————————————————————
+## -- Docker -------------------------------------------------------------------
 builddev: buildappdev ## Builds the development Docker images
 
 build: buildapp
@@ -158,7 +156,7 @@ up: setuplocalenv ## Start the development Docker images in detached mode (no lo
 
 start: builddev up ## Build and start the development Docker containers
 
-stop: ## Stop the docker hub
+stop: ## Stop the development Docker containers
 	@$(DOCKER_COMP) down --remove-orphans
 
 logs: ## Show live logs
@@ -171,26 +169,26 @@ exec: ## Run a command in the FrankenPHP container, example: make exec cmd="ls -
 	@$(eval cmd ?=)
 	@$(PHP_CONT) $(cmd)
 
-## —— Composer —————————————————————————————————————————————————————————————————
+## -- Composer -----------------------------------------------------------------
 composer: ## Run composer, pass the parameter "c=" to run a given command, example: make composer c='req symfony/orm-pack'
 	@$(eval c ?=)
 	@$(COMPOSER) $(c)
 
-## —— Symfony ——————————————————————————————————————————————————————————————————
+## -- Symfony ------------------------------------------------------------------
 sf: ## List all Symfony commands or pass the parameter "c=" to run a given command, example: make sf c=about
 	@$(eval c ?=)
 	@$(SYMFONY) $(c)
 
 # The development stack bind-mounts the source, so there is nothing to copy in; the cache is what goes stale. The
-# worker holds the compiled container and the asset manifest, so it is restarted with it. In development the file
+# worker keeps the compiled container and the asset manifest, so it is restarted with them. In development the file
 # watcher restarts it on a change of its own, which is why nothing here depends on this.
-cc: c=c:c ## Clear the cache and restart the worker, which holds the compiled container and the asset manifest
+cc: c=c:c ## Clear the cache and restart the worker, which keeps the compiled container and the asset manifest
 cc: sf
 	@$(DOCKER_COMP) restart app
 
-## —— Doctrine —————————————————————————————————————————————————————————————————
+## -- Doctrine -----------------------------------------------------------------
 # One set per database, each naming its own connection; without --configuration a command finds no migrations.
-DATABASE_MIGRATIONS    := --configuration=config/packages/migrations/database.yaml
+REGISTER_MIGRATIONS    := --configuration=config/packages/migrations/register.yaml
 APPLICATION_MIGRATIONS := --configuration=config/packages/migrations/application.yaml
 
 # MIGRATE_FLAGS is what `seed` passes --no-interaction through; on its own this target still asks before it changes
@@ -198,7 +196,7 @@ APPLICATION_MIGRATIONS := --configuration=config/packages/migrations/application
 MIGRATE_FLAGS ?=
 
 migrate: ## Run the migrations on both entity managers
-	@$(SYMFONY) doctrine:migrations:migrate $(DATABASE_MIGRATIONS) $(MIGRATE_FLAGS)
+	@$(SYMFONY) doctrine:migrations:migrate $(REGISTER_MIGRATIONS) $(MIGRATE_FLAGS)
 	@$(SYMFONY) doctrine:migrations:migrate $(APPLICATION_MIGRATIONS) $(MIGRATE_FLAGS)
 
 migrate-to: ## Migrate one entity manager to a given version
@@ -207,7 +205,7 @@ migrate-to: ## Migrate one entity manager to a given version
 migration-diff: ## Generate migrations for both entity managers from the current entities
 	@set -e; \
 	echo "Generating migrations for database..."; \
-	$(SYMFONY) doctrine:migrations:diff --allow-empty-diff $(DATABASE_MIGRATIONS); \
+	$(SYMFONY) doctrine:migrations:diff --allow-empty-diff $(REGISTER_MIGRATIONS); \
 	echo "Generating migrations for application..."; \
 	$(SYMFONY) doctrine:migrations:diff --allow-empty-diff $(APPLICATION_MIGRATIONS)
 	@$(DOCKER) cp "$$($(DOCKER_COMP) ps -q app)":/app/migrations ./
@@ -218,7 +216,7 @@ migration-up: ## Execute a single migration upwards
 migration-down: ## Execute a single migration downwards
 	@$(DOCKER_COMP) exec -T app sh -c '. ./scripts/migrate-version.sh && bin/console doctrine:migrations:execute --down $$migrations $$configuration'
 
-## —— External services ————————————————————————————————————————————————————————
+## -- External services --------------------------------------------------------
 preparemailman:
 	@$(DOCKER_COMP) cp ./docker/mailman/settings_local.py mailman-web:/opt/mailman-web/settings_local.py
 	@$(DOCKER_COMP) restart mailman-web

@@ -49,7 +49,7 @@ final class RouteSmokeTest extends DatabaseTestCase
     use SignsInThroughTheKernel;
 
     /**
-     * The member the sweep signs in as. The fixtures grant this member ROLE_ADMIN and ROLE_DATABASE_ADMIN, so the
+     * The member the sweep signs in as. The fixtures grant this member ROLE_ADMIN and ROLE_REGISTER_ADMIN, so the
      * administration is included in the sweep. Those roles only survive {@see User::getRoles()} while MFA
      * enforcement is disabled, because enforcement removes them from a member in scope who has not enrolled and the
      * fixtures enrol no member. {@see DatabaseTestCase::setUp()} assigns the switch from the parameter this
@@ -68,7 +68,7 @@ final class RouteSmokeTest extends DatabaseTestCase
      * Every route the member may not open returns 302 to the login page, and a redirect is a valid response here, so
      * without this a sweep that is signed out altogether (a renamed firewall, a remember-me cookie the guard no
      * longer accepts) still renders the public pages and passes. `user_api_principal_index` is behind
-     * `ROLE_ADMIN`/`ROLE_DATABASE_ADMIN` in `access_control`, which is exactly what the fixtures grant this member.
+     * `ROLE_ADMIN`/`ROLE_REGISTER_ADMIN` in `access_control`, which is exactly what the fixtures grant this member.
      */
     private const string ADMIN_PAGE = 'user_api_principal_index';
 
@@ -222,7 +222,7 @@ final class RouteSmokeTest extends DatabaseTestCase
             200,
             $statuses[self::ADMIN_PAGE] ?? null,
             'The administration did not render, so this sweep covers the public pages only. The member is signed in '
-            . 'for every page, and a page they may not open answers 302, so this is what a sweep that is signed out '
+            . 'for every page, and a page they may not open returns 302, so this is what a sweep that is signed out '
             . 'looks like.',
         );
         self::assertGreaterThan(

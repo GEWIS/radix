@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Browser;
 
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\Meeting;
-use App\Repository\Database\MeetingRepository;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\Meeting;
+use App\Repository\Register\MeetingRepository;
 use App\Tests\Browser\Support\SignsInThroughTheBrowser;
 use Symfony\Component\Panther\Client;
 

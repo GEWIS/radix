@@ -67,7 +67,6 @@ readonly class UserChecker implements UserCheckerInterface
             || $user->member->isExpired()
             || null === $user->member->email
         ) {
-            // Blanket denial for login if state of membership/graduate status does not allow this.
             throw new CustomUserMessageAccountStatusException(
                 $this->translator->trans(self::BLANKET_DENIAL),
             );
@@ -80,11 +79,9 @@ readonly class UserChecker implements UserCheckerInterface
      * login.
      *
      * A read-only window is not a reason to refuse anyone: it leaves everyone reading, and what a user may read is
-     * decided by who they are signed in as. Refusing here meant the login form rejected every submission with the same
-     * failure, and Symfony's failure redirect names an address of its own (built from a scheme the proxy only passes
-     * in `X-Forwarded-Proto`), so a visitor on HTTPS was sent to `http://` and bounced back to the form they had just
-     * come from.
-     */
+     * decided by who they are signed in as. Refusing here also broke the failure redirect behind a proxy that only
+     * passes the scheme in `X-Forwarded-Proto`, sending HTTPS visitors back to the form over `http://`.
+    */
     #[Override]
     public function checkPostAuth(
         UserInterface $user,

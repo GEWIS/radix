@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\OneToOne;
 
 /**
- * Maintains a list of the "Photo of the Week".
+ * The photo of the week for a given week.
  */
 #[Entity]
 class WeeklyPhoto
@@ -41,7 +41,7 @@ class WeeklyPhoto
     public Photo $photo;
 
     /**
-     * If a photo of the week is hidden, it is not shown to visitors who are NOT logged in.
+     * Whether the photo of the week is hidden from visitors who are not logged in.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $hidden = false;

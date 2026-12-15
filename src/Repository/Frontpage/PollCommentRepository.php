@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\Frontpage;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Frontpage\Poll;
 use App\Entity\Frontpage\PollComment;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -133,7 +133,7 @@ class PollCommentRepository extends ServiceEntityRepository
     }
 
     /**
-     * Get all poll comments made by specific member.
+     * Get all poll comments made by a specific member.
      *
      * @return PollComment[]
      */

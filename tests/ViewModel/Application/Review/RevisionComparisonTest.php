@@ -23,7 +23,7 @@ use function array_values;
 
 /**
  * What the author of a revision is shown against what its reviewer is shown, and when a value counts as changed. Both
- * decide what a reader sees, and both were previously spread across four templates that had quietly come to differ.
+ * decide what a reader sees, and both derive from this one comparison so the two views cannot drift apart.
  */
 
 final class RevisionComparisonTest extends TestCase

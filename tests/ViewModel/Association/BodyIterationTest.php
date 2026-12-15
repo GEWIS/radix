@@ -1,0 +1,228 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\ViewModel\Association;
+
+use App\Entity\Association\Body;
+use App\Entity\Register\Enums\BodyTypes;
+use App\ViewModel\Association\BodyIteration;
+use DateTimeImmutable;
+use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+
+use function array_map;
+use function str_replace;
+
+/**
+ * An abbreviation is reused: a committee is abrogated and years later another is founded under the same letters. Both
+ * have a page, and each has to be reachable from the other, which is what this list is for.
+ */
+final class BodyIterationTest extends TestCase
+{
+    /**
+     * One body under an abbreviation needs no switcher, so there is nothing to show and the page says nothing about
+     * other bodies by that name.
+     */
+    public function testOneBodyUnderAnAbbreviationIsNotWorthListing(): void
+    {
+        $body = $this->body(
+            2026,
+            null,
+        );
+
+        self::assertSame(
+            [],
+            BodyIteration::fromBodies(
+                [$body],
+                $body,
+            ),
+        );
+    }
+
+    public function testEveryBodyUnderTheAbbreviationIsListedWithItsYears(): void
+    {
+        $current = $this->body(
+            2026,
+            null,
+        );
+        $former = $this->body(
+            2017,
+            2020,
+        );
+
+        $iterations = BodyIteration::fromBodies(
+            [
+                $current,
+                $former,
+            ],
+            $current,
+        );
+
+        self::assertSame(
+            [
+                2026,
+                2017,
+            ],
+            array_map(
+                static fn (BodyIteration $iteration): int => $iteration->year,
+                $iterations,
+            ),
+        );
+        self::assertSame(
+            [
+                null,
+                2020,
+            ],
+            array_map(
+                static fn (BodyIteration $iteration): ?int => $iteration->abrogatedIn,
+                $iterations,
+            ),
+        );
+    }
+
+    /**
+     * A year is enough to say which body is meant, until two of them were founded in the same one. Then the whole
+     * founding date is what tells them apart, and neither may end up unreachable.
+     */
+    public function testTwoBodiesFoundedInTheSameYearAreAddressedByTheirWholeDate(): void
+    {
+        $spring = $this->body(
+            2017,
+            2017,
+            '03-08',
+        );
+        $autumn = $this->body(
+            2017,
+            null,
+            '11-14',
+        );
+
+        $iterations = BodyIteration::fromBodies(
+            [
+                $autumn,
+                $spring,
+            ],
+            $autumn,
+        );
+
+        self::assertSame(
+            [
+                '2017-11-14',
+                '2017-03-08',
+            ],
+            array_map(
+                static fn (BodyIteration $iteration): string => $iteration->key,
+                $iterations,
+            ),
+        );
+        self::assertSame(
+            [
+                true,
+                true,
+            ],
+            array_map(
+                static fn (BodyIteration $iteration): bool => $iteration->sharesItsYear,
+                $iterations,
+            ),
+        );
+    }
+
+    /**
+     * A year of its own stays the address, since it reads better than a date and is all that is needed.
+     */
+    public function testABodyWhoseYearIsItsOwnIsAddressedByThatYear(): void
+    {
+        $current = $this->body(
+            2026,
+            null,
+        );
+        $former = $this->body(
+            2017,
+            2020,
+        );
+
+        self::assertSame(
+            [
+                '2026',
+                '2017',
+            ],
+            array_map(
+                static fn (BodyIteration $iteration): string => $iteration->key,
+                BodyIteration::fromBodies(
+                    [
+                        $current,
+                        $former,
+                    ],
+                    $current,
+                ),
+            ),
+        );
+    }
+
+    /**
+     * Exactly one of them is the body being read, which is what the page marks rather than links.
+     */
+    public function testOnlyTheBodyBeingReadIsMarkedAsCurrent(): void
+    {
+        $current = $this->body(
+            2026,
+            null,
+        );
+        $former = $this->body(
+            2017,
+            2020,
+        );
+
+        $iterations = BodyIteration::fromBodies(
+            [
+                $current,
+                $former,
+            ],
+            $former,
+        );
+
+        self::assertSame(
+            [
+                false,
+                true,
+            ],
+            array_map(
+                static fn (BodyIteration $iteration): bool => $iteration->current,
+                $iterations,
+            ),
+        );
+    }
+
+    private function body(
+        int $foundedIn,
+        ?int $abrogatedIn,
+        string $foundedOn = '05-19',
+    ): Body {
+        $body = new Body();
+        $body->abbr = 'GETÉST';
+        $body->name = 'A committee';
+        $body->type = BodyTypes::Committee;
+        $body->foundationDate = new DateTimeImmutable($foundedIn . '-' . $foundedOn);
+
+        if (null !== $abrogatedIn) {
+            $body->abrogationDate = new DateTimeImmutable($abrogatedIn . '-12-31');
+        }
+
+        // Two bodies are told apart by id, which a fresh entity has none of; the seed is what gives them one, so the
+        // test does the same by hand. By reflection, because the identifier is Doctrine's to assign.
+        new ReflectionProperty(
+            Body::class,
+            'id',
+        )->setValue(
+            $body,
+            (int) ($foundedIn . str_replace(
+                '-',
+                '',
+                $foundedOn,
+            )),
+        );
+
+        return $body;
+    }
+}

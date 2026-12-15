@@ -70,7 +70,7 @@ class AdminProposalDecisionController extends AbstractController
             [
                 'waiting' => $waiting,
                 'contested' => $this->contestedDays($waiting),
-                'holding' => $this->activityProposalRepository->findDueToLapse(new DateTimeImmutable('+1 year')),
+                'reserving' => $this->activityProposalRepository->findDueToLapse(new DateTimeImmutable('+1 year')),
                 'periods' => $this->optionPeriodRepository->findCurrentAndUpcoming(new DateTimeImmutable()),
             ],
         );

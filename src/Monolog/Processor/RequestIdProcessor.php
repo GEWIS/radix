@@ -16,8 +16,8 @@ use function random_bytes;
 
 /**
  * Stamps every record of one request with the same identifier, so the lines a single visit produced can be read
- * together. Without it a torn-down session is a line in a file with no way back to the request that caused it, and no
- * way to line the file up against the {@see \App\Entity\User\SecurityLog} row written beside it.
+ * together. Without it the lines a request left behind have no way back to the request that caused them, nor a way
+ * to line the file up against the {@see \App\Entity\User\SecurityLog} row written beside them.
  *
  * The identifier is ours rather than the proxy's: a header a visitor can set is a header a visitor can use to make
  * two unrelated requests look like one.
@@ -27,7 +27,7 @@ use function random_bytes;
  */
 final class RequestIdProcessor implements ProcessorInterface, EventSubscriberInterface, ResettableInterface
 {
-    /** Where the current request's own identifier is stored, for anything that wants to name it in a response. */
+    /** Where the current request's own identifier is stored, for anything that names it in a response. */
     public const string ATTRIBUTE = '_app_request_id';
 
     private ?string $requestId = null;

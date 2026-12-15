@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Form\DataTransformer;
 
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\Meeting;
-use App\Repository\Database\MeetingRepository;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\Meeting;
+use App\Repository\Register\MeetingRepository;
 use DateTimeInterface;
 use Override;
 use Symfony\Component\Form\DataTransformerInterface;

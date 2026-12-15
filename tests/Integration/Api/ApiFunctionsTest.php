@@ -17,11 +17,11 @@ use function array_keys;
  */
 final class ApiFunctionsTest extends ApiTestCase
 {
-    public function testTheOrganFunctionsAreListedWithTheirTranslations(): void
+    public function testTheBodyFunctionsAreListedWithTheirTranslations(): void
     {
         $response = $this->get(
-            '/api/organFunctions',
-            $this->principalWith([ApiPermissions::OrganFunctionsListR]),
+            '/api/bodyFunctions',
+            $this->principalWith([ApiPermissions::BodyFunctionsListR]),
         );
 
         self::assertSame(
@@ -65,7 +65,7 @@ final class ApiFunctionsTest extends ApiTestCase
     public function testAFunctionListRequiresItsOwnPermission(): void
     {
         $response = $this->get(
-            '/api/organFunctions',
+            '/api/bodyFunctions',
             $this->principalWith([ApiPermissions::BoardFunctionsListR]),
         );
 
@@ -74,7 +74,7 @@ final class ApiFunctionsTest extends ApiTestCase
             $response->getStatusCode(),
         );
         self::assertSame(
-            'Permission `organs_functionslist_read` is needed but is not currently held.',
+            'Permission `bodies_functionslist_read` is needed but is not currently granted.',
             $this->json($response)['error']['exception'],
         );
     }
@@ -82,8 +82,8 @@ final class ApiFunctionsTest extends ApiTestCase
     public function testAFunctionListRequiresTheVersionedContract(): void
     {
         $response = $this->get(
-            '/api/organFunctions',
-            $this->principalWith([ApiPermissions::OrganFunctionsListR]),
+            '/api/bodyFunctions',
+            $this->principalWith([ApiPermissions::BodyFunctionsListR]),
             withVersion: false,
         );
 

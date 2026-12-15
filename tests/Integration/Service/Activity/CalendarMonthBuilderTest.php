@@ -9,8 +9,8 @@ use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\CalendarEntryKind;
 use App\Entity\Activity\Enums\TimeOfDay;
 use App\Entity\Activity\OptionPeriod;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Service\Activity\CalendarMonthBuilder;
 use App\Tests\Integration\DatabaseTestCase;
 use App\ViewModel\Activity\Calendar\CalendarDay;
@@ -21,9 +21,8 @@ use function array_keys;
 /**
  * Laying a month out.
  *
- * The two things worth pinning are the ones the mock-up this was drawn from could not do. Something running across
- * several days has to appear on every one of them, with a marker where the run continues past the edge of the week,
- * or a body looking at the Saturday cannot see the thing that started on the Friday. And the days either side of the
+ * Something running across several days appears on every day it covers, with a marker where it continues past the
+ * edge of the week, so the continuation is visible from a day in the same week. And the days either side of the
  * month are real days with real blocks, because a week runs across the turn of a month.
  */
 final class CalendarMonthBuilderTest extends DatabaseTestCase
@@ -179,10 +178,10 @@ final class CalendarMonthBuilderTest extends DatabaseTestCase
         DateTimeImmutable $until,
     ): ActivityProposal {
         $period = $this->entityManager->getRepository(OptionPeriod::class)->findOpenAt(new DateTimeImmutable())[0];
-        $organ = $this->entityManager->getRepository(Organ::class)->findOneBy(['abbr' => 'KEUR']);
+        $body = $this->entityManager->getRepository(Body::class)->findOneBy(['abbr' => 'KEUR']);
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
         $member = $this->entityManager->getRepository(Member::class)->find(8025);
         self::assertInstanceOf(
@@ -192,7 +191,7 @@ final class CalendarMonthBuilderTest extends DatabaseTestCase
 
         $proposal = new ActivityProposal();
         $proposal->period = $period;
-        $proposal->organ = $organ;
+        $proposal->body = $body;
         $proposal->setCreatedBy($member);
         $proposal->name = 'Een weekend weg';
 

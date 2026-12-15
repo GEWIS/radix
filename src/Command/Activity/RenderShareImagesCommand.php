@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Activity;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Activity\Activity;
 use App\Message\Activity\RenderActivityShareImageMessage;
 use App\Repository\Activity\ActivityRepository;
@@ -29,10 +29,8 @@ use function sprintf;
     name: 'app:activity:render-share-images',
     description: 'Queue the share cards of the published activities onto the images transport.',
 )]
-final class RenderShareImagesCommand extends Command
+final class RenderShareImagesCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly ActivityRepository $activityRepository,
         private readonly MessageBusInterface $messageBus,
@@ -57,21 +55,17 @@ final class RenderShareImagesCommand extends Command
         );
     }
 
-    #[Override]
-    protected function execute(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->render(
-                new SymfonyStyle(
-                    $input,
-                    $output,
-                ),
-                (bool) $input->getOption('force'),
-                (bool) $input->getOption('dry-run'),
+        return $this->render(
+            new SymfonyStyle(
+                $input,
+                $output,
             ),
+            (bool) $input->getOption('force'),
+            (bool) $input->getOption('dry-run'),
         );
     }
 

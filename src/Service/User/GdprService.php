@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Service\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Repository\Activity\UserSignupRepository;
-use App\Repository\Decision\AuthorizationRepository;
-use App\Repository\Decision\MeetingDocumentCommentReactionRepository;
-use App\Repository\Decision\MeetingDocumentCommentRepository;
+use App\Repository\Association\AuthorizationRepository;
+use App\Repository\Association\MeetingDocumentCommentReactionRepository;
+use App\Repository\Association\MeetingDocumentCommentRepository;
 use App\Repository\Education\SummaryRepository;
 use App\Repository\Frontpage\PollCommentRepository;
 use App\Repository\Frontpage\PollRepository;

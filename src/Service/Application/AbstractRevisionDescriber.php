@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Service\Application;
 
+use App\Entity\Application\LabelInterface;
 use App\Entity\Application\RevisionInterface;
 use App\ViewModel\Application\Review\RevisionComparison;
 use App\ViewModel\Application\Review\RevisionSection;
+use App\ViewModel\Application\Review\RevisionTag;
 use Override;
 
 /**
@@ -49,6 +51,25 @@ abstract class AbstractRevisionDescriber implements RevisionDescriberInterface
         $class = $this->revisionClass();
 
         return $revision instanceof $class;
+    }
+
+    /**
+     * @param iterable<LabelInterface>|null $labels
+     *
+     * @return list<RevisionTag>
+     */
+    protected function tags(?iterable $labels): array
+    {
+        $tags = [];
+
+        foreach ($labels ?? [] as $label) {
+            $tags[] = new RevisionTag(
+                $label->id,
+                $label->name,
+            );
+        }
+
+        return $tags;
     }
 
     #[Override]

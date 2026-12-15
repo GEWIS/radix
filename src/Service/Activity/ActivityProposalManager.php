@@ -9,8 +9,8 @@ use App\Entity\Activity\ActivityProposal;
 use App\Entity\Activity\Enums\BudgetClearance;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserRoles;
 use App\Service\Application\NamedLock;
 use App\Service\Application\NotificationPublisher;
@@ -155,10 +155,10 @@ final readonly class ActivityProposalManager
      */
     public function create(ActivityProposal $proposal): void
     {
-        $organ = $proposal->organ;
+        $body = $proposal->body;
 
         // The board hosts its own activities and no allowance applies to it, so there is nothing to serialise against.
-        if (null === $organ) {
+        if (null === $body) {
             $this->entityManager->persist($proposal);
             $this->entityManager->flush();
             $this->tellTheBoard($proposal);
@@ -167,7 +167,7 @@ final readonly class ActivityProposalManager
         }
 
         $mutex = $this->mutexFor(
-            $organ,
+            $body,
             $proposal,
         );
 
@@ -186,7 +186,7 @@ final readonly class ActivityProposalManager
         try {
             if (
                 $this->limitResolver->allowanceFor(
-                    $organ,
+                    $body,
                     $proposal->period,
                 )->isExhausted()
             ) {
@@ -204,8 +204,7 @@ final readonly class ActivityProposalManager
     }
 
     /**
-     * A proposal nobody is notified about stays in a queue nobody opens, which is how the old calendar ended up needing
-     * a nightly email to the web committee to notice anything at all.
+     * A proposal nobody is notified about stays in a queue nobody opens.
      */
     private function tellTheBoard(ActivityProposal $proposal): void
     {
@@ -231,13 +230,13 @@ final readonly class ActivityProposalManager
     }
 
     private function mutexFor(
-        Organ $organ,
+        Body $body,
         ActivityProposal $proposal,
     ): string {
         return sprintf(
             'activity_proposal_%d_%d',
             $proposal->period->id ?? 0,
-            $organ->id ?? 0,
+            $body->id ?? 0,
         );
     }
 }

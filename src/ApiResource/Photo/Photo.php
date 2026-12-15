@@ -42,7 +42,7 @@ use App\State\Photo\AlbumPhotoProvider;
             ),
             security: "is_granted('" . ApiPermissions::PhotoAlbumsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::PhotoAlbumsR->value
-                . '` is needed but is not currently held.',
+                . '` is needed but is not currently granted.',
             extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
             name: self::OPERATION_ALBUM_COLLECTION,
         ),
@@ -59,7 +59,7 @@ final readonly class Photo
      *     lidnr: int,
      *     full_name: string,
      * }|array{
-     *     organId: int,
+     *     bodyId: int,
      *     abbreviation: string,
      * }> $tags
      */
@@ -74,7 +74,7 @@ final readonly class Photo
         #[ApiProperty(description: 'The photo\'s height divided by its width, as measured when it was uploaded.')]
         public ?float $aspectRatio,
         #[ApiProperty(
-            description: 'Where the image itself is served from, for the same bearer token that read this '
+            description: 'Where the image itself is served from, for the same bearer token used to read this '
                 . 'collection. The last segment of that address is the rendition; swap it for another of the '
                 . 'pipeline\'s variants to be served the photo at a different size.',
         )]
@@ -95,7 +95,7 @@ final readonly class Photo
                         [
                             'type' => 'object',
                             'properties' => [
-                                'organId' => ['type' => 'integer'],
+                                'bodyId' => ['type' => 'integer'],
                                 'abbreviation' => ['type' => 'string'],
                             ],
                         ],

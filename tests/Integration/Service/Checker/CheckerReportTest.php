@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\Checker;
 
 use App\Service\Checker\Annulment;
+use App\Service\Checker\Body;
 use App\Service\Checker\Checker;
 use App\Service\Checker\Document;
 use App\Service\Checker\Installation;
 use App\Service\Checker\Key;
 use App\Service\Checker\Meeting;
-use App\Service\Checker\Organ;
 use App\Tests\Integration\DatabaseTestCase;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -19,12 +19,12 @@ use Symfony\Component\Mailer\MailerInterface;
 use function str_contains;
 
 /**
- * The checker's whole job is the report: it walks the ledger meeting by meeting and sends what it found to the
+ * The checker's whole job is the report: it walks the register meeting by meeting and sends what it found to the
  * secretary. What it finds is covered check by check in {@see CheckerTest}; this is the walk and the mail around it.
  */
 final class CheckerReportTest extends DatabaseTestCase
 {
-    public function testTheWholeLedgerIsCheckedAndReportedToTheSecretary(): void
+    public function testTheWholeRegisterIsCheckedAndReportedToTheSecretary(): void
     {
         $mailer = $this->mailer();
         $mailer->expects(self::once())->method('send');
@@ -62,7 +62,7 @@ final class CheckerReportTest extends DatabaseTestCase
             $sent->getSubject(),
         );
         self::assertSame(
-            'database/checker/report.txt.twig',
+            'register/checker/report.txt.twig',
             $sent->getTextTemplate(),
         );
         self::assertArrayHasKey(
@@ -85,7 +85,7 @@ final class CheckerReportTest extends DatabaseTestCase
             self::getContainer()->get(Installation::class),
             self::getContainer()->get(Key::class),
             self::getContainer()->get(Meeting::class),
-            self::getContainer()->get(Organ::class),
+            self::getContainer()->get(Body::class),
             $mailer,
             'secretary@gewis.nl',
             'Secretary',

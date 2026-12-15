@@ -28,8 +28,8 @@ trait SignsInThroughTheBrowser
             '/en/user/login',
         );
 
-        // One browser serves every test in the run, so a later one arrives already signed in and this page offers to
-        // sign out rather than in.
+        // One browser is shared by every test in the run, so a later one arrives already signed in and this page
+        // shows a sign-out rather than a sign-in.
         if (0 < $client->getCrawler()->filter('[href*="logout"]')->count()) {
             return;
         }

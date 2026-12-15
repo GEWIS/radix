@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 
 /**
- * Log when a member has authenticated for an external app.
+ * A record of a member authenticating for an external app.
  *
  * @phpstan-type ExternalAppAuthenticationGdprArrayType = array{
  *     id: ?int,
@@ -41,7 +41,7 @@ class ExternalAppAuthentication
     public User $user;
 
     /**
-     * The application that got the authentication.
+     * The application the authentication was for.
      */
     #[ManyToOne(targetEntity: ExternalApp::class)]
     #[JoinColumn(

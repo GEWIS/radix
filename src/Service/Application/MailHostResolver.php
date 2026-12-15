@@ -11,22 +11,21 @@ use Egulias\EmailValidator\Validation\DNSGetRecordWrapper;
 use Psr\Log\LoggerInterface;
 
 /**
- * Whether a hostname can be delivered mail, as far as DNS can say.
+ * Whether a hostname can be delivered mail, as far as DNS can tell.
  *
- * The lookup itself is `egulias/email-validator`'s, which is already here for `symfony/mime` and knows three things
- * a pair of `getmxrr()`/`gethostbynamel()` calls does not: a null MX (RFC 7505) is a domain saying it accepts no
- * mail rather than one with an MX record, a host may be reachable over AAAA alone, and a resolver that could not
- * answer is a different outcome from a domain that does not exist.
+ * The lookup itself is `egulias/email-validator`'s, which is already here for `symfony/mime` and covers three cases
+ * a pair of `getmxrr()`/`gethostbynamel()` calls does not: a null MX (RFC 7505) is a domain that explicitly accepts
+ * no mail, as opposed to one with no MX record; a host may be reachable over AAAA alone; and a resolver failure is a
+ * different outcome from a domain that does not exist.
  *
- * That last distinction is what this class is here to act on, and it acts on it by refusing. A check that lets
- * addresses through whenever it cannot perform the check has stopped being a check, and what it would let through is
- * expensive: the registration e-mail contains the payment link, so someone whose address does not work can pay and
- * then have no way back into the flow. An outage is logged instead, because a resolver that cannot answer is the
- * deployment's problem to notice rather than something to infer from a wave of rejected registrations.
+ * That last distinction is what this class acts on, by refusing. A check that lets addresses through whenever it
+ * cannot perform the check would let the registration e-mail, which contains the payment link, reach someone whose
+ * address does not work, who can pay and then have no way back into the flow. An outage is logged instead; a resolver
+ * failure is the deployment's problem to notice, not something to infer from a wave of rejected registrations.
  *
- * Note that the library checks the parent domain labels, so `someone@typo.gewis.nl` is accepted on `gewis.nl`'s
- * records. A subdomain typo therefore gets through where the hand-rolled check caught it; being right about null MX
- * and about resolver failures is worth more than being right about that.
+ * The library checks the parent domain labels, so `someone@typo.gewis.nl` is accepted on `gewis.nl`'s records. A
+ * subdomain typo therefore gets through where a hand-rolled check caught it; being correct about null MX and resolver
+ * failures matters more than that.
  *
  * Deliberately not final: it is the seam a test replaces to keep the network out of the suite.
  */

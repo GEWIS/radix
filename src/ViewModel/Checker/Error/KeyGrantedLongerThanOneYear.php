@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\SubDecision\Key\Granting as KeyGrantingModel;
+use App\Entity\Register\SubDecision\Key\Granting as KeyGrantingModel;
 use App\ViewModel\Checker\Error;
 use Override;
 

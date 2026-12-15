@@ -330,7 +330,7 @@ class AdminController extends AbstractController
         User $user,
         Activity $activity,
     ): Response {
-        // Owners, organ members and reviewers may revise the activity.
+        // Owners, body members and reviewers may revise the activity.
         $this->denyAccessUnlessGranted(
             RevisionVoter::SUBMIT,
             $activity,
@@ -362,8 +362,8 @@ class AdminController extends AbstractController
             return $this->redirectToRoute('admin/activities/index');
         }
 
-        // Locked while it is with the board, and final once the board has closed it. Both are decided before any edit
-        // lock is even considered.
+        // Locked while the board is reviewing it, and final once the board has closed it. Both are decided before any
+        // edit lock is even considered.
         if (
             ReviseRefusal::UnderReview === $refusal
             || ReviseRefusal::Closed === $refusal
@@ -445,7 +445,7 @@ class AdminController extends AbstractController
                 'revision' => $revision,
                 'schedule_locked' => $scheduleLocked,
                 'company_editable' => $companyEditable,
-                'bound_organ_id' => $revision->organ?->id,
+                'bound_body_id' => $revision->body?->id,
                 'finish_label' => $this->translator->trans('Save changes'),
             ],
         );
@@ -898,7 +898,7 @@ class AdminController extends AbstractController
     )]
     public function signups(Activity $activity): Response
     {
-        // Organisers (creator, revision author, organ member) and the board may view sign-up details.
+        // Organisers (creator, revision author, body member) and the board may view sign-up details.
         $this->denyAccessUnlessGranted(
             RevisionVoter::VIEW,
             $activity,

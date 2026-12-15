@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\Frontpage;
 
 use App\Entity\Application\Enums\RevisionStatus;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Frontpage\Enums\PollCommentReactionType;
 use App\Entity\Frontpage\FrontpageLocalisedText;
 use App\Entity\Frontpage\Poll;
@@ -316,8 +316,8 @@ final class PollServiceTest extends DatabaseTestCase
     }
 
     /**
-     * The export used to read the polls a member approved from the poll itself; it now reads them from the revisions
-     * they decided on, which has to keep working for a reviewer who has decided something.
+     * The export reads the polls a member approved from the revisions they decided on rather than from the polls
+     * themselves, which has to keep working for a reviewer who has decided something.
      */
     public function testTheDataExportStillNamesThePollsAMemberDecidedOn(): void
     {

@@ -4,34 +4,34 @@ parameters:
 			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
 			identifier: booleanNot.exprNotBoolean
 			count: 1
-			path: src/Command/Database/DeleteExpiredMembersCommand.php
+			path: src/Command/Register/DeleteExpiredMembersCommand.php
 
 		-
 			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
 			identifier: booleanNot.exprNotBoolean
 			count: 1
-			path: src/Command/Database/MailingListMaintenanceCommand.php
+			path: src/Command/Register/MailingListMaintenanceCommand.php
 
 		-
 			message: '#^Only booleans are allowed in a negated boolean, mixed given\.$#'
 			identifier: booleanNot.exprNotBoolean
 			count: 1
-			path: src/Command/Database/MailingListSyncCommand.php
-
-		-
-			message: '#^Method App\\Controller\\Database\\DecisionController\:\:memberFunctionForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Controller/Database/DecisionController.php
+			path: src/Command/Register/MailingListSyncCommand.php
 
 		-
 			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
 			identifier: ternary.shortNotAllowed
 			count: 1
-			path: src/Controller/Decision/QueryController.php
+			path: src/Controller/Association/QueryController.php
 
 		-
-			message: '#^Property App\\Entity\\Activity\\UserSignup\:\:\$user type mapping mismatch\: database can contain App\\Entity\\Decision\\Member\|null but property expects App\\Entity\\Decision\\Member\.$#'
+			message: '#^Method App\\Controller\\Register\\DecisionController\:\:memberFunctionForm\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Register/DecisionController.php
+
+		-
+			message: '#^Property App\\Entity\\Activity\\UserSignup\:\:\$user type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
 			identifier: doctrine.associationType
 			count: 1
 			path: src/Entity/Activity/UserSignup.php
@@ -49,701 +49,706 @@ parameters:
 			path: src/Entity/Career/CompanyPackage.php
 
 		-
-			message: '#^Property App\\Entity\\Database\\AuditMailingListMembership\:\:\$mailingList type mapping mismatch\: database can contain App\\Entity\\Database\\MailingList\|null but property expects App\\Entity\\Database\\MailingList\.$#'
+			message: '#^Property App\\Entity\\Photo\\BodyTag\:\:\$body type mapping mismatch\: database can contain App\\Entity\\Association\\Body\|null but property expects App\\Entity\\Association\\Body\.$#'
 			identifier: doctrine.associationType
 			count: 1
-			path: src/Entity/Database/AuditMailingListMembership.php
+			path: src/Entity/Photo/BodyTag.php
 
 		-
-			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Database\\Member\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/Database/AuditNote.php
-
-		-
-			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Database\\Member\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Entity/Database/AuditRenewal.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\CheckoutSession\:\:\$prospectiveMember type mapping mismatch\: database can contain App\\Entity\\Database\\ProspectiveMember\|null but property expects App\\Entity\\Database\\ProspectiveMember\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/CheckoutSession.php
-
-		-
-			message: '#^Call to function is_bool\(\) with bool will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: src/Entity/Database/ConfigItem.php
-
-		-
-			message: '#^Match arm comparison between \$this\(App\\Entity\\Database\\Enums\\AttentionReasons\)&App\\Entity\\Database\\Enums\\AttentionReasons\:\:ExpiringGraduateActiveInactive and App\\Entity\\Database\\Enums\\AttentionReasons\:\:ExpiringGraduateActiveInactive is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 2
-			path: src/Entity/Database/Enums/AttentionReasons.php
-
-		-
-			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
-			identifier: function.strict
-			count: 6
-			path: src/Entity/Database/Enums/Studies.php
-
-		-
-			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
-			identifier: disallowed.function
-			count: 6
-			path: src/Entity/Database/Enums/Studies.php
-
-		-
-			message: '#^Match arm comparison between \$this\(App\\Entity\\Database\\Enums\\Studies\)&App\\Entity\\Database\\Enums\\Studies\:\:None and App\\Entity\\Database\\Enums\\Studies\:\:None is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: src/Entity/Database/Enums/Studies.php
-
-		-
-			message: '#^Method App\\Entity\\Database\\Meeting\:\:getNumberAsOrdinal\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Database/Meeting.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\Meeting\:\:\$minutes is never written, only read\.$#'
-			identifier: property.onlyRead
-			count: 1
-			path: src/Entity/Database/Meeting.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\Meeting\:\:\$minutes type mapping mismatch\: database can contain App\\Entity\\Database\\SubDecision\\Minutes\|null but property expects App\\Entity\\Database\\SubDecision\\Minutes\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/Meeting.php
-
-		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: src/Entity/Database/Member.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\PaymentLink\:\:\$prospectiveMember type mapping mismatch\: database can contain App\\Entity\\Database\\ProspectiveMember\|null but property expects App\\Entity\\Database\\ProspectiveMember\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/PaymentLink.php
-
-		-
-			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
-			identifier: function.strict
-			count: 1
-			path: src/Entity/Database/ProspectiveMember.php
-
-		-
-			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
-			identifier: disallowed.function
-			count: 1
-			path: src/Entity/Database/ProspectiveMember.php
-
-		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: src/Entity/Database/ProspectiveMember.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of function in_array expects array, array\<string\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Database/ProspectiveMember.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\RenewalLink\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Database\\Member\|null but property expects App\\Entity\\Database\\Member\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/RenewalLink.php
-
-		-
-			message: '#^Parameter \#1 \$langParam of static method App\\Entity\\Application\\Enums\\AppLanguages\:\:fromLangParam\(\) expects ''en''\|''nl'', string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Database/SubDecision.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\:\:\$decision type mapping mismatch\: database can contain App\\Entity\\Database\\Decision\|null but property expects App\\Entity\\Database\\Decision\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\\Annulment\:\:\$target type mapping mismatch\: database can contain App\\Entity\\Database\\Decision\|null but property expects App\\Entity\\Database\\Decision\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision/Annulment.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\\Board\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Database\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Database\\SubDecision\\Board\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision/Board/Discharge.php
-
-		-
-			message: '#^Method App\\Entity\\Database\\SubDecision\\Board\\Installation\:\:getMember\(\) should return App\\Entity\\Database\\Member but returns App\\Entity\\Database\\Member\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Database/SubDecision/Board/Installation.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\\Board\\Release\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Database\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Database\\SubDecision\\Board\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision/Board/Release.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Database\\SubDecision\\Installation\|null but property expects App\\Entity\\Database\\SubDecision\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision/Discharge.php
-
-		-
-			message: '#^Parameter \#2 \$replacements of method App\\Entity\\Database\\SubDecision\:\:replaceContentPlaceholders\(\) expects array\<string, string\>, array\<string, int\|string\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Entity/Database/SubDecision/Foundation.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\\FoundationReference\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Database\\SubDecision\\Foundation\|null but property expects App\\Entity\\Database\\SubDecision\\Foundation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision/FoundationReference.php
-
-		-
-			message: '#^Method App\\Entity\\Database\\SubDecision\\Installation\:\:getMember\(\) should return App\\Entity\\Database\\Member but returns App\\Entity\\Database\\Member\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Database/SubDecision/Installation.php
-
-		-
-			message: '#^Method App\\Entity\\Database\\SubDecision\\Key\\Granting\:\:getMember\(\) should return App\\Entity\\Database\\Member but returns App\\Entity\\Database\\Member\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Database/SubDecision/Key/Granting.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\\Key\\Withdrawal\:\:\$granting type mapping mismatch\: database can contain App\\Entity\\Database\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Database\\SubDecision\\Key\\Granting\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision/Key/Withdrawal.php
-
-		-
-			message: '#^Method App\\Entity\\Database\\SubDecision\\Minutes\:\:getMember\(\) should return App\\Entity\\Database\\Member but returns App\\Entity\\Database\\Member\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Database/SubDecision/Minutes.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\\Minutes\:\:\$meeting type mapping mismatch\: database can contain App\\Entity\\Database\\Meeting\|null but property expects App\\Entity\\Database\\Meeting\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision/Minutes.php
-
-		-
-			message: '#^Method App\\Entity\\Database\\SubDecision\\OrganRegulation\:\:getMember\(\) should return App\\Entity\\Database\\Member but returns App\\Entity\\Database\\Member\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Database/SubDecision/OrganRegulation.php
-
-		-
-			message: '#^Property App\\Entity\\Database\\SubDecision\\Reappointment\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Database\\SubDecision\\Installation\|null but property expects App\\Entity\\Database\\SubDecision\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Database/SubDecision/Reappointment.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\Authorization\:\:\$authorizer type mapping mismatch\: database can contain App\\Entity\\Decision\\Member\|null but property expects App\\Entity\\Decision\\Member\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/Authorization.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\Authorization\:\:\$recipient type mapping mismatch\: database can contain App\\Entity\\Decision\\Member\|null but property expects App\\Entity\\Decision\\Member\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/Authorization.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\BoardMember\:\:\$installationDec type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Decision\\SubDecision\\Board\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/BoardMember.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\Keyholder\:\:\$grantingDec type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Decision\\SubDecision\\Key\\Granting\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/Keyholder.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\Meeting\:\:\$minutes is never written, only read\.$#'
-			identifier: property.onlyRead
-			count: 1
-			path: src/Entity/Decision/Meeting.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\Meeting\:\:\$minutes type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Minutes\|null but property expects App\\Entity\\Decision\\SubDecision\\Minutes\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/Meeting.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\Organ\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Foundation\|null but property expects App\\Entity\\Decision\\SubDecision\\Foundation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/Organ.php
-
-		-
-			message: '#^Method App\\Entity\\Decision\\OrganMember\:\:toArray\(\) should return array\{organ\: array\{id\: int, abbreviation\: string\}, function\: string, installDate\: string, dischargeDate\: string\|null, current\: bool\} but returns array\{organ\: array\{id\: int\|null, abbreviation\: string\}, function\: ''Inactief Lid''\|''Inkoper''\|''Lid''\|''Opperhoofd''\|''Penningmeester''\|''PR\-Functionaris''\|''Secretaris''\|''Tafelvoetbalcoordin…''\|''Vice\-Voorzitter''\|''Voorzitter'', installDate\: non\-falsy\-string, dischargeDate\: non\-falsy\-string\|null, current\: bool\}\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Entity/Decision/OrganMember.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\OrganMember\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Installation\|null but property expects App\\Entity\\Decision\\SubDecision\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/OrganMember.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\OrganMember\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Decision\\Member\|null but property expects App\\Entity\\Decision\\Member\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/OrganMember.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\OrganMember\:\:\$organ type mapping mismatch\: database can contain App\\Entity\\Decision\\Organ\|null but property expects App\\Entity\\Decision\\Organ\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/OrganMember.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\:\:\$decision type mapping mismatch\: database can contain App\\Entity\\Decision\\Decision\|null but property expects App\\Entity\\Decision\\Decision\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Annulment\:\:\$target type mapping mismatch\: database can contain App\\Entity\\Decision\\Decision\|null but property expects App\\Entity\\Decision\\Decision\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Annulment.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Board\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Decision\\SubDecision\\Board\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Board/Discharge.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Board\\Installation\:\:\$boardMember type mapping mismatch\: database can contain App\\Entity\\Decision\\BoardMember\|null but property expects App\\Entity\\Decision\\BoardMember\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Board/Installation.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Board\\Release\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Decision\\SubDecision\\Board\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Board/Release.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Installation\|null but property expects App\\Entity\\Decision\\SubDecision\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Discharge.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Foundation\:\:\$organ type mapping mismatch\: database can contain App\\Entity\\Decision\\Organ\|null but property expects App\\Entity\\Decision\\Organ\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Foundation.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\FoundationReference\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Foundation\|null but property expects App\\Entity\\Decision\\SubDecision\\Foundation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/FoundationReference.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Installation\:\:\$organMember type mapping mismatch\: database can contain App\\Entity\\Decision\\OrganMember\|null but property expects App\\Entity\\Decision\\OrganMember\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Installation.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Key\\Granting\:\:\$keyholder type mapping mismatch\: database can contain App\\Entity\\Decision\\Keyholder\|null but property expects App\\Entity\\Decision\\Keyholder\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Key/Granting.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Key\\Withdrawal\:\:\$granting type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Decision\\SubDecision\\Key\\Granting\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Key/Withdrawal.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Minutes\:\:\$meeting type mapping mismatch\: database can contain App\\Entity\\Decision\\Meeting\|null but property expects App\\Entity\\Decision\\Meeting\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Minutes.php
-
-		-
-			message: '#^Property App\\Entity\\Decision\\SubDecision\\Reappointment\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Decision\\SubDecision\\Installation\|null but property expects App\\Entity\\Decision\\SubDecision\\Installation\.$#'
-			identifier: doctrine.associationType
-			count: 1
-			path: src/Entity/Decision/SubDecision/Reappointment.php
-
-		-
-			message: '#^Property App\\Entity\\Photo\\MemberTag\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Decision\\Member\|null but property expects App\\Entity\\Decision\\Member\.$#'
+			message: '#^Property App\\Entity\\Photo\\MemberTag\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
 			identifier: doctrine.associationType
 			count: 1
 			path: src/Entity/Photo/MemberTag.php
 
 		-
-			message: '#^Property App\\Entity\\Photo\\OrganTag\:\:\$organ type mapping mismatch\: database can contain App\\Entity\\Decision\\Organ\|null but property expects App\\Entity\\Decision\\Organ\.$#'
+			message: '#^Property App\\Entity\\Association\\Authorization\:\:\$authorizer type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
 			identifier: doctrine.associationType
 			count: 1
-			path: src/Entity/Photo/OrganTag.php
-
+			path: src/Entity/Association/Authorization.php
 
 		-
-			message: '#^Method App\\Form\\DataTransformer\\SubDecisionLookupTransformer\:\:reverseTransform\(\) should return T of App\\Entity\\Database\\SubDecision but returns App\\Entity\\Database\\SubDecision\.$#'
+			message: '#^Property App\\Entity\\Association\\Authorization\:\:\$recipient type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Authorization.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\BoardMember\:\:\$installationDec type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/BoardMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Body\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Foundation\|null but property expects App\\Entity\\Association\\SubDecision\\Foundation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Body.php
+
+		-
+			message: '#^Method App\\Entity\\Association\\BodyMember\:\:toArray\(\) should return array\{body\: array\{id\: int, abbreviation\: string\}, function\: string, installDate\: string, dischargeDate\: string\|null, current\: bool\} but returns array\{body\: array\{id\: int\|null, abbreviation\: string\}, function\: ''Inactief Lid''\|''Inkoper''\|''Lid''\|''Opperhoofd''\|''Penningmeester''\|''PR\-Functionaris''\|''Secretaris''\|''Tafelvoetbalcoordin…''\|''Vice\-Voorzitter''\|''Voorzitter'', installDate\: non\-falsy\-string, dischargeDate\: non\-falsy\-string\|null, current\: bool\}\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Association/BodyMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\BodyMember\:\:\$body type mapping mismatch\: database can contain App\\Entity\\Association\\Body\|null but property expects App\\Entity\\Association\\Body\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/BodyMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\BodyMember\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/BodyMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\BodyMember\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Association\\Member\|null but property expects App\\Entity\\Association\\Member\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/BodyMember.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Keyholder\:\:\$grantingDec type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Association\\SubDecision\\Key\\Granting\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Keyholder.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Meeting\:\:\$minutes is never written, only read\.$#'
+			identifier: property.onlyRead
+			count: 1
+			path: src/Entity/Association/Meeting.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\Meeting\:\:\$minutes type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Minutes\|null but property expects App\\Entity\\Association\\SubDecision\\Minutes\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/Meeting.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\:\:\$decision type mapping mismatch\: database can contain App\\Entity\\Association\\Decision\|null but property expects App\\Entity\\Association\\Decision\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Annulment\:\:\$target type mapping mismatch\: database can contain App\\Entity\\Association\\Decision\|null but property expects App\\Entity\\Association\\Decision\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Annulment.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Board/Discharge.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Installation\:\:\$boardMember type mapping mismatch\: database can contain App\\Entity\\Association\\BoardMember\|null but property expects App\\Entity\\Association\\BoardMember\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Board/Installation.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Board\\Release\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Board\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Board/Release.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Discharge.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Foundation\:\:\$body type mapping mismatch\: database can contain App\\Entity\\Association\\Body\|null but property expects App\\Entity\\Association\\Body\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Foundation.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\FoundationReference\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Foundation\|null but property expects App\\Entity\\Association\\SubDecision\\Foundation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/FoundationReference.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Installation\:\:\$bodyMember type mapping mismatch\: database can contain App\\Entity\\Association\\BodyMember\|null but property expects App\\Entity\\Association\\BodyMember\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Installation.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Key\\Granting\:\:\$keyholder type mapping mismatch\: database can contain App\\Entity\\Association\\Keyholder\|null but property expects App\\Entity\\Association\\Keyholder\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Key/Granting.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Key\\Withdrawal\:\:\$granting type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Association\\SubDecision\\Key\\Granting\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Key/Withdrawal.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Minutes\:\:\$meeting type mapping mismatch\: database can contain App\\Entity\\Association\\Meeting\|null but property expects App\\Entity\\Association\\Meeting\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Minutes.php
+
+		-
+			message: '#^Property App\\Entity\\Association\\SubDecision\\Reappointment\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Association\\SubDecision\\Installation\|null but property expects App\\Entity\\Association\\SubDecision\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Association/SubDecision/Reappointment.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\AuditMailingListMembership\:\:\$mailingList type mapping mismatch\: database can contain App\\Entity\\Register\\MailingList\|null but property expects App\\Entity\\Register\\MailingList\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/AuditMailingListMembership.php
+
+		-
+			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Register\\Member\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Entity/Register/AuditNote.php
+
+		-
+			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Register\\Member\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Entity/Register/AuditRenewal.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\CheckoutSession\:\:\$prospectiveMember type mapping mismatch\: database can contain App\\Entity\\Register\\ProspectiveMember\|null but property expects App\\Entity\\Register\\ProspectiveMember\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/CheckoutSession.php
+
+		-
+			message: '#^Call to function is_bool\(\) with bool will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Entity/Register/ConfigItem.php
+
+		-
+			message: '#^Match arm comparison between \$this\(App\\Entity\\Register\\Enums\\AttentionReasons\)&App\\Entity\\Register\\Enums\\AttentionReasons\:\:ExpiringGraduateActiveInactive and App\\Entity\\Register\\Enums\\AttentionReasons\:\:ExpiringGraduateActiveInactive is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 2
+			path: src/Entity/Register/Enums/AttentionReasons.php
+
+		-
+			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
+			identifier: function.strict
+			count: 6
+			path: src/Entity/Register/Enums/Studies.php
+
+		-
+			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
+			identifier: disallowed.function
+			count: 6
+			path: src/Entity/Register/Enums/Studies.php
+
+		-
+			message: '#^Match arm comparison between \$this\(App\\Entity\\Register\\Enums\\Studies\)&App\\Entity\\Register\\Enums\\Studies\:\:None and App\\Entity\\Register\\Enums\\Studies\:\:None is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: src/Entity/Register/Enums/Studies.php
+
+		-
+			message: '#^Method App\\Entity\\Register\\Meeting\:\:getNumberAsOrdinal\(\) should return string but returns string\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Register/Meeting.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\Meeting\:\:\$minutes is never written, only read\.$#'
+			identifier: property.onlyRead
+			count: 1
+			path: src/Entity/Register/Meeting.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\Meeting\:\:\$minutes type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Minutes\|null but property expects App\\Entity\\Register\\SubDecision\\Minutes\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/Meeting.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: src/Entity/Register/Member.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\PaymentLink\:\:\$prospectiveMember type mapping mismatch\: database can contain App\\Entity\\Register\\ProspectiveMember\|null but property expects App\\Entity\\Register\\ProspectiveMember\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/PaymentLink.php
+
+		-
+			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
+			identifier: function.strict
+			count: 1
+			path: src/Entity/Register/ProspectiveMember.php
+
+		-
+			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
+			identifier: disallowed.function
+			count: 1
+			path: src/Entity/Register/ProspectiveMember.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: src/Entity/Register/ProspectiveMember.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, array\<string\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Entity/Register/ProspectiveMember.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\RenewalLink\:\:\$member type mapping mismatch\: database can contain App\\Entity\\Register\\Member\|null but property expects App\\Entity\\Register\\Member\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/RenewalLink.php
+
+		-
+			message: '#^Parameter \#1 \$langParam of static method App\\Entity\\Application\\Enums\\Languages\:\:fromLangParam\(\) expects ''en''\|''nl'', string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Entity/Register/SubDecision.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\:\:\$decision type mapping mismatch\: database can contain App\\Entity\\Register\\Decision\|null but property expects App\\Entity\\Register\\Decision\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\\Annulment\:\:\$target type mapping mismatch\: database can contain App\\Entity\\Register\\Decision\|null but property expects App\\Entity\\Register\\Decision\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision/Annulment.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\\Board\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Register\\SubDecision\\Board\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision/Board/Discharge.php
+
+		-
+			message: '#^Method App\\Entity\\Register\\SubDecision\\Board\\Installation\:\:getMember\(\) should return App\\Entity\\Register\\Member but returns App\\Entity\\Register\\Member\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Register/SubDecision/Board/Installation.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\\Board\\Release\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Board\\Installation\|null but property expects App\\Entity\\Register\\SubDecision\\Board\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision/Board/Release.php
+
+		-
+			message: '#^Method App\\Entity\\Register\\SubDecision\\BodyRegulation\:\:getMember\(\) should return App\\Entity\\Register\\Member but returns App\\Entity\\Register\\Member\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Register/SubDecision/BodyRegulation.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\\Discharge\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Installation\|null but property expects App\\Entity\\Register\\SubDecision\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision/Discharge.php
+
+		-
+			message: '#^Parameter \#2 \$replacements of method App\\Entity\\Register\\SubDecision\:\:replaceContentPlaceholders\(\) expects array\<string, string\>, array\<string, int\|string\|null\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Entity/Register/SubDecision/Foundation.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\\FoundationReference\:\:\$foundation type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Foundation\|null but property expects App\\Entity\\Register\\SubDecision\\Foundation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision/FoundationReference.php
+
+		-
+			message: '#^Method App\\Entity\\Register\\SubDecision\\Installation\:\:getMember\(\) should return App\\Entity\\Register\\Member but returns App\\Entity\\Register\\Member\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Register/SubDecision/Installation.php
+
+		-
+			message: '#^Method App\\Entity\\Register\\SubDecision\\Key\\Granting\:\:getMember\(\) should return App\\Entity\\Register\\Member but returns App\\Entity\\Register\\Member\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Register/SubDecision/Key/Granting.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\\Key\\Withdrawal\:\:\$granting type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Key\\Granting\|null but property expects App\\Entity\\Register\\SubDecision\\Key\\Granting\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision/Key/Withdrawal.php
+
+		-
+			message: '#^Method App\\Entity\\Register\\SubDecision\\Minutes\:\:getMember\(\) should return App\\Entity\\Register\\Member but returns App\\Entity\\Register\\Member\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Entity/Register/SubDecision/Minutes.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\\Minutes\:\:\$meeting type mapping mismatch\: database can contain App\\Entity\\Register\\Meeting\|null but property expects App\\Entity\\Register\\Meeting\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision/Minutes.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\SubDecision\\Reappointment\:\:\$installation type mapping mismatch\: database can contain App\\Entity\\Register\\SubDecision\\Installation\|null but property expects App\\Entity\\Register\\SubDecision\\Installation\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Register/SubDecision/Reappointment.php
+
+		-
+			message: '#^Property App\\Entity\\Register\\User\\ApiPrincipal\:\:\$permissions type mapping mismatch\: backing type string of enum App\\Entity\\User\\Enums\\ApiPermissions does not match value type mixed of the database type array\|bool\|float\|int\|JsonSerializable\|stdClass\|string\|null\.$#'
+			identifier: doctrine.enumType
+			count: 1
+			path: src/Entity/Register/User/ApiPrincipal.php
+
+		-
+			message: '#^Property App\\Entity\\User\\ExternalApp\:\:\$claims type mapping mismatch\: backing type string of enum App\\Entity\\User\\Enums\\JWTClaims does not match value type mixed of the database type array\|bool\|float\|int\|JsonSerializable\|stdClass\|string\|null\.$#'
+			identifier: doctrine.enumType
+			count: 1
+			path: src/Entity/User/ExternalApp.php
+
+		-
+			message: '#^Property App\\Entity\\User\\ExternalApp\:\:\$claims type mapping mismatch\: database can contain array\<App\\Entity\\User\\Enums\\JWTClaims\>\|null but property expects array\<App\\Entity\\User\\Enums\\JWTClaims\>\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User/ExternalApp.php
+
+		-
+			message: '#^Method App\\Form\\DataTransformer\\SubDecisionLookupTransformer\:\:reverseTransform\(\) should return T of App\\Entity\\Register\\SubDecision but returns App\\Entity\\Register\\SubDecision\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Form/DataTransformer/SubDecisionLookupTransformer.php
 
 		-
-			message: '#^Class App\\Form\\Database\\AbolishType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Association\\QueryExportType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/AbolishType.php
+			path: src/Form/Association/QueryExportType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\AddressEditType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Association\\QuerySaveType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/AddressEditType.php
+			path: src/Form/Association/QuerySaveType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\AddressType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Association\\QueryType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/AddressType.php
+			path: src/Form/Association/QueryType.php
 
 		-
-			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
-			identifier: if.condNotBoolean
-			count: 1
-			path: src/Form/Database/AddressType.php
-
-		-
-			message: '#^Class App\\Form\\Database\\AnnulmentType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\AbolishType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/AnnulmentType.php
+			path: src/Form/Register/AbolishType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\AuditNoteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\AddressEditType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/AuditNoteType.php
+			path: src/Form/Register/AddressEditType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\BaseDecisionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\AnnulmentType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/BaseDecisionType.php
+			path: src/Form/Register/AnnulmentType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\Board\\DischargeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\AuditNoteType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/Board/DischargeType.php
+			path: src/Form/Register/AuditNoteType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\Board\\InstallType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\BaseDecisionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/Board/InstallType.php
+			path: src/Form/Register/BaseDecisionType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\Board\\ReleaseType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\Board\\DischargeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/Board/ReleaseType.php
+			path: src/Form/Register/Board/DischargeType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\BudgetType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\Board\\InstallType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/BudgetType.php
+			path: src/Form/Register/Board/InstallType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\BulkMemberRenewalType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\Board\\ReleaseType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/BulkMemberRenewalType.php
+			path: src/Form/Register/Board/ReleaseType.php
+
+		-
+			message: '#^Class App\\Form\\Register\\BodyRegulationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Register/BodyRegulationType.php
+
+		-
+			message: '#^Class App\\Form\\Register\\BudgetType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Register/BudgetType.php
+
+		-
+			message: '#^Class App\\Form\\Register\\BulkMemberRenewalType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/Register/BulkMemberRenewalType.php
 
 		-
 			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
 			identifier: ternary.shortNotAllowed
 			count: 1
-			path: src/Form/Database/BulkMemberRenewalType.php
+			path: src/Form/Register/BulkMemberRenewalType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\CreateMeetingType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\CreateMeetingType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/CreateMeetingType.php
+			path: src/Form/Register/CreateMeetingType.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\AbolishMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\AbolishMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/AbolishMapper.php
+			path: src/Form/Register/DataMapper/AbolishMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\AbstractDecisionMapper\:\:mapDataToForms\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\AbstractDecisionMapper\:\:mapDataToForms\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/AbstractDecisionMapper.php
+			path: src/Form/Register/DataMapper/AbstractDecisionMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\AbstractDecisionMapper\:\:mapFormsToData\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\AbstractDecisionMapper\:\:mapFormsToData\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/AbstractDecisionMapper.php
+			path: src/Form/Register/DataMapper/AbstractDecisionMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\AnnulmentMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\AnnulmentMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/AnnulmentMapper.php
+			path: src/Form/Register/DataMapper/AnnulmentMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\Board\\DischargeMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\Board\\DischargeMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/Board/DischargeMapper.php
+			path: src/Form/Register/DataMapper/Board/DischargeMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\Board\\InstallMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\Board\\InstallMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/Board/InstallMapper.php
+			path: src/Form/Register/DataMapper/Board/InstallMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\Board\\ReleaseMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\Board\\ReleaseMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/Board/ReleaseMapper.php
+			path: src/Form/Register/DataMapper/Board/ReleaseMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\BudgetMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\BodyRegulationMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/BudgetMapper.php
+			path: src/Form/Register/DataMapper/BodyRegulationMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\FoundationMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\BudgetMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/FoundationMapper.php
+			path: src/Form/Register/DataMapper/BudgetMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\InstallMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\FoundationMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/InstallMapper.php
+			path: src/Form/Register/DataMapper/FoundationMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\Key\\GrantMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\InstallMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/Key/GrantMapper.php
+			path: src/Form/Register/DataMapper/InstallMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\Key\\WithdrawMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\Key\\GrantMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/Key/WithdrawMapper.php
+			path: src/Form/Register/DataMapper/Key/GrantMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\MinutesMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\Key\\WithdrawMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/MinutesMapper.php
+			path: src/Form/Register/DataMapper/Key/WithdrawMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\OrganRegulationMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\MinutesMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/OrganRegulationMapper.php
+			path: src/Form/Register/DataMapper/MinutesMapper.php
 
 		-
-			message: '#^Method App\\Form\\Database\\DataMapper\\OtherMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\DataMapper\\OtherMapper\:\:mapSubDecisions\(\) has parameter \$forms with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DataMapper/OtherMapper.php
+			path: src/Form/Register/DataMapper/OtherMapper.php
 
 		-
-			message: '#^Class App\\Form\\Database\\DecisionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\DecisionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/DecisionType.php
+			path: src/Form/Register/DecisionType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\FoundationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\FoundationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/FoundationType.php
+			path: src/Form/Register/FoundationType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\GrantingType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\GrantingType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/GrantingType.php
+			path: src/Form/Register/GrantingType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\InstallType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\InstallType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/InstallType.php
+			path: src/Form/Register/InstallType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\InstallationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\InstallationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/InstallationType.php
+			path: src/Form/Register/InstallationType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\Key\\GrantType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\Key\\GrantType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/Key/GrantType.php
+			path: src/Form/Register/Key/GrantType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\Key\\WithdrawType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\Key\\WithdrawType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/Key/WithdrawType.php
+			path: src/Form/Register/Key/WithdrawType.php
 
 		-
-			message: '#^Method App\\Form\\Database\\Key\\WithdrawType\:\:root\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			message: '#^Method App\\Form\\Register\\Key\\WithdrawType\:\:root\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/Key/WithdrawType.php
+			path: src/Form/Register/Key/WithdrawType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MailingListType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MailingListType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MailingListType.php
+			path: src/Form/Register/MailingListType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MeetingType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MeetingType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MeetingType.php
+			path: src/Form/Register/MeetingType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MemberEditType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MemberEditType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MemberEditType.php
+			path: src/Form/Register/MemberEditType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MemberFunctionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MemberFunctionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MemberFunctionType.php
+			path: src/Form/Register/MemberFunctionType.php
 
 		-
 			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
 			identifier: if.condNotBoolean
 			count: 1
-			path: src/Form/Database/MemberFunctionType.php
+			path: src/Form/Register/MemberFunctionType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MemberListsType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MemberListsType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MemberListsType.php
+			path: src/Form/Register/MemberListsType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MemberLookupType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MemberLookupType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MemberLookupType.php
+			path: src/Form/Register/MemberLookupType.php
 
 		-
 			message: '#^Only booleans are allowed in an if condition, mixed given\.$#'
 			identifier: if.condNotBoolean
 			count: 1
-			path: src/Form/Database/MemberLookupType.php
+			path: src/Form/Register/MemberLookupType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MemberRenewalType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MemberRenewalType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MemberRenewalType.php
+			path: src/Form/Register/MemberRenewalType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MembershipTypeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MembershipTypeType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MembershipTypeType.php
+			path: src/Form/Register/MembershipTypeType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\MinutesType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\MinutesType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/MinutesType.php
+			path: src/Form/Register/MinutesType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\OrganRegulationType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\OtherType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/OrganRegulationType.php
+			path: src/Form/Register/OtherType.php
 
 		-
-			message: '#^Class App\\Form\\Database\\OtherType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			message: '#^Class App\\Form\\Register\\SubDecisionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
-			path: src/Form/Database/OtherType.php
-
-		-
-			message: '#^Class App\\Form\\Database\\SubDecisionType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Database/SubDecisionType.php
-
-		-
-			message: '#^Class App\\Form\\Decision\\QueryExportType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Decision/QueryExportType.php
-
-		-
-			message: '#^Class App\\Form\\Decision\\QuerySaveType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Decision/QuerySaveType.php
-
-		-
-			message: '#^Class App\\Form\\Decision\\QueryType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/Decision/QueryType.php
+			path: src/Form/Register/SubDecisionType.php
 
 		-
 			message: '#^Method App\\Form\\SubmitButtons\:\:clicked\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
@@ -758,78 +763,22 @@ parameters:
 			path: src/Form/User/ApiPrincipalType.php
 
 		-
-			message: '#^Class App\\Form\\User\\LoginType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Form/User/LoginType.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\SubDecision\\Annulment\> is not subtype of type list\<App\\Entity\\Database\\SubDecision\\Annulment\>\.$#'
+			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Annulment\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Annulment\>\.$#'
 			identifier: varTag.type
 			count: 1
 			path: src/Repository/Checker/AnnulledSubDecisionFilter.php
 
 		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\SubDecision\\Discharge\> is not subtype of type list\<App\\Entity\\Database\\SubDecision\\Discharge\>\.$#'
+			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Abrogation\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Abrogation\>\.$#'
 			identifier: varTag.type
 			count: 1
-			path: src/Repository/Checker/InstallationRepository.php
+			path: src/Repository/Checker/BodyRepository.php
 
 		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\SubDecision\\Installation\> is not subtype of type list\<App\\Entity\\Database\\SubDecision\\Installation\>\.$#'
+			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\SubDecision\\Foundation\> is not subtype of type list\<App\\Entity\\Register\\SubDecision\\Foundation\>\.$#'
 			identifier: varTag.type
 			count: 1
-			path: src/Repository/Checker/InstallationRepository.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\SubDecision\\Key\\Granting\> is not subtype of type list\<App\\Entity\\Database\\SubDecision\\Key\\Granting\>\.$#'
-			identifier: varTag.type
-			count: 1
-			path: src/Repository/Checker/KeyRepository.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\SubDecision\\Key\\Withdrawal\> is not subtype of type list\<App\\Entity\\Database\\SubDecision\\Key\\Withdrawal\>\.$#'
-			identifier: varTag.type
-			count: 1
-			path: src/Repository/Checker/KeyRepository.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\SubDecision\\Abrogation\> is not subtype of type list\<App\\Entity\\Database\\SubDecision\\Abrogation\>\.$#'
-			identifier: varTag.type
-			count: 1
-			path: src/Repository/Checker/OrganRepository.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\SubDecision\\Foundation\> is not subtype of type list\<App\\Entity\\Database\\SubDecision\\Foundation\>\.$#'
-			identifier: varTag.type
-			count: 2
-			path: src/Repository/Checker/OrganRepository.php
-
-		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\MailingListMember\> is not subtype of type list\<App\\Entity\\Database\\MailingListMember\>\.$#'
-			identifier: varTag.type
-			count: 2
-			path: src/Repository/Database/MailingListMemberRepository.php
-
-		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: src/Repository/Database/MeetingRepository.php
-
-		-
-			message: '#^Method App\\Repository\\Database\\MeetingRepository\:\:findReferencingSubDecisions\(\) should return array\<T of App\\Entity\\Database\\SubDecision\> but returns list\<App\\Entity\\Database\\SubDecision\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Repository/Database/MeetingRepository.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:remove\(\) expects object, App\\Entity\\Database\\Decision\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Repository/Database/MeetingRepository.php
-
-
+			path: src/Repository/Checker/BodyRepository.php
 
 		-
 			message: '''
@@ -850,7 +799,31 @@ parameters:
 			path: src/Repository/Photo/PhotoRepository.php
 
 		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Database\\User\\ApiPrincipal\> is not subtype of type list\<App\\Entity\\Database\\User\\ApiPrincipal\>\.$#'
+			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\MailingListMember\> is not subtype of type list\<App\\Entity\\Register\\MailingListMember\>\.$#'
+			identifier: varTag.type
+			count: 2
+			path: src/Repository/Register/MailingListMemberRepository.php
+
+		-
+			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
+			identifier: empty.notAllowed
+			count: 1
+			path: src/Repository/Register/MeetingRepository.php
+
+		-
+			message: '#^Method App\\Repository\\Register\\MeetingRepository\:\:findReferencingSubDecisions\(\) should return array\<T of App\\Entity\\Register\\SubDecision\> but returns list\<App\\Entity\\Register\\SubDecision\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Repository/Register/MeetingRepository.php
+
+		-
+			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:remove\(\) expects object, App\\Entity\\Register\\Decision\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Repository/Register/MeetingRepository.php
+
+		-
+			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\User\\ApiPrincipal\> is not subtype of type list\<App\\Entity\\Register\\User\\ApiPrincipal\>\.$#'
 			identifier: varTag.type
 			count: 1
 			path: src/Repository/User/ApiPrincipalRepository.php
@@ -874,6 +847,18 @@ parameters:
 			path: src/Security/Api/ApiTokenAuthenticator.php
 
 		-
+			message: '#^Parameter \#1 \$given of class App\\Exception\\Api\\VersionFormat constructor expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Api/ApiService.php
+
+		-
+			message: '#^Parameter \#1 \$version of class PHLAK\\SemVer\\Version constructor expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Api/ApiService.php
+
+		-
 			message: '#^Method App\\Service\\Application\\RegisterStatusService\:\:getStatus\(\) should return array\{members\: int, graduates\: int, expired\: int, prospectives\: array\{total\: int, paid\: int\}, syncPaused\: bool, syncPausedUntil\: DateTimeImmutable\|null, totalCount\: int, mailmanLastFetch\: DateTimeImmutable\|null, \.\.\.\} but returns array\<string, mixed\>\.$#'
 			identifier: return.type
 			count: 1
@@ -881,6 +866,18 @@ parameters:
 
 		-
 			message: '#^Method App\\Service\\Checker\\Checker\:\:checkAnnulments\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Checker/Checker.php
+
+		-
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkBodyComposition\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Checker/Checker.php
+
+		-
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkBodyFoundationMeetingType\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Checker/Checker.php
@@ -898,61 +895,49 @@ parameters:
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersExpiredButStillInOrgan\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersExpiredButStillInBody\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersHaveRolesButInactiveOrNotInOrgan\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersHaveRolesButInactiveOrNotInBody\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersInNonExistingOrgans\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
+			message: '#^Method App\\Service\\Checker\\Checker\:\:checkMembersInNonExistingBodies\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkOrganComposition\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Checker/Checker.php
-
-		-
-			message: '#^Method App\\Service\\Checker\\Checker\:\:checkOrganFoundationMeetingType\(\) return type with generic class App\\ViewModel\\Checker\\Error does not specify its types\: T$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Checker/Checker.php
-
-		-
-			message: '#^Parameter \#1 \$meeting of method App\\Service\\Checker\\Checker\:\:checkMembersInNonExistingOrgans\(\) expects App\\Entity\\Database\\Meeting, App\\Entity\\Database\\Meeting\|null given\.$#'
+			message: '#^Parameter \#1 \$meeting of method App\\Service\\Checker\\Checker\:\:checkMembersInNonExistingBodies\(\) expects App\\Entity\\Register\\Meeting, App\\Entity\\Register\\Meeting\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Parameter \#1 \$reports of method App\\Service\\Checker\\Checker\:\:sendMail\(\) expects list\<array\{meeting\: App\\Entity\\Database\\Meeting, errors\: array\<App\\ViewModel\\Checker\\Error\<App\\Entity\\Database\\SubDecision\>\>\}\>, array\{array\{meeting\: App\\Entity\\Database\\Meeting\|null, errors\: array\<App\\ViewModel\\Checker\\Error\>\}\} given\.$#'
+			message: '#^Parameter \#1 \$reports of method App\\Service\\Checker\\Checker\:\:sendMail\(\) expects list\<array\{meeting\: App\\Entity\\Register\\Meeting, errors\: array\<App\\ViewModel\\Checker\\Error\<App\\Entity\\Register\\SubDecision\>\>\}\>, array\{array\{meeting\: App\\Entity\\Register\\Meeting\|null, errors\: array\<App\\ViewModel\\Checker\\Error\>\}\} given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Service/Checker/Checker.php
 
 		-
-			message: '#^Cannot call method getOrganInstallations\(\) on App\\Entity\\Decision\\Member\|null\.$#'
+			message: '#^Cannot call method getBodyInstallations\(\) on App\\Entity\\Association\\Member\|null\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: src/Service/Checker/Renewal.php
 
 		-
-			message: '#^Parameter \#1 \$link of method App\\Repository\\Database\\ActionLinkRepository\:\:remove\(\) expects App\\Entity\\Database\\ActionLink, App\\Entity\\Database\\RenewalLink\|null given\.$#'
+			message: '#^Parameter \#1 \$link of method App\\Repository\\Register\\ActionLinkRepository\:\:remove\(\) expects App\\Entity\\Register\\ActionLink, App\\Entity\\Register\\RenewalLink\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Service/Checker/Renewal.php
 
 		-
-			message: '#^Parameter \#1 \$link of method App\\Service\\Checker\\Renewal\:\:sendRenewalEmail\(\) expects App\\Entity\\Database\\RenewalLink, App\\Entity\\Database\\RenewalLink\|null given\.$#'
+			message: '#^Parameter \#1 \$link of method App\\Service\\Checker\\Renewal\:\:sendRenewalEmail\(\) expects App\\Entity\\Register\\RenewalLink, App\\Entity\\Register\\RenewalLink\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: src/Service/Checker/Renewal.php
@@ -964,324 +949,277 @@ parameters:
 			path: src/Service/Checker/Renewal.php
 
 		-
-			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
-			identifier: function.strict
-			count: 1
-			path: src/Service/Database/ListmonkService.php
-
-		-
-			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
-			identifier: disallowed.function
-			count: 1
-			path: src/Service/Database/ListmonkService.php
-
-		-
-			message: '#^Cannot access property \$lastCheck on App\\Entity\\Database\\ListmonkMailingList\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Service/Database/ListmonkService.php
-
-		-
-			message: '#^Cannot access property \$listmonkId on App\\Entity\\Database\\ListmonkMailingList\|null\.$#'
-			identifier: property.nonObject
-			count: 5
-			path: src/Service/Database/ListmonkService.php
-
-		-
-			message: '#^Cannot access property \$name on App\\Entity\\Database\\ListmonkMailingList\|null\.$#'
-			identifier: property.nonObject
-			count: 5
-			path: src/Service/Database/ListmonkService.php
-
-		-
-			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Database\\Member\|null\.$#'
+			message: '#^Cannot call method getSubdecisions\(\) on App\\Entity\\Association\\Decision\|null\.$#'
 			identifier: method.nonObject
 			count: 1
-			path: src/Service/Database/ListmonkService.php
+			path: src/Service/Association/MeetingService.php
 
 		-
-			message: '#^Cannot call method setLastCheck\(\) on App\\Entity\\Database\\ListmonkMailingList\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Database/ListmonkService.php
-
-		-
-			message: '#^Parameter \#1 \$list of method App\\Repository\\Database\\ListmonkMailingListRepository\:\:persist\(\) expects App\\Entity\\Database\\ListmonkMailingList, App\\Entity\\Database\\ListmonkMailingList\|null given\.$#'
+			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:remove\(\) expects object, App\\Entity\\Association\\Decision\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Service/Database/ListmonkService.php
+			path: src/Service/Association/MeetingService.php
 
 		-
-			message: '#^Cannot access property \$hidden on App\\Entity\\Database\\Member\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Service/Database/MailingListService.php
-
-		-
-			message: '#^Cannot call method hasActiveRenewalLink\(\) on App\\Entity\\Database\\Member\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Database/MailingListService.php
-
-		-
-			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
-			identifier: function.strict
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
-			identifier: disallowed.function
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Cannot access property \$lastCheck on App\\Entity\\Database\\MailmanMailingList\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Cannot access property \$mailmanId on App\\Entity\\Database\\MailmanMailingList\|null\.$#'
-			identifier: property.nonObject
-			count: 6
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Database\\Member\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Cannot call method setLastCheck\(\) on App\\Entity\\Database\\MailmanMailingList\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_DELIVERYMODE_DIGESTS_MIME is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_DELIVERYMODE_DIGESTS_PLAIN is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_BOUNCES is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_MODERATOR is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_USER is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_DELLIVERYMODE_DIGESTS_SUMMARY is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_ROLE_MODERATOR is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_ROLE_NONMEMBER is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Database\\MailmanService\:\:MM_ROLE_OWNER is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Parameter \#1 \$list of method App\\Repository\\Database\\MailmanMailingListRepository\:\:persist\(\) expects App\\Entity\\Database\\MailmanMailingList, App\\Entity\\Database\\MailmanMailingList\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Database/MailmanService.php
-
-		-
-			message: '#^Cannot access property \$email on App\\Entity\\Database\\MailingListMember\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Cannot access property \$endDate on App\\Entity\\Database\\Membership\|null\.$#'
-			identifier: property.nonObject
-			count: 3
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Cannot access property \$toBeDeleted on App\\Entity\\Database\\MailingListMember\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Cannot access property \$type on App\\Entity\\Database\\Membership\|null\.$#'
-			identifier: property.nonObject
-			count: 4
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Cannot call method getStartDate\(\) on App\\Entity\\Database\\Membership\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Method App\\Service\\Database\\Member\:\:addAddress\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Method App\\Service\\Database\\Member\:\:addAuditNote\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Method App\\Service\\Database\\Member\:\:edit\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Method App\\Service\\Database\\Member\:\:editAddress\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Method App\\Service\\Database\\Member\:\:membership\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Method App\\Service\\Database\\Member\:\:persistAddressFromForm\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Method App\\Service\\Database\\Member\:\:subscribeLists\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Parameter \#1 \$address of method App\\Repository\\Database\\MemberRepository\:\:removeAddress\(\) expects App\\Entity\\Database\\Address, App\\Entity\\Database\\Address\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
-			identifier: ternary.shortNotAllowed
-			count: 1
-			path: src/Service/Database/Member.php
-
-		-
-			message: '#^Method App\\Service\\Database\\StripeService\:\:getObjectFromEvent\(\) should return T of Stripe\\ApiResource but returns Stripe\\Charge\|Stripe\\Checkout\\Session\|Stripe\\Refund\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Service/Database/StripeService.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Stripe\\Service\\PaymentIntentService\:\:retrieve\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Database/StripeService.php
-
-		-
-			message: '#^Parameter \#1 \$given of class App\\Exception\\Api\\VersionFormat constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Api/ApiService.php
-
-		-
-			message: '#^Parameter \#1 \$version of class PHLAK\\SemVer\\Version constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Api/ApiService.php
-
-		-
-			message: '#^Cannot call method getSubdecisions\(\) on App\\Entity\\Decision\\Decision\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Decision/MeetingService.php
-
-		-
-			message: '#^Construct empty\(\) is not allowed\. Use more strict comparison\.$#'
-			identifier: empty.notAllowed
-			count: 1
-			path: src/Service/Decision/MeetingService.php
-
-		-
-			message: '#^Parameter \#1 \$object of method Doctrine\\Persistence\\ObjectManager\:\:remove\(\) expects object, App\\Entity\\Decision\\Decision\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Decision/MeetingService.php
-
-		-
-			message: '#^Cannot access property \$lidnr on App\\Entity\\Database\\Member\|null\.$#'
+			message: '#^Cannot access property \$lidnr on App\\Entity\\Register\\Member\|null\.$#'
 			identifier: property.nonObject
 			count: 2
-			path: src/Service/Decision/MemberService.php
+			path: src/Service/Association/MemberService.php
 
 		-
-			message: '#^Cannot access property \$lidnr on App\\Entity\\Database\\Member\|null\.$#'
+			message: '#^Cannot access property \$lidnr on App\\Entity\\Register\\Member\|null\.$#'
 			identifier: property.nonObject
 			count: 1
-			path: src/Service/Decision/MiscService.php
+			path: src/Service/Association/MiscService.php
 
 		-
 			message: '#^Only booleans are allowed in an if condition, int\|false given\.$#'
 			identifier: if.condNotBoolean
 			count: 1
-			path: src/Service/Decision/QueryService.php
+			path: src/Service/Association/QueryService.php
 
 		-
 			message: '#^Parameter \#2 \$property of class ReflectionProperty constructor expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: src/Service/Decision/SubDecisionService.php
-		-
-			message: '#Property App\\Entity\\Database\\User\\ApiPrincipal::\$permissions type mapping mismatch#'
-			identifier: doctrine.enumType
-			count: 1
-			path: src/Entity/Database/User/ApiPrincipal.php
+			path: src/Service/Association/SubDecisionService.php
 
 		-
-			message: '#Property App\\Entity\\User\\ExternalApp::\$claims type mapping mismatch: backing type string#'
-			identifier: doctrine.enumType
+			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
+			identifier: function.strict
 			count: 1
-			path: src/Entity/User/ExternalApp.php
+			path: src/Service/Register/ListmonkService.php
 
 		-
-			message: '#Property App\\Entity\\User\\ExternalApp::\$claims type mapping mismatch: database can contain#'
-			identifier: doctrine.columnType
+			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
+			identifier: disallowed.function
 			count: 1
-			path: src/Entity/User/ExternalApp.php
+			path: src/Service/Register/ListmonkService.php
+
+		-
+			message: '#^Cannot access property \$lastCheck on App\\Entity\\Register\\ListmonkMailingList\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/Service/Register/ListmonkService.php
+
+		-
+			message: '#^Cannot access property \$listmonkId on App\\Entity\\Register\\ListmonkMailingList\|null\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: src/Service/Register/ListmonkService.php
+
+		-
+			message: '#^Cannot access property \$name on App\\Entity\\Register\\ListmonkMailingList\|null\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: src/Service/Register/ListmonkService.php
+
+		-
+			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Register\\Member\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/Register/ListmonkService.php
+
+		-
+			message: '#^Cannot call method setLastCheck\(\) on App\\Entity\\Register\\ListmonkMailingList\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/Register/ListmonkService.php
+
+		-
+			message: '#^Parameter \#1 \$list of method App\\Repository\\Register\\ListmonkMailingListRepository\:\:persist\(\) expects App\\Entity\\Register\\ListmonkMailingList, App\\Entity\\Register\\ListmonkMailingList\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Register/ListmonkService.php
+
+		-
+			message: '#^Cannot access property \$hidden on App\\Entity\\Register\\Member\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/Service/Register/MailingListService.php
+
+		-
+			message: '#^Cannot call method hasActiveRenewalLink\(\) on App\\Entity\\Register\\Member\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/Register/MailingListService.php
+
+		-
+			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
+			identifier: function.strict
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
+			identifier: disallowed.function
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Cannot access property \$lastCheck on App\\Entity\\Register\\MailmanMailingList\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Cannot access property \$mailmanId on App\\Entity\\Register\\MailmanMailingList\|null\.$#'
+			identifier: property.nonObject
+			count: 6
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Register\\Member\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Cannot call method setLastCheck\(\) on App\\Entity\\Register\\MailmanMailingList\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYMODE_DIGESTS_MIME is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYMODE_DIGESTS_PLAIN is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_BOUNCES is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_MODERATOR is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_USER is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELLIVERYMODE_DIGESTS_SUMMARY is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_ROLE_MODERATOR is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_ROLE_NONMEMBER is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_ROLE_OWNER is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Parameter \#1 \$list of method App\\Repository\\Register\\MailmanMailingListRepository\:\:persist\(\) expects App\\Entity\\Register\\MailmanMailingList, App\\Entity\\Register\\MailmanMailingList\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Register/MailmanService.php
+
+		-
+			message: '#^Cannot access property \$email on App\\Entity\\Register\\MailingListMember\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Cannot access property \$endDate on App\\Entity\\Register\\Membership\|null\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Cannot access property \$toBeDeleted on App\\Entity\\Register\\MailingListMember\|null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Cannot access property \$type on App\\Entity\\Register\\Membership\|null\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Cannot call method getStartDate\(\) on App\\Entity\\Register\\Membership\|null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Method App\\Service\\Register\\Member\:\:addAuditNote\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Method App\\Service\\Register\\Member\:\:edit\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Method App\\Service\\Register\\Member\:\:membership\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Method App\\Service\\Register\\Member\:\:saveAddress\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Method App\\Service\\Register\\Member\:\:subscribeLists\(\) has parameter \$form with generic interface Symfony\\Component\\Form\\FormInterface but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Parameter \#1 \$address of method App\\Repository\\Register\\MemberRepository\:\:removeAddress\(\) expects App\\Entity\\Register\\Address, App\\Entity\\Register\\Address\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Short ternary operator is not allowed\. Use null coalesce operator if applicable or consider using long ternary\.$#'
+			identifier: ternary.shortNotAllowed
+			count: 1
+			path: src/Service/Register/Member.php
+
+		-
+			message: '#^Method App\\Service\\Register\\StripeService\:\:getObjectFromEvent\(\) should return T of Stripe\\ApiResource but returns Stripe\\Charge\|Stripe\\Checkout\\Session\|Stripe\\Refund\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Service/Register/StripeService.php
+
+		-
+			message: '#^Parameter \#1 \$id of method Stripe\\Service\\PaymentIntentService\:\:retrieve\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Service/Register/StripeService.php

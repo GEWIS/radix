@@ -1,8 +1,8 @@
 import { Controller } from '@hotwired/stimulus';
 
 /**
- * Every image is rendered by the server and all but the first are hidden, so a reader without JavaScript still sees
- * one of them. With nothing to rotate between (no photos, or only one) this does nothing at all.
+ * Every image is rendered by the server and all but the first are hidden, so one of them is visible without
+ * JavaScript. With nothing to rotate between (no photos, or only one) this does nothing at all.
  *
  *   - the images: data-birthday-rotator-target="photo"
  */

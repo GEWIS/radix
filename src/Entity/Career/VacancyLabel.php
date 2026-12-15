@@ -17,8 +17,6 @@ use Doctrine\ORM\Mapping\OneToOne;
 use Override;
 
 /**
- * Vacancy Label model.
- *
  * @phpstan-type VacancyLabelArrayType = array{
  *     id: ?int,
  *     name: ?string,
@@ -75,8 +73,6 @@ class VacancyLabel implements LabelInterface
     }
 
     /**
-     * Gets the vacancy revisions associated with this label.
-     *
      * @return Collection<array-key, VacancyRevision>
      */
     public function getRevisions(): Collection

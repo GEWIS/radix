@@ -299,8 +299,7 @@ class AbstractPaginatedOverviewTest extends TestCase
 
     /**
      * The page number alone does not identify a page. Leaving a filter out of the key means the rows of the old one
-     * survive a change that lands on the same page number, which is the shape of every paging bug this class exists
-     * to stop.
+     * survive a change that lands on the same page number.
      */
     public function testChangingAFilterRefetchesTheSamePageNumber(): void
     {
@@ -333,9 +332,7 @@ class AbstractPaginatedOverviewTest extends TestCase
     /**
      * A second table pages through the same action and the same clamping, and its totals are read before its page
      * is: the pagination partial renders the page count, and the collapsed half of the activity overview renders the
-     * total in its heading. The table that ran its own action instead queried while the old page number was still
-     * current, and then rendered that page again for every request for a different one, which is why a page in the
-     * first table of that overview changed nothing until the page was reloaded.
+     * total in its heading.
      */
     public function testASecondTableServesThePageThatWasAskedFor(): void
     {

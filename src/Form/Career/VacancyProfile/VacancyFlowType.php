@@ -14,7 +14,7 @@ use function Symfony\Component\Translation\t;
 
 /**
  * The vacancy form. The same flow serves the board and the company itself; what separates them is which fields the
- * first step offers.
+ * first step has.
  */
 class VacancyFlowType extends AbstractStepperFlowType
 {

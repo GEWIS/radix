@@ -6,7 +6,7 @@ namespace App\Repository\Activity;
 
 use App\Entity\Activity\SignupList;
 use App\Entity\Activity\UserSignup;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -54,20 +54,6 @@ class UserSignupRepository extends ServiceEntityRepository
             'signupList' => $signupList,
             'user' => $member,
         ]);
-    }
-
-    public function getNumberOfSignedUpMembers(SignupList $signupList): int
-    {
-        $qb = $this->createQueryBuilder('s');
-        $qb->select('COUNT(s)')
-            ->where('s.signupList = :signupList')
-            ->setParameter(
-                'signupList',
-                $signupList,
-                SignupList::class,
-            );
-
-        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     /**

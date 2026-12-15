@@ -20,9 +20,8 @@
                         </p>
                     </div>
                 {% endif %}
-                {# Confirming is not only about identity when a submission was refused on the way here: it either
-                   completes that submission or it does not, and which of the two is not something to leave the user
-                   to find out afterwards. #}
+                {# A submission refused on the way here is either kept or not sent; the alert below states which,
+                   so the user need not find out after confirming. #}
                 {% if pending == enum('App\\Security\\User\\RefusedWrite').SentOnConfirmation %}
                     <div class="alert alert-info" role="alert">
                         <p class="mb-0">
@@ -36,8 +35,8 @@
                         </p>
                     </div>
                 {% endif %}
-                {# The window is stated in minutes from the parameter that decides it, so the two cannot drift apart
-                   the way a written-out "30 minutes" did. #}
+                {# The window is stated in minutes from the parameter that decides it, so the two cannot drift
+                   apart. #}
                 {% set sudo_minutes = (sudo_seconds / 60)|round %}
                 <p class="text-muted mb-3">
                     {% if app.user and app.user.totpAuthenticationEnabled %}
@@ -47,7 +46,7 @@
                     {% endif %}
                 </p>
                 {# The stash is part of the address on the way in and has to be part of the submission as well, or
-                   confirming arrives without the write it was asked for. #}
+                  confirming happens without the write it was asked for. #}
                 {{ form_start(form, {
                     'action': path(sudoConfirmRoute, {'next': next, 'stash': stash}),
                     'attr': {'novalidate': 'novalidate', 'data-unsaved-changes': 'off'},

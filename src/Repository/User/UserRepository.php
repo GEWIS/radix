@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repository\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -58,7 +58,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
                 'm',
             );
 
-        // QOL: active members are used to logging in with `m{lidnr}`, so allow that as well.
+        // Active members are used to logging in with `m{lidnr}`, so accept that form as well.
         if (
             1 === preg_match(
                 '/^m(\d+)$/',
@@ -66,10 +66,10 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
                 $matches,
             )
         ) {
-            $identifier = $matches[1]; // do not cast to int, otherwise extra an if-statement is needed for lowercasing
+            // Do not cast to int: lowercasing the identifier below would then need an extra check.
+            $identifier = $matches[1];
         }
 
-        // Depending on how the user is logging in, add the correct WHERE-clause.
         if (is_numeric($identifier)) {
             $qb->where('u.lidnr = :login');
         } else {

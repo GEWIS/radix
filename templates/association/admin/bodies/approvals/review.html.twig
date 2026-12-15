@@ -1,0 +1,52 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ subjectName|page_title }}{{ 'Review'|trans|page_title }}{{ 'Bodies'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>{{ diff_styles() }}</style>
+{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin/bodies/index') }}">{{ 'Bodies'|trans }}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin/bodies/approvals/index') }}">{{ 'Review'|trans }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ subjectName }}</li>
+{% endblock %}
+
+{% block contents %}
+    {% embed 'partials/application/review-screen.html.twig' with {
+        'subjectName': body.name ~ ' (' ~ body.abbr ~ ')',
+        'revision': revision,
+        'previous': previous,
+        'baseline': baseline,
+        'sections': sections,
+        'section': section,
+        'outline': outline,
+        'nextChange': nextChange,
+        'comments': comments,
+        'decisionForm': decisionForm,
+        'canDiscard': canDiscard,
+        'showAuthor': true,
+        'firstRevisionNote': 'This is the first revision; nothing to compare against.'|trans,
+        'actionsHeading': 'Actions'|trans,
+        'decideAction': path('admin/bodies/approvals/decide', {'revision': revision.id}),
+        'commentAction': path('admin/bodies/approvals/comment', {'revision': revision.id}),
+        'commentToken': csrf_token('body_review_comment-' ~ revision.id),
+        'commentAudienceNote': 'Visible to the body and the board. Use it to ask a question or leave a note.'|trans,
+        'discardAction': path('admin/bodies/approvals/discard', {'revision': revision.id}),
+        'discardToken': csrf_token('body_discard-' ~ revision.id),
+        'discardBody': 'The changes in this draft will be lost and the live version restored.'|trans,
+        'body': body,
+    } only %}
+        {% block review_header_actions %}
+            <a href="{{ path('admin/bodies/view', {'body': body.id}) }}"
+               class="btn btn-sm btn-outline-secondary">
+                <span class="fas fa-sitemap" aria-hidden="true"></span> {{ 'Go to the body'|trans }}
+            </a>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Entity\Frontpage;
 
 use App\Entity\Application\LocalisedText as LocalisedTextModel;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 use App\Repository\Frontpage\PollVoteRepository;
 use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\Id;
@@ -14,8 +14,7 @@ use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\UniqueConstraint;
 
 /**
- * Poll response
- * Represents a vote on a poll option.
+ * A vote on a poll option.
  *
  * @phpstan-import-type LocalisedTextGdprArrayType from LocalisedTextModel as ImportedLocalisedTextGdprArrayType
  * @phpstan-type PollVoteGdprArrayType = array{

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Checker;
 
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Database\Member;
-use App\Entity\Database\RenewalLink;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Member;
+use App\Entity\Register\RenewalLink;
+use App\Repository\Association\MemberRepository as ProjectionMemberRepository;
 use App\Repository\Checker\MemberRepository as CheckerMemberRepository;
-use App\Repository\Database\ActionLinkRepository;
-use App\Repository\Decision\MemberRepository as DecisionMemberRepository;
+use App\Repository\Register\ActionLinkRepository;
 use App\Service\Application\Email;
 use App\Service\Checker\Renewal;
 use App\Tests\Integration\DatabaseTestCase;
-use App\Tests\Support\LedgerBuilder;
+use App\Tests\Support\RegisterBuilder;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
@@ -34,7 +34,7 @@ use function sprintf;
 #[AllowMockObjectsWithoutExpectations]
 final class RenewalTest extends DatabaseTestCase
 {
-    private LedgerBuilder $build;
+    private RegisterBuilder $build;
 
     /** @var list<array{recipient: Address, subject: string, template: string, context: array<string, mixed>, bcc: bool}> */
     private array $sent = [];
@@ -44,18 +44,18 @@ final class RenewalTest extends DatabaseTestCase
     {
         parent::setUp();
 
-        $entityManager = self::getContainer()->get('doctrine')->getManager('database');
+        $entityManager = self::getContainer()->get('doctrine')->getManager('register');
         self::assertInstanceOf(
             EntityManagerInterface::class,
             $entityManager,
         );
 
         $this->entityManager = $entityManager;
-        $this->build = new LedgerBuilder($this->entityManager);
+        $this->build = new RegisterBuilder($this->entityManager);
 
         // The run mails at most ten graduates an hour, so the seed's own graduates would otherwise take every place
-        // before the one this test builds is reached. Hiding them is the fixture's own way of saying "do not write to
-        // this member" rather than deleting anything from the register.
+        // before the one this test builds is reached. Hiding them excludes them from the run without deleting
+        // anything from the register.
         $checker = self::getContainer()->get(CheckerMemberRepository::class);
         foreach ($checker->getExpiringGraduates(new DateTimeImmutable('+45 days')) as $due) {
             $due->hidden = true;
@@ -104,7 +104,7 @@ final class RenewalTest extends DatabaseTestCase
             $mail['subject'],
         );
         self::assertSame(
-            'database/email/graduate-renewal.html.twig',
+            'register/email/graduate-renewal.html.twig',
             $mail['template'],
         );
         self::assertSame(
@@ -121,7 +121,7 @@ final class RenewalTest extends DatabaseTestCase
         );
         self::assertFalse(
             $mail['context']['isInstalled'],
-            'A graduate who holds no organ membership is not reminded of one.',
+            'A graduate with no body membership is not reminded of one.',
         );
         self::assertTrue(
             $mail['bcc'],
@@ -188,7 +188,7 @@ final class RenewalTest extends DatabaseTestCase
         [$mail] = $this->sent;
 
         self::assertSame(
-            'database/email/graduate-renewal-success.html.twig',
+            'register/email/graduate-renewal-success.html.twig',
             $mail['template'],
         );
         self::assertSame(
@@ -236,7 +236,7 @@ final class RenewalTest extends DatabaseTestCase
         return new Renewal(
             $container->get(ActionLinkRepository::class),
             $container->get(CheckerMemberRepository::class),
-            $container->get(DecisionMemberRepository::class),
+            $container->get(ProjectionMemberRepository::class),
             $email,
             $urlGenerator,
         );

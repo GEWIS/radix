@@ -41,8 +41,8 @@ class CourseRepository extends ServiceEntityRepository
     public function search(string $query): array
     {
         $qb = $this->createQueryBuilder('c');
-        // The ai_ci collation used to make these comparisons accent- and case-insensitive; folding both sides the
-        // same way keeps that on PostgreSQL, where the unaccent function lives.
+        // The ai_ci collation makes these comparisons accent- and case-insensitive; folding both sides the
+        // same way keeps that behaviour on PostgreSQL, where the unaccent function lives.
         $qb->where('LOWER(UNACCENT(c.code)) LIKE LOWER(UNACCENT(?1))')
             ->orWhere('LOWER(UNACCENT(c.name)) LIKE LOWER(UNACCENT(?1))');
         $qb->setParameter(
@@ -125,13 +125,7 @@ class CourseRepository extends ServiceEntityRepository
         };
 
         return array_map(
-            static fn (array $row): CourseOverviewRow => new CourseOverviewRow(
-                $row['code'],
-                $row['name'],
-                (int) $row['summaryCount'],
-                (int) $row['examCount'],
-                null !== $row['lastAddedAt'] ? new DateTimeImmutable($row['lastAddedAt']) : null,
-            ),
+            self::rowToOverview(...),
             $qb->getQuery()->getArrayResult(),
         );
     }
@@ -160,20 +154,13 @@ class CourseRepository extends ServiceEntityRepository
             ->setMaxResults($limit);
 
         return array_map(
-            static fn (array $row): CourseOverviewRow => new CourseOverviewRow(
-                $row['code'],
-                $row['name'],
-                (int) $row['summaryCount'],
-                (int) $row['examCount'],
-                null !== $row['lastAddedAt'] ? new DateTimeImmutable($row['lastAddedAt']) : null,
-            ),
+            self::rowToOverview(...),
             $qb->getQuery()->getArrayResult(),
         );
     }
 
     /**
-     * A link is entered from one side but means the same thing from both, so both directions are read and merged. The
-     * old site only ever rendered one of them, which made a link entered the "wrong" way round invisible.
+     * A link is entered from one side but means the same thing from both, so both directions are read and merged.
      *
      * @param string[] $codes
      *
@@ -294,16 +281,24 @@ class CourseRepository extends ServiceEntityRepository
 
         $counts = [];
         foreach ($rows as $row) {
-            $counts[$row['code']] = new CourseOverviewRow(
-                $row['code'],
-                $row['name'],
-                (int) $row['summaryCount'],
-                (int) $row['examCount'],
-                null !== $row['lastAddedAt'] ? new DateTimeImmutable($row['lastAddedAt']) : null,
-            );
+            $counts[$row['code']] = self::rowToOverview($row);
         }
 
         return $counts;
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private static function rowToOverview(array $row): CourseOverviewRow
+    {
+        return new CourseOverviewRow(
+            $row['code'],
+            $row['name'],
+            (int) $row['summaryCount'],
+            (int) $row['examCount'],
+            null !== $row['lastAddedAt'] ? new DateTimeImmutable($row['lastAddedAt']) : null,
+        );
     }
 
     public function countAll(): int

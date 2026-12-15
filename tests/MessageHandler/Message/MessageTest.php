@@ -21,16 +21,16 @@ use App\Message\Application\PregenerateImageVariantMessage;
 use App\Message\Application\ProcessContentImageMessage;
 use App\Message\Application\PublishDomainNotificationMessage;
 use App\Message\Application\SendNotificationDigestMessage;
+use App\Message\Association\AuthorizationCreatedEmail;
+use App\Message\Association\AuthorizationRevokedEmail;
 use App\Message\Career\CareerReviewDecisionEmail;
-use App\Message\Database\RefundProblemEmail;
-use App\Message\Database\RegistrationUpdate;
-use App\Message\Database\RegistrationUpdateEmail;
-use App\Message\Decision\AuthorizationCreatedEmail;
-use App\Message\Decision\AuthorizationRevokedEmail;
 use App\Message\Education\BuildWatermarkedDocumentMessage;
 use App\Message\Education\FlattenCourseDocumentMessage;
 use App\Message\Photo\GenerateAlbumCoverMessage;
 use App\Message\Photo\ProcessImageVariantsMessage;
+use App\Message\Register\RefundProblemEmail;
+use App\Message\Register\RegistrationUpdate;
+use App\Message\Register\RegistrationUpdateEmail;
 use App\Message\User\CompanyUserInviteEmail;
 use App\Message\User\ExportUserDataMessage;
 use App\Message\User\PasswordResetRequestEmail;
@@ -90,7 +90,7 @@ final class MessageTest extends TestCase
             'Subject',
             'Body',
             'Gala',
-            'organ@example.org',
+            'body@example.org',
             [
                 [
                     'email' => 'ada@example.org',
@@ -113,7 +113,7 @@ final class MessageTest extends TestCase
             $message->getActivityName(),
         );
         self::assertSame(
-            'organ@example.org',
+            'body@example.org',
             $message->getReplyTo(),
         );
         self::assertSame(

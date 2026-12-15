@@ -103,8 +103,8 @@ final class SudoEnforcementListenerTest extends TestCase
     }
 
     /**
-     * Symfony's ExceptionListener only starts the re-authentication when the denial carries a vote that asked for
-     * one, so the listener has to pass the decision to the authorization checker.
+     * Symfony's ExceptionListener only starts the re-authentication when the denial carries a vote that requests one,
+     * so the listener has to pass the decision to the authorization checker.
      */
     public function testTheRefusalCarriesTheVoteThatAsksForReAuthentication(): void
     {

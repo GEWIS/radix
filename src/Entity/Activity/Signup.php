@@ -28,8 +28,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use function intval;
 
 /**
- * Signup model.
- *
  * @phpstan-import-type SignupFieldValueGdprArrayType from SignupFieldValue as ImportedSignupFieldValueGdprArrayType
  * @phpstan-type SignupGdprArrayType = array{
  *     id: ?int,
@@ -78,9 +76,6 @@ abstract class Signup
     use IdentifiableTrait;
     use TimestampableTrait;
 
-    /**
-     * The SignupList the signup is for.
-     */
     #[ManyToOne(
         targetEntity: SignupList::class,
         inversedBy: 'signUps',
@@ -92,11 +87,7 @@ abstract class Signup
     )]
     public SignupList $signupList;
 
-    /**
-     * Additional field values for this Signup.
-     *
-     * @var Collection<array-key, SignupFieldValue>
-     */
+    /** @var Collection<array-key, SignupFieldValue> */
     #[OneToMany(
         targetEntity: SignupFieldValue::class,
         mappedBy: 'signup',
@@ -107,25 +98,22 @@ abstract class Signup
     )]
     private Collection $fieldValues;
 
-    /**
-     * Determines if the user was present or not
-     */
     #[Column(type: Types::BOOLEAN)]
     public bool $present = false;
 
     /**
      * Whether this sign-up has been admitted (drawn). Defaults to false, the safe default: on a limited-capacity
-     * list a sign-up starts on the waiting list until a draw admits it, so a creation path that forgets to set this
-     * can never silently bypass capacity. An unlimited list has no draw, so its creation path admits explicitly
+     * list a sign-up starts on the waiting list until a draw admits it, so a creation path that does not set this
+     * cannot silently bypass capacity. An unlimited list has no draw, so its creation path admits explicitly
      * (drawn = !limitedCapacity); see ActivityFixture and the public subscribe flow.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $drawn = false;
 
     /**
-     * Where the draw ranked this sign-up, admitted or not, so the waiting list keeps the order the draw gave it: who
-     * moves up when a subscriber drops out is a question about that moment, and re-deriving it later would answer it
-     * against a pool that has since changed. Null until a draw has run, and on a list that never has one.
+     * Where the draw ranked this sign-up, admitted or not, so the waiting list keeps the order the draw produced:
+     * re-deriving the rank later would rank against a pool that has since changed. Null until a draw has run, and on
+     * a list that never has one.
      */
     #[Column(
         type: Types::INTEGER,
@@ -148,8 +136,6 @@ abstract class Signup
     }
 
     /**
-     * Get all the extra field values.
-     *
      * @return Collection<array-key, SignupFieldValue>
      */
     public function getFieldValues(): Collection
@@ -158,7 +144,7 @@ abstract class Signup
     }
 
     /**
-     * The formatted, localised answer this sign-up gave for a particular field, or an empty string if it has none.
+     * The formatted, localised answer for a particular field, or an empty string if the sign-up has none.
      */
     public function displayValueForField(
         SignupField $field,
@@ -179,14 +165,8 @@ abstract class Signup
         return '';
     }
 
-    /**
-     * Get the full name of the user whom signed up for the SignupList.
-     */
     abstract public function getFullName(): string;
 
-    /**
-     * Get the email address of the user whom signed up for the SignupList.
-     */
     abstract public function getEmail(): ?string;
 
     /**

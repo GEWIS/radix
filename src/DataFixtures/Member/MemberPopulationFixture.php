@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\Member;
 
-use App\Entity\Database\Address;
-use App\Entity\Database\Enums\AddressTypes;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Database\Enums\PostalRegions;
-use App\Entity\Database\Enums\Studies;
-use App\Entity\Database\Member;
-use App\Entity\Database\Membership;
+use App\Entity\Register\Address;
+use App\Entity\Register\Enums\AddressTypes;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Enums\PostalRegions;
+use App\Entity\Register\Enums\Studies;
+use App\Entity\Register\Member;
+use App\Entity\Register\Membership;
 use DateInterval;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -37,14 +37,14 @@ use function sprintf;
  * The body of members the association is made of, so that every surface that lists people has a realistic number of
  * them rather than the handful its neighbours are built out of.
  *
- * These are in the ledger, like every other member: a member is a ledger record, and the projection the website reads
+ * These are in the register, like every other member: a member is a register record, and the projection the site reads
  * is replayed from it. What the projection ends up saying about a member (their type, when their membership expires,
  * their addresses) is derived from the memberships and addresses written here rather than set on the projection itself,
  * which is why none of it is set twice.
  *
  * The numbering is fixed rather than left to the sequence. The fixtures that hang off these members name them by
  * `lidnr`, and a seed whose members come back under different numbers every run cannot be referred to at all. Their
- * ranges say what each block is for; {@see \App\DataFixtures\Database\DecisionFixture} installs the ones that belong
+ * ranges say what each block is for; {@see \App\DataFixtures\Register\DecisionFixture} installs the ones that belong
  * in a body, and it names them by the same numbers.
  */
 final class MemberPopulationFixture extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
@@ -59,9 +59,9 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
      */
     public const int ADMIN = 8000;
     public const int COMPANY_ADMIN = 8003;
-    public const int ORGAN_ORDINARY = 8005;
-    public const int ORGAN_EXTERNAL = 8015;
-    public const int ORGAN_DISCHARGED = 8020;
+    public const int BODY_ORDINARY = 8005;
+    public const int BODY_EXTERNAL = 8015;
+    public const int BODY_DISCHARGED = 8020;
     public const int BOARD = 8025;
     public const int ORDINARY = 8030;
     public const int EXTERNAL = 8100;
@@ -217,7 +217,7 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
     public function load(ObjectManager $manager): void
     {
         if (!$manager instanceof EntityManagerInterface) {
-            throw new LogicException('The ledger fixtures need the ORM to assign member numbers.');
+            throw new LogicException('The register fixtures need the ORM to assign member numbers.');
         }
 
         $this->now = new DateTimeImmutable();
@@ -242,7 +242,7 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
         $this->block(
             $manager,
             self::COMPANY_ADMIN,
-            self::ORGAN_ORDINARY - 1,
+            self::BODY_ORDINARY - 1,
             MembershipTypes::Ordinary,
             'ÇOMPANY',
         );
@@ -251,21 +251,21 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
         // therefore reads as a former member of it.
         $this->block(
             $manager,
-            self::ORGAN_ORDINARY,
-            self::ORGAN_EXTERNAL - 1,
+            self::BODY_ORDINARY,
+            self::BODY_EXTERNAL - 1,
             MembershipTypes::Ordinary,
             'BÖDY',
         );
         $this->block(
             $manager,
-            self::ORGAN_EXTERNAL,
-            self::ORGAN_DISCHARGED - 1,
+            self::BODY_EXTERNAL,
+            self::BODY_DISCHARGED - 1,
             MembershipTypes::External,
             'BÖDY-EXTERNAL',
         );
         $this->block(
             $manager,
-            self::ORGAN_DISCHARGED,
+            self::BODY_DISCHARGED,
             self::BOARD - 1,
             MembershipTypes::Ordinary,
             'DÏSCHARGED',
@@ -374,12 +374,12 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
 
             $manager->persist($member);
 
-            // Named for the ledger fixtures that decide things about these people. The projection has references of its
-            // own, added after the replay by {@see \App\DataFixtures\Decision\ProjectionReferenceFixture}, which is why
+            // Named for the register fixtures that act on these people. The projection has references of its
+            // own, added after the replay by {@see \App\DataFixtures\Association\ProjectionReferenceFixture}, so
             // these have a prefix.
             $this->addReference(
                 sprintf(
-                    'ledger-member-%d',
+                    'register-member-%d',
                     $lidnr,
                 ),
                 $member,
@@ -595,6 +595,6 @@ final class MemberPopulationFixture extends Fixture implements DependentFixtureI
     #[Override]
     public static function getGroups(): array
     {
-        return ['ledger'];
+        return ['register'];
     }
 }

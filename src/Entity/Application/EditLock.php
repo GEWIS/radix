@@ -52,8 +52,8 @@ class EditLock
 
     /**
      * The user (a member's account) holding the lock. Mutually exclusive with {@see $lockedByCompanyUser}. Nulled out
-     * when the account goes, as for the company user beside it; the lock then simply has no holder, which is what a
-     * lapsed heartbeat already makes it and which the next editor takes over.
+     * when the account goes, as for the company user beside it; the lock then has no holder, the same state a lapsed
+     * heartbeat produces, and the next editor takes over.
      */
     #[ManyToOne(targetEntity: UserModel::class)]
     #[JoinColumn(

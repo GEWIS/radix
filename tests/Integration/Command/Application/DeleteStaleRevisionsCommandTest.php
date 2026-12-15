@@ -16,13 +16,13 @@ use App\Entity\Activity\SignupOption;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\RevisionInterface;
+use App\Entity\Association\BodyInformation;
+use App\Entity\Association\BodyInformationRevision;
+use App\Entity\Association\Member;
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\OrganInformation;
-use App\Entity\Decision\OrganInformationRevision;
 use App\Entity\Frontpage\Poll;
 use App\Entity\Frontpage\PollRevision;
 use App\Entity\User\CompanyUser;
@@ -128,7 +128,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
 
     /**
      * A head with the board is no single member's turn in particular, but a month of silence about an evening that
-     * has since come and gone counts the same as a month of silence from an author.
+     * has since passed counts the same as a month of silence from an author.
      */
     public function testAHeadTheBoardNeverGotToLapsesOnTheSameCutoff(): void
     {
@@ -165,7 +165,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
     }
 
     /**
-     * Silence about something that has not happened yet says nothing about whether anyone still wants it, so the
+     * Silence about something that has not happened yet does not indicate whether anyone still wants it, so the
      * cutoff only starts to count once the activity itself is over.
      */
     public function testKeepsAnUntouchedHeadWhoseActivityIsStillToCome(): void
@@ -189,7 +189,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
             'An activity that is still ahead of us is not abandoned, however long it has sat untouched.',
         );
 
-        // Once it has been and gone, the same silence does count.
+        // Once it has passed, the same silence does count.
         $this->backdate(
             ActivityRevision::class,
             $draftId,
@@ -206,8 +206,8 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
     }
 
     /**
-     * The same rule in a domain that dates itself differently: a posting still open for applications is being waited
-     * on by anyone who might yet apply, and only lapses once it has closed.
+     * The same rule in a domain that dates itself differently: a posting still open for applications may be applied
+     * to, and only lapses once it has closed.
      */
     public function testKeepsAStaleVacancyDraftWhileThePostingIsStillOpen(): void
     {
@@ -341,22 +341,22 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
     public function testReclaimsEveryImageAnAbandonedBodyPageNamed(): void
     {
         $paths = [
-            'organs/images/abandoned-banner-source.png',
-            'organs/images/abandoned-banner.png',
-            'organs/images/abandoned-logo-source.png',
-            'organs/images/abandoned-logo.png',
+            'bodies/images/abandoned-banner-source.png',
+            'bodies/images/abandoned-banner.png',
+            'bodies/images/abandoned-logo-source.png',
+            'bodies/images/abandoned-logo.png',
         ];
 
-        $page = $this->anApprovedOrganPage();
+        $page = $this->anApprovedBodyPage();
         $live = $page->getCurrentRevision();
         self::assertInstanceOf(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $live,
         );
 
         $draft = $this->cloneAsDraft($live);
         self::assertInstanceOf(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $draft,
         );
         $draft->bannerSource = $paths[0];
@@ -366,7 +366,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
         $this->entityManager->flush();
         $draftId = (int) $draft->id;
         $this->backdate(
-            OrganInformationRevision::class,
+            BodyInformationRevision::class,
             $draftId,
             ['updatedAt' => new DateTimeImmutable('-40 days')],
         );
@@ -382,7 +382,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
         $this->executeCommand();
 
         self::assertNull(
-            $this->entityManager->getRepository(OrganInformationRevision::class)->find($draftId),
+            $this->entityManager->getRepository(BodyInformationRevision::class)->find($draftId),
         );
 
         foreach ($paths as $path) {
@@ -394,7 +394,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
     }
 
     /**
-     * The last guard before an aggregate goes is the domain's own. A company that was sold something is a real
+     * The last guard before an aggregate is removed is the domain's own. A company that was sold something is a real
      * arrangement whatever its profile looks like, and removing it would remove its accounts and its timeline too.
      */
     public function testKeepsANeverApprovedCompanyThatWasAlreadySoldAPackage(): void
@@ -430,7 +430,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
 
     /**
      * Sign-ups belong to a live revision's lists, so sign-ups on a never-approved activity are a state that is not
-     * supposed to arise. A scheduled run will not guess at them: it skips the activity and logs why, every night.
+     * supposed to arise. A scheduled run does not remove them: it skips the activity and logs why, every night.
      */
     public function testKeepsAStaleActivityThatSomehowHasSignups(): void
     {
@@ -472,8 +472,8 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
     }
 
     /**
-     * Forcing widens what may go, not how far back the cleanup looks. An activity with sign-ups that has not been
-     * abandoned yet is nothing to do with `--force`.
+     * Forcing widens what may be removed, not how far back the cleanup looks. An activity with sign-ups that has
+     * not been abandoned yet has nothing to do with `--force`.
      */
     public function testForceStillOnlyReachesWhatIsAlreadyStale(): void
     {
@@ -786,12 +786,12 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
         return $company;
     }
 
-    private function anApprovedOrganPage(): OrganInformation
+    private function anApprovedBodyPage(): BodyInformation
     {
         $page = $this->entityManager->createQueryBuilder()
             ->select('o')
             ->from(
-                OrganInformation::class,
+                BodyInformation::class,
                 'o',
             )
             ->where('o.currentRevision = o.liveRevision')
@@ -799,7 +799,7 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
             ->getQuery()
             ->getOneOrNullResult();
         self::assertInstanceOf(
-            OrganInformation::class,
+            BodyInformation::class,
             $page,
             'The seed is expected to contain an approved body page.',
         );
@@ -834,8 +834,8 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
     }
 
     /**
-     * A stale, never-approved activity with a sign-up that has an answer on it: the state a scheduled run refuses to
-     * touch and a forced one clears.
+     * A stale, never-approved activity with a sign-up that has an answer on it: the state a scheduled run skips and
+     * a forced one clears.
      *
      * The seed has none, and could not sensibly have one: sign-ups are migrated onto a revision when it is approved, so
      * nothing in the normal course of things puts one on a chain that was never approved. It is built here instead,

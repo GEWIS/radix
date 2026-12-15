@@ -7,7 +7,7 @@ namespace App\Tests\Browser;
 /**
  * The harness itself, and the two halves of the front end it depends on.
  *
- * Nothing here is interesting behaviour. It is the test that fails first and most clearly when the harness is wrong:
+ * It is the test that fails first and most clearly when the harness is wrong:
  * when the server is not serving, when the content security policy of the test environment refuses the scripts, when
  * the importmap does not resolve, or when Stimulus never starts. A failure anywhere else is much harder to read if
  * this is not known to pass.

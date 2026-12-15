@@ -74,9 +74,8 @@ abstract class AbstractRevisionComment
     /**
      * Enforce that a comment starts out with exactly one author; never both and never neither.
      *
-     * Should be registered as a callback on every concrete subclass via its
-     *
-     * @see \Doctrine\ORM\Mapping\HasLifecycleCallbacks}.
+     * Every concrete subclass registers this callback via its
+     * {@see \Doctrine\ORM\Mapping\HasLifecycleCallbacks}.
      */
     #[PrePersist]
     public function assertAuthored(): void

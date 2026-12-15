@@ -52,7 +52,8 @@ trait BuildsSudoMode
         ?MockClock $clock = null,
         ?Redis $valkey = null,
     ): SudoMode {
-        // One clock for the grant and for the store it lives in, or a key would expire against a different now.
+        // One clock for the grant and for the store it lives in, or a key would expire at a time that differs
+        // from the grant's.
         $clock ??= new MockClock();
 
         return new SudoMode(
@@ -94,8 +95,8 @@ trait BuildsSudoMode
 
     /**
      * A {@see SudoStash} on the same session as {@see sudoMode()}, because the two are keyed alike and a test that
-     * built them apart would not be testing that. The clock is passed on for the same reason: a store with a now of
-     * its own keeps a stash alive at the moment the grant beside it expires.
+     * built them apart would not be testing that. The clock is passed on for the same reason: a store on a different
+     * clock would still find a stash at the moment the grant beside it expires.
      */
     private function sudoStash(
         SessionInterface $session,

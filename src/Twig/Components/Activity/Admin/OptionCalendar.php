@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Twig\Components\Activity\Admin;
 
 use App\Attribute\Application\ReadOnlySafe;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
 use App\Entity\User\Enums\UserRoles;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Service\Activity\CalendarMonthBuilder;
 use App\ViewModel\Activity\Calendar\CalendarMonth;
 use DateTimeImmutable;
@@ -58,11 +58,11 @@ final class OptionCalendar
         writable: true,
         url: true,
     )]
-    public ?int $organ = null;
+    public ?int $body = null;
 
     public function __construct(
         private readonly CalendarMonthBuilder $calendarMonthBuilder,
-        private readonly OrganRepository $organRepository,
+        private readonly BodyRepository $bodyRepository,
         private readonly Security $security,
     ) {
     }
@@ -75,21 +75,21 @@ final class OptionCalendar
     {
         return $this->calendarMonthBuilder->build(
             $this->currentMonth(),
-            $this->selectedOrgan(),
+            $this->selectedBody(),
         );
     }
 
-    public function getSelectedOrgan(): ?Organ
+    public function getSelectedBody(): ?Body
     {
-        return $this->selectedOrgan();
+        return $this->selectedBody();
     }
 
     /**
-     * @return Organ[]
+     * @return Body[]
      */
-    public function getOrgans(): array
+    public function getBodies(): array
     {
-        return $this->organRepository->findActive();
+        return $this->bodyRepository->findActive();
     }
 
     #[LiveAction]
@@ -133,7 +133,7 @@ final class OptionCalendar
     }
 
     /**
-     * The month on screen, falling back to this one. The prop is writable and in the address, so anything at all can
+     * The month on screen, falling back to this one. The prop is writable and in the address, so any value can
      * arrive in it.
      */
     private function currentMonth(): DateTimeImmutable
@@ -157,12 +157,12 @@ final class OptionCalendar
             : $parsed;
     }
 
-    private function selectedOrgan(): ?Organ
+    private function selectedBody(): ?Body
     {
-        if (null === $this->organ) {
+        if (null === $this->body) {
             return null;
         }
 
-        return $this->organRepository->find($this->organ);
+        return $this->bodyRepository->find($this->body);
     }
 }

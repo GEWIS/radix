@@ -76,7 +76,7 @@ final class VacancyOverviewTest extends DatabaseTestCase
     }
 
     /**
-     * The empty option of the company `<select>` posts an empty value, which used to be read as an integer and threw.
+     * The empty option of the company `<select>` posts an empty value, which must not be read as an integer.
      */
     public function testAnEmptyCompanyFilterLeavesTheListAlone(): void
     {

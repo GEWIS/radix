@@ -6,7 +6,7 @@ namespace App\Tests\Doctrine\Query;
 
 use App\Doctrine\Query\Queryable;
 use App\Doctrine\Query\QueryableWalker;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;

@@ -48,15 +48,15 @@ final class PruneUnverifiedSignupsCommandTest extends DatabaseTestCase
 
         $this->assertCommandIsSuccessful(static::runCommand('app:activity:prune-unverified-signups'));
 
-        // Only the expired-unverified sign-up is pruned ...
+        // Only the expired-unverified sign-up is pruned.
         self::assertNull(
             $this->entityManager->getRepository(ExternalSignup::class)->find($expiredId),
         );
-        // ... the one still within its window survives ...
+        // The one still within its window survives.
         self::assertNotNull(
             $this->entityManager->getRepository(ExternalSignup::class)->find($pendingId),
         );
-        // ... and the seeded, already-confirmed sign-up (no Verify token) is never touched.
+        // The seeded, already-confirmed sign-up (no Verify token) is never touched.
         self::assertNotNull(
             $this->externalSignups()->findOneByListAndEmail(
                 $list,

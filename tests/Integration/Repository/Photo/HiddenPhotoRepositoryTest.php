@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository\Photo;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\Photo\HiddenPhoto;
 use App\Entity\Photo\Photo;
 use App\Repository\Photo\HiddenPhotoRepository;

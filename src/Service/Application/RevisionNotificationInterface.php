@@ -29,7 +29,7 @@ interface RevisionNotificationInterface
 
     /**
      * The role it is addressed to. A role rather than each member who has it, because role membership is computed from
-     * current installations rather than stored, and one row per submission beats one per reviewer either way.
+     * current installations rather than stored, and one row per submission is fewer than one per reviewer either way.
      */
     public function audienceRole(RevisionInterface $revision): UserRoles;
 
@@ -44,7 +44,7 @@ interface RevisionNotificationInterface
 
     /**
      * The subject line of that mail. English, as all outgoing mail is, and naming the thing rather than the kind, so
-     * a mailbox with several waiting can tell them apart without opening them.
+     * that several waiting mails can be told apart without opening them.
      */
     public function reviewerMailSubject(RevisionInterface $revision): string;
 }

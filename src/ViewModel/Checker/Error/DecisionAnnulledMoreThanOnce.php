@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\Decision as DecisionModel;
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision\Annulment as AnnulmentModel;
+use App\Entity\Register\Decision as DecisionModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision\Annulment as AnnulmentModel;
 use App\ViewModel\Checker\Error;
 use Override;
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\User\Enums;
 
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\JWTClaims;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -19,8 +19,8 @@ use function count;
 final class JWTClaimsTest extends TestCase
 {
     /**
-     * Every claim derives its value from the member; a claim that asks a question returns the answer rather than a
-     * field.
+     * Every claim derives its value from the member; a claim whose label is a question returns a computed value
+     * rather than a field.
      */
     #[DataProvider('claims')]
     public function testEachClaimTakesItsValueFromTheMember(

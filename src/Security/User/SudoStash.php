@@ -273,7 +273,7 @@ final readonly class SudoStash
     {
         $root = $this->uploadRoot();
         // Only what this class writes. Deriving the directory from the path alone would throw away every stash at
-        // once for a file that sits directly under the root, which is not a shape anything writes but is one the
+        // once for a file directly under the root, which is not a shape any write produces but is one the
         // sweep must not act on.
         $upload = '{^' . preg_quote(
             $root,

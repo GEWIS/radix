@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Api;
 
-use App\Entity\Database\Enums\BoardFunctions;
-use App\Entity\Database\Enums\ConfigNamespaces;
-use App\Entity\Database\Enums\InstallationFunctions;
+use App\Entity\Register\Enums\BoardFunctions;
+use App\Entity\Register\Enums\ConfigNamespaces;
+use App\Entity\Register\Enums\InstallationFunctions;
 use App\Exception\Api\VersionExpected;
 use App\Exception\Api\VersionFormat;
 use App\Exception\Api\VersionIncompatible;
@@ -28,7 +28,7 @@ final class ApiServiceTest extends TestCase
 {
     public function testAFunctionListIsServedFromTheMinimumVersion(): void
     {
-        $functions = $this->service()->getOrganFunctions($this->accept('4.3.3'));
+        $functions = $this->service()->getBodyFunctions($this->accept('4.3.3'));
 
         self::assertSame(
             InstallationFunctions::getMultilangArray($this->translator()),
@@ -51,7 +51,7 @@ final class ApiServiceTest extends TestCase
     public function testARequestWithoutAVersionIsRefused(): void
     {
         $this->expectException(VersionExpected::class);
-        $this->service()->getOrganFunctions(null);
+        $this->service()->getBodyFunctions(null);
     }
 
     /**
@@ -61,7 +61,7 @@ final class ApiServiceTest extends TestCase
     public function testAHeaderThatCarriesNoVersionIsRefused(): void
     {
         $this->expectException(VersionExpected::class);
-        $this->service()->getOrganFunctions('4.3.3');
+        $this->service()->getBodyFunctions('4.3.3');
     }
 
     /**
@@ -70,7 +70,7 @@ final class ApiServiceTest extends TestCase
     public function testAHeaderOfAnotherMediaTypeIsRefusedAsMalformed(): void
     {
         $this->expectException(VersionFormat::class);
-        $this->service()->getOrganFunctions('application/json');
+        $this->service()->getBodyFunctions('application/json');
     }
 
     /**
@@ -80,13 +80,13 @@ final class ApiServiceTest extends TestCase
     public function testAVersionThatIsNotSemanticIsRefusedAsSuch(): void
     {
         $this->expectException(VersionFormat::class);
-        $this->service()->getOrganFunctions($this->accept('not.a.version'));
+        $this->service()->getBodyFunctions($this->accept('not.a.version'));
     }
 
     public function testAnOlderConsumerIsRefused(): void
     {
         $this->expectException(VersionIncompatible::class);
-        $this->service()->getOrganFunctions($this->accept('4.3.2'));
+        $this->service()->getBodyFunctions($this->accept('4.3.2'));
     }
 
     public function testAConsumerAboveTheUpperBoundIsRefused(): void

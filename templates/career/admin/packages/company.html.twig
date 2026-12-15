@@ -51,7 +51,7 @@
                                 <td><strong>{{ package.type.label|trans }}</strong></td>
                                 <td class="text-muted small">{{ package.contractNumber ?? '-' }}</td>
                                 <td class="text-muted small">
-                                    {{ package.startingDate|date('j M Y') }} &ndash; {{ package.expirationDate|date('j M Y') }}
+                                    {{ package.startingDate|date('j M Y') }} to {{ package.expirationDate|date('j M Y') }}
                                 </td>
                                 <td>
                                     {% if package.expired %}

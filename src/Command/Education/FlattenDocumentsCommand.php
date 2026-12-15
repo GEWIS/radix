@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command\Education;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Entity\Education\Enums\DocumentFlattenStatus;
 use App\Repository\Education\CourseDocumentRepository;
 use App\Service\Education\CourseDocumentFlattener;
@@ -34,10 +34,8 @@ use function usleep;
     name: 'app:education:flatten-documents',
     description: 'Rasterize course documents that have not been flattened yet, at a gentle pace.',
 )]
-final class FlattenDocumentsCommand extends Command
+final class FlattenDocumentsCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly CourseDocumentRepository $documentRepository,
         private readonly CourseDocumentFlattener $flattener,
@@ -73,28 +71,24 @@ final class FlattenDocumentsCommand extends Command
             );
     }
 
-    #[Override]
-    protected function execute(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->flattenPending(
-                new SymfonyStyle(
-                    $input,
-                    $output,
-                ),
-                max(
-                    0,
-                    intval($input->getOption('delay')),
-                ),
-                max(
-                    0,
-                    intval($input->getOption('limit')),
-                ),
-                (bool) $input->getOption('retry-failed'),
+        return $this->flattenPending(
+            new SymfonyStyle(
+                $input,
+                $output,
             ),
+            max(
+                0,
+                intval($input->getOption('delay')),
+            ),
+            max(
+                0,
+                intval($input->getOption('limit')),
+            ),
+            (bool) $input->getOption('retry-failed'),
         );
     }
 

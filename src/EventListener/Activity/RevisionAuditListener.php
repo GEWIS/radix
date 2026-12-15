@@ -32,7 +32,7 @@ use function spl_object_id;
  * changed content fields (sign-up-list and label changes appear as the synthetic `signupLists` / `labels` markers).
  *
  * It listens on the website's connection alone. Everything it reads is stored there, and it first requests
- * {@see ActivityRevisionEdit}'s metadata from the manager, for which the ledger's manager throws an exception rather
+ * {@see ActivityRevisionEdit}'s metadata from the manager, for which the register's manager throws an exception rather
  * than returning a mapping.
  */
 #[AsDoctrineListener(

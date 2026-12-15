@@ -15,7 +15,7 @@ use Symfony\Component\Workflow\Registry;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 /**
- * What reserving a day actually does: it starts the activity the body now has to build, and releases every other day
+ * What reserving a day does: it starts the activity the body now has to build, and releases every other day
  * that body had reserved.
  *
  * The connection between the two is the point of the whole feature. Without it a body that has just been given a day
@@ -57,8 +57,8 @@ final class SeedActivityFromProposalListenerTest extends DatabaseTestCase
             $revision->name->getValueEN(),
         );
         self::assertSame(
-            $proposal->organ,
-            $revision->organ,
+            $proposal->body,
+            $revision->body,
         );
         self::assertSame(
             $chosen->beginsAt->format('Y-m-d'),
@@ -100,7 +100,7 @@ final class SeedActivityFromProposalListenerTest extends DatabaseTestCase
         foreach ($proposal->getDateOptions() as $dateOption) {
             self::assertFalse(
                 $dateOption->status->isStanding(),
-                'A day nobody is holding must not stand in anybody else\'s way.',
+                'A withdrawn proposal must not leave its days standing.',
             );
         }
 
@@ -161,7 +161,7 @@ final class SeedActivityFromProposalListenerTest extends DatabaseTestCase
             return $proposal;
         }
 
-        self::fail('The seed is expected to hold a waiting proposal that asked for more than one day.');
+        self::fail('The seed is expected to contain a waiting proposal that asked for more than one day.');
     }
 
     private function workflow(): WorkflowInterface

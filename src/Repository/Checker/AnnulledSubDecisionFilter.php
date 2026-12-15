@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\SubDecision;
-use App\Entity\Database\SubDecision\Annulment;
+use App\Entity\Register\SubDecision;
+use App\Entity\Register\SubDecision\Annulment;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Contracts\Service\ResetInterface;
@@ -65,22 +65,19 @@ class AnnulledSubDecisionFilter implements ResetInterface
      */
     private function getDeleted(): array
     {
-        // Only ever determined once, the set cannot change while the checker runs.
+        // Determined once: the set cannot change while the checker runs.
         if (null === $this->deleted) {
             $qb = $this->em->getRepository(Annulment::class)->createQueryBuilder('d');
 
             /** @var Annulment[] $deletions */
             $deletions = $qb->getQuery()->getResult();
 
-            // check for all decisions if they are valid
             $deleted = [];
             foreach ($deletions as $del) {
                 if (!$this->isValid($del)) {
                     continue;
                 }
 
-                // if they are valid, add all the affected subdecisions
-                // and add them to the array
                 foreach ($del->target->getSubdecisions() as $subDecision) {
                     $deleted[spl_object_id($subDecision)] = $subDecision;
                 }
@@ -97,7 +94,7 @@ class AnnulledSubDecisionFilter implements ResetInterface
      *
      * @param Annulment $d Annulment decision
      *
-     * @return bool is the annul decision not annulled?
+     * @return bool whether the annulment decision is still valid
      */
     private function isValid(Annulment $d): bool
     {
@@ -105,12 +102,10 @@ class AnnulledSubDecisionFilter implements ResetInterface
 
         $annulment = $decision->annulledBy;
 
-        // if this decision was not annulled, it is certainly valid
         if (null === $annulment) {
             return true;
         }
 
-        // else it is valid iff the annulled by is not valid
         return !$this->isValid($annulment);
     }
 }

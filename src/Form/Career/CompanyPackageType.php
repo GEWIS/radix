@@ -9,6 +9,7 @@ use App\Entity\Career\CompanyFeaturedPackage;
 use App\Entity\Career\CompanyPackage;
 use App\Entity\Career\Enums\CompanyBannerFormats;
 use App\Entity\Career\Enums\CompanyPackageTypes;
+use App\Form\Application\BuildsLanguageTogglesTrait;
 use App\Form\Application\LocalisedTextType;
 use App\Form\Application\RequiresEnabledLanguagesTrait;
 use DateTimeImmutable;
@@ -44,6 +45,7 @@ use function trim;
  */
 class CompanyPackageType extends AbstractType
 {
+    use BuildsLanguageTogglesTrait;
     use RequiresEnabledLanguagesTrait;
 
     public function __construct(private readonly TranslatorInterface $translator)
@@ -108,25 +110,12 @@ class CompanyPackageType extends AbstractType
         }
 
         if (CompanyPackageTypes::Featured === $options['package_type']) {
+            $this->addLanguageToggles(
+                $builder,
+                mapped: false,
+            );
+
             $builder
-                ->add(
-                    'languageDutch',
-                    CheckboxType::class,
-                    [
-                        'label' => t('Dutch'),
-                        'required' => false,
-                        'mapped' => false,
-                    ],
-                )
-                ->add(
-                    'languageEnglish',
-                    CheckboxType::class,
-                    [
-                        'label' => t('English'),
-                        'required' => false,
-                        'mapped' => false,
-                    ],
-                )
                 ->add(
                     'article',
                     LocalisedTextType::class,

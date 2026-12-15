@@ -20,8 +20,8 @@ use function Symfony\Component\Translation\t;
 use function trim;
 
 /**
- * A vacancy as the form collects it. The package and the labels are identifiers rather than records: this is stored in
- * the session between the steps, which a detached entity does not survive.
+ * A vacancy as entered through the form. The package and the labels are identifiers rather than records: they are
+ * stored in the session between the steps, which a detached entity does not survive.
  */
 #[ConsistentVacancy(
     closesBeforeOpeningMessage: 'The vacancy has to close after the day it opens.',

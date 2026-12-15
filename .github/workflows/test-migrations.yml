@@ -33,7 +33,7 @@ env:
   # The tag compose.override.yaml gives the development image; built below rather than by compose.
   APP_IMAGE: registry.gewis.nl/radix/app:development
   # One set per database, each naming its own connection. Mirrors the Makefile.
-  DATABASE_MIGRATIONS: --configuration=config/packages/migrations/database.yaml
+  REGISTER_MIGRATIONS: --configuration=config/packages/migrations/register.yaml
   APPLICATION_MIGRATIONS: --configuration=config/packages/migrations/application.yaml
 
 permissions: {}
@@ -176,9 +176,9 @@ jobs:
       - name: get migration status
         # `current` prints "<version> - <description>"; only the version is something to migrate back to.
         run: |
-          MIGRATION_BASE_DATABASE=$(docker compose $COMPOSE_FILES exec -T app bin/console doctrine:migrations:current --no-interaction $DATABASE_MIGRATIONS | sed 's/[[:space:]]-[[:space:]].*//' | tr -d '[:space:]')
-          echo "Database is at: $MIGRATION_BASE_DATABASE"
-          echo "MIGRATION_BASE_DATABASE=$MIGRATION_BASE_DATABASE" >> $GITHUB_ENV
+          MIGRATION_BASE_REGISTER=$(docker compose $COMPOSE_FILES exec -T app bin/console doctrine:migrations:current --no-interaction $REGISTER_MIGRATIONS | sed 's/[[:space:]]-[[:space:]].*//' | tr -d '[:space:]')
+          echo "Register is at: $MIGRATION_BASE_REGISTER"
+          echo "MIGRATION_BASE_REGISTER=$MIGRATION_BASE_REGISTER" >> $GITHUB_ENV
           # The base branch may predate the application connection and its migrations; only record a version to
           # revert to when the branch knows the set at all.
           if [ -f config/packages/migrations/application.yaml ]; then
@@ -251,7 +251,7 @@ jobs:
 
       - name: revert to base migration
         run: |
-          docker compose $COMPOSE_FILES exec -T app bin/console doctrine:migrations:migrate --no-interaction $DATABASE_MIGRATIONS $MIGRATION_BASE_DATABASE
+          docker compose $COMPOSE_FILES exec -T app bin/console doctrine:migrations:migrate --no-interaction $REGISTER_MIGRATIONS $MIGRATION_BASE_REGISTER
           # A base branch without the application set has no version to revert to.
           if [ -n "$MIGRATION_BASE_APPLICATION" ]; then
             docker compose $COMPOSE_FILES exec -T app bin/console doctrine:migrations:migrate --no-interaction $APPLICATION_MIGRATIONS $MIGRATION_BASE_APPLICATION

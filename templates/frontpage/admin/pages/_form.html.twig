@@ -75,7 +75,7 @@
         </div>
         <div class="panel-body page-content">
             {# The textarea stays the form field; the editor writes its HTML back into it on every change. Without
-               JavaScript it is an ordinary box and the page saves exactly as it always did. #}
+               JavaScript it is an ordinary box and the page still saves. #}
             <div class="row">
                 {% for language in [
                     {'code': 'nl', 'label': 'Dutch'|trans, 'title': fields.titleNL, 'content': fields.contentNL},

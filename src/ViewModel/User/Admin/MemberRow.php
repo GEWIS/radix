@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\ViewModel\User\Admin;
 
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
+use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use DateTimeImmutable;

@@ -19,9 +19,6 @@ use Exception;
 
 use function boolval;
 
-/**
- * CompanyPackage model.
- */
 #[Entity(repositoryClass: CompanyPackageRepository::class)]
 #[InheritanceType(value: 'SINGLE_TABLE')]
 #[DiscriminatorColumn(
@@ -42,7 +39,7 @@ abstract class CompanyPackage
     use IdentifiableTrait;
 
     /**
-     * An alphanumeric strings which identifies to which contract this package belongs.
+     * An alphanumeric string that identifies the contract this package belongs to.
      */
     #[Column(
         type: Types::STRING,
@@ -81,46 +78,28 @@ abstract class CompanyPackage
     {
     }
 
-    /**
-     * Get the package's starting date.
-     */
     public function getStartingDate(): DateTimeImmutable
     {
         return $this->starts;
     }
 
-    /**
-     * Set the package's starting date.
-     */
     public function setStartingDate(DateTimeImmutable $starts): void
     {
         $this->starts = $starts;
     }
 
-    /**
-     * Get the package's expiration date.
-     */
     public function getExpirationDate(): DateTimeImmutable
     {
         return $this->expires;
     }
 
-    /**
-     * Set the package's expiration date.
-     */
     public function setExpirationDate(DateTimeImmutable $expires): void
     {
         $this->expires = $expires;
     }
 
-    /**
-     * Gets the type of the package.
-     */
     abstract public function getType(): CompanyPackageTypes;
 
-    /**
-     * Check whether this package is expired.
-     */
     public function isExpired(): bool
     {
         return (new DateTimeImmutable()) >= $this->getExpirationDate();

@@ -215,7 +215,7 @@ final class SignupListSectionsTest extends TestCase
             1,
             $entries[0]->position,
         );
-        // It says which place it used to hold, so the reviewer can find it in the old revision.
+        // It says which question it was before, so the reviewer can find it in the old revision.
         self::assertNotNull($entries[0]->note);
         self::assertSame(
             'First?',

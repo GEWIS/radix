@@ -27,8 +27,8 @@ enum ApiPermissions: string implements TranslatableInterface
     case MembersPropertyAge18 = 'members_read_is18';
     case MembersPropertyAge21 = 'members_read_is21';
     case MembersDeleted = 'members_deleted';
-    case OrgansMembershipR = 'organs_members_read';
-    case OrganFunctionsListR = 'organs_functionslist_read';
+    case MemberBodiesR = 'members_bodies_read';
+    case BodyFunctionsListR = 'bodies_functionslist_read';
     case BoardFunctionsListR = 'boards_functionslist_read';
     case BodiesR = 'bodies_read';
     case BodyMembersR = 'bodies_members_read';
@@ -61,8 +61,8 @@ enum ApiPermissions: string implements TranslatableInterface
             self::MembersPropertyAge18 => new TranslatableMessage('Member¹ - Check if has reached age 18'),
             self::MembersPropertyAge21 => new TranslatableMessage('Member¹ - Check if has reached age 21'),
             self::MembersDeleted => new TranslatableMessage('Member¹ - Allow operations on `deleted\' members'),
-            self::OrgansMembershipR => new TranslatableMessage('Member¹ - Read body membership (per user/body)'),
-            self::OrganFunctionsListR => new TranslatableMessage('Bodies - List functions and translations'),
+            self::MemberBodiesR => new TranslatableMessage('Member¹ - Read body membership (per user/body)'),
+            self::BodyFunctionsListR => new TranslatableMessage('Bodies - List functions and translations'),
             self::BoardFunctionsListR => new TranslatableMessage('Boards - List functions and translations'),
             self::BodiesR => new TranslatableMessage('Bodies - List bodies and their details'),
             self::BodyMembersR => new TranslatableMessage('Bodies - List the members installed in a body'),
@@ -94,8 +94,8 @@ enum ApiPermissions: string implements TranslatableInterface
             self::MembersPropertyAge18,
             self::MembersPropertyAge21,
             self::MembersDeleted,
-            self::OrgansMembershipR => ApiPermissionGroups::MemberProperties,
-            self::OrganFunctionsListR,
+            self::MemberBodiesR => ApiPermissionGroups::MemberProperties,
+            self::BodyFunctionsListR,
             self::BodiesR,
             self::BodyMembersR => ApiPermissionGroups::Bodies,
             self::BoardFunctionsListR,

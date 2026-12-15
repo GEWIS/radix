@@ -33,7 +33,7 @@ class SignupListInventoryStepType extends AbstractType
         array $options,
     ): void {
         // A marker, so that what this step submits says which step it is: a step that collects nothing would have no
-        // key, and the flow takes a submission with no key for whichever step it is on now.
+        // key, and the flow treats a submission with no key as belonging to the step it is on now.
         $builder->add(
             'open',
             HiddenType::class,

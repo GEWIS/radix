@@ -57,7 +57,7 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
     abstract protected function reviewResponse(RevisionInterface $revision): Response;
 
     /**
-     * Who this domain's review screen is written for. An admin surface is read by a reviewer deciding; the company
+     * Who this domain's review screen is written for. An admin surface is opened by a reviewer deciding; the company
      * portal shows the same revision to the author who wrote it, and is told apart here rather than in the template.
      */
     protected function reviewAudience(): RevisionAudience
@@ -284,7 +284,7 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
 
         $this->addFlash(
             AlertTypes::Success->value,
-            $this->translator->trans('The draft was discarded and the live version restored.'),
+            $this->translator->trans($this->discardFlash()),
         );
 
         return $this->redirectToRoute(
@@ -294,8 +294,17 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
     }
 
     /**
+     * What the success flash says when a draft is discarded. The domain names what was restored, because the reader
+     * knows which draft was discarded.
+     */
+    protected function discardFlash(): string
+    {
+        return 'The draft was discarded and the live version restored.';
+    }
+
+    /**
      * Add whatever was typed in the discussion box. Posted as a plain field rather than a form, so an empty box is
-     * simply ignored.
+     * ignored.
      */
     protected function handleCommentPost(
         Request $request,

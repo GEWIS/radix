@@ -7,10 +7,11 @@ namespace App\Entity\Career;
 use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
 use App\Entity\Application\Traits\IdentifiableTrait;
+use App\Entity\Application\Traits\RevisableTrait;
 use App\Entity\Application\Traits\TimestampableTrait;
+use App\Entity\Association\Body as BodyModel;
+use App\Entity\Association\Member as MemberModel;
 use App\Entity\Career\Enums\VacancyCategories;
-use App\Entity\Decision\Member as MemberModel;
-use App\Entity\Decision\Organ as OrganModel;
 use App\Entity\User\Enums\UserRoles;
 use App\Repository\Career\VacancyRepository;
 use DateTimeImmutable;
@@ -44,6 +45,7 @@ use SortDirection;
 class Vacancy implements RevisableInterface
 {
     use IdentifiableTrait;
+    use RevisableTrait;
     use TimestampableTrait;
 
     /**
@@ -155,19 +157,6 @@ class Vacancy implements RevisableInterface
         $this->setLiveRevision($revision);
     }
 
-    #[Override]
-    public function restoreLiveRevision(): void
-    {
-        $this->setCurrentRevision($this->getLiveRevision());
-    }
-
-    #[Override]
-    public function detachRevisions(): void
-    {
-        $this->setCurrentRevision(null);
-        $this->setLiveRevision(null);
-    }
-
     /**
      * The revision whose content is shown for this vacancy: the live (approved) one when present, otherwise the
      * working head. Only ever null for a vacancy with no revisions at all, which never occurs once persisted.
@@ -194,17 +183,14 @@ class Vacancy implements RevisableInterface
             && !$this->package->company->isHidden();
     }
 
-    /**
-     * Get the vacancy's company.
-     */
     public function getCompany(): Company
     {
         return $this->package->company;
     }
 
     /**
-     * Display proxy: the labels of the display revision. Labels are on the revision now (so their changes are
-     * reviewed); the public view shows the approved set.
+     * Display proxy: the labels of the display revision. Labels are on the revision (so their changes are reviewed);
+     * the public view shows the approved set.
      *
      * @return Collection<array-key, VacancyLabel>
      */
@@ -223,43 +209,31 @@ class Vacancy implements RevisableInterface
     }
 
     /**
-     * Returns the vacancy's location.
-     *
-     * The location property specifies for which location (i.e. city or country)
-     * this vacancy is intended. This location may not be equal to the company's
-     * address.
+     * Display proxy. The location this vacancy is intended for (a city or country), which may not be equal to the
+     * company's address.
      */
     public function getLocation(): CareerLocalisedText
     {
         return $this->getDisplayRevision()->location;
     }
 
-    /**
-     * Get the vacancy's website.
-     */
     public function getWebsite(): CareerLocalisedText
     {
         return $this->getDisplayRevision()->website;
     }
 
-    /**
-     * Get the vacancy's description.
-     */
     public function getDescription(): CareerLocalisedText
     {
         return $this->getDisplayRevision()->description;
     }
 
-    /**
-     * Get the vacancy's attachment.
-     */
     public function getAttachment(): CareerLocalisedText
     {
         return $this->getDisplayRevision()->attachment;
     }
 
     /**
-     * Display proxy. The day the vacancy starts being shown, or null for as soon as it is approved.
+     * Display proxy. The day the vacancy starts being shown, or null when it is shown from the moment it is approved.
      */
     public function getStartDate(): ?DateTimeImmutable
     {
@@ -267,48 +241,33 @@ class Vacancy implements RevisableInterface
     }
 
     /**
-     * Display proxy. The day from which the vacancy is no longer shown.
+     * Display proxy. The last day the vacancy is shown.
      */
     public function getEndDate(): ?DateTimeImmutable
     {
         return $this->getDisplayRevision()->endDate;
     }
 
-    /**
-     * Get the vacancy's contact's name.
-     */
     public function getContactName(): ?string
     {
         return $this->getDisplayRevision()->contactName;
     }
 
-    /**
-     * Get the vacancy's contact's phone.
-     */
     public function getContactPhone(): ?string
     {
         return $this->getDisplayRevision()->contactPhone;
     }
 
-    /**
-     * Get the vacancy's contact's email.
-     */
     public function getContactEmail(): ?string
     {
         return $this->getDisplayRevision()->contactEmail;
     }
 
-    /**
-     * Get the vacancy's category.
-     */
     public function getCategory(): VacancyCategories
     {
         return $this->getDisplayRevision()->category;
     }
 
-    /**
-     * Returns the string identifier of the Resource.
-     */
     #[Override]
     public function getResourceId(): string
     {
@@ -327,10 +286,10 @@ class Vacancy implements RevisableInterface
     }
 
     /**
-     * Vacancies are not owned by an organ.
+     * Vacancies are not owned by a body.
      */
     #[Override]
-    public function getResourceOrgan(): ?OrganModel
+    public function getResourceBody(): ?BodyModel
     {
         return null;
     }

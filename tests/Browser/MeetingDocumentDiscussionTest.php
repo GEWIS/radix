@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Browser;
 
-use App\Entity\Decision\Meeting;
-use App\Entity\Decision\MeetingDocument;
-use App\Entity\Decision\MeetingDocumentComment;
-use App\Repository\Decision\MeetingDocumentRepository;
-use App\Repository\Decision\MeetingRepository;
+use App\Entity\Association\Meeting;
+use App\Entity\Association\MeetingDocument;
+use App\Entity\Association\MeetingDocumentComment;
+use App\Repository\Association\MeetingDocumentRepository;
+use App\Repository\Association\MeetingRepository;
 use App\Tests\Browser\Support\SignsInThroughTheBrowser;
 
 use function sprintf;

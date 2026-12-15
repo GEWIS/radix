@@ -20,8 +20,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * which of them the board writes to.
  *
  * Each is one unit of work, audit entry included, because a timeline that does not say who did it is worth less than no
- * timeline. Sessions are terminated only after the row is committed: a representative signed out while the change that
- * disabled them is still uncommitted would simply sign back in.
+ * timeline. Sessions are terminated only after the row is committed: a sign-out before the commit would let the
+ * representative sign back in if the commit failed.
  */
 final readonly class CompanyRepresentativeService
 {

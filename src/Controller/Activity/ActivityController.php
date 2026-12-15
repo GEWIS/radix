@@ -99,7 +99,7 @@ class ActivityController extends AbstractController
         int $year,
     ): Response {
         return $this->render(
-            'activity/archive-my.html.twig',
+            'activity/my.html.twig',
             [
                 'year' => $year,
                 'years' => $this->activityRepository->getSubscribedAssociationYears($user->member),

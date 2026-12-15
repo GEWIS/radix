@@ -12,8 +12,8 @@ use App\Entity\Activity\Enums\MembershipTier;
 use App\Entity\Application\LocalisedText as LocalisedTextModel;
 use App\Entity\Application\PriorityTierInterface;
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\Database\Enums\ProgramType;
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
+use App\Entity\Register\Enums\ProgramType;
 use App\Repository\Activity\SignupListRepository;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -45,8 +45,6 @@ use function usort;
 use const PHP_INT_MAX;
 
 /**
- * SignupList model.
- *
  * @phpstan-import-type SignupFieldArrayType from SignupField as ImportedSignupFieldArrayType
  * @phpstan-type SignupListArrayType = array{
  *     id: ?int,
@@ -185,20 +183,19 @@ class SignupList
     public ?DateTimeImmutable $remindedAt = null;
 
     /**
-     * Determines if people outside of GEWIS can sign up.
+     * Whether only members of GEWIS may sign up.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $onlyGEWIS = true;
 
     /**
-     * Determines if the number of signed up members should be displayed
-     * when the user is NOT logged in.
+     * Whether the number of signed-up members is displayed when the user is not logged in.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $displaySubscribedNumber = false;
 
     /**
-     * If the sign-up list has limited capacity, we should show users a warning that this is the case.
+     * Whether the list has limited capacity, in which case users are shown a warning.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $limitedCapacity = false;
@@ -360,11 +357,7 @@ class SignupList
     ])]
     private Collection $roles;
 
-    /**
-     * All additional fields belonging to the activity.
-     *
-     * @var Collection<array-key, SignupField>
-     */
+    /** @var Collection<array-key, SignupField> */
     #[OneToMany(
         mappedBy: 'signupList',
         targetEntity: SignupField::class,
@@ -380,11 +373,7 @@ class SignupList
     ])]
     private Collection $fields;
 
-    /**
-     * All the people who signed up for this SignupList.
-     *
-     * @var Collection<array-key, Signup>
-     */
+    /** @var Collection<array-key, Signup> */
     #[OneToMany(
         mappedBy: 'signupList',
         targetEntity: Signup::class,
@@ -395,13 +384,13 @@ class SignupList
     private Collection $signUps;
 
     /**
-     * Determines if presence was taken for this SignupList
+     * Whether presence was taken for this list.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $presenceTaken = false;
 
     /**
-     * Determines if the signup list should appear before other signup lists on the same activity.
+     * Whether this list is shown before the other lists of the same activity.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $promoted = false;
@@ -619,10 +608,8 @@ class SignupList
     }
 
     /**
-     * Whether the sign-up list period is now.
-     *
-     * NOTE: this does not indicate that one is able to sign up, that depends on other factors such as approval status
-     * of the actual activity.
+     * Whether the sign-up list period is now. This does not mean signing up is possible: that also depends on the
+     * approval status of the activity.
      */
     public function isOpen(): bool
     {
@@ -847,7 +834,7 @@ class SignupList
     /**
      * @return ?array<string, int>
      */
-    public function getHeldMembershipPlaces(): ?array
+    public function getReservedMembershipPlaces(): ?array
     {
         return $this->membershipPlaces;
     }
@@ -855,7 +842,7 @@ class SignupList
     /**
      * @param ?array<string, int> $places
      */
-    public function setHeldMembershipPlaces(?array $places): void
+    public function setReservedMembershipPlaces(?array $places): void
     {
         $this->membershipPlaces = [] === $places
             ? null
@@ -1068,8 +1055,7 @@ class SignupList
     }
 
     /**
-     * Returns the activity this list ultimately belongs to (via its owning revision). Kept so resource/GDPR call sites
-     * that use the activity keep working unchanged.
+     * The activity this list belongs to, via its owning revision.
      */
     public function getActivity(): Activity
     {
@@ -1093,8 +1079,6 @@ class SignupList
     }
 
     /**
-     * Returns an associative array representation of this object.
-     *
      * @return SignupListArrayType
      */
     public function toArray(): array

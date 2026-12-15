@@ -6,8 +6,8 @@ namespace App\Twig\Components\Activity;
 
 use App\Entity\Activity\Activity;
 use App\Entity\Activity\Enums\ActivityCategories;
-use App\Entity\Decision\AssociationYear;
-use App\Entity\Decision\Member;
+use App\Entity\Association\AssociationYear;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Repository\Activity\ActivityLabelRepository;
 use App\Repository\Activity\ActivityRepository;
@@ -30,11 +30,8 @@ use function array_keys;
 use function array_map;
 use function array_values;
 use function count;
-use function explode;
 use function in_array;
-use function is_array;
 use function iterator_to_array;
-use function strval;
 use function trim;
 
 /**
@@ -57,7 +54,7 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
     public bool $crossYear = false;
 
     // All the filters are mirrored into the query string via the History API, so the state survives a reload and
-    // the address bar is itself a shareable link (the copy button just copies the same URL in one click).
+    // the address bar is itself a shareable link.
     #[LiveProp(
         writable: true,
         url: true,
@@ -83,9 +80,9 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
 
     #[LiveProp(
         writable: true,
-        url: new UrlMapping(as: 'organ'),
+        url: new UrlMapping(as: 'body'),
     )]
-    public ?int $organFilter = null;
+    public ?int $bodyFilter = null;
 
     #[LiveProp(
         writable: true,
@@ -133,31 +130,9 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
     ) {
     }
 
-    /**
-     * Pre-select the label filter from the query string on a full page load. ux-live-component v3 hydrates scalar
-     * url-mapped props server-side but leaves an array prop ({@see $labelFilters}) empty, and the filter panel is
-     * `data-live-ignore`, so the client-side sync never re-checks the boxes. Reading the ids here makes a shared or
-     * reloaded `?labels=` URL pre-select them. Runs only on the initial render, not on live re-renders.
-     */
     public function mount(): void
     {
-        $request = $this->requestStack->getCurrentRequest();
-        if (
-            null === $request
-            || !$request->query->has('labels')
-        ) {
-            return;
-        }
-
-        $raw = $request->query->all()['labels'];
-        $values = is_array($raw)
-            ? $raw
-            : explode(
-                ',',
-                strval($raw),
-            );
-
-        $this->labelFilters = $this->offeredLabelIds(self::positiveIntIds($values));
+        $this->labelFilters = $this->labelsFromQuery();
     }
 
     /**
@@ -183,7 +158,6 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
         $this->activityRepository->primeSignupLists($activities);
         $this->activityRepository->primeLabels($activities);
 
-        // Compute which activities the current member is signed up for, so the overview can show that status.
         $this->computeViewerSignupStatuses($activities);
 
         return $this->activities = $activities;
@@ -239,7 +213,7 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
      */
     public function getBodyOptions(): array
     {
-        return $this->bodyOptions ??= BodyOption::fromOrgans($this->activityRepository->findOrganisingOrgans(
+        return $this->bodyOptions ??= BodyOption::fromBodies($this->activityRepository->findOrganisingBodies(
             past: $this->timePast(),
             from: null !== $this->year
                 ? AssociationYear::fromYear($this->year)->getStartDate()
@@ -302,7 +276,7 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
                 ? ActivityCategories::tryFrom($this->category)
                 : null,
             labelIds: $this->selectedLabelIds(),
-            organId: $this->effectiveBodyId(),
+            bodyId: $this->effectiveBodyId(),
             openSignupOnly: $this->openSignupOnly,
             from: $this->effectiveFrom(),
             until: $this->effectiveUntil(),
@@ -317,7 +291,7 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
      */
     private function effectiveBodyId(): ?int
     {
-        if (null === $this->organFilter) {
+        if (null === $this->bodyFilter) {
             return null;
         }
 
@@ -327,11 +301,11 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
         );
 
         return in_array(
-            $this->organFilter,
+            $this->bodyFilter,
             $offered,
             true,
         )
-            ? $this->organFilter
+            ? $this->bodyFilter
             : null;
     }
 
@@ -391,10 +365,6 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
     /**
      * For each activity, compute how many of its sign-up lists the current member is signed up for.
      *
-     * This is done by querying the member's sign-ups once and building a set of list IDs, then
-     * intersecting that set with each activity's lists. The status is stored so the template can
-     * display a "signed up" indicator.
-     *
      * @param Activity[] $activities
      */
     private function computeViewerSignupStatuses(array $activities): void
@@ -406,7 +376,6 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
             return;
         }
 
-        // Map list ID => activity ID, and count total lists per activity.
         $activityByList = [];
         $totals = [];
         foreach ($activities as $activity) {
@@ -448,16 +417,6 @@ final class ActivityOverview extends AbstractInfiniteScrollOverview
                 'total' => $totals[$id],
             ];
         }
-    }
-
-    /**
-     * The sign-up status for the current viewer on a specific activity.
-     *
-     * @return array{signedUp: int, total: int}|null
-     */
-    public function getViewerSignupStatus(int $activityId): ?array
-    {
-        return $this->viewerSignupStatuses[$activityId] ?? null;
     }
 
     private function currentMember(): ?Member

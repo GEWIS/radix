@@ -1,6 +1,6 @@
 {# The rows are an order of preference, so the first is headed differently from the rest, and there is a
-   hard house limit of three. The server refuses a fourth either way; hiding the button only stops the form
-   offering something it would then reject.
+   limit of three. The server refuses a fourth either way; hiding the button only stops the form from
+   offering something the server would reject.
 
    Pass `max_entries` (an integer) to cap it; without one it behaves like any other collection. #}
 {% macro date_option_entry(child, index, allow_delete) %}
@@ -39,7 +39,7 @@
 
 {% block date_option_collection_widget %}
     {% import _self as helper %}
-    {% set has_prototype = allow_add and prototype is defined and prototype is not null %}
+    {% set has_prototype = allow_add and prototype is defined and prototype is not null and not prototype.rendered %}
     {% set placeholder = has_prototype ? (prototype.vars.name|split('[')|last|trim(']')) : '__option__' %}
     {% set max_entries = max_entries|default(null) %}
     <div {{ block('widget_container_attributes') }}

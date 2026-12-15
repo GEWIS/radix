@@ -24,14 +24,13 @@ use function sprintf;
  * renders, and one query per set of inputs.
  *
  * Subclasses return the rows and the total for a page from {@see self::fetchPage()} and keep their own filter props;
- * everything else here is deliberately not theirs to write. Every overview that did write its own got the same two
- * things wrong, so the abstraction requires as little as it can: not a `Paginator`, only the values one would have
- * provided. {@see AbstractDoctrinePaginatedOverview} is the variant for the ones that already have a `Paginator`.
+ * everything else here is deliberately not theirs to write. Hand-written paging proved error-prone, so the
+ * abstraction requires as little as it can: not a `Paginator`, only the values one would have provided.
+ * {@see AbstractDoctrinePaginatedOverview} is the variant for the ones that already have a `Paginator`.
  *
  * An overview that shows more than one table names the others in {@see self::otherTables()} and reads them through
- * the same methods with the name as their argument. That is all a second table needs, because one written out by
- * hand repeated the same two mistakes: the administrative activity overview clamped in its own action, which ran the
- * query for the page being left and then rendered that page again instead of the one requested.
+ * the same methods with the name as their argument. That is all a second table needs: the shared methods clamp the
+ * page number and render the page requested, for every table.
  *
  * `#[AsLiveComponent]` and `#[IsGranted]` stay on the concrete component: the factory registers by attribute on the
  * class it finds, and each overview is gated differently.

@@ -1,10 +1,10 @@
-{# Each row names a member: the name is typed and the membership number beside it is what the form reads
-   back, so a row needs the lookup controller of its own that the shared partial gives it. The order of the
-   rows is the order the candidates are recorded in, which is why nothing here reorders them. #}
+{# Each row names a member: the name is typed and the membership number beside it is what the form submits,
+   so each row includes the member-lookup partial that provides the lookup controller. The order of the rows
+   is the order the candidates are recorded in, which is why nothing here reorders them. #}
 {% macro board_candidate_entry(child, remove_label) %}
     <div class="d-flex align-items-start gap-2 mb-2" data-form-collection-target="entry">
         <div class="flex-grow-1">
-            {% include 'database/partials/decision/member-lookup.html.twig' with {
+            {% include 'register/partials/decision/member-lookup.html.twig' with {
                 'field': child,
                 'label': 'Lid'|trans,
             } only %}

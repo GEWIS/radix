@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\Photo;
 
 use App\DataFixtures\Photo\PhotoFixture;
-use App\Entity\Decision\AssociationYear;
+use App\Entity\Association\AssociationYear;
 use App\Entity\Photo\Album;
 use App\Entity\Photo\Enums\AlbumBadge;
 use App\Entity\User\Enums\UserRoles;

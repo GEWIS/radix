@@ -18,16 +18,15 @@ use function sprintf;
 /**
  * The nightly sweep that releases a day whose owner never settled the financial side.
  *
- * The two things worth pinning are that it runs at all with no user signed in, since the transition it applies is the
- * board's, and that a settled proposal is never touched however close its day is, including one settled by the board
- * saying there is no budget to approve. A free activity losing its day for a budget it was never going to submit is
- * exactly the wrong outcome.
+ * It runs with no user signed in, since the transition it applies is the board's. A settled proposal is never touched
+ * however close its day is, including one settled by the board saying there is no budget to approve: a free activity
+ * losing its day for a budget it was never going to submit is exactly the wrong outcome.
  */
 final class LapseOverdueOptionsCommandTest extends DatabaseTestCase
 {
     public function testADayNobodySettledIsReleased(): void
     {
-        $proposal = $this->aProposalHoldingADayIn(3);
+        $proposal = $this->aProposalReservingADayIn(3);
 
         $this->sweep();
         $this->entityManager->refresh($proposal);
@@ -47,7 +46,7 @@ final class LapseOverdueOptionsCommandTest extends DatabaseTestCase
 
     public function testAnApprovedBudgetKeepsTheDay(): void
     {
-        $proposal = $this->aProposalHoldingADayIn(3);
+        $proposal = $this->aProposalReservingADayIn(3);
         $this->settle(
             $proposal,
             BudgetClearance::Approved,
@@ -64,7 +63,7 @@ final class LapseOverdueOptionsCommandTest extends DatabaseTestCase
 
     public function testAnActivityThatCostsNothingKeepsTheDay(): void
     {
-        $proposal = $this->aProposalHoldingADayIn(3);
+        $proposal = $this->aProposalReservingADayIn(3);
         $this->settle(
             $proposal,
             BudgetClearance::NotRequired,
@@ -82,7 +81,7 @@ final class LapseOverdueOptionsCommandTest extends DatabaseTestCase
 
     public function testADayStillFarEnoughAwayIsLeftAlone(): void
     {
-        $proposal = $this->aProposalHoldingADayIn(OptionBudgetSchedule::LEAD_DAYS + 10);
+        $proposal = $this->aProposalReservingADayIn(OptionBudgetSchedule::LEAD_DAYS + 10);
 
         $this->sweep();
         $this->entityManager->refresh($proposal);
@@ -95,7 +94,7 @@ final class LapseOverdueOptionsCommandTest extends DatabaseTestCase
 
     public function testADryRunChangesNothing(): void
     {
-        $proposal = $this->aProposalHoldingADayIn(3);
+        $proposal = $this->aProposalReservingADayIn(3);
 
         $this->sweep(['--dry-run' => true]);
         $this->entityManager->refresh($proposal);
@@ -120,7 +119,7 @@ final class LapseOverdueOptionsCommandTest extends DatabaseTestCase
         $tester->assertCommandIsSuccessful();
     }
 
-    private function aProposalHoldingADayIn(int $days): ActivityProposal
+    private function aProposalReservingADayIn(int $days): ActivityProposal
     {
         $proposal = $this->entityManager->getRepository(ActivityProposal::class)->findOneBy([
             'status' => ProposalStatus::Scheduled,

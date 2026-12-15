@@ -503,7 +503,7 @@ final class SignupListTemplatesTest extends DatabaseTestCase
             [MembershipTier::Ordinary],
         ]);
         $list->membershipPriorityMode = MembershipPriorityMode::ReservedPlaces;
-        $list->setHeldMembershipPlaces([MembershipTier::Ordinary->value => 2]);
+        $list->setReservedMembershipPlaces([MembershipTier::Ordinary->value => 2]);
 
         $role = new SignupRole();
         $role->name = 'Driver';

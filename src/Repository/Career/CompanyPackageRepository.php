@@ -17,8 +17,6 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
 
-use function count;
-
 /**
  * @extends ServiceEntityRepository<CompanyPackage>
  */
@@ -33,7 +31,7 @@ class CompanyPackageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Will return a list of published packages that will expire between now and $date.
+     * Returns the published packages that expire between now and $date.
      *
      * @param DateTimeImmutable $date The date until where to search
      *
@@ -64,7 +62,6 @@ class CompanyPackageRepository extends ServiceEntityRepository
                 'p',
             )
             ->where('p.published = TRUE')
-            // All packages that will expire between today and then, ordered smallest first
             ->andWhere('p.expires > CURRENT_DATE()')
             ->andWhere('p.expires <= :date')
             ->orderBy(
@@ -81,7 +78,7 @@ class CompanyPackageRepository extends ServiceEntityRepository
     }
 
     /**
-     * Will return a list of published packages that will expire between now and $date.
+     * Returns the published packages that start between now and $date.
      *
      * @param DateTimeImmutable $date The date until where to search
      *
@@ -112,7 +109,6 @@ class CompanyPackageRepository extends ServiceEntityRepository
                 'p',
             )
             ->where('p.published = TRUE')
-            // All packages that will start between today and then, ordered smallest first
             ->andWhere('p.starts > CURRENT_DATE()')
             ->andWhere('p.starts <= :date')
             ->orderBy(
@@ -158,48 +154,6 @@ class CompanyPackageRepository extends ServiceEntityRepository
             ->orderBy(
                 'p.pendingImageSubmittedAt',
                 SortDirection::Ascending,
-            );
-
-        return $qb->getQuery()->getResult();
-    }
-
-    /**
-     * Find all packages, and returns an editable version of them.
-     */
-    public function findEditablePackage(int $packageId): ?CompanyPackage
-    {
-        $qb = $this->createQueryBuilder('p');
-        $qb->where('p.id = :packageId')
-            ->setParameter(
-                'packageId',
-                $packageId,
-                Types::INTEGER,
-            )
-            ->setMaxResults(1);
-
-        $packages = $qb->getQuery()->getResult();
-
-        if (1 !== count($packages)) {
-            return null;
-        }
-
-        return $packages[0];
-    }
-
-    /**
-     * Get non-expired packages for a specific company.
-     *
-     * @return list<CompanyPackage>
-     */
-    public function findNonExpiredPackages(Company $company): array
-    {
-        $qb = $this->createQueryBuilder('p');
-        $qb->where('p.company = :company')
-            ->andWhere('p.expires > CURRENT_DATE()')
-            ->setParameter(
-                'company',
-                $company->id,
-                Types::INTEGER,
             );
 
         return $qb->getQuery()->getResult();

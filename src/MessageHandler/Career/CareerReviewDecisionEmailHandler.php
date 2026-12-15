@@ -18,8 +18,8 @@ use function sprintf;
 /**
  * Emails a company's representatives what the committee decided. Runs in a worker; the email is always English.
  *
- * Every representative who can still act for the company is written to, not only the one who submitted the change: they
- * may be away, and a decision is the company's business rather than one person's.
+ * Every representative who can still act for the company is written to, not only the one who submitted the change:
+ * they may be away, and the decision concerns the company rather than one person.
  */
 #[AsMessageHandler]
 class CareerReviewDecisionEmailHandler

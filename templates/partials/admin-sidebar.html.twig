@@ -13,12 +13,12 @@
     {% set role = 'Not signed in'|trans %}
 {% elseif is_granted('ROLE_ADMIN') %}
     {% set role = 'Administrator'|trans %}
-{% elseif is_granted('ROLE_DATABASE_ADMIN') %}
-    {% set role = 'Database administrator'|trans %}
+{% elseif is_granted('ROLE_REGISTER_ADMIN') %}
+    {% set role = 'Register administrator'|trans %}
 {% elseif is_granted('ROLE_BOARD') %}
     {% set role = 'Board member'|trans %}
-{% elseif is_granted('ROLE_DATABASE_READ_ONLY') %}
-    {% set role = 'Database reader'|trans %}
+{% elseif is_granted('ROLE_REGISTER_READ_ONLY') %}
+    {% set role = 'Register reader'|trans %}
 {% elseif is_granted('ROLE_COMPANY_ADMIN') %}
     {% set role = 'Company administrator'|trans %}
 {% else %}
@@ -35,7 +35,7 @@
         {{ sidebar.link(path('admin/index'), 'fa-gauge', 'Dashboard'|trans, route starts with 'admin/index') }}
     </ul>
 
-    {% set register = is_granted('ROLE_DATABASE_READ_ONLY') %}
+    {% set register = is_granted('ROLE_REGISTER_READ_ONLY') %}
 
     {% if register or is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_BOARD') %}
         <div>
@@ -74,7 +74,7 @@
                             'active': route starts with 'mailing_',
                         },
                     ]) }}
-                {% elseif is_granted('ROLE_DATABASE_MEMBER_READ_ONLY') %}
+                {% elseif is_granted('ROLE_REGISTER_MEMBER_READ_ONLY') %}
                     {{ sidebar.link(path('member_index'), 'fa-user-group', 'Members'|trans,
                         route starts with 'member_') }}
                 {% endif %}
@@ -103,7 +103,7 @@
                             'label': 'Reference documents'|trans,
                             'active': meetingReference,
                         },
-                        is_granted('ROLE_DATABASE_ADMIN') ? {
+                        is_granted('ROLE_REGISTER_ADMIN') ? {
                             'href': path('decision_decision_translations'),
                             'label': 'Untranslated decisions'|trans,
                             'active': route starts with 'decision_decision_translat',
@@ -118,13 +118,12 @@
                 {% endif %}
 
                 {{ sidebar.section('bodies', 'fa-sitemap', 'Bodies'|trans,
-                    route starts with 'admin/bodies' or route starts with 'decision_organ', [
+                    route starts with 'admin/bodies' or route starts with 'decision_body', [
                     {
                         'href': path('admin/bodies/index'),
                         'label': 'Overview'|trans,
-                        'active': (route starts with 'admin/bodies' or route starts with 'decision_organ_')
-                            and not (route starts with 'admin/bodies/approvals')
-                            and 'decision_organ_functions' != route,
+                        'active': (route starts with 'admin/bodies' or route starts with 'decision_body_')
+                            and not (route starts with 'admin/bodies/approvals'),
                     },
                     is_granted('ROLE_BOARD') ? {
                         'href': path('admin/bodies/approvals/index'),
@@ -135,11 +134,6 @@
                         'href': path('admin/bodies/labels/index'),
                         'label': 'Labels'|trans,
                         'active': route starts with 'admin/bodies/labels',
-                    } : null,
-                    register ? {
-                        'href': path('decision_organ_functions'),
-                        'label': 'Functions'|trans,
-                        'active': 'decision_organ_functions' == route,
                     } : null,
                 ]|filter(child => child is not null)) }}
 
@@ -265,8 +259,7 @@
             {{ sidebar.group('System'|trans) }}
             <ul class="sidebar-list">
                 {# Every row here matches the action it belongs to. Matching the controller alone and then excluding
-                   the other rows lit the wrong one as soon as a page was added, which is how a company account's
-                   sessions used to highlight the members' accounts. #}
+                   the other rows lit the wrong one as soon as a page was added. #}
                 {% set memberAccounts = is_module_active(['user', 'admin', 'index'])
                     or is_module_active(['user', 'admin', 'usersessions']) %}
                 {% set companyAccounts = is_module_active(['user', 'admin', 'companyusersindex'])
@@ -285,7 +278,7 @@
                     },
                 ]) }}
 
-                {# What signs in against us without being a person. #}
+                {# Accounts that sign in without being a person. #}
                 {% set apiPrincipals = route starts with 'user_api_principal' %}
                 {% set externalApps = is_module_active(['user', 'adminexternalapp']) %}
                 {{ sidebar.section('integrations', 'fa-plug', 'Integrations'|trans,
@@ -304,7 +297,7 @@
 
                 {# What the application is doing, as opposed to what it is set to do. Both are read rather than
                    changed, and both are read when something has gone wrong: what happened to accounts, and whether
-                   the workers are keeping up. Anything else that answers those questions belongs here too. #}
+                   the workers are keeping up. Anything else that bears on those questions belongs here too. #}
                 {% set securityLog = is_module_active(['user', 'admin', 'securitylog']) %}
                 {% set queues = is_module_active(['application', 'queue']) %}
                 {{ sidebar.section('monitoring', 'fa-heart-pulse', 'Monitoring'|trans,

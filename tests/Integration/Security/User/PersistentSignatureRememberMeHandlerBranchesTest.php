@@ -181,7 +181,7 @@ final class PersistentSignatureRememberMeHandlerBranchesTest extends DatabaseTes
             User::class,
             $user,
         );
-        $user->setPassword('a hash this account was not holding when it signed in');
+        $user->setPassword('a hash this account did not have when it signed in');
         $this->entityManager->flush();
         $this->entityManager->clear();
 

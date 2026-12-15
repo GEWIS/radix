@@ -81,6 +81,10 @@
         <source>At least one language must be used.</source>
         <target>At least one language must be used.</target>
       </trans-unit>
+      <trans-unit id="G7ZqZWO" resname="Body regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.">
+        <source>Body regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.</source>
+        <target state="translated">Body regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.</target>
+      </trans-unit>
       <trans-unit id="toeJ.wb" resname="Choose a category.">
         <source>Choose a category.</source>
         <target state="translated">Choose a category.</target>
@@ -305,10 +309,6 @@
         <source>Give this round a name.</source>
         <target state="translated">Give this round a name.</target>
       </trans-unit>
-      <trans-unit id="8MskUlR" resname="Hold at least one place for the organising body, or hold none at all.">
-        <source>Hold at least one place for the organising body, or hold none at all.</source>
-        <target>Hold at least one place for the organising body, or hold none at all.</target>
-      </trans-unit>
       <trans-unit id="WLxP5.7" resname="Key code cannot be granted in the past.">
         <source>Key code cannot be granted in the past.</source>
         <target state="translated">Key code cannot be granted in the past.</target>
@@ -325,9 +325,9 @@
         <source>Mailman and Listmonk mailing lists cannot both be set at the same time</source>
         <target state="translated">Mailman and Listmonk mailing lists cannot both be set at the same time</target>
       </trans-unit>
-      <trans-unit id="oVoJQRc" resname="More places are held than the list has to give out.">
-        <source>More places are held than the list has to give out.</source>
-        <target>More places are held than the list has to give out.</target>
+      <trans-unit id="ctWZwxa" resname="More places are reserved than the list has to give out.">
+        <source>More places are reserved than the list has to give out.</source>
+        <target>More places are reserved than the list has to give out.</target>
       </trans-unit>
       <trans-unit id="tFTqrSR" resname="Multiple days can only be selected with the &quot;Multiple days&quot; part of the day.">
         <source>Multiple days can only be selected with the "Multiple days" part of the day.</source>
@@ -340,10 +340,6 @@
       <trans-unit id="Dtm28Py" resname="Only one option can be preselected as the default.">
         <source>Only one option can be preselected as the default.</source>
         <target state="translated">Only one option can be preselected as the default.</target>
-      </trans-unit>
-      <trans-unit id="mc0AGDu" resname="Organ regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.">
-        <source>Organ regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.</source>
-        <target state="translated">Organ regulations can only be created for 'committee', 'fraternity', or 'financial audit committee'.</target>
       </trans-unit>
       <trans-unit id="kt2r1Zi" resname="Pick the body that would host this activity.">
         <source>Pick the body that would host this activity.</source>
@@ -396,6 +392,10 @@
       <trans-unit id="WRQYWSD" resname="Put forward at most {{ limit }} days for one activity.">
         <source>Put forward at most {{ limit }} days for one activity.</source>
         <target state="translated">Put forward at most {{ limit }} days for one activity.</target>
+      </trans-unit>
+      <trans-unit id="hf8rfy8" resname="Reserve at least one place for the organising body, or reserve none at all.">
+        <source>Reserve at least one place for the organising body, or reserve none at all.</source>
+        <target>Reserve at least one place for the organising body, or reserve none at all.</target>
       </trans-unit>
       <trans-unit id="w7xSVwj" resname="Say which part of the day this would take.">
         <source>Say which part of the day this would take.</source>

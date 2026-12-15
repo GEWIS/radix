@@ -48,7 +48,7 @@ export default class extends Controller {
         this.enable(field, this.englishEnabled());
     }
 
-    // An enabled language has to be filled in, which the label says with the same asterisk every other required field
+    // An enabled language has to be filled in, which the label shows with the same asterisk every other required field
     // has. The server marks nothing here, because a disabled variant is never submitted.
     enable(field: LocalisedField, enabled: boolean): void {
         field.disabled = !enabled;

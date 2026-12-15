@@ -6,8 +6,8 @@ namespace App\Security\Application;
 
 use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
@@ -95,7 +95,7 @@ final class RevisionVoter extends Voter
         );
 
         return match ($attribute) {
-            // Owners (creator, revision author, organ member, or the owning company's users) and reviewers may look.
+            // Owners (creator, revision author, body member, or the owning company's users) and reviewers may look.
             self::VIEW => $canApprove || $isOwner,
             // Approving, rejecting, requesting changes, starting a review and closing are reviewer-only.
             self::APPROVE => $canApprove,
@@ -131,7 +131,7 @@ final class RevisionVoter extends Voter
 
     /**
      * Whether the current user owns the resource. A member owns it when they created it, authored the revision under
-     * consideration, or are installed in its organising organ. A company user owns it when it belongs to their company
+     * consideration, or are installed in its organising body. A company user owns it when it belongs to their company
      * (company-scoped editing of vacancies/profiles).
      */
     private function isOwner(
@@ -153,9 +153,9 @@ final class RevisionVoter extends Voter
                 return true;
             }
 
-            return $this->isOrganMember(
+            return $this->isBodyMember(
                 $member,
-                $revisable->getResourceOrgan(),
+                $revisable->getResourceBody(),
             );
         }
 
@@ -170,16 +170,16 @@ final class RevisionVoter extends Voter
         return false;
     }
 
-    private function isOrganMember(
+    private function isBodyMember(
         Member $member,
-        ?Organ $organ,
+        ?Body $body,
     ): bool {
-        if (null === $organ) {
+        if (null === $body) {
             return false;
         }
 
-        foreach ($member->getCurrentOrganInstallations() as $installation) {
-            if ($installation->organ->id === $organ->id) {
+        foreach ($member->getCurrentBodyInstallations() as $installation) {
+            if ($installation->body->id === $body->id) {
                 return true;
             }
         }

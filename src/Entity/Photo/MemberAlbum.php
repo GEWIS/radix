@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Entity\Photo;
 
-use App\Entity\Decision\Member as MemberModel;
+use App\Entity\Association\Member as MemberModel;
 
 /**
- * Contains all photos with tags of a member.
+ * All photos tagged with a member.
  * This is a VirtualAlbum, meaning that it is not persisted.
  */
 class MemberAlbum extends VirtualAlbum

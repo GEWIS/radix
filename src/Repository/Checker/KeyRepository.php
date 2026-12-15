@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repository\Checker;
 
-use App\Entity\Database\Meeting;
-use App\Entity\Database\SubDecision\Key\Granting;
-use App\Entity\Database\SubDecision\Key\Withdrawal;
+use App\Entity\Register\Meeting;
+use App\Entity\Register\SubDecision\Key\Granting;
+use App\Entity\Register\SubDecision\Key\Withdrawal;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -17,6 +17,8 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 class KeyRepository
 {
+    use DuringMeetingTrait;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AnnulledSubDecisionFilter $filter,
@@ -32,27 +34,12 @@ class KeyRepository
     {
         $qb = $this->em->getRepository(Granting::class)->createQueryBuilder('k');
 
-        $qb->innerJoin(
-            'k.decision',
-            'd',
-        )
-            ->innerJoin(
-                'd.meeting',
-                'm',
-            )
-            ->where('m.number = :meeting_number')
-            ->andWhere('m.type = :meeting_type')
-            ->setParameter(
-                'meeting_number',
-                $meeting->getNumber(),
-            )
-            ->setParameter(
-                'meeting_type',
-                $meeting->type,
-            );
-
         /** @var Granting[] $result */
-        $result = $qb->getQuery()->getResult();
+        $result = $this->duringMeeting(
+            $qb,
+            'k',
+            $meeting,
+        )->getQuery()->getResult();
 
         return $this->filter->filterDeleted($result);
     }
@@ -66,27 +53,12 @@ class KeyRepository
     {
         $qb = $this->em->getRepository(Withdrawal::class)->createQueryBuilder('k');
 
-        $qb->innerJoin(
-            'k.decision',
-            'd',
-        )
-            ->innerJoin(
-                'd.meeting',
-                'm',
-            )
-            ->where('m.number = :meeting_number')
-            ->andWhere('m.type = :meeting_type')
-            ->setParameter(
-                'meeting_number',
-                $meeting->getNumber(),
-            )
-            ->setParameter(
-                'meeting_type',
-                $meeting->type,
-            );
-
         /** @var Withdrawal[] $result */
-        $result = $qb->getQuery()->getResult();
+        $result = $this->duringMeeting(
+            $qb,
+            'k',
+            $meeting,
+        )->getQuery()->getResult();
 
         return $this->filter->filterDeleted($result);
     }

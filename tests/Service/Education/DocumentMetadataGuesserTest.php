@@ -12,8 +12,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * What can be read out of a filename, pinned against the shapes the department and members actually send. The previous
- * site did this inline and untested, and the whole point of guessing is that it is right often enough to save typing;
+ * What can be read out of a filename, pinned against the shapes the department and members actually send. The whole
+ * point of guessing is that it is right often enough to save typing;
  * a change that quietly stops recognising course codes would only show up as a member filling in dozens of forms.
  */
 final class DocumentMetadataGuesserTest extends TestCase
@@ -50,7 +50,7 @@ final class DocumentMetadataGuesserTest extends TestCase
         ];
 
         // Undelimited, so it is left alone: a greedy match here would produce 2WF50F, which names no course but looks
-        // plausible enough to be published without a second glance.
+        // like one.
         yield 'undelimited' => [
             'exam2WF50final.pdf',
             null,

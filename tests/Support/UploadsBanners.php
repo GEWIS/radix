@@ -23,7 +23,7 @@ trait UploadsBanners
 {
     /**
      * A POST containing an image of the given format, named the way the form expects to find it. The stateless CSRF
-     * token is satisfied by naming the cookie and saying the request came from this site, which is what a browser does
+     * token is satisfied by naming the cookie and marking the request same-origin, which is what a browser does
      * for a form on one of our own pages.
      *
      * The request is pushed onto the stack as well, because that is the one the CSRF check reads rather than the one

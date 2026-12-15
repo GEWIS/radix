@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Repository\Photo;
 
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
+use App\Entity\Association\Body;
+use App\Entity\Association\Member;
 use App\Entity\Photo\Album;
+use App\Entity\Photo\BodyAlbum;
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberAlbum;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganAlbum;
-use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Repository\Photo\PhotoRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -23,8 +23,8 @@ use function count;
 use function iterator_to_array;
 
 /**
- * Reading photos back out of an album, and out of the virtual albums a member or a body is: which photos are in one, in
- * what order, and how many of them there are.
+ * Reading photos back out of an album, and out of the virtual albums a member or a body has: which photos are in one,
+ * in what order, and how many of them there are.
  */
 final class PhotoRepositoryQueriesTest extends DatabaseTestCase
 {
@@ -153,23 +153,23 @@ final class PhotoRepositoryQueriesTest extends DatabaseTestCase
         }
     }
 
-    public function testAnOrganAlbumHoldsWhatThatBodyIsTaggedIn(): void
+    public function testAnBodyAlbumHoldsWhatThatBodyIsTaggedIn(): void
     {
-        $organ = self::getContainer()->get(OrganRepository::class)->findActive()[0] ?? null;
+        $body = self::getContainer()->get(BodyRepository::class)->findActive()[0] ?? null;
         self::assertInstanceOf(
-            Organ::class,
-            $organ,
+            Body::class,
+            $body,
         );
 
-        $tag = new OrganTag();
+        $tag = new BodyTag();
         $tag->photo = $this->earlier;
-        $tag->organ = $organ;
+        $tag->body = $body;
         $this->entityManager->persist($tag);
         $this->entityManager->flush();
 
-        $ids = $this->ids($this->repository->getAlbumPhotos(new OrganAlbum(
+        $ids = $this->ids($this->repository->getAlbumPhotos(new BodyAlbum(
             0,
-            $organ,
+            $body,
         )));
 
         self::assertContains(

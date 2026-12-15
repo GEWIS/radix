@@ -61,16 +61,16 @@ final class ApiController extends AbstractController
     }
 
     #[Route(
-        path: '/organFunctions',
-        name: 'api_organ_functions',
+        path: '/bodyFunctions',
+        name: 'api_body_functions',
         methods: ['GET'],
     )]
-    #[IsGranted(ApiPermissions::OrganFunctionsListR->value)]
-    public function organFunctions(Request $request): JsonResponse
+    #[IsGranted(ApiPermissions::BodyFunctionsListR->value)]
+    public function bodyFunctions(Request $request): JsonResponse
     {
         return new JsonResponse([
             'status' => ApiResponseStatuses::Success->value,
-            'data' => $this->apiService->getOrganFunctions($this->negotiatedVersion($request)),
+            'data' => $this->apiService->getBodyFunctions($this->negotiatedVersion($request)),
         ]);
     }
 

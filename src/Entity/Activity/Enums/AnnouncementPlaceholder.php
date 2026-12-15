@@ -15,8 +15,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * question named after one of them is given a different token instead
  * (see {@see \App\Util\Activity\AnnouncementPlaceholders}).
  *
- * The names match the GEWIS mailings templates in ``templates/emails/'', so an organiser who has written one of
- * those writes the same names here.
+ * The names match the GEWIS mailings templates in templates/emails, so an organiser who has written one of those
+ * writes the same names here.
  */
 enum AnnouncementPlaceholder: string implements TranslatableInterface
 {
@@ -27,10 +27,10 @@ enum AnnouncementPlaceholder: string implements TranslatableInterface
     case SignupListName = 'SIGNUPLIST_NAME';
 
     /** The body organising the activity, or the board when no body does. */
-    case OrganName = 'ORGAN_NAME';
+    case BodyName = 'BODY_NAME';
 
     /** The abbreviation of that body. */
-    case OrganAbbr = 'ORGAN_ABBR';
+    case BodyAbbr = 'BODY_ABBR';
 
     /** The company organising the activity, when one does. */
     case CompanyName = 'COMPANY_NAME';
@@ -70,11 +70,11 @@ enum AnnouncementPlaceholder: string implements TranslatableInterface
                 'Sign-up list',
                 locale: $locale,
             ),
-            self::OrganName => $translator->trans(
+            self::BodyName => $translator->trans(
                 'Organising body',
                 locale: $locale,
             ),
-            self::OrganAbbr => $translator->trans(
+            self::BodyAbbr => $translator->trans(
                 'Organising body, abbreviated',
                 locale: $locale,
             ),

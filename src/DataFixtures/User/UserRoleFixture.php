@@ -30,10 +30,10 @@ class UserRoleFixture extends Fixture implements DependentFixtureInterface, Fixt
             [
                 8000 => [
                     UserRoles::Admin,
-                    UserRoles::DatabaseAdmin,
+                    UserRoles::RegisterAdmin,
                 ],
                 8001 => [UserRoles::Admin],
-                8002 => [UserRoles::DatabaseAdmin],
+                8002 => [UserRoles::RegisterAdmin],
             ] as $lidnr => $roles
         ) {
             foreach ($roles as $role) {

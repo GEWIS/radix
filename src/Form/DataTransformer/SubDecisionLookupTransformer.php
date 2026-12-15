@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Form\DataTransformer;
 
-use App\Entity\Database\Enums\MeetingTypes;
-use App\Entity\Database\SubDecision;
+use App\Entity\Register\Enums\MeetingTypes;
+use App\Entity\Register\SubDecision;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Component\Form\DataTransformerInterface;
@@ -17,7 +17,7 @@ use function sprintf;
 /**
  * Resolves the subdecision referenced by a form from the five parts of its identity.
  *
- * The subdecision class narrows the lookup: a form that points at the foundation of an organ must not resolve to the
+ * The subdecision class narrows the lookup: a form that points at the foundation of a body must not resolve to the
  * key code granting that happens to be at the same position.
  *
  * @template T of SubDecision

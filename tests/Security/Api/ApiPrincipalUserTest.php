@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Security\Api;
 
-use App\Entity\Database\User\ApiPrincipal;
+use App\Entity\Register\User\ApiPrincipal;
 use App\Security\Api\ApiPrincipalUser;
 use App\Security\Api\ApiToken;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;

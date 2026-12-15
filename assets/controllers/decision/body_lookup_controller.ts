@@ -1,6 +1,6 @@
 import { LookupController } from './lookup.ts';
 
-export interface OrganMatch {
+export interface BodyMatch {
     meeting_type: string;
     meeting_number: number;
     decision_point: number;
@@ -10,7 +10,7 @@ export interface OrganMatch {
     abbr: string;
 }
 
-export interface OrganInstallation {
+export interface BodyInstallation {
     meeting_type: string;
     meeting_number: number;
     decision_point: number;
@@ -20,13 +20,13 @@ export interface OrganInstallation {
     functionName: string;
 }
 
-export interface OrganMember {
+export interface BodyMember {
     member: { lidnr: number; fullName: string };
-    installations: OrganInstallation[];
+    installations: BodyInstallation[];
 }
 
-export interface OrganInfo extends OrganMatch {
-    members: OrganMember[];
+export interface BodyInfo extends BodyMatch {
+    members: BodyMember[];
 }
 
 /**
@@ -35,7 +35,7 @@ export interface OrganInfo extends OrganMatch {
  * consequences before the decision is taken.
  */
 /* stimulusFetch: 'lazy' */
-export default class extends LookupController<OrganMatch> {
+export default class extends LookupController<BodyMatch> {
     static targets = ['meetingType', 'meetingNumber', 'decisionPoint', 'decisionNumber', 'sequence', 'submit'];
     static values = {
         infoUrl: String,
@@ -43,8 +43,8 @@ export default class extends LookupController<OrganMatch> {
     };
 
     /**
-     * When the form is re-rendered after a validation error, the hidden reference fields still carry the organ that
-     * was selected. Detect that and reload the organ's info so the edit panel is restored.
+     * When the form is re-rendered after a validation error, the hidden reference fields still carry the body that
+     * was selected. Detect that and reload the body's info so the edit panel is restored.
      */
     connect(): void {
         super.connect();
@@ -56,7 +56,7 @@ export default class extends LookupController<OrganMatch> {
             && this.decisionNumberTarget.value !== ''
             && this.sequenceTarget.value !== ''
         ) {
-            const match: OrganMatch = {
+            const match: BodyMatch = {
                 meeting_type: this.meetingTypeTarget.value,
                 meeting_number: Number(this.meetingNumberTarget.value),
                 decision_point: Number(this.decisionPointTarget.value),
@@ -81,13 +81,13 @@ export default class extends LookupController<OrganMatch> {
     declare readonly infoUrlValue: string;
     declare readonly lockValue: boolean;
 
-    protected label(match: OrganMatch): string {
+    protected label(match: BodyMatch): string {
         const decision = `${match.meeting_type} ${match.meeting_number}.${match.decision_point}.${match.decision_number}`;
 
         return `${match.abbr} (${match.name}, ${decision})`;
     }
 
-    protected choose(match: OrganMatch): void {
+    protected choose(match: BodyMatch): void {
         this.meetingTypeTarget.value = match.meeting_type;
         this.meetingNumberTarget.value = String(match.meeting_number);
         this.decisionPointTarget.value = String(match.decision_point);
@@ -97,7 +97,7 @@ export default class extends LookupController<OrganMatch> {
         void this.loadInfo(match);
     }
 
-    private async loadInfo(match: OrganMatch): Promise<void> {
+    private async loadInfo(match: BodyMatch): Promise<void> {
         // The five parts of a subdecision's address are the last five segments of the route, which is why they are
         // substituted positionally rather than by matching on values that also occur elsewhere in the path.
         const address = new URL(this.infoUrlValue, window.location.origin);
@@ -123,7 +123,7 @@ export default class extends LookupController<OrganMatch> {
             return;
         }
 
-        const info = (await response.json()) as OrganInfo;
+        const info = (await response.json()) as BodyInfo;
 
         this.dispatch('selected', { detail: info });
 
@@ -131,8 +131,8 @@ export default class extends LookupController<OrganMatch> {
             this.submitTarget.disabled = false;
         }
 
-        // The organ is part of the decision's identity: once its membership is being edited, changing it would leave
-        // the mutations pointing at the wrong organ.
+        // The body is part of the decision's identity: once its membership is being edited, changing it would leave
+        // the mutations pointing at the wrong body.
         if (this.lockValue) {
             this.inputTarget.disabled = true;
         }

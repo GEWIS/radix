@@ -14,8 +14,8 @@ use function array_filter;
 use function array_map;
 
 /**
- * Writes what the vacancy flow collected onto the vacancy and its working revision. The flow keeps the package and
- * the labels as identifiers, and turning those back into records needs the repositories.
+ * Writes the vacancy form's fields onto the vacancy and its working revision. The package and the labels are
+ * identifiers in the form data, so resolving them to records requires the repositories.
  */
 class VacancyFormMapper
 {
@@ -26,8 +26,8 @@ class VacancyFormMapper
     }
 
     /**
-     * `$identityEditable` and `$admin` say which fields the flow offered. A field that was not built could not have
-     * been filled in, so writing it back would blank what is already there.
+     * `$identityEditable` and `$admin` mark which fields the flow offered. A field that was not built could not have
+     * been filled in, so writing it back would blank the existing value.
      */
     public function apply(
         VacancyData $data,

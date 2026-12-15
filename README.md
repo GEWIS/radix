@@ -15,7 +15,7 @@
 ## What radix Is
 Two things about the same association, once two applications, are now one:
 
-- **The register.** Every meeting, decision, member, body and mailing list of the association. This is the ledger: the
+- **The register.** Every meeting, decision, member, body and mailing list of the association. This is the register: the
   authoritative record of what GEWIS decided and who its members are, written by the board and read by every other
   GEWIS system through the API.
 - **The website.** Activities, photos, course documents, custom pages, and the careers portal, for members and for the
@@ -26,9 +26,9 @@ those bodies, and it reads them from the application that records them.
 
 So there are two databases the code reads, and the split matters for anything that touches data:
 
-- **PostgreSQL** stores the ledger - the editable source of truth, behind the `database` connection.
+- **PostgreSQL** stores the register - the editable source of truth, behind the `register` connection.
 - **PostgreSQL** stores everything else, behind the `application` connection: the website's own data, and the
-  projection of the ledger that the site and the API read from.
+  projection of the register that the site and the API read from.
 
 ## Features
 The website has the following features:
@@ -52,7 +52,7 @@ The register has the following parts:
 - **Checker**: the consistency checks derived from the Articles of Association and the Internal Regulations, run
   over the data in the register. It reports a violation when, for example, a member is installed in a body while
   their membership has expired.
-- **API**: the projection of the ledger, exposed to the other GEWIS systems. It covers members, bodies, board and
+- **API**: the projection of the register, exposed to the other GEWIS systems. It covers members, bodies, board and
   body installations, keyholders, mailing lists, activities and photos, so the applications that use it do not
   connect to AD or LDAP. A token is limited to the permissions it was given, down to individual properties of a
   member.
@@ -72,7 +72,7 @@ You will need at least:
 
 PHP, Composer, and all other runtime tooling are in the Docker image, no need to install them yourself.
 
-It is possible to use [rootless docker](https://docs.docker.com/engine/security/rootless/) on many Linux systems. For this, install `uidmap`, ensure IP forwarding is enabled, run `dockerd-rootless-setuptool.sh install` and set the `DOCKER_HOST` variable in your profile (e.g. `.bashrc`). Note that a rootless daemon cannot bind a port below 1024, which is where the application (80) is published by default. Move it in your `.env.local`:
+It is possible to use [rootless docker](https://docs.docker.com/engine/security/rootless/) on many Linux systems. For this, install `uidmap`, ensure IP forwarding is enabled, run `dockerd-rootless-setuptool.sh install` and set the `DOCKER_HOST` variable in your profile (e.g. `.bashrc`). A rootless daemon cannot bind a port below 1024, which is where the application (80) is published by default. Move it in your `.env.local`:
 
 ```
 APP_PORT=8000
@@ -90,7 +90,7 @@ To set up radix locally, follow these steps:
 4. Run `make seed` to get some test data (migrations will run automatically).
 5. Go to [`http://localhost/`](http://localhost/) in your browser to see the GEWIS website.
 6. Log in with membership number `8000` and the password `gewiswebgewis`.
-7. The register is part of the administration, under [`http://localhost/en/admin/`](http://localhost/en/admin/); the same sign-in works there, and member `8000` holds both the website's and the register's administrator roles.
+7. The register is part of the administration, under [`http://localhost/en/admin/`](http://localhost/en/admin/); the same sign-in works there, and member `8000` has both the website's and the register's administrator roles.
 
 #### Other Accessible Services
 During development, several other services are accessible on your local machine:
@@ -185,9 +185,9 @@ The important folders:
 ```
 
 Within `src`, classes are grouped by what they do rather than by feature: `Controller`, `Service`, `Entity`,
-`Repository`, `Form`, `Twig`, and so on. Each of those is then split by domain - `Database` for the ledger of what the
-association decided and who its members are, `Decision` for the projection of it that the site and the API read,
-`Report` for the machinery that keeps that projection level with the ledger, `Checker` for the consistency checks,
+`Repository`, `Form`, `Twig`, and so on. Each of those is then split by domain - `Register` for the register of what the
+association decided and who its members are, `Association` for the projection of it that the site and the API read, and
+the machinery that keeps that projection level with the register, `Checker` for the consistency checks,
 `Activity`, `Career`, `Education`, `Frontpage` and `Photo` for the website's own features, `User` for accounts and the
 API, and `Application` for what is shared.
 
@@ -211,7 +211,7 @@ from the application by `make openapi` and is never edited by hand; a running de
 A running deployment also serves Swagger UI at [`/api-docs`](http://localhost/api-docs), where you can paste a token
 and try the endpoints.
 
-Every endpoint is read with the token of an API principal, created under **Users → API principals** in the
+Every endpoint is read with the token of an API principal, created under **Users**, then **API principals**, in the
 administration, and is limited to the permissions that principal was given. Collections are paged: `?page=` and
 `?itemsPerPage=` (100 by default, 500 at most), with the totals in the response's `meta`.
 

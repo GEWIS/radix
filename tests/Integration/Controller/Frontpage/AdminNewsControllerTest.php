@@ -217,7 +217,7 @@ final class AdminNewsControllerTest extends DatabaseTestCase
     }
 
     /**
-     * The item whose English title reads as given. The title is a localised text of its own now, so this is a join
+     * The item whose English title reads as given. The title is a localised text of its own, so this is a join
      * rather than a column match.
      */
     private function anItemTitled(string $englishTitle): NewsItem

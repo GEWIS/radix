@@ -28,13 +28,12 @@ use function trim;
  * Notifies the owner of an account that something happened to it: in the notification centre, as a toast to whatever
  * they have open, and by email.
  *
- * None of this is something to opt into. It goes out however the member has set their notification preferences,
- * including while they have everything paused, because an unsolicited message is the whole point of it.
+ * None of this is opt-in. It goes out per the member's notification preferences, including while notifications are
+ * paused, because these are unsolicited warnings.
  *
  * The notification is published first. Publishing does not throw (a channel that fails is logged and skipped), so the
- * durable record is always written; the mail is then allowed to fail quietly rather than retry. A retry would run this
- * handler again and leave a second warning in the notification centre, which reads far worse than an email that did
- * not arrive.
+ * durable record is always written; the mail is then allowed to fail quietly rather than retry. A retry would run
+ * this handler again and leave a second warning in the notification centre.
  */
 #[AsMessageHandler]
 class SecurityNotificationHandler
@@ -119,14 +118,14 @@ class SecurityNotificationHandler
     }
 
     /**
-     * What the email sets out under its opening sentence, as rows of a label and a value.
+     * The detail rows of the email, as label/value pairs.
      *
      * Whatever was not recognised is left out rather than shown empty, the same way
-     * {@see \App\Service\Application\DeviceDescription} handles it: a row reading "Browser: Unknown" tells the reader
-     * nothing and makes the rest of them look less trustworthy.
+     * {@see \App\Service\Application\DeviceDescription} handles it: a row reading "Browser: Unknown" tells the
+     * reader nothing.
      *
-     * The time is written out the way the recipient reads a date, with the zone named, since a notice whose whole
-     * purpose is "was this you at that moment" is worth nothing in a format that has to be decoded first.
+     * The time is written the way the recipient reads a date, with the zone named, so the moment can be verified
+     * without decoding the format.
      *
      * @param array{browser?: string, system?: string, address?: string, network?: string, location?: string} $origin
      *

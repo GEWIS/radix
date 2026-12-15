@@ -135,7 +135,7 @@ final class CompanyVacancyReviewTest extends DatabaseTestCase
     }
 
     /**
-     * The box is posted as a plain field, so an empty one is simply ignored rather than recorded.
+     * The box is posted as a plain field, so an empty one is ignored rather than recorded.
      */
     public function testAnEmptyCommentChangesNothing(): void
     {

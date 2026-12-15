@@ -10,7 +10,7 @@ use App\Entity\Photo\MemberTag;
 use App\Entity\Photo\Photo;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Decision\OrganRepository;
+use App\Repository\Association\BodyRepository;
 use App\Repository\Photo\AlbumRepository;
 use App\Repository\Photo\MemberTagRepository;
 use App\Repository\Photo\PhotoRepository;
@@ -151,7 +151,7 @@ final class PhotoInteractionControllerTest extends DatabaseTestCase
 
     public function testAGraduateCannotTag(): void
     {
-        // Let the graduate view the photo so we reach the tag check rather than a not-found.
+        // The graduate views the photo through their tag, so the tag check runs rather than a not-found.
         $this->pinMembershipEnd(
             PhotoFixture::GRADUATE_TAGGED_IN_SUBTREE,
             self::BEFORE_ALBUMS,
@@ -221,14 +221,14 @@ final class PhotoInteractionControllerTest extends DatabaseTestCase
 
         $details = $this->decode($this->controller()->details($photoId));
 
-        // The dinner photo is tagged with two members (the graduate and this member) and one organ.
+        // The dinner photo is tagged with two members (the graduate and this member) and one body.
         self::assertCount(
             2,
             $details['memberTags'],
         );
         self::assertCount(
             1,
-            $details['organTags'],
+            $details['bodyTags'],
         );
         self::assertTrue($details['canTag']);
         // The dinner photo has already been photo of the week, so it can no longer be voted for.
@@ -238,17 +238,17 @@ final class PhotoInteractionControllerTest extends DatabaseTestCase
         self::assertNotNull($details['photoOfTheWeek']);
     }
 
-    public function testAMemberCanTagAnOrgan(): void
+    public function testAMemberCanTagAnBody(): void
     {
         $this->authenticate(
             self::MEMBER,
             UserRoles::Member,
         );
-        $organId = $this->organId();
+        $bodyId = $this->bodyId();
 
         $response = $this->controller()->tag(
             (int) $this->tripPhoto()->id,
-            $this->payload(['type' => 'organ', 'id' => $organId]),
+            $this->payload(['type' => 'body', 'id' => $bodyId]),
         );
 
         self::assertSame(
@@ -286,7 +286,7 @@ final class PhotoInteractionControllerTest extends DatabaseTestCase
         self::assertFalse($this->decode($response)['success']);
     }
 
-    public function testAnOrganThatIsNotActiveCannotBeTagged(): void
+    public function testAnBodyThatIsNotActiveCannotBeTagged(): void
     {
         $this->authenticate(
             self::MEMBER,
@@ -295,7 +295,7 @@ final class PhotoInteractionControllerTest extends DatabaseTestCase
 
         $response = $this->controller()->tag(
             (int) $this->tripPhoto()->id,
-            $this->payload(['type' => 'organ', 'id' => 999999]),
+            $this->payload(['type' => 'body', 'id' => 999999]),
         );
 
         self::assertSame(
@@ -393,12 +393,12 @@ final class PhotoInteractionControllerTest extends DatabaseTestCase
         return (int) $tag->photo->id;
     }
 
-    private function organId(): int
+    private function bodyId(): int
     {
-        $organs = self::getContainer()->get(OrganRepository::class)->findActive();
-        self::assertNotEmpty($organs);
+        $bodies = self::getContainer()->get(BodyRepository::class)->findActive();
+        self::assertNotEmpty($bodies);
 
-        return (int) $organs[0]->id;
+        return (int) $bodies[0]->id;
     }
 
     private function controller(): PhotoInteractionController

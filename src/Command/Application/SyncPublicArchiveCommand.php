@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Command\Application;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
-use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -43,10 +42,8 @@ use function usort;
     expression: '7 * * * *',
     transports: 'cron',
 )]
-final class SyncPublicArchiveCommand extends Command
+final class SyncPublicArchiveCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         #[Target('publicArchiveStorage')]
         private readonly FilesystemOperator $publicArchiveStorage,
@@ -57,19 +54,15 @@ final class SyncPublicArchiveCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {
-        $io = new SymfonyStyle(
-            $input,
-            $output,
-        );
-
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->doSync($io),
+        return $this->doSync(
+            new SymfonyStyle(
+                $input,
+                $output,
+            ),
         );
     }
 

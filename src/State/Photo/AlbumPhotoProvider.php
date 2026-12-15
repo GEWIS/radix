@@ -8,8 +8,8 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Photo\Photo as PhotoResource;
 use App\Entity\Application\Enums\ImageVariant;
+use App\Entity\Photo\BodyTag;
 use App\Entity\Photo\MemberTag;
-use App\Entity\Photo\OrganTag;
 use App\Entity\Photo\Photo;
 use App\Entity\Photo\Tag;
 use App\Entity\User\Enums\ApiPermissions;
@@ -109,7 +109,7 @@ final readonly class AlbumPhotoProvider implements ProviderInterface
      *     lidnr: int,
      *     full_name: string,
      * }|array{
-     *     organId: int,
+     *     bodyId: int,
      *     abbreviation: string,
      * }>
      */
@@ -139,7 +139,7 @@ final readonly class AlbumPhotoProvider implements ProviderInterface
      *     lidnr: int,
      *     full_name: string,
      * }|array{
-     *     organId: int,
+     *     bodyId: int,
      *     abbreviation: string,
      * }|null
      */
@@ -148,7 +148,7 @@ final readonly class AlbumPhotoProvider implements ProviderInterface
         bool $includeDeleted,
     ): ?array {
         if ($tag instanceof MemberTag) {
-            // Naming a deleted member is what `members_deleted` gates everywhere else the API names one.
+            // Deleted members are omitted unless the `members_deleted` filter is set, matching the rest of the API.
             if (
                 !$includeDeleted
                 && $tag->member->deleted
@@ -162,10 +162,10 @@ final readonly class AlbumPhotoProvider implements ProviderInterface
             ];
         }
 
-        if ($tag instanceof OrganTag) {
+        if ($tag instanceof BodyTag) {
             return [
-                'organId' => (int) $tag->organ->id,
-                'abbreviation' => $tag->organ->abbr,
+                'bodyId' => (int) $tag->body->id,
+                'abbreviation' => $tag->body->abbr,
             ];
         }
 

@@ -152,14 +152,14 @@ final class PersistentSignatureRememberMeHandlerTest extends DatabaseTestCase
         $forged = new RememberMeDetails(
             self::USER,
             $original->getExpires(),
-            $this->series($original) . ':not a token this row has ever held',
+            $this->series($original) . ':not a token this row has ever had',
         );
 
         try {
             $this->handler->consumeRememberMeCookie($forged);
             self::fail('The forged cookie was accepted.');
         } catch (CookieTheftException) {
-            self::fail('A token the row has never held was read as a stolen one.');
+            self::fail('A token the row has never had was read as a stolen one.');
         } catch (AuthenticationException) {
             // Refused on its own, which is the whole of what should happen.
         }
@@ -221,7 +221,7 @@ final class PersistentSignatureRememberMeHandlerTest extends DatabaseTestCase
             User::class,
             $user,
         );
-        $user->setPassword('a hash this account was not holding when it signed in');
+        $user->setPassword('a hash this account did not have when it signed in');
         $this->entityManager->flush();
         $this->entityManager->clear();
 

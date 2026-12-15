@@ -25,7 +25,7 @@ enum RevisionFieldKind: string
     /** A set of labels, with what this revision added and dropped. */
     case Tags = 'tags';
 
-    /** A boolean, coloured by whether this revision turned it on or off. */
+    /** A boolean, coloured by whether it was turned on or off in this revision. */
     case Flag = 'flag';
 
     /** A start and an end, either of which may be open. */

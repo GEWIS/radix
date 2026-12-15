@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Entity\Register\SubDecision;
+
+use App\Entity\Application\Enums\Languages;
+use App\Entity\Register\SubDecision;
+use App\Repository\Register\SubDecision\FoundationReferenceRepository;
+use Doctrine\ORM\Mapping\Entity;
+use Doctrine\ORM\Mapping\JoinColumn;
+use Doctrine\ORM\Mapping\ManyToOne;
+use Override;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/**
+ * Reference to body foundation.
+ *
+ * This should not be used directly; it is in the inheritance map only to be
+ * usable as a mappable entity.
+ */
+#[Entity(repositoryClass: FoundationReferenceRepository::class)]
+abstract class FoundationReference extends SubDecision
+{
+    /**
+     * Reference to foundation of body.
+     */
+    #[ManyToOne(
+        targetEntity: Foundation::class,
+        inversedBy: 'references',
+        cascade: ['persist'],
+    )]
+    #[JoinColumn(
+        name: 'r_meeting_type',
+        referencedColumnName: 'meeting_type',
+    )]
+    #[JoinColumn(
+        name: 'r_meeting_number',
+        referencedColumnName: 'meeting_number',
+    )]
+    #[JoinColumn(
+        name: 'r_decision_point',
+        referencedColumnName: 'decision_point',
+    )]
+    #[JoinColumn(
+        name: 'r_decision_number',
+        referencedColumnName: 'decision_number',
+    )]
+    #[JoinColumn(
+        name: 'r_sequence',
+        referencedColumnName: 'sequence',
+    )]
+    public Foundation $foundation;
+
+    #[Override]
+    public function getTranslatedContent(
+        TranslatorInterface $translator,
+        Languages $language,
+    ): string {
+        $replacements = [
+            '%BODY_TYPE%' => $this->foundation->bodyType->trans(
+                $translator,
+                $language->getLangParam(),
+            ),
+            '%BODY_ABBR%' => $this->foundation->abbr,
+        ];
+
+        return $this->replaceContentPlaceholders(
+            $this->getTranslatedTemplate(
+                $translator,
+                $language,
+            ),
+            $replacements,
+        );
+    }
+}

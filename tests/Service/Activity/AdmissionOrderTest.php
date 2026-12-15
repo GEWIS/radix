@@ -14,10 +14,10 @@ use App\Entity\Activity\SignupRole;
 use App\Entity\Activity\UserSignup;
 use App\Entity\Application\AssociationYear;
 use App\Entity\Application\PriorityTierInterface;
-use App\Entity\Database\Enums\MembershipTypes;
-use App\Entity\Database\Enums\ProgramType;
-use App\Entity\Database\Enums\Studies;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Enums\ProgramType;
+use App\Entity\Register\Enums\Studies;
 use App\Service\Activity\AdmissionOrder;
 use App\Tests\Support\BuildsSignupRoles;
 use DateTimeImmutable;
@@ -186,7 +186,7 @@ final class AdmissionOrderTest extends TestCase
         $list = $this->list();
         $list->setMembershipTierOrder(self::ranks(MembershipTier::defaultOrder()));
         $list->membershipPriorityMode = MembershipPriorityMode::ReservedPlaces;
-        $list->setHeldMembershipPlaces([MembershipTier::Ordinary->value => 1]);
+        $list->setReservedMembershipPlaces([MembershipTier::Ordinary->value => 1]);
 
         $pool = [
             $this->external('external-first'),

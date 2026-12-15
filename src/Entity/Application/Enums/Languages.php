@@ -10,16 +10,10 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use function array_map;
-use function array_merge;
-
 /**
- * This enum contains the different languages that are supported by the website.
+ * The languages the website supports, and the languages the decisions in the register are recorded in.
  *
- * This is directly related to the contents of decisions in the ledger. Be careful when making changes here and not
- * there.
- *
- * LangParam is the format compatible with $translator->translate(locale: $langparam)
+ * LangParam is the format compatible with $translator->translate(locale: $langparam).
  * Locale should be compatible with dates.
  *
  * @phpstan-type LangParam = 'en'|'nl'
@@ -31,8 +25,7 @@ enum Languages: string implements TranslatableInterface
     case Dutch = 'dutch_netherlands';
 
     /**
-     * Get the language param ('en', 'nl') from a language
-     * An explode loses the literal return type, hence the match
+     * An explode loses the literal return type, hence the match.
      *
      * @return LangParam
      */
@@ -45,8 +38,6 @@ enum Languages: string implements TranslatableInterface
     }
 
     /**
-     * Get the locale ('en_GB', 'nl_NL') from a language
-     *
      * @return Locale
      */
     public function getLocale(): string
@@ -58,8 +49,6 @@ enum Languages: string implements TranslatableInterface
     }
 
     /**
-     * Get the language from a language param ('en', 'nl')
-     *
      * @param LangParam $langParam
      */
     public static function fromLangParam(string $langParam): Languages
@@ -77,7 +66,7 @@ enum Languages: string implements TranslatableInterface
     public static function current(): Languages
     {
         // The intl locale is a plain string, so match it here rather than coerce it into the strict fromLangParam():
-        // fall back to English for anything but Dutch, matching the behaviour the call sites previously hand-rolled.
+        // fall back to English for anything but Dutch.
         return match (IntlLocale::getDefault()) {
             'nl', 'nl_NL' => self::Dutch,
             default => self::English,
@@ -100,31 +89,6 @@ enum Languages: string implements TranslatableInterface
         return $this->label()->trans(
             $translator,
             $locale,
-        );
-    }
-
-    /**
-     * @return array<array-key, Languages|string>
-     */
-    public static function values(): array
-    {
-        return array_merge(
-            array_map(
-                static fn (self $language) => $language->getLangParam(),
-                self::cases(),
-            ),
-            self::cases(),
-        );
-    }
-
-    /**
-     * @return string[]
-     */
-    public static function stringValues(): array
-    {
-        return array_map(
-            static fn (self $language) => $language->getLangParam(),
-            self::cases(),
         );
     }
 }

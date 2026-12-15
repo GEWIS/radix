@@ -7,12 +7,8 @@ namespace App\Tests\Browser;
 use App\Tests\Browser\Support\SignsInThroughTheBrowser;
 
 /**
- * A stepper, which is the part of this application that changed most in becoming post/redirect/get.
- *
- * Every step but the last used to be rendered into the response of the POST that submitted the one before it. They
- * return a redirect now, so what a step is rendered from is a GET of its own and the state in it has to survive a
- * round trip through the session rather than staying in one request. That is exactly the kind of change
- * that works when read and fails when run.
+ * A stepper. Every step but the last is rendered from a GET of its own, because a step returns a redirect; the state
+ * in it has to survive a round trip through the session rather than staying in one request.
  *
  * Nothing here finishes a flow, so nothing is written: these tests run against a server whose writes are not rolled
  * back.

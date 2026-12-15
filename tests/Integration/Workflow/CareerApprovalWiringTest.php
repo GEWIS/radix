@@ -24,7 +24,7 @@ use Symfony\Component\Workflow\WorkflowInterface;
 /**
  * The generic revision workflow covers the career chains by instanceof, so nothing about it was written for them. These
  * pin that it genuinely does: a company profile and a vacancy go all the way round, promoting the live version at the
- * end, and appear in the review queues while they are with the committee.
+ * end, and appear in the review queues while the committee is reviewing them.
  */
 final class CareerApprovalWiringTest extends DatabaseTestCase
 {

@@ -11,7 +11,7 @@ import type { Component } from '@symfony/ux-live-component';
  *           data-confirm-message="This admits people up to capacity and locks it; it cannot be undone."
  *           data-confirm-label="Run the draw"
  *           data-confirm-live-action="drawFirstCome"
- *           data-confirm-live-args='{"listId": 12}'>…</button>
+ *           data-confirm-live-args='{"listId": 12}'>...</button>
  *
  * The modal: <div id="confirm-modal" data-controller="confirm-modal"> with `title`, `message` and `confirm` targets.
  */

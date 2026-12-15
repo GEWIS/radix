@@ -20,16 +20,16 @@ final class ProposalStatusTest extends TestCase
      * withdrawn one releases its days.
      */
     #[DataProvider('states')]
-    public function testADateIsHeldOnlyOnceItIsReserved(
+    public function testADateIsReservedOnlyOnceTheBoardApproves(
         ProposalStatus $status,
-        bool $holdsADate,
+        bool $reservesDate,
         bool $countsTowardsAllowance,
         bool $editable,
         string $badge,
     ): void {
         self::assertSame(
-            $holdsADate,
-            $status->holdsADate(),
+            $reservesDate,
+            $status->reservesDate(),
             $status->value,
         );
         self::assertSame(
@@ -108,11 +108,11 @@ final class ProposalStatusTest extends TestCase
      */
     public function testTheQueryHelpersMatchTheDecisions(): void
     {
-        $holding = [];
+        $reserving = [];
         $counting = [];
         foreach (ProposalStatus::cases() as $status) {
-            if ($status->holdsADate()) {
-                $holding[] = $status;
+            if ($status->reservesDate()) {
+                $reserving[] = $status;
             }
 
             if (!$status->countsTowardsAllowance()) {
@@ -123,8 +123,8 @@ final class ProposalStatusTest extends TestCase
         }
 
         self::assertSame(
-            $holding,
-            ProposalStatus::holdingADate(),
+            $reserving,
+            ProposalStatus::reservingDate(),
         );
         self::assertSame(
             $counting,

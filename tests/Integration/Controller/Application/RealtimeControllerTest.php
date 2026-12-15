@@ -26,7 +26,7 @@ use const JSON_THROW_ON_ERROR;
 #[CoversClass(RealtimeController::class)]
 final class RealtimeControllerTest extends KernelTestCase
 {
-    public function testAFreshCookieIsHandedBackWithoutAnythingElse(): void
+    public function testAFreshCookieIsReturnedWithoutAnythingElse(): void
     {
         $response = self::bootKernel()->handle(Request::create('/en/realtime/grant'));
 

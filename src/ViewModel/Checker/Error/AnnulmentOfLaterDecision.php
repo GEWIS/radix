@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\ViewModel\Checker\Error;
 
-use App\Entity\Database\Decision as DecisionModel;
-use App\Entity\Database\Meeting as MeetingModel;
-use App\Entity\Database\SubDecision\Annulment as AnnulmentModel;
+use App\Entity\Register\Decision as DecisionModel;
+use App\Entity\Register\Meeting as MeetingModel;
+use App\Entity\Register\SubDecision\Annulment as AnnulmentModel;
 use App\ViewModel\Checker\Error;
 use Override;
 
@@ -15,7 +15,7 @@ use function sprintf;
 /**
  * Error for when a decision annuls a decision that was taken after it.
  *
- * The register is a ledger, so it cannot be rewritten from the past: whatever an annulment takes back must already
+ * The register is a register, so it cannot be rewritten from the past: whatever an annulment takes back must already
  * have happened by the time the annulment is made.
  *
  * @extends Error<AnnulmentModel>

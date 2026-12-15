@@ -46,7 +46,7 @@ final class SudoRefreshListenerTest extends TestCase
 
     /**
      * The inline edits of the meeting administration are applied on a re-render, which invokes no action and is a
-     * GET where the props fit in the address. Editing an agenda point for half an hour ended at the prompt.
+     * GET where the props fit in the address. Otherwise the grant can expire mid-edit.
      */
     public function testAReRenderThatAppliesInlineEditsExtendsTheGrant(): void
     {

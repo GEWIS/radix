@@ -7,10 +7,10 @@ namespace App\Tests\Security\Application;
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
+use App\Entity\Association\Body;
+use App\Entity\Association\BodyMember;
+use App\Entity\Association\Member;
 use App\Entity\Career\Company;
-use App\Entity\Decision\Member;
-use App\Entity\Decision\Organ;
-use App\Entity\Decision\OrganMember;
 use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
@@ -28,7 +28,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
  * The single authorization point for every revision chain (activities, companies, vacancies), consumed both by
  * `#[IsGranted(...)]` and by the workflow guards. Its rules are security-critical, so this pins the full matrix:
  * reviewing is board-wide but C4 (CompanyAdmin) may approve only the careers domains and never activities; ownership
- * is granted by being the creator, the revision's author, the organising organ's member, or (for company users) the
+ * is granted by being the creator, the revision's author, the organising body's member, or (for company users) the
  * owning company; editing in place is allowed only while a revision is still a Draft; and anonymous users are denied.
  *
  * The subject is stubbed at the {@see RevisableInterface}/{@see RevisionInterface} seam so each rule is exercised in
@@ -146,7 +146,7 @@ final class RevisionVoterTest extends TestCase
         $voter = new RevisionVoter($this->security());
         $token = $this->tokenFor($this->userFor($this->member(200)));
 
-        // Creator is someone else and there is no organ tie; ownership comes solely from having authored the revision.
+        // Creator is someone else and there is no body tie; ownership comes solely from having authored the revision.
         $revisable = $this->revisable(creator: $this->member(999));
         $revision = $this->revision(
             $revisable,
@@ -163,38 +163,38 @@ final class RevisionVoterTest extends TestCase
         );
     }
 
-    public function testAnInstalledOrganMemberOwnsTheResource(): void
+    public function testAnInstalledBodyMemberOwnsTheResource(): void
     {
         $voter = new RevisionVoter($this->security());
-        $organ = $this->organ(42);
+        $body = $this->body(42);
         $member = $this->member(
             5,
-            [$this->organMemberOf($this->organ(42))],
+            [$this->bodyMemberOf($this->body(42))],
         );
 
         self::assertSame(
             VoterInterface::ACCESS_GRANTED,
             $voter->vote(
                 $this->tokenFor($this->userFor($member)),
-                $this->revisable(organ: $organ),
+                $this->revisable(body: $body),
                 [RevisionVoter::VIEW],
             ),
         );
     }
 
-    public function testAMemberOfADifferentOrganIsNotAnOwner(): void
+    public function testAMemberOfADifferentBodyIsNotAnOwner(): void
     {
         $voter = new RevisionVoter($this->security());
         $member = $this->member(
             5,
-            [$this->organMemberOf($this->organ(7))],
+            [$this->bodyMemberOf($this->body(7))],
         );
 
         self::assertSame(
             VoterInterface::ACCESS_DENIED,
             $voter->vote(
                 $this->tokenFor($this->userFor($member)),
-                $this->revisable(organ: $this->organ(42)),
+                $this->revisable(body: $this->body(42)),
                 [RevisionVoter::SUBMIT],
             ),
         );
@@ -286,15 +286,15 @@ final class RevisionVoterTest extends TestCase
     }
 
     /**
-     * @param OrganMember[] $organInstallations
+     * @param BodyMember[] $bodyInstallations
      */
     private function member(
         int $lidnr,
-        array $organInstallations = [],
+        array $bodyInstallations = [],
     ): Member {
         $member = self::createStub(Member::class);
         $member->lidnr = $lidnr;
-        $member->method('getCurrentOrganInstallations')->willReturn(new ArrayCollection($organInstallations));
+        $member->method('getCurrentBodyInstallations')->willReturn(new ArrayCollection($bodyInstallations));
 
         return $member;
     }
@@ -315,24 +315,24 @@ final class RevisionVoterTest extends TestCase
         return $companyUser;
     }
 
-    private function organMemberOf(Organ $organ): OrganMember
+    private function bodyMemberOf(Body $body): BodyMember
     {
-        $organMember = self::createStub(OrganMember::class);
-        $organMember->organ = $organ;
+        $bodyMember = self::createStub(BodyMember::class);
+        $bodyMember->body = $body;
 
-        return $organMember;
+        return $bodyMember;
     }
 
-    private function organ(int $id): Organ
+    private function body(int $id): Body
     {
-        $organ = self::createStub(Organ::class);
+        $body = self::createStub(Body::class);
         $this->assignIdentifier(
-            $organ,
-            Organ::class,
+            $body,
+            Body::class,
             $id,
         );
 
-        return $organ;
+        return $body;
     }
 
     private function companyEntity(int $id): Company
@@ -381,7 +381,7 @@ final class RevisionVoterTest extends TestCase
     private function revisable(
         string $resourceId = 'activity',
         ?Member $creator = null,
-        ?Organ $organ = null,
+        ?Body $body = null,
         ?Company $company = null,
         ?RevisionInterface $currentRevision = null,
         array $reviewerRoles = [],
@@ -389,7 +389,7 @@ final class RevisionVoterTest extends TestCase
         $revisable = self::createStub(RevisableInterface::class);
         $revisable->method('getResourceId')->willReturn($resourceId);
         $revisable->method('getResourceCreator')->willReturn($creator);
-        $revisable->method('getResourceOrgan')->willReturn($organ);
+        $revisable->method('getResourceBody')->willReturn($body);
         $revisable->method('getResourceCompany')->willReturn($company);
         $revisable->method('getCurrentRevision')->willReturn($currentRevision);
         $revisable->method('getReviewerRoles')->willReturn($reviewerRoles);

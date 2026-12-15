@@ -26,10 +26,10 @@ use function ucfirst;
  * makes the two spellings of one read mean two different things, and which one a template gets depends on a detail the
  * template author cannot see.
  *
- * A predicate counts too, and that is not a nicety. PropertyAccessor resolves a path by trying `getFoo()`, then
+ * A predicate counts too. PropertyAccessor resolves a path by trying `getFoo()`, then
  * `isFoo()`, `hasFoo()` and `canFoo()`, then a method named `foo()`, and only then the property, so a `hasFoo()` beside
- * a public `$foo` is what a form reads for `foo`: a boolean where the thing itself was meant. That is how the
- * mailing-list form ended up passing Symfony `false` where it wanted an entity.
+ * a public `$foo` is what a form reads for `foo`: a boolean where the thing itself was meant. The mailing-list form
+ * passed Symfony `false` where it wanted an entity.
  *
  * Enums are exempt because every one of them has `name` and `value` of its own, which is exactly why a template reads
  * `getName()` in full from an enum rather than `.name`.

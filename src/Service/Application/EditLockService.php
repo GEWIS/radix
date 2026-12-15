@@ -44,7 +44,7 @@ final readonly class EditLockService
 
     /**
      * Take or refresh the lock for the principal. Returns the held lock on success, or null when it is held and still
-     * alive by someone else and $force is false (force is the reviewer take-over path).
+     * alive by another principal and $force is false (force is the reviewer take-over path).
      */
     public function acquire(
         RevisableInterface $resource,
@@ -86,7 +86,7 @@ final readonly class EditLockService
                     $principal,
                 )
             ) {
-                // Held by someone else: only take over if stale or on a forced (reviewer) take-over.
+                // Held by another principal: only take over if stale or on a forced (reviewer) take-over.
                 if (
                     !$force
                     && $this->isAlive($lock)
@@ -130,10 +130,10 @@ final readonly class EditLockService
         }
 
         if (!$this->isAlive($lock)) {
-            // The lock is still ours on record but its heartbeat lapsed (e.g. the tab slept past the TTL). Re-acquire
-            // under the advisory-lock mutex rather than giving up: acquire()'s heldBy path re-assigns and re-pings,
-            // and the mutex serialises against a concurrent takeover. If someone else acquired it meanwhile, heldBy
-            // fails there and acquire() returns null, so we still return false as before.
+            // The lock is still on record for this principal but its heartbeat lapsed (e.g. the tab slept past the
+            // TTL). Re-acquire under the advisory-lock mutex rather than giving up: acquire()'s heldBy path
+            // re-assigns and re-pings, and the mutex serialises against a concurrent takeover. If another principal
+            // acquired it meanwhile, heldBy fails there and acquire() returns null, so ping() still returns false.
             return null !== $this->acquire(
                 $resource,
                 $principal,
@@ -147,8 +147,8 @@ final readonly class EditLockService
     }
 
     /**
-     * Release the lock if the principal holds it (a no-op otherwise, so a stale/taken-over caller cannot drop someone
-     * else's lock).
+     * Release the lock if the principal holds it (a no-op otherwise, so a stale/taken-over caller cannot drop
+     * another principal's lock).
      */
     public function release(
         RevisableInterface $resource,
@@ -186,7 +186,7 @@ final readonly class EditLockService
     }
 
     /**
-     * The lock that currently blocks the principal from editing (held and alive by someone else), or null when the
+     * The lock that currently blocks the principal from editing (held and alive by another principal), or null when the
      * principal is free to acquire it.
      */
     public function blockingLock(

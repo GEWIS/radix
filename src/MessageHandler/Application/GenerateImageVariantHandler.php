@@ -29,7 +29,7 @@ class GenerateImageVariantHandler
         )?->webpQuality() ?? self::FALLBACK_QUALITY;
 
         // Not skipping upscales: this variant was requested, so a narrower original must still produce one (capped)
-        // instead of an eternal miss.
+        // instead of a miss that never resolves.
         $this->variantGenerator->generateVariant(
             $message->getSourcePath(),
             $message->getVariant(),

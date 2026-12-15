@@ -10,7 +10,7 @@ use App\Entity\Activity\SignupField;
 use App\Entity\Activity\SignupList as SignupListEntity;
 use App\Entity\Activity\SignupOption;
 use App\Entity\Activity\UserSignup;
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Repository\Activity\UserSignupRepository;
 use App\Tests\Integration\DatabaseTestCase;
@@ -93,7 +93,7 @@ final class SignupListTest extends DatabaseTestCase
         );
         $signup = $this->signupOf(self::ABSENT_MEMBER);
         self::assertNotNull($signup);
-        // The list is limited and already drawn, so everybody who joins now joins the waiting list.
+        // The list is limited and already drawn, so everybody who joins lands on the waiting list.
         self::assertFalse($signup->drawn);
         self::assertSame(
             'No nuts',

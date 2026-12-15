@@ -11,9 +11,8 @@ use Doctrine\ORM\Mapping\Version;
 trait VersionTrait
 {
     /**
-     * integer version
-     * From the docs:
-     * "Version numbers [should] be preferred as they can not potentially conflict in a highly concurrent environment"
+     * An integer version. Doctrine's docs prefer version numbers: they cannot potentially conflict in a highly
+     * concurrent environment.
      */
     #[Version]
     #[Column(

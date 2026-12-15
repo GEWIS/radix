@@ -19,7 +19,7 @@ use Doctrine\ORM\Mapping\OneToOne;
  * Per-member, app-owned settings and privacy preferences.
  *
  * These are on the `User` side (keyed by `lidnr`, via a derived/shared identity to {@see User}) and never on
- * `Member`, because the `Member` table is projected from the ledger and read-only here. A member has at most one
+ * `Member`, because the `Member` table is projected from the register and read-only here. A member has at most one
  * row; a missing row means "all defaults", which is what {@see User::hasDisabledCosmetics()} and the reads beside it
  * apply by reading from the property of a row that may not be there, so rows are only created the first time a
  * member touches their settings.
@@ -39,7 +39,7 @@ class UserSettings
 {
     /**
      * The member these settings belong to. Its `lidnr` is also this entity's primary key (derived identity), mirroring
-     * how {@see User} keys itself off {@see \App\Entity\Decision\Member}.
+     * how {@see User} keys itself off {@see \App\Entity\Association\Member}.
      */
     #[Id]
     #[OneToOne(

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Command\User;
 
-use App\Command\HoldsRunLockTrait;
+use App\Command\LockingCommand;
 use App\Security\User\SudoStash;
 use DateTimeImmutable;
-use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -23,8 +22,7 @@ use function sprintf;
  * Throws away the uploads of a write that was refused for want of a sudo grant and never re-run.
  *
  * The record of the write expires in Valkey on its own, and the uploads do not: they are in storage, where nothing
- * expires. A user who is refused, decides against confirming and closes the tab leaves them behind, and so does one
- * whose action is not re-run at all.
+ * expires. Uploads whose write was never re-run are left behind.
  *
  * The cutoff is twice the lifetime of the record, so a stash is only ever thrown away well after the record that
  * points at it has gone.
@@ -37,10 +35,8 @@ use function sprintf;
     expression: '25 * * * *',
     transports: 'maintenance',
 )]
-final class PruneSudoStashesCommand extends Command
+final class PruneSudoStashesCommand extends LockingCommand
 {
-    use HoldsRunLockTrait;
-
     public function __construct(
         private readonly SudoStash $stash,
         private readonly LoggerInterface $logger,
@@ -50,21 +46,7 @@ final class PruneSudoStashesCommand extends Command
         parent::__construct();
     }
 
-    #[Override]
-    protected function execute(
-        InputInterface $input,
-        OutputInterface $output,
-    ): int {
-        return $this->runExclusively(
-            $output,
-            fn (): int => $this->executeExclusively(
-                $input,
-                $output,
-            ),
-        );
-    }
-
-    private function executeExclusively(
+    protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
     ): int {

@@ -74,7 +74,7 @@ final readonly class TransportStatusProvider
                     $waiting = $transport->getMessageCount();
                 } catch (Throwable $throwable) {
                     // A broker that is down must not take the page down with it: the row then reads "unknown",
-                    // which is accurate and is itself the thing worth seeing.
+                    // which is accurate and is itself worth seeing.
                     $this->logger->warning(
                         'Could not count transport "{transport}": {message}',
                         [
@@ -115,9 +115,8 @@ final readonly class TransportStatusProvider
      * Everything readable from the failure transport, newest first, capped at {@see MAX_INSPECTED}.
      *
      * The transport's `all()` returns messages in no defined order and takes no offset, so the cap takes an arbitrary
-     * {@see MAX_INSPECTED} rather than the most recent ones; what is read is then sorted, which is the order worth
-     * reading a failure list in. Whatever pages over this slices it, so the sort has to happen before that or the
-     * pages would reshuffle under the reader.
+     * {@see MAX_INSPECTED} rather than the most recent ones; what is read is then sorted newest first. Whatever pages
+     * over this slices it, so the sort has to happen before that or the pages would not be in that order.
      */
     public function failed(): FailedMessageList
     {
@@ -204,9 +203,9 @@ final readonly class TransportStatusProvider
     /**
      * The command line a failed message would have run, if it runs one.
      *
-     * Every scheduled job reaches the failure transport as the same `RunCommandMessage`, so the class alone does
-     * not distinguish twenty-eight different jobs. A redispatch that failed before passing the command on is
-     * unwrapped for the same reason.
+     * Every scheduled job reaches the failure transport as the same `RunCommandMessage`, so the class alone does not
+     * distinguish one job from another. A redispatch that failed before passing the command on is unwrapped for the
+     * same reason.
      */
     private function command(object $message): ?string
     {

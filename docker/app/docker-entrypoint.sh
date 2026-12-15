@@ -2,7 +2,7 @@
 set -e
 
 # Waits for the Doctrine connection named in $1 to become reachable. Both databases are waited for before anything
-# is migrated: the ledger and the application database are equally required, and a container that comes up against one
+# is migrated: the register and the application database are equally required, and a container that comes up against one
 # that is not ready fails on its first request instead of at startup, where it can be seen.
 wait_for_database() {
 	echo "Waiting for the $1 database to be ready..."
@@ -39,11 +39,11 @@ clear_marker_when_nothing_to_migrate() {
 	while [ -f "$MIGRATIONS_SKIPPED_MARKER" ]; do
 		sleep 60
 
-		php bin/console dbal:run-sql -q --connection=database "SELECT 1" >/dev/null 2>&1 || continue
+		php bin/console dbal:run-sql -q --connection=register "SELECT 1" >/dev/null 2>&1 || continue
 		[ -z "$APPLICATION_DSN" ] || php bin/console dbal:run-sql -q --connection=application "SELECT 1" >/dev/null 2>&1 || continue
 
 		if
-			! php bin/console doctrine:migrations:up-to-date --configuration=config/packages/migrations/database.yaml >/dev/null 2>&1 \
+			! php bin/console doctrine:migrations:up-to-date --configuration=config/packages/migrations/register.yaml >/dev/null 2>&1 \
 			|| { [ -n "$APPLICATION_DSN" ] && ! php bin/console doctrine:migrations:up-to-date --configuration=config/packages/migrations/application.yaml >/dev/null 2>&1; }
 		then
 			echo "Both databases answer, but a migration is pending: this container started in the middle of a deploy. Restart it to migrate."
@@ -78,8 +78,8 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 	DATABASES_REACHABLE=1
 
 	if [ -n "$DATABASE_DSN" ]; then
-		wait_for_database database || DATABASES_REACHABLE=0
-		# Only where a deployment created the application database; before that a deployment keeps the ledger-only
+		wait_for_database register || DATABASES_REACHABLE=0
+		# Only where a deployment created the application database; before that a deployment keeps the register-only
 		# behaviour.
 		if [ -n "$APPLICATION_DSN" ]; then
 			wait_for_database application || DATABASES_REACHABLE=0
@@ -102,14 +102,14 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 		clear_marker_when_nothing_to_migrate &
 	elif [ -n "$DATABASE_DSN" ] && [ -z "$SKIP_MIGRATIONS" ]; then
 		# One set per database, each naming its own connection; a command given no configuration finds none.
-		for set in database application; do
+		for set in register application; do
 			if find "./migrations/$set" -iname '*.php' -print -quit | grep --quiet .; then
 				# A deployment without the application database skips that set; the variable is what says it exists.
 				if [ "$set" = application ] && [ -z "$APPLICATION_DSN" ]; then
 					continue
 				fi
 				case "$set" in
-					database) configuration=config/packages/migrations/database.yaml ;;
+					register) configuration=config/packages/migrations/register.yaml ;;
 					application) configuration=config/packages/migrations/application.yaml ;;
 				esac
 

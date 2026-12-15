@@ -14,8 +14,8 @@ use function array_values;
 use function in_array;
 
 /**
- * The enum contains everything a notification says, so a kind that is wired up wrongly is only noticed once a member
- * is looking at a broken notification centre. These pin the parts that are easy to get wrong when a kind is added.
+ * The enum contains everything a notification says, so a kind wired up wrongly would otherwise only show in a broken
+ * notification centre. These pin the parts that are easy to get wrong when a kind is added.
  */
 final class NotificationTypeTest extends TestCase
 {
@@ -50,7 +50,7 @@ final class NotificationTypeTest extends TestCase
                 NotificationType::CompanyRevisionAwaitingReview,
                 NotificationType::VacancyRevisionAwaitingReview,
                 NotificationType::CompanyBannerAwaitingReview,
-                NotificationType::OrganInformationRevisionAwaitingReview,
+                NotificationType::BodyInformationRevisionAwaitingReview,
                 NotificationType::PollRevisionAwaitingReview,
                 NotificationType::ActivityProposalAwaitingDecision,
             ],
@@ -138,14 +138,14 @@ final class NotificationTypeTest extends TestCase
     }
 
     /**
-     * These have a frozen label rather than a subject, so the sentence has to have somewhere to put it.
+     * The label is frozen; the device goes in the %name% placeholder, so the sentence must keep the placeholder.
      */
     public function testAccountNoticesSayWhereTheyCameFrom(): void
     {
         foreach (self::SECURITY as $type) {
             self::assertStringContainsString(
                 '%name%',
-                $type->message('Chrome 124 · Windows 11')->getMessage(),
+                $type->message('Chrome 124, Windows 11')->getMessage(),
                 $type->value,
             );
         }

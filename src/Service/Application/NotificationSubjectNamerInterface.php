@@ -19,7 +19,7 @@ interface NotificationSubjectNamerInterface
     public function supports(NotificationType $type): bool;
 
     /**
-     * The names of these subjects, keyed by subject id. A subject that has since been removed simply drops out.
+     * The names of these subjects, keyed by subject id. A subject that has since been removed drops out.
      *
      * @param int[] $subjectIds
      *

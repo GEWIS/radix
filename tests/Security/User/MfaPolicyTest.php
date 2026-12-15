@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Security\User;
 
-use App\Entity\Decision\Member;
+use App\Entity\Association\Member;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Entity\User\UserRole;
@@ -13,7 +13,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Who is in scope for enforced second-factor authentication: the board, and an account holding an active admin role.
+ * Who is in scope for enforced second-factor authentication: the board, and an account with an active admin role.
  */
 final class MfaPolicyTest extends TestCase
 {

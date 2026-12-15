@@ -158,7 +158,6 @@ class PersistentSignatureRememberMeHandler extends AbstractRememberMeHandler
             throw new AuthenticationException('Remember-me series not found in storage.');
         }
 
-        // Ensure we only process remember-me requests for the correct firewall.
         if ($session->firewallName !== $this->firewallName) {
             $this->securityEvents->record(
                 SecurityEventType::CrossFirewallTokenRejected,
@@ -173,32 +172,22 @@ class PersistentSignatureRememberMeHandler extends AbstractRememberMeHandler
             throw new AuthenticationException('Remember-me token does not belong to this firewall.');
         }
 
-        // The remember-me token must not be expired.
         if ($session->isExpired()) {
-            $this->securityEvents->record(
+            $this->reject(
+                $session,
                 SecurityEventType::SessionExpired,
-                $session->userIdentifier,
-                $this->firewallName,
-                ['series' => $series],
+                $series,
+                'Remember-me token has expired.',
             );
-            $this->entityManager->remove($session);
-            $this->entityManager->flush();
-
-            throw new AuthenticationException('Remember-me token has expired.');
         }
 
-        // Ensure integrity of the remember-me token.
         if (!$this->rowSignature->verify($session)) {
-            $this->securityEvents->record(
+            $this->reject(
+                $session,
                 SecurityEventType::SessionSignatureRejected,
-                $session->userIdentifier,
-                $this->firewallName,
-                ['series' => $series],
+                $series,
+                'Remember-me signature is invalid.',
             );
-            $this->entityManager->remove($session);
-            $this->entityManager->flush();
-
-            throw new AuthenticationException('Remember-me signature is invalid.');
         }
 
         $presentedToken = hash(
@@ -236,7 +225,6 @@ class PersistentSignatureRememberMeHandler extends AbstractRememberMeHandler
             }
         }
 
-        // If any of the properties in the signature changed, detect that and force log out.
         if (
             !$this->credentials->matches(
                 $session->signaturePropertiesHash,
@@ -273,8 +261,8 @@ class PersistentSignatureRememberMeHandler extends AbstractRememberMeHandler
         }
 
         // Rotate the token on every successful use. This is what makes the theft check above meaningful: an old raw
-        // token reappearing after the grace period is the evidence of theft. Without rotation, we could not
-        // distinguish legitimate reuse from a replayed stolen cookie.
+        // token reappearing after the grace period is the evidence of theft. Without rotation, legitimate reuse
+        // cannot be told apart from a replayed stolen cookie.
         $newRawToken = UrlSafeToken::generate();
         $newHashedToken = hash(
             self::HASH_ALGO,
@@ -331,6 +319,27 @@ class PersistentSignatureRememberMeHandler extends AbstractRememberMeHandler
     {
         return null !== $validUntil
             && $validUntil > $this->clock->now();
+    }
+
+    /**
+     * Records why the session row is being discarded, removes it, and rejects the authentication.
+     */
+    private function reject(
+        Session $session,
+        SecurityEventType $type,
+        string $series,
+        string $message,
+    ): never {
+        $this->securityEvents->record(
+            $type,
+            $session->userIdentifier,
+            $this->firewallName,
+            ['series' => $series],
+        );
+        $this->entityManager->remove($session);
+        $this->entityManager->flush();
+
+        throw new AuthenticationException($message);
     }
 
     /** @throws CookieTheftException Always. */

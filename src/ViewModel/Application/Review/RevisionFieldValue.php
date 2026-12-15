@@ -40,16 +40,16 @@ final readonly class RevisionFieldValue
 
     public function changeKind(bool $comparable): RevisionChangeKind
     {
-        // A set of switches contains its own before and after inside each switch, so the value itself has no side that
-        // is absent and would otherwise read as new every time.
+        // Each flag carries its own before and after, so the value-level presence check does not apply: a flag set is
+        // always present and would read as new every time.
         if (null !== self::flagsIn($this->new)) {
             return $comparable && $this->isChanged()
                 ? RevisionChangeKind::Changed
                 : RevisionChangeKind::Same;
         }
 
-        $before = $comparable && $this->holds($this->old);
-        $after = $this->holds($this->new);
+        $before = $comparable && $this->isPresent($this->old);
+        $after = $this->isPresent($this->new);
 
         return match (true) {
             !$before && !$after => RevisionChangeKind::Same,
@@ -60,13 +60,13 @@ final readonly class RevisionFieldValue
         };
     }
 
-    private function holds(mixed $value): bool
+    private function isPresent(mixed $value): bool
     {
         return match (true) {
             null === $value => false,
             '' === $value => false,
             [] === $value => false,
-            $value instanceof RevisionDateRange => $value->holds(),
+            $value instanceof RevisionDateRange => $value->isPresent(),
             default => true,
         };
     }

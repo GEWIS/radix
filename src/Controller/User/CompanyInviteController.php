@@ -89,7 +89,7 @@ class CompanyInviteController extends AbstractController
         );
 
         // The account is theirs from here on, but the portal is closed to a company without a running contract, so
-        // signing them in would only be undone by the access guard on the next request. Say so instead; the password
+        // signing them in would only be undone by the access guard on the next request. Warn instead; the password
         // they just chose works as soon as the board enters the package.
         if (
             !$this->accessPolicy->isAllowed(
