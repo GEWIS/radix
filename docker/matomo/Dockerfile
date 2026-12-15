@@ -23,7 +23,7 @@ RUN curl -o SecurityInfo.zip \
       && mv SecurityInfo /usr/src/matomo/plugins
 
 RUN curl -L -o AnalyticsOptOut.zip \
-      https://github.com/GEWIS/gewisweb-analytics-opt-out/archive/refs/tags/v1.0.3-gewisweb.zip \
+      https://github.com/GEWIS/gewisweb-analytics-opt-out/archive/refs/tags/v1.0.4-gewisweb.zip \
       && unzip -j AnalyticsOptOut.zip -d "AnalyticsOptOut" \
       && rm AnalyticsOptOut.zip \
       && mv AnalyticsOptOut /usr/src/matomo/plugins
