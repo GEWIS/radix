@@ -305,10 +305,6 @@
         <source>%count% in line</source>
         <target state="translated">%count% in de rij</target>
       </trans-unit>
-      <trans-unit id="9W1HhkK" resname="%count% item is waiting for a decision|%count% items are waiting for a decision">
-        <source>%count% item is waiting for a decision|%count% items are waiting for a decision</source>
-        <target state="translated">Er wacht %count% inzending op een besluit|Er wachten %count% inzendingen op een besluit</target>
-      </trans-unit>
       <trans-unit id="30tji6_" resname="%count% minute|%count% minutes">
         <source>%count% minute|%count% minutes</source>
         <target>%count% minuut|%count% minuten</target>
@@ -3533,10 +3529,6 @@
         <source>Every day it asked for is freed for whoever is next in line. You can propose it again while the round is open.</source>
         <target>Elke aangevraagde dag komt vrij voor wie er als volgende in de rij staat. Je kunt het opnieuw indienen zolang de ronde open is.</target>
       </trans-unit>
-      <trans-unit id="kUxm48F" resname="Every decision of the selected meetings, ordered by meeting, point and decision number, as a LaTeX document ready to be typeset.">
-        <source>Every decision of the selected meetings, ordered by meeting, point and decision number, as a LaTeX document ready to be typeset.</source>
-        <target state="translated">Elk besluit van de geselecteerde vergaderingen, op volgorde van vergadering, punt en besluitnummer, als een LaTeX-document dat klaar is om gezet te worden.</target>
-      </trans-unit>
       <trans-unit id="94QDl8R" resname="Every free-text decision reads in both languages.">
         <source>Every free-text decision reads in both languages.</source>
         <target state="translated">Elk vrijetekstbesluit is in beide talen te lezen.</target>
@@ -3608,10 +3600,6 @@
       <trans-unit id="ctxbcB." resname="Everyone else">
         <source>Everyone else</source>
         <target>Iedereen anders</target>
-      </trans-unit>
-      <trans-unit id="ibvUgTf" resname="Everyone on the register, and what needs doing about them.">
-        <source>Everyone on the register, and what needs doing about them.</source>
-        <target state="translated">Iedereen in het register, en wat er voor hen gedaan moet worden.</target>
       </trans-unit>
       <trans-unit id="SJrV1WZ" resname="Everyone reads this on the calendar, so make it say what the activity is.">
         <source>Everyone reads this on the calendar, so make it say what the activity is.</source>
@@ -11145,10 +11133,6 @@
         <source>What you can reach here follows the body you are in. The board changes who may do what.</source>
         <target state="translated">Wat je hier kunt bereiken volgt uit het orgaan waar je in zit. Het bestuur wijzigt wie wat mag.</target>
       </trans-unit>
-      <trans-unit id="p9ChyN1" resname="What you get">
-        <source>What you get</source>
-        <target state="translated">Wat je krijgt</target>
-      </trans-unit>
       <trans-unit id="hVJUtNn" resname="What you may still claim">
         <source>What you may still claim</source>
         <target state="translated">Wat je nog mag claimen</target>
@@ -12000,10 +11984,6 @@
       <trans-unit id="kItPvyq" resname="not on the website yet">
         <source>not on the website yet</source>
         <target state="translated">nog niet op de website</target>
-      </trans-unit>
-      <trans-unit id="PqFx6jk" resname="oldest %duration%">
-        <source>oldest %duration%</source>
-        <target state="translated">oudste %duration%</target>
       </trans-unit>
       <trans-unit id="fl1sHmm" resname="on approval">
         <source>on approval</source>

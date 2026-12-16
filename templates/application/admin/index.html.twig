@@ -6,17 +6,9 @@
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
         <div>
             <h2 class="mb-1">{{ 'Administration'|trans }}</h2>
-            <p class="text-muted mb-0">
-                {% if totalCount == 0 %}
-                    {{ 'Nothing is waiting on you right now.'|trans }}
-                {% else %}
-                    {{ '%count% item is waiting for a decision|%count% items are waiting for a decision'|trans({
-                        '%count%': totalCount,
-                    }) }}{% if oldest is not null %},
-                        {{ 'oldest %duration%'|trans({'%duration%': relative_time(oldest)}) }}
-                    {% endif %}
-                {% endif %}
-            </p>
+            {% if totalCount == 0 %}
+                <p class="text-muted mb-0">{{ 'Nothing is waiting on you right now.'|trans }}</p>
+            {% endif %}
         </div>
 
         <div class="d-flex flex-wrap gap-2">

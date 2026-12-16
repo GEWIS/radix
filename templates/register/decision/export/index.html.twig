@@ -37,27 +37,13 @@
             </div>
         </div>
     {% else %}
-        <div class="row g-3">
-            <div class="col-12 col-xl-8">
-                <div class="panel">
-                    <div class="panel-heading"><h3>{{ 'Meetings'|trans }}</h3></div>
-                    <div class="panel-body">
-                        {{ form_start(form, {attr: {'data-turbo': 'false'}}) }}
-                            {{ form_row(form.meetings, {'attr': {'size': 24}}) }}
-                            {{ form_widget(form.submit, {'attr': {'class': 'btn-gewis-primary'}}) }}
-                        {{ form_end(form) }}
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-xl-4">
-                <div class="panel">
-                    <div class="panel-heading"><h3>{{ 'What you get'|trans }}</h3></div>
-                    <div class="panel-body">
-                        <p class="text-secondary mb-0">
-                            {{ 'Every decision of the selected meetings, ordered by meeting, point and decision number, as a LaTeX document ready to be typeset.'|trans }}
-                        </p>
-                    </div>
-                </div>
+        <div class="panel">
+            <div class="panel-heading"><h3>{{ 'Meetings'|trans }}</h3></div>
+            <div class="panel-body">
+                {{ form_start(form, {attr: {'data-turbo': 'false'}}) }}
+                    {{ form_row(form.meetings, {'attr': {'size': 24}}) }}
+                    {{ form_widget(form.submit, {'attr': {'class': 'btn-gewis-primary'}}) }}
+                {{ form_end(form) }}
             </div>
         </div>
     {% endif %}
