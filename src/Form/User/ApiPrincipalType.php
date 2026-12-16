@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form\User;
 
-use App\Entity\Register\User\ApiPrincipal;
+use App\Entity\User\ApiPrincipal;
 use App\Entity\User\Enums\ApiPermissions;
 use Override;
 use Symfony\Component\Form\AbstractType;

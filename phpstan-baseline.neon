@@ -415,10 +415,10 @@ parameters:
 			path: src/Entity/Register/SubDecision/Reappointment.php
 
 		-
-			message: '#^Property App\\Entity\\Register\\User\\ApiPrincipal\:\:\$permissions type mapping mismatch\: backing type string of enum App\\Entity\\User\\Enums\\ApiPermissions does not match value type mixed of the database type array\|bool\|float\|int\|JsonSerializable\|stdClass\|string\|null\.$#'
+			message: '#^Property App\\Entity\\User\\ApiPrincipal\:\:\$permissions type mapping mismatch\: backing type string of enum App\\Entity\\User\\Enums\\ApiPermissions does not match value type mixed of the database type array\|bool\|float\|int\|JsonSerializable\|stdClass\|string\|null\.$#'
 			identifier: doctrine.enumType
 			count: 1
-			path: src/Entity/Register/User/ApiPrincipal.php
+			path: src/Entity/User/ApiPrincipal.php
 
 		-
 			message: '#^Property App\\Entity\\User\\ExternalApp\:\:\$claims type mapping mismatch\: backing type string of enum App\\Entity\\User\\Enums\\JWTClaims does not match value type mixed of the database type array\|bool\|float\|int\|JsonSerializable\|stdClass\|string\|null\.$#'
@@ -823,7 +823,7 @@ parameters:
 			path: src/Repository/Register/MeetingRepository.php
 
 		-
-			message: '#^PHPDoc tag @var with type array\<App\\Entity\\Register\\User\\ApiPrincipal\> is not subtype of type list\<App\\Entity\\Register\\User\\ApiPrincipal\>\.$#'
+			message: '#^PHPDoc tag @var with type array\<App\\Entity\\User\\ApiPrincipal\> is not subtype of type list\<App\\Entity\\User\\ApiPrincipal\>\.$#'
 			identifier: varTag.type
 			count: 1
 			path: src/Repository/User/ApiPrincipalRepository.php

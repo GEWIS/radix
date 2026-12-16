@@ -8,7 +8,7 @@ Any new authorization logic MUST reason about which one it has. Never assume `$t
 
 - `App\Entity\User\User`: website members, keyed by `lidnr` (membership number); roles derived from member type, explicit `UserRole` rows, and self-assigned role.
 - `App\Entity\User\CompanyUser`: corporate users, keyed by company id; always `ROLE_COMPANY_USER`.
-- `App\Entity\Register\User\ApiPrincipal`: principals and tokens for machine access, on the register.
+- `App\Entity\User\ApiPrincipal`: principals and tokens for machine access.
 
 ## The register has no accounts of its own
 

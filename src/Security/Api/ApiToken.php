@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Security\Api;
 
-use App\Entity\Register\User\ApiPrincipal;
+use App\Entity\User\ApiPrincipal;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 
 use function assert;

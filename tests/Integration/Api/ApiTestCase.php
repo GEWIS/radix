@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Api;
 
-use App\Entity\Register\User\ApiPrincipal;
+use App\Entity\User\ApiPrincipal;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Repository\User\ApiPrincipalRepository;
 use App\Tests\Integration\DatabaseTestCase;
-use Doctrine\ORM\EntityManagerInterface;
-use Override;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
@@ -25,22 +23,6 @@ abstract class ApiTestCase extends DatabaseTestCase
 {
     protected const string VERSIONED_ACCEPT = 'application/vnd.gewis.gewisdb+json;version=5.0.0';
 
-    private EntityManagerInterface $register;
-
-    #[Override]
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $register = self::getContainer()->get('doctrine')->getManager('register');
-        self::assertInstanceOf(
-            EntityManagerInterface::class,
-            $register,
-        );
-
-        $this->register = $register;
-    }
-
     /**
      * @param ApiPermissions[] $permissions
      */
@@ -51,15 +33,15 @@ abstract class ApiTestCase extends DatabaseTestCase
         $principal->setPermissions($permissions);
         $token = $principal->generateToken();
 
-        $this->register->persist($principal);
-        $this->register->flush();
+        $this->entityManager->persist($principal);
+        $this->entityManager->flush();
 
         return $token;
     }
 
     protected function principalFor(string $token): ApiPrincipal
     {
-        $this->register->clear();
+        $this->entityManager->clear();
 
         $principal = self::getContainer()->get(ApiPrincipalRepository::class)->findByToken($token);
         self::assertInstanceOf(
@@ -70,9 +52,9 @@ abstract class ApiTestCase extends DatabaseTestCase
         return $principal;
     }
 
-    protected function saveRegister(): void
+    protected function save(): void
     {
-        $this->register->flush();
+        $this->entityManager->flush();
     }
 
     /**
