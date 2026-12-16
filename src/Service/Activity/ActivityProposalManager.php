@@ -222,7 +222,6 @@ final readonly class ActivityProposalManager
         ];
         $notification->setRecipient(
             null,
-            null,
             UserRoles::Board,
         );
 

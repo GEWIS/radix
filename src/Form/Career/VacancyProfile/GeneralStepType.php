@@ -29,8 +29,7 @@ use function Symfony\Component\Translation\t;
 
 /**
  * The slug and the package are on the vacancy rather than on a revision, so a change to either takes effect the moment
- * it is saved instead of when the committee agrees to it. Once the vacancy is live `identity_editable` is false and
- * only the board may still change them.
+ * it is saved instead of when the committee agrees to it.
  *
  * @extends AbstractType<VacancyData>
  */
@@ -52,42 +51,35 @@ class GeneralStepType extends AbstractType
         FormBuilderInterface $builder,
         array $options,
     ): void {
-        if (true === $options['identity_editable']) {
-            $builder
-                ->add(
-                    'slugName',
-                    TextType::class,
-                    [
-                        'label' => t('Slug'),
-                        'help' => t('Identifies the vacancy in its web address, within its company and category.'),
-                    ],
-                )
-                ->add(
-                    'packageId',
-                    ChoiceType::class,
-                    [
-                        'label' => t('Job package'),
-                        'placeholder' => false,
-                        'choices' => $this->packageChoices(
-                            $options['company'],
-                            $options['current_package_id'],
-                        ),
-                    ],
-                );
-        }
-
-        if (true === $options['admin']) {
-            $builder->add(
+        $builder
+            ->add(
+                'slugName',
+                TextType::class,
+                [
+                    'label' => t('Slug'),
+                    'help' => t('Identifies the vacancy in its web address, within its company and category.'),
+                ],
+            )
+            ->add(
+                'packageId',
+                ChoiceType::class,
+                [
+                    'label' => t('Job package'),
+                    'placeholder' => false,
+                    'choices' => $this->packageChoices(
+                        $options['company'],
+                        $options['current_package_id'],
+                    ),
+                ],
+            )
+            ->add(
                 'published',
                 CheckboxType::class,
                 [
                     'label' => t('Show this vacancy on the website'),
                     'required' => false,
                 ],
-            );
-        }
-
-        $builder
+            )
             ->add(
                 'category',
                 EnumType::class,
@@ -190,22 +182,12 @@ class GeneralStepType extends AbstractType
     {
         $resolver->setDefaults([
             'inherit_data' => true,
-            'admin' => false,
-            'identity_editable' => true,
             'company' => null,
             'current_package_id' => null,
         ]);
 
         self::configureLabelOptions($resolver);
 
-        $resolver->setAllowedTypes(
-            'admin',
-            'bool',
-        );
-        $resolver->setAllowedTypes(
-            'identity_editable',
-            'bool',
-        );
         $resolver->setAllowedTypes(
             'company',
             [

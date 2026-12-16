@@ -4,25 +4,20 @@ declare(strict_types=1);
 
 namespace App\Service\Career;
 
-use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Career\CompanyBannerPackage;
 use App\Entity\Career\Enums\CompanyAuditVerbs;
-use App\Entity\User\CompanyUser;
-use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Message\Application\PublishDomainNotificationMessage;
 use App\Service\Application\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
- * Putting an image on a banner package. Both sides of the arrangement come through here: a company proposes a banner
- * and waits for the committee, and the committee sets one straight away because it is the approver itself.
+ * Putting an image on a banner package. The committee sets a banner straight away, because it is the approver
+ * itself.
  *
- * Whatever the new image displaces is reclaimed once the change is stored, so a proposal that was superseded, or a
- * banner that has been replaced, does not leave its bytes behind.
+ * Whatever the new image displaces is reclaimed once the change is stored, so a banner that has been replaced does
+ * not leave its bytes behind.
  */
 final readonly class CompanyBannerService
 {
@@ -30,7 +25,6 @@ final readonly class CompanyBannerService
         private CompanyImageUploadService $imageUploadService,
         private CompanyAuditLogger $auditLogger,
         private FileStorage $fileStorage,
-        private MessageBusInterface $messageBus,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private EntityManagerInterface $entityManager,
     ) {
@@ -67,50 +61,6 @@ final readonly class CompanyBannerService
         return true;
     }
 
-    /**
-     * A company putting a banner up for the committee to look at. Whatever is on the site stays there in the meantime.
-     *
-     * @return bool whether the image could be stored
-     */
-    public function propose(
-        CompanyBannerPackage $package,
-        UploadedFile $file,
-        CompanyUser $proposedBy,
-    ): bool {
-        $path = $this->store(
-            $package,
-            $file,
-        );
-        if (null === $path) {
-            return false;
-        }
-
-        // A second proposal before the committee has looked at the first leaves the earlier upload behind, so what is
-        // reclaimed here is that one and not the banner that is live.
-        $replaced = $package->proposeImage(
-            $path,
-            $proposedBy,
-        );
-
-        $this->settle(
-            $package,
-            $proposedBy,
-            CompanyAuditVerbs::BannerProposed,
-            $replaced,
-        );
-
-        $id = $package->id;
-        if (null !== $id) {
-            $this->messageBus->dispatch(new PublishDomainNotificationMessage(
-                NotificationType::CompanyBannerAwaitingReview,
-                $id,
-                UserRoles::CompanyAdmin,
-            ));
-        }
-
-        return true;
-    }
-
     private function store(
         CompanyBannerPackage $package,
         UploadedFile $file,
@@ -124,7 +74,7 @@ final readonly class CompanyBannerService
 
     private function settle(
         CompanyBannerPackage $package,
-        CompanyUser|User $actor,
+        User $actor,
         CompanyAuditVerbs $verb,
         ?string $replaced,
     ): void {

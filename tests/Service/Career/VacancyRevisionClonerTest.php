@@ -67,7 +67,6 @@ final class VacancyRevisionClonerTest extends TestCase
             $author,
             $draft->getAuthor(),
         );
-        self::assertNull($draft->getAuthorCompanyUser());
     }
 
     public function testDeepCopiesTextsButCarriesCategoryAndLabelsByReference(): void

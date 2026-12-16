@@ -8,9 +8,7 @@ use App\Controller\Association\BodyController;
 use App\Entity\Association\Body;
 use App\Entity\Association\BodyInformation;
 use App\Entity\Register\Enums\BodyTypes;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
-use App\Repository\User\CompanyUserRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +16,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 use function str_contains;
 
@@ -27,7 +24,7 @@ use function str_contains;
  * member sees it and everybody else is offered the login instead.
  *
  * The panel requires the member role rather than IS_AUTHENTICATED_FULLY, because a remember-me session does not have
- * that role. The member role also keeps out a company representative, which full authentication did not.
+ * that role.
  */
 final class BodyControllerTest extends DatabaseTestCase
 {
@@ -64,40 +61,6 @@ final class BodyControllerTest extends DatabaseTestCase
 
     public function testAVisitorWithoutAnAccountIsOfferedTheLogin(): void
     {
-        $this->pushRequest();
-
-        $content = $this->render();
-
-        self::assertStringNotContainsString(
-            'id="body-members"',
-            $content,
-        );
-        self::assertStringNotContainsString(
-            'BÖDY Smits',
-            $content,
-        );
-    }
-
-    /**
-     * A representative signs in on their own firewall and is a fully authenticated user, but is not a member. The
-     * names of a body's members are not theirs to read.
-     */
-    public function testACompanyRepresentativeIsNotShownTheMembers(): void
-    {
-        $companyUser = self::getContainer()->get(CompanyUserRepository::class)
-            ->loadUserByIdentifier('recruitment@nexunt.example.com');
-        self::assertInstanceOf(
-            CompanyUser::class,
-            $companyUser,
-        );
-
-        self::getContainer()->get('security.token_storage')->setToken(
-            new UsernamePasswordToken(
-                $companyUser,
-                'company',
-                $companyUser->getRoles(),
-            ),
-        );
         $this->pushRequest();
 
         $content = $this->render();

@@ -49,7 +49,6 @@ final class NotificationTypeTest extends TestCase
                 NotificationType::ActivityAwaitingReview,
                 NotificationType::CompanyRevisionAwaitingReview,
                 NotificationType::VacancyRevisionAwaitingReview,
-                NotificationType::CompanyBannerAwaitingReview,
                 NotificationType::BodyInformationRevisionAwaitingReview,
                 NotificationType::PollRevisionAwaitingReview,
                 NotificationType::ActivityProposalAwaitingDecision,
@@ -114,7 +113,7 @@ final class NotificationTypeTest extends TestCase
     }
 
     /**
-     * Whichever firewall the reader is on, a notice about their own account has to point at their own security page.
+     * A notice about a member's own account has to point at their own security page.
      */
     public function testAccountNoticesFollowTheRecipientToTheirOwnSecurityPage(): void
     {
@@ -122,11 +121,6 @@ final class NotificationTypeTest extends TestCase
             self::assertSame(
                 'user_security_index',
                 $type->route(Firewall::Main),
-                $type->value,
-            );
-            self::assertSame(
-                'company_user_security_index',
-                $type->route(Firewall::Company),
                 $type->value,
             );
             self::assertSame(

@@ -4,23 +4,18 @@ declare(strict_types=1);
 
 namespace App\Service\Career;
 
-use App\Entity\Application\Enums\NotificationType;
-use App\Entity\Career\CompanyBannerPackage;
 use App\Entity\Career\CompanyJobPackage;
 use App\Entity\Career\CompanyPackage;
 use App\Entity\Career\Enums\CompanyAuditVerbs;
 use App\Entity\Career\Vacancy;
 use App\Entity\User\User;
-use App\Repository\Application\NotificationRepository;
 use App\Service\Application\EditLockService;
-use App\Service\Application\FileStorage;
 use App\Service\Application\RevisionDiscarder;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Adding, changing and taking away the packages a company has bought, and settling a banner once it has been decided
- * on.
+ * Adding, changing and taking away the packages a company has bought.
  *
  * Every one of these has its own audit entry, and the entry commits with the change it describes: a timeline that
  * disagrees with what happened is worse than one that is missing.
@@ -32,8 +27,6 @@ final readonly class CompanyPackageService
         private EditLockService $editLockService,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private EntityManagerInterface $entityManager,
-        private FileStorage $fileStorage,
-        private NotificationRepository $notificationRepository,
         private RevisionDiscarder $revisionDiscarder,
     ) {
     }
@@ -101,39 +94,6 @@ final readonly class CompanyPackageService
             $this->entityManager->remove($package);
             $this->entityManager->flush();
         });
-    }
-
-    /**
-     * What both decisions do once the banner itself has been settled: record who decided, reclaim the image nothing
-     * points at any more, and remove the queue notification so the company's next proposal is announced again.
-     */
-    public function settleBanner(
-        CompanyBannerPackage $banner,
-        User $actor,
-        CompanyAuditVerbs $verb,
-        ?string $discardedImage,
-    ): void {
-        $this->auditLogger->log(
-            $banner->company,
-            $actor,
-            $verb,
-        );
-
-        $this->entityManager->flush();
-
-        if (null !== $discardedImage) {
-            $this->fileStorage->remove($discardedImage);
-        }
-
-        $id = $banner->id;
-        if (null === $id) {
-            return;
-        }
-
-        $this->notificationRepository->removeForSubject(
-            NotificationType::CompanyBannerAwaitingReview,
-            $id,
-        );
     }
 
     /**

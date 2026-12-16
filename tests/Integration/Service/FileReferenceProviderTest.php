@@ -58,30 +58,6 @@ final class FileReferenceProviderTest extends DatabaseTestCase
     }
 
     /**
-     * A proposal is not on show anywhere yet, but the committee has to be able to look at it, so the bytes behind it
-     * are as referenced as the ones behind the banner that is up.
-     */
-    public function testAProposedBannerIsReferencedTooWhileItAwaitsADecision(): void
-    {
-        $package = $this->entityManager->getRepository(CompanyBannerPackage::class)->findOneBy([]);
-        self::assertInstanceOf(
-            CompanyBannerPackage::class,
-            $package,
-            'The seed is expected to contain a company banner package.',
-        );
-        $package->setImage('career/2/images/live-banner.png');
-        $package->proposeImage(
-            'career/2/images/proposed-banner.png',
-            null,
-        );
-        $this->entityManager->flush();
-
-        $provider = new CompanyBannerReferenceProvider($this->entityManager);
-
-        self::assertTrue($provider->references('career/2/images/proposed-banner.png'));
-    }
-
-    /**
      * All four columns count. The cut is what a page serves, and the original is what the crop is moved against
      * later, so neither may be reclaimed while a revision still names it.
      */

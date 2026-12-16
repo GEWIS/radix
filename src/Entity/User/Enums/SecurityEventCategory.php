@@ -19,7 +19,6 @@ enum SecurityEventCategory: string
     case Elevation = 'elevation';
     case Delegation = 'delegation';
     case Api = 'api';
-    case Network = 'network';
     case Account = 'account';
 
     public function label(): TranslatableMessage
@@ -32,7 +31,6 @@ enum SecurityEventCategory: string
             self::Elevation => new TranslatableMessage('Confirmation'),
             self::Delegation => new TranslatableMessage('Impersonation'),
             self::Api => new TranslatableMessage('API'),
-            self::Network => new TranslatableMessage('Networks'),
             self::Account => new TranslatableMessage('Account'),
         };
     }

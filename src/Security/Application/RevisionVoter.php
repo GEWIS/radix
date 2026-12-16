@@ -8,7 +8,6 @@ use App\Entity\Application\RevisableInterface;
 use App\Entity\Application\RevisionInterface;
 use App\Entity\Association\Body;
 use App\Entity\Association\Member;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use Override;
@@ -86,7 +85,7 @@ final class RevisionVoter extends Voter
         $revisable = $this->resolveRevisable($subject);
         $revision = $this->resolveRevision($subject);
 
-        // Reviewing (approve/reject/...) is members-only and naturally false for company users (they lack the roles).
+        // Reviewing (approve/reject/...) is members-only.
         $canApprove = $this->canApprove($revisable);
         $isOwner = $this->isOwner(
             $user,
@@ -95,7 +94,7 @@ final class RevisionVoter extends Voter
         );
 
         return match ($attribute) {
-            // Owners (creator, revision author, body member, or the owning company's users) and reviewers may look.
+            // Owners (creator, revision author, or body member) and reviewers may look.
             self::VIEW => $canApprove || $isOwner,
             // Approving, rejecting, requesting changes, starting a review and closing are reviewer-only.
             self::APPROVE => $canApprove,
@@ -131,8 +130,7 @@ final class RevisionVoter extends Voter
 
     /**
      * Whether the current user owns the resource. A member owns it when they created it, authored the revision under
-     * consideration, or are installed in its organising body. A company user owns it when it belongs to their company
-     * (company-scoped editing of vacancies/profiles).
+     * consideration, or are installed in its organising body.
      */
     private function isOwner(
         ?object $user,
@@ -157,14 +155,6 @@ final class RevisionVoter extends Voter
                 $member,
                 $revisable->getResourceBody(),
             );
-        }
-
-        if ($user instanceof CompanyUser) {
-            $company = $revisable->getResourceCompany();
-
-            return null !== $company
-                && null !== $company->id
-                && $company->id === $user->company->id;
         }
 
         return false;

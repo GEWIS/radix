@@ -6,7 +6,6 @@ namespace App\Entity\Application;
 
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Association\Member;
-use App\Entity\User\CompanyUser;
 use DateTimeImmutable;
 
 /**
@@ -49,18 +48,11 @@ interface RevisionInterface
     public function detachPreviousRevision(): void;
 
     /**
-     * The member who authored this revision, if it was authored by a member (null when authored by a company).
+     * The member who authored this revision, if any.
      */
     public function getAuthor(): ?Member;
 
     public function setAuthor(?Member $author): void;
-
-    /**
-     * The company user who authored this revision, if it was authored by a company (null when authored by a member).
-     */
-    public function getAuthorCompanyUser(): ?CompanyUser;
-
-    public function setAuthorCompanyUser(?CompanyUser $authorCompanyUser): void;
 
     /**
      * A human-readable name for the author of this revision.

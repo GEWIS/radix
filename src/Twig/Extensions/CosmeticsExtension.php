@@ -12,7 +12,7 @@ use Twig\TwigFunction;
 
 /**
  * Exposes `cosmetics_disabled()` to templates: true only when the current user is a member who has turned the festive
- * cosmetics off. Anonymous visitors and company users have no such setting, so they always keep cosmetics on.
+ * cosmetics off. Anonymous visitors have no such setting, so they always keep cosmetics on.
  * Centralising the check keeps `base.html.twig` from having to guard the user type inline.
  */
 class CosmeticsExtension extends AbstractExtension

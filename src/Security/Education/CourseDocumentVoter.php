@@ -20,9 +20,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  * downloaded by a logged-in member from anywhere, or by anyone from a machine on the TU/e campus network. Everyone else
  * still sees that it exists: browsing and searching the archive is open to all.
  *
- * Company users are deliberately not covered: a corporate account is not a member, and being logged in as one says
- * nothing about being entitled to course material.
- *
  * @extends Voter<string, CourseDocument>
  */
 final class CourseDocumentVoter extends Voter

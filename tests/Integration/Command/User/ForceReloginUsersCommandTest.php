@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Command\User;
 
 use App\Entity\Association\AssociationYear;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\SecurityEventType;
 use App\Entity\User\SecurityLog;
 use App\Entity\User\User;
@@ -19,7 +18,7 @@ use const JSON_THROW_ON_ERROR;
 
 /**
  * On 1 July every remember-me cookie must stop working, and this run signs the whole association out. It updates one
- * column of every member account, records one row, and leaves company accounts alone unless asked.
+ * column of every member account and records one row.
  */
 final class ForceReloginUsersCommandTest extends DatabaseTestCase
 {
@@ -81,40 +80,6 @@ final class ForceReloginUsersCommandTest extends DatabaseTestCase
                 512,
                 JSON_THROW_ON_ERROR,
             ),
-        );
-    }
-
-    /**
-     * Company accounts have their own sessions. They are signed out only when asked, and then no member is signed
-     * out instead.
-     */
-    public function testCompanyAccountsAreOnlySignedOutWhenAsked(): void
-    {
-        $companyAccounts = $this->countTable(CompanyUser::class);
-        $memberAccounts = $this->countTable(User::class);
-
-        $result = static::runCommand(
-            'app:users:force-relogin',
-            [
-                'date' => '2030-07-01',
-                '--company-users' => true,
-            ],
-        );
-        $this->assertCommandIsSuccessful($result);
-
-        $this->entityManager->clear();
-        self::assertSame(
-            $companyAccounts,
-            $this->countWithReloginAt(CompanyUser::class),
-        );
-        self::assertSame(
-            0,
-            $this->countWithReloginAt(User::class),
-            'A run for company accounts leaves the members alone.',
-        );
-        self::assertStringContainsString(
-            'Updated forceReloginAt for ' . $companyAccounts . ' company users.',
-            $result->getDisplay(),
         );
     }
 

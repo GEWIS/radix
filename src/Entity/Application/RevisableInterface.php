@@ -51,7 +51,7 @@ interface RevisableInterface
 
     /**
      * The company that owns this resource, if any (a vacancy/company profile); null for member/body-owned resources
-     * such as activities. Used to grant a company's users edit rights over their own resources.
+     * such as activities.
      */
     public function getResourceCompany(): ?Company;
 

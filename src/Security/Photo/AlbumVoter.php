@@ -74,7 +74,7 @@ final class AlbumVoter extends Voter
 
         $user = $token->getUser();
         if (!$user instanceof User) {
-            // Anonymous and company users cannot browse albums.
+            // Anonymous visitors cannot browse albums.
             return false;
         }
 

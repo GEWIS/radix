@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Repository\User;
 
 use App\Entity\Association\Member;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\PasswordReset;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -30,17 +29,6 @@ class PasswordResetRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(
             ['member' => $member],
-            ['id' => 'DESC'],
-        );
-    }
-
-    /**
-     * Return the most recently created PasswordReset for a CompanyUser (if any).
-     */
-    public function findForCompanyUser(CompanyUser $companyUser): ?PasswordReset
-    {
-        return $this->findOneBy(
-            ['companyUser' => $companyUser],
             ['id' => 'DESC'],
         );
     }
@@ -74,22 +62,6 @@ class PasswordResetRepository extends ServiceEntityRepository
             ->setParameter(
                 'member',
                 $member,
-            )
-            ->getQuery()
-            ->execute();
-    }
-
-    /**
-     * Invalidate every outstanding reset for a CompanyUser, enforcing single-use of the reset link.
-     */
-    public function deleteAllForCompanyUser(CompanyUser $companyUser): void
-    {
-        $this->createQueryBuilder('p')
-            ->delete()
-            ->where('p.companyUser = :companyUser')
-            ->setParameter(
-                'companyUser',
-                $companyUser,
             )
             ->getQuery()
             ->execute();

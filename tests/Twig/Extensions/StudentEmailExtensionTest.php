@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Twig\Extensions;
 
 use App\Entity\Association\Member;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Twig\Extensions\StudentEmailExtension;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -66,11 +65,6 @@ final class StudentEmailExtensionTest extends TestCase
             null,
             false,
         ];
-    }
-
-    public function testACompanyUserIsNeverTold(): void
-    {
-        self::assertFalse($this->extension(self::createStub(CompanyUser::class))->showStudentEmailNotice());
     }
 
     public function testAPasserByIsNeverTold(): void

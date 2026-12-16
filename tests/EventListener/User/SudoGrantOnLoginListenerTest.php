@@ -81,20 +81,6 @@ final class SudoGrantOnLoginListenerTest extends TestCase
         self::assertFalse($sudoMode->isActive());
     }
 
-    public function testTheCompanyPortalGrantsLikeTheMainFirewall(): void
-    {
-        $sudoMode = $this->sudoModeOn('company');
-
-        $this->listener($sudoMode)(
-            $this->event(
-                $this->passwordPassport(),
-                firewallName: 'company',
-            ),
-        );
-
-        self::assertTrue($sudoMode->isActive());
-    }
-
     private function passwordPassport(): Passport
     {
         return new Passport(
@@ -103,15 +89,15 @@ final class SudoGrantOnLoginListenerTest extends TestCase
         );
     }
 
-    private function sudoModeOn(string $firewall = 'main'): SudoMode
+    private function sudoModeOn(): SudoMode
     {
         return $this->sudoMode(
             $this->session(),
             $this->tokenStorage(
                 'tom',
-                $firewall,
+                'main',
             ),
-            $firewall,
+            'main',
         );
     }
 

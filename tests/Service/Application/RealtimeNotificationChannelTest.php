@@ -7,7 +7,6 @@ namespace App\Tests\Service\Application;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Service\Application\DeviceDescription;
 use App\Service\Application\NotificationContextResolver;
@@ -59,23 +58,6 @@ final class RealtimeNotificationChannelTest extends TestCase
         self::assertTrue($this->updates[0]->isPrivate());
     }
 
-    public function testACompanyRecipientIsReachedOnTheCompanyFirewall(): void
-    {
-        $notification = $this->notification(origin: ['browser' => 'Chrome 124', 'system' => 'Windows 11']);
-        $notification->setRecipient(
-            null,
-            $this->company('3'),
-        );
-
-        $this->channel()->deliver($notification);
-
-        self::assertSame(
-            ['gewis/user/company/3'],
-            $this->updates[0]->getTopics(),
-        );
-        self::assertTrue($this->updates[0]->isPrivate());
-    }
-
     /**
      * A notification naming a device has no subject to resolve, and dropping it would lose exactly the ones that
      * matter most: the account warnings that outlive whatever they describe.
@@ -110,14 +92,6 @@ final class RealtimeNotificationChannelTest extends TestCase
         $user->method('getUserIdentifier')->willReturn($identifier);
 
         return $user;
-    }
-
-    private function company(string $identifier): CompanyUser
-    {
-        $companyUser = self::createStub(CompanyUser::class);
-        $companyUser->method('getUserIdentifier')->willReturn($identifier);
-
-        return $companyUser;
     }
 
     /**

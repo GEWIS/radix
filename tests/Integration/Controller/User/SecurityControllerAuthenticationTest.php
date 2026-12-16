@@ -7,7 +7,6 @@ namespace App\Tests\Integration\Controller\User;
 use AltchaOrg\Altcha\Altcha;
 use AltchaOrg\Altcha\CreateChallengeOptions;
 use AltchaOrg\Altcha\SolveChallengeOptions;
-use App\Controller\User\CompanyUserController;
 use App\Controller\User\UserController;
 use App\Message\User\PasswordResetRequestEmail;
 use App\Tests\Integration\DatabaseTestCase;
@@ -84,30 +83,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
         self::assertStringContainsString(
             'Email address',
             $content,
-        );
-    }
-
-    /**
-     * A representative signs in with their address alone, so their form has no membership number to ask for.
-     */
-    public function testTheCompanyPasswordResetRequestFormHasNoMembershipNumber(): void
-    {
-        $request = $this->pushRequest('/en/company/forgot-password');
-
-        $response = self::getContainer()->get(CompanyUserController::class)->passwordResetRequest(
-            $request,
-            $this->limiter('limiter.password_reset_ip'),
-            $this->limiter('limiter.password_reset_credentials'),
-            self::getContainer()->get(MessageBusInterface::class),
-        );
-
-        self::assertSame(
-            Response::HTTP_OK,
-            $response->getStatusCode(),
-        );
-        self::assertStringNotContainsString(
-            'Membership number',
-            (string) $response->getContent(),
         );
     }
 
@@ -204,58 +179,6 @@ final class SecurityControllerAuthenticationTest extends DatabaseTestCase
             $transport->getSent(),
             static fn ($envelope): bool => $envelope->getMessage() instanceof PasswordResetRequestEmail,
         ));
-    }
-
-    public function testACompleteCompanyResetRequestIsQueuedAndConfirmed(): void
-    {
-        $session = self::getContainer()->get('session.factory')->createSession();
-        self::assertInstanceOf(
-            FlashBagAwareSessionInterface::class,
-            $session,
-        );
-        $email = 'recruitment@nexunt.example.com';
-
-        $request = Request::create(
-            '/en/company/forgot-password',
-            'POST',
-            [
-                'password_reset_request_form' => [
-                    '_csrf_token' => 'csrf-token',
-                    'email' => $email,
-                    'security' => $this->solvedAltcha(),
-                ],
-            ],
-        );
-        $request->headers->set(
-            'Sec-Fetch-Site',
-            'same-origin',
-        );
-        $request->server->set(
-            'REMOTE_ADDR',
-            '198.51.100.23',
-        );
-        $request->setSession($session);
-        self::getContainer()->get('request_stack')->push($request);
-
-        $response = self::getContainer()->get(CompanyUserController::class)->passwordResetRequest(
-            $request,
-            $this->limiter('limiter.password_reset_ip'),
-            $this->limiter('limiter.password_reset_credentials'),
-            self::getContainer()->get(MessageBusInterface::class),
-        );
-
-        self::assertSame(
-            Response::HTTP_FOUND,
-            $response->getStatusCode(),
-        );
-        self::assertStringContainsString(
-            '/company/forgot-password',
-            self::redirectTarget($response),
-        );
-        self::assertNotSame(
-            [],
-            $session->getFlashBag()->get('success'),
-        );
     }
 
     public function testASolvedCaptchaCannotBeReplayed(): void

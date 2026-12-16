@@ -6,14 +6,6 @@
     <div class="row justify-content-center">
         <div class="col col-sm-10 col-lg-6 col-xl-4">
             <div class="panel">
-                <nav class="nav nav-tabs nav-fill">
-                    <a href="{{ path('user_login') }}" class="nav-link {{ ('user' === type) ? 'active' : '' }}">
-                        {{ 'Members'|trans }}
-                    </a>
-                    <a href="{{ path('company_user_login') }}" class="nav-link {{ ('company_user' === type) ? 'active' : '' }}">
-                        {{ 'Companies'|trans }}
-                    </a>
-                </nav>
                 <div class="panel-heading">
                     <h3>{{ 'Login'|trans }}</h3>
                 </div>
@@ -32,11 +24,7 @@
                             <div class="form-floating mb-2">
                                 <input type="text" value="{{ last_username }}" placeholder="{{ 'jane.doe@example.com'|trans }}" name="_username" id="username" class="form-control{% if error %} is-invalid{% endif %}" autocomplete="username" required autofocus>
                                 <label class="required" for="username">
-                                    {%- if 'user' === type -%}
-                                        {{ 'Email address or membership number'|trans }}
-                                    {%- else -%}
-                                        {{ 'Email address'|trans }}
-                                    {%- endif -%}
+                                    {{ 'Email address or membership number'|trans }}
                                 </label>
                             </div>
                             <div class="form-floating mb-2">
@@ -52,8 +40,7 @@
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
 
                             <div class="form-floating mb-2">
-                                {% set password_reset_request = 'user' === type ? 'user_forgot_password' : 'company_user_forgot_password' %}
-                                <a href="{{ path(password_reset_request) }}">
+                                <a href="{{ path('user_forgot_password') }}">
                                     {{ 'Forgot password?'|trans }}
                                 </a>
                             </div>

@@ -2,9 +2,6 @@
     Choosing a language navigates away, but a theme or the cosmetics switch should not close the panel while
     the reader is still looking at it, which is what `data-bs-auto-close="outside"` is for.
 #}
-{# The register signs its own accounts in, on their own firewall, so `app.user` on a register page is
-   neither a member nor a company user. The type is checked rather than assumed. #}
-{% set user_type = null !== app.user and app.user.userType is defined ? app.user.userType : null %}
 <li class="nav-item dropdown">
     <button class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside"
             role="button" aria-haspopup="true" aria-expanded="false" aria-label="{{ 'Settings'|trans }}"
@@ -62,7 +59,7 @@
                 </button>
             </div>
         </li>
-        {% if enum('App\\Entity\\User\\Enums\\UserTypes').User == user_type %}
+        {% if null !== app.user %}
             <li><hr class="dropdown-divider"></li>
             <li>
                 <h6 class="dropdown-header">{{ 'Cosmetics'|trans }}</h6>

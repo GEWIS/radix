@@ -61,28 +61,26 @@ final class CompanyProfileDataTest extends TestCase
         self::assertFalse($data->languageEnglish);
     }
 
-    public function testWritingBackTouchesIdentityOnlyWhenThatStepWasThere(): void
+    public function testEverythingTheFlowCollectedIsWritten(): void
     {
         $company = new Company();
-        $company->name = 'Nexunt';
-        $company->slugName = 'nexunt';
-        $company->published = true;
+        $company->name = 'Old';
+        $company->slugName = 'old';
+        $company->published = false;
 
         $revision = new CompanyRevision();
-        $data = $this->filled();
 
-        $data->applyTo(
+        $this->filled()->applyTo(
             $company,
             $revision,
-            false,
         );
 
         self::assertSame(
-            'Nexunt',
+            'A Company',
             $company->name,
         );
         self::assertSame(
-            'nexunt',
+            'a-company',
             $company->slugName,
         );
         self::assertTrue($company->published);
@@ -106,30 +104,6 @@ final class CompanyProfileDataTest extends TestCase
             ['instagram' => 'contact'],
             $revision->getSocialHandles(),
         );
-    }
-
-    public function testTheBoardCanRewriteWhatIdentifiesTheCompany(): void
-    {
-        $company = new Company();
-        $company->name = 'Old';
-        $company->slugName = 'old';
-        $company->published = false;
-
-        $this->filled()->applyTo(
-            $company,
-            new CompanyRevision(),
-            true,
-        );
-
-        self::assertSame(
-            'A Company',
-            $company->name,
-        );
-        self::assertSame(
-            'a-company',
-            $company->slugName,
-        );
-        self::assertTrue($company->published);
     }
 
     public function testAProfileMayNotHaveBothLanguagesOff(): void

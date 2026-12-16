@@ -6,7 +6,6 @@ namespace App\Service\Application;
 
 use App\Entity\Application\AbstractRevisionComment;
 use App\Entity\Application\RevisionInterface;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -56,7 +55,7 @@ final readonly class RevisionReviewService
      */
     public function applyTransition(
         RevisionInterface $revision,
-        User|CompanyUser $actor,
+        User $actor,
         string $transition,
         string $message = '',
     ): void {
@@ -82,7 +81,7 @@ final readonly class RevisionReviewService
      */
     public function startDraft(
         RevisionInterface $revision,
-        User|CompanyUser $author,
+        User $author,
     ): RevisionInterface {
         $draft = $this->revisionReviser->spawnDraft(
             $revision,
@@ -110,7 +109,7 @@ final readonly class RevisionReviewService
      */
     public function comment(
         RevisionInterface $revision,
-        User|CompanyUser $actor,
+        User $actor,
         string $body,
     ): void {
         $this->entityManager->persist($this->newComment(
@@ -127,7 +126,7 @@ final readonly class RevisionReviewService
      */
     private function newComment(
         RevisionInterface $revision,
-        User|CompanyUser $actor,
+        User $actor,
         string $body,
     ): AbstractRevisionComment {
         $class = $revision->getCommentClass();
@@ -135,12 +134,7 @@ final readonly class RevisionReviewService
         $comment = new $class();
         $comment->attachTo($revision);
         $comment->body = $body;
-
-        if ($actor instanceof User) {
-            $comment->author = $actor;
-        } else {
-            $comment->authorCompanyUser = $actor;
-        }
+        $comment->author = $actor;
 
         return $comment;
     }

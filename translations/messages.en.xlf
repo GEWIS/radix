@@ -105,10 +105,6 @@
         <source>%actor% added this company</source>
         <target state="translated">%actor% added this company</target>
       </trans-unit>
-      <trans-unit id="Sp21762" resname="%actor% approved the proposed banner">
-        <source>%actor% approved the proposed banner</source>
-        <target state="translated">%actor% approved the proposed banner</target>
-      </trans-unit>
       <trans-unit id="LYAL5sM" resname="%actor% changed the %detail% package">
         <source>%actor% changed the %detail% package</source>
         <target state="translated">%actor% changed the %detail% package</target>
@@ -121,10 +117,6 @@
         <source>%actor% changed the tags of %subject%</source>
         <target state="translated">%actor% changed the tags of %subject%</target>
       </trans-unit>
-      <trans-unit id="3gW..gM" resname="%actor% changed which vacancies are highlighted">
-        <source>%actor% changed which vacancies are highlighted</source>
-        <target state="translated">%actor% changed which vacancies are highlighted</target>
-      </trans-unit>
       <trans-unit id="q7etaAQ" resname="%actor% changed which version of %subject% is shown">
         <source>%actor% changed which version of %subject% is shown</source>
         <target state="translated">%actor% changed which version of %subject% is shown</target>
@@ -133,33 +125,13 @@
         <source>%actor% copied the reference selection from %subject%</source>
         <target state="translated">%actor% copied the reference selection from %subject%</target>
       </trans-unit>
-      <trans-unit id="m2eyimY" resname="%actor% invited %detail% to represent this company">
-        <source>%actor% invited %detail% to represent this company</source>
-        <target state="translated">%actor% invited %detail% to represent this company</target>
-      </trans-unit>
-      <trans-unit id="sbNNFOH" resname="%actor% let %detail% back into the portal">
-        <source>%actor% let %detail% back into the portal</source>
-        <target state="translated">%actor% let %detail% back into the portal</target>
-      </trans-unit>
       <trans-unit id="jcUe2ee" resname="%actor% locked a discussion thread on %subject%">
         <source>%actor% locked a discussion thread on %subject%</source>
         <target state="translated">%actor% locked a discussion thread on %subject%</target>
       </trans-unit>
-      <trans-unit id="QjZY5N4" resname="%actor% made %detail% the primary contact">
-        <source>%actor% made %detail% the primary contact</source>
-        <target state="translated">%actor% made %detail% the primary contact</target>
-      </trans-unit>
-      <trans-unit id="JIqp4yI" resname="%actor% proposed a new banner">
-        <source>%actor% proposed a new banner</source>
-        <target state="translated">%actor% proposed a new banner</target>
-      </trans-unit>
       <trans-unit id="nUcF18Q" resname="%actor% put a new banner on the site">
         <source>%actor% put a new banner on the site</source>
         <target state="translated">%actor% put a new banner on the site</target>
-      </trans-unit>
-      <trans-unit id="Nq2JuYe" resname="%actor% rejected the proposed banner">
-        <source>%actor% rejected the proposed banner</source>
-        <target state="translated">%actor% rejected the proposed banner</target>
       </trans-unit>
       <trans-unit id="XuH2w1V" resname="%actor% removed %subject%">
         <source>%actor% removed %subject%</source>
@@ -184,10 +156,6 @@
       <trans-unit id="Qp..YXt" resname="%actor% removed the %detail% package">
         <source>%actor% removed the %detail% package</source>
         <target state="translated">%actor% removed the %detail% package</target>
-      </trans-unit>
-      <trans-unit id="iYxRO95" resname="%actor% removed the account of %detail%">
-        <source>%actor% removed the account of %detail%</source>
-        <target state="translated">%actor% removed the account of %detail%</target>
       </trans-unit>
       <trans-unit id="MExi5Sa" resname="%actor% removed the minutes">
         <source>%actor% removed the minutes</source>
@@ -216,14 +184,6 @@
       <trans-unit id="_ZNALm2" resname="%actor% restored a comment on %subject%">
         <source>%actor% restored a comment on %subject%</source>
         <target state="translated">%actor% restored a comment on %subject%</target>
-      </trans-unit>
-      <trans-unit id="j40KfCT" resname="%actor% sent the invitation for %detail% again">
-        <source>%actor% sent the invitation for %detail% again</source>
-        <target state="translated">%actor% sent the invitation for %detail% again</target>
-      </trans-unit>
-      <trans-unit id="Tl0oiIl" resname="%actor% shut %detail% out of the portal">
-        <source>%actor% shut %detail% out of the portal</source>
-        <target state="translated">%actor% shut %detail% out of the portal</target>
       </trans-unit>
       <trans-unit id="toexvtO" resname="%actor% unlocked a discussion thread on %subject%">
         <source>%actor% unlocked a discussion thread on %subject%</source>
@@ -257,10 +217,6 @@
         <source>%actor% withdrew a comment on %subject%</source>
         <target state="translated">%actor% withdrew a comment on %subject%</target>
       </trans-unit>
-      <trans-unit id="dRpTiou" resname="%actor% withdrew the invitation for %detail%">
-        <source>%actor% withdrew the invitation for %detail%</source>
-        <target state="translated">%actor% withdrew the invitation for %detail%</target>
-      </trans-unit>
       <trans-unit id="KuqZYjY" resname="%admitted% admitted, %waiting% waiting, capacity %capacity%">
         <source>%admitted% admitted, %waiting% waiting, capacity %capacity%</source>
         <target>%admitted% admitted, %waiting% waiting, capacity %capacity%</target>
@@ -292,10 +248,6 @@
       <trans-unit id="aaoWlT3" resname="%count% agenda point|%count% agenda points">
         <source>%count% agenda point|%count% agenda points</source>
         <target state="translated">%count% agenda point|%count% agenda points</target>
-      </trans-unit>
-      <trans-unit id="Igz2Qhv" resname="%count% banners are waiting for a decision.">
-        <source>%count% banners are waiting for a decision.</source>
-        <target state="translated">%count% banners are waiting for a decision.</target>
       </trans-unit>
       <trans-unit id="9OwezIT" resname="%count% bodies are waiting for a day.">
         <source>%count% bodies are waiting for a day.</source>
@@ -405,10 +357,6 @@
         <source>%count% page|%count% pages</source>
         <target state="translated">%count% page|%count% pages</target>
       </trans-unit>
-      <trans-unit id="S4YjSoD" resname="%count% person can act for your company.|%count% people can act for your company.">
-        <source>%count% person can act for your company.|%count% people can act for your company.</source>
-        <target state="translated">%count% person can act for your company.|%count% people can act for your company.</target>
-      </trans-unit>
       <trans-unit id="YEE0fRC" resname="%count% places left">
         <source>%count% places left</source>
         <target>%count% places left</target>
@@ -465,10 +413,6 @@
         <source>%count% tasks have not run when they should have.</source>
         <target>%count% tasks have not run when they should have.</target>
       </trans-unit>
-      <trans-unit id="ajBXKtO" resname="%count% unfinished draft|%count% unfinished drafts">
-        <source>%count% unfinished draft|%count% unfinished drafts</source>
-        <target state="translated">%count% unfinished draft|%count% unfinished drafts</target>
-      </trans-unit>
       <trans-unit id="h0.aJWt" resname="%count% vacancies have been submitted for review.">
         <source>%count% vacancies have been submitted for review.</source>
         <target state="translated">%count% vacancies have been submitted for review.</target>
@@ -492,10 +436,6 @@
       <trans-unit id="N6OPL1H" resname="%creations% subscriptions and %deletions% unsubscriptions pending">
         <source>%creations% subscriptions and %deletions% unsubscriptions pending</source>
         <target state="translated">%creations% subscriptions and %deletions% unsubscriptions pending</target>
-      </trans-unit>
-      <trans-unit id="6uXTuDo" resname="%detail% accepted their invitation">
-        <source>%detail% accepted their invitation</source>
-        <target state="translated">%detail% accepted their invitation</target>
       </trans-unit>
       <trans-unit id="yRTBNMp" resname="%duration% ago">
         <source>%duration% ago</source>
@@ -533,10 +473,6 @@
         <source>%name% has not been tagged in any photos yet.</source>
         <target state="translated">%name% has not been tagged in any photos yet.</target>
       </trans-unit>
-      <trans-unit id="m_pxDF." resname="%name% has proposed a new banner.">
-        <source>%name% has proposed a new banner.</source>
-        <target state="translated">%name% has proposed a new banner.</target>
-      </trans-unit>
       <trans-unit id="knysdqX" resname="%name% has submitted a new profile for review.">
         <source>%name% has submitted a new profile for review.</source>
         <target state="translated">%name% has submitted a new profile for review.</target>
@@ -544,18 +480,6 @@
       <trans-unit id="NLlYcga" resname="%name% has submitted changes to its page for review.">
         <source>%name% has submitted changes to its page for review.</source>
         <target state="translated">%name% has submitted changes to its page for review.</target>
-      </trans-unit>
-      <trans-unit id="oPN8.NH" resname="%name% will be able to sign in to the career portal again.">
-        <source>%name% will be able to sign in to the career portal again.</source>
-        <target state="translated">%name% will be able to sign in to the career portal again.</target>
-      </trans-unit>
-      <trans-unit id="KFmBzKD" resname="%name% will be signed out and cannot sign in again. Everything they wrote stays where it is.">
-        <source>%name% will be signed out and cannot sign in again. Everything they wrote stays where it is.</source>
-        <target state="translated">%name% will be signed out and cannot sign in again. Everything they wrote stays where it is.</target>
-      </trans-unit>
-      <trans-unit id="KHOG_Ie" resname="%name% will be signed out everywhere and will have to sign in again.">
-        <source>%name% will be signed out everywhere and will have to sign in again.</source>
-        <target state="translated">%name% will be signed out everywhere and will have to sign in again.</target>
       </trans-unit>
       <trans-unit id="roaijuC" resname="%name% will no longer be allowed to vote on your behalf and will be notified by email.">
         <source>%name% will no longer be allowed to vote on your behalf and will be notified by email.</source>
@@ -576,10 +500,6 @@
       <trans-unit id="BK.WgLh" resname="%number% rows">
         <source>%number% rows</source>
         <target state="translated">%number% rows</target>
-      </trans-unit>
-      <trans-unit id="Xl7akVH" resname="%package% runs out on %date%">
-        <source>%package% runs out on %date%</source>
-        <target state="translated">%package% runs out on %date%</target>
       </trans-unit>
       <trans-unit id="Svp1vNf" resname="%people% people, %signups% sign-ups, %multi% in more than one list">
         <source>%people% people, %signups% sign-ups, %multi% in more than one list</source>
@@ -653,10 +573,6 @@
         <source>* (wildcard) - every permission, including the ones added after this token was issued</source>
         <target>* (wildcard) - every permission, including the ones added after this token was issued</target>
       </trans-unit>
-      <trans-unit id="FSVrLmg" resname="A banner runs between the news items on the GEWIS home page, so the whole association sees it and not only the students browsing vacancies. Ask your contact at GEWIS what a banner package would cost you.">
-        <source>A banner runs between the news items on the GEWIS home page, so the whole association sees it and not only the students browsing vacancies. Ask your contact at GEWIS what a banner package would cost you.</source>
-        <target state="translated">A banner runs between the news items on the GEWIS home page, so the whole association sees it and not only the students browsing vacancies. Ask your contact at GEWIS what a banner package would cost you.</target>
-      </trans-unit>
       <trans-unit id="g.K7xEf" resname="A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually hiring. Ask your supervisor, or the education committee, about opportunities in your own group.">
         <source>A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually hiring. Ask your supervisor, or the education committee, about opportunities in your own group.</source>
         <target>A career does not have to mean leaving. The TU/e takes on PhD candidates and PDEng trainees every year, and the departments our members graduate from are usually hiring. Ask your supervisor, or the education committee, about opportunities in your own group.</target>
@@ -697,17 +613,9 @@
         <source>A document keeps its versions and discussion. Tags start empty, so you can choose them again for this meeting.</source>
         <target state="translated">A document keeps its versions and discussion. Tags start empty, so you can choose them again for this meeting.</target>
       </trans-unit>
-      <trans-unit id="ii1C5FZ" resname="A draft only goes to GEWIS once you submit it for review.">
-        <source>A draft only goes to GEWIS once you submit it for review.</source>
-        <target state="translated">A draft only goes to GEWIS once you submit it for review.</target>
-      </trans-unit>
       <trans-unit id="_pU.X4C" resname="A few hours a week, on your own schedule.">
         <source>A few hours a week, on your own schedule.</source>
         <target state="translated">A few hours a week, on your own schedule.</target>
-      </trans-unit>
-      <trans-unit id="o8mlHI1" resname="A highlight puts one of your vacancies at the top of the career page, above every other posting. Ask your contact at GEWIS what a highlight package would cost you.">
-        <source>A highlight puts one of your vacancies at the top of the career page, above every other posting. Ask your contact at GEWIS what a highlight package would cost you.</source>
-        <target state="translated">A highlight puts one of your vacancies at the top of the career page, above every other posting. Ask your contact at GEWIS what a highlight package would cost you.</target>
       </trans-unit>
       <trans-unit id="B39L3Uq" resname="A label that is in use cannot be removed. Retire it instead: it is kept where it is already used, but is no longer offered.">
         <source>A label that is in use cannot be removed. Retire it instead: it is kept where it is already used, but is no longer offered.</source>
@@ -733,17 +641,9 @@
         <source>A new draft was created. Edit it and submit it for review.</source>
         <target state="translated">A new draft was created. Edit it and submit it for review.</target>
       </trans-unit>
-      <trans-unit id="oDatyKj" resname="A new link is emailed to %email%. The previous link stops working.">
-        <source>A new link is emailed to %email%. The previous link stops working.</source>
-        <target state="translated">A new link is emailed to %email%. The previous link stops working.</target>
-      </trans-unit>
       <trans-unit id="z8UYICG" resname="A new photo album &quot;%name%&quot; is online.">
         <source>A new photo album "%name%" is online.</source>
         <target state="translated">A new photo album "%name%" is online.</target>
-      </trans-unit>
-      <trans-unit id="6aavkhW" resname="A new vacancy, and every change to one, is checked by your contact at GEWIS before it appears on the website.">
-        <source>A new vacancy, and every change to one, is checked by your contact at GEWIS before it appears on the website.</source>
-        <target state="translated">A new vacancy, and every change to one, is checked by your contact at GEWIS before it appears on the website.</target>
       </trans-unit>
       <trans-unit id="Eqe8Fig" resname="A page is found by its own words rather than by a number, so what is written here is the address it answers to. Leave the parts a page higher up the tree does not have empty.">
         <source>A page is found by its own words rather than by a number, so what is written here is the address it answers to. Leave the parts a page higher up the tree does not have empty.</source>
@@ -792,10 +692,6 @@
       <trans-unit id="qhmiyL6" resname="A test of your message is on its way to you.">
         <source>A test of your message is on its way to you.</source>
         <target>A test of your message is on its way to you.</target>
-      </trans-unit>
-      <trans-unit id="dfASo9T" resname="A vacancy that closes, or that you take down, is removed from the career page automatically.">
-        <source>A vacancy that closes, or that you take down, is removed from the career page automatically.</source>
-        <target>A vacancy that closes, or that you take down, is removed from the career page automatically.</target>
       </trans-unit>
       <trans-unit id="KD6UD0B" resname="A virtual meeting puts on the record what this meeting decided. Naming that decision keeps the two from being read as two, and hides it from the decision search in favour of this one.">
         <source>A virtual meeting puts on the record what this meeting decided. Naming that decision keeps the two from being read as two, and hides it from the decision search in favour of this one.</source>
@@ -889,10 +785,6 @@
         <source>Abrogation</source>
         <target state="translated">Abrogation</target>
       </trans-unit>
-      <trans-unit id="zbkebIO" resname="Accept your invitation">
-        <source>Accept your invitation</source>
-        <target state="translated">Accept your invitation</target>
-      </trans-unit>
       <trans-unit id="5DOuCi7" resname="Access Denied">
         <source>Access Denied</source>
         <target state="translated">Access Denied</target>
@@ -932,10 +824,6 @@
       <trans-unit id="3cz4hJw" resname="Active Member">
         <source>Active Member</source>
         <target state="translated">Active Member</target>
-      </trans-unit>
-      <trans-unit id="vN9zvIr" resname="Active Member - Authenticated member and in a body">
-        <source>Active Member - Authenticated member and in a body</source>
-        <target state="translated">Active Member - Authenticated member and in a body</target>
       </trans-unit>
       <trans-unit id="l0bDq89" resname="Active Sessions">
         <source>Active Sessions</source>
@@ -1677,10 +1565,6 @@
         <source>Ask questions and give feedback before the meeting.</source>
         <target state="translated">Ask questions and give feedback before the meeting.</target>
       </trans-unit>
-      <trans-unit id="6lT9ySs" resname="Ask your contact at GEWIS to add or remove somebody.">
-        <source>Ask your contact at GEWIS to add or remove somebody.</source>
-        <target>Ask your contact at GEWIS to add or remove somebody.</target>
-      </trans-unit>
       <trans-unit id="4bcq6sL" resname="Assign">
         <source>Assign</source>
         <target>Assign</target>
@@ -1880,10 +1764,6 @@
       <trans-unit id="rep8aq2" resname="Banner logo">
         <source>Banner logo</source>
         <target state="translated">Banner logo</target>
-      </trans-unit>
-      <trans-unit id="LNfw4H_" resname="Banners">
-        <source>Banners</source>
-        <target state="translated">Banners</target>
       </trans-unit>
       <trans-unit id="rWM97hF" resname="Basic">
         <source>Basic</source>
@@ -2137,17 +2017,9 @@
         <source>Career</source>
         <target state="translated">Career</target>
       </trans-unit>
-      <trans-unit id="U.zrbEp" resname="Career Development and External Affairs Officer">
-        <source>Career Development and External Affairs Officer</source>
-        <target state="translated">Career Development and External Affairs Officer</target>
-      </trans-unit>
       <trans-unit id="kUnrHOO" resname="Career events">
         <source>Career events</source>
         <target state="translated">Career events</target>
-      </trans-unit>
-      <trans-unit id="QNUTcQ_" resname="Career portal">
-        <source>Career portal</source>
-        <target state="translated">Career portal</target>
       </trans-unit>
       <trans-unit id="TCuBV30" resname="Cast your vote">
         <source>Cast your vote</source>
@@ -2209,10 +2081,6 @@
         <source>Change(s) of %entity% have been saved!</source>
         <target state="translated">Change(s) of %entity% have been saved!</target>
       </trans-unit>
-      <trans-unit id="A4XK4fk" resname="Changes go to your contact at GEWIS first; what is live stays live until they agree.">
-        <source>Changes go to your contact at GEWIS first; what is live stays live until they agree.</source>
-        <target state="translated">Changes go to your contact at GEWIS first; what is live stays live until they agree.</target>
-      </trans-unit>
       <trans-unit id="jygrwRx" resname="Changes requested">
         <source>Changes requested</source>
         <target state="translated">Changes requested</target>
@@ -2252,10 +2120,6 @@
       <trans-unit id="vZloDGs" resname="Choose when the draw happens">
         <source>Choose when the draw happens</source>
         <target>Choose when the draw happens</target>
-      </trans-unit>
-      <trans-unit id="h9itp_Z" resname="Choose your highlights">
-        <source>Choose your highlights</source>
-        <target state="translated">Choose your highlights</target>
       </trans-unit>
       <trans-unit id="sTB.dTa" resname="Choosing a membership type turns this application into a member record.">
         <source>Choosing a membership type turns this application into a member record.</source>
@@ -2445,10 +2309,6 @@
         <source>Company</source>
         <target state="translated">Company</target>
       </trans-unit>
-      <trans-unit id="n7uHqeM" resname="Company - Authenticated company representative">
-        <source>Company - Authenticated company representative</source>
-        <target state="translated">Company - Authenticated company representative</target>
-      </trans-unit>
       <trans-unit id="M5qkgjU" resname="Company Admin">
         <source>Company Admin</source>
         <target state="translated">Company Admin</target>
@@ -2457,33 +2317,13 @@
         <source>Company Admin - C4 members</source>
         <target state="translated">Company Admin - C4 members</target>
       </trans-unit>
-      <trans-unit id="sX0owWl" resname="Company Users">
-        <source>Company Users</source>
-        <target state="translated">Company Users</target>
-      </trans-unit>
-      <trans-unit id="qc1Bs7a" resname="Company access withdrawn">
-        <source>Company access withdrawn</source>
-        <target state="translated">Company access withdrawn</target>
-      </trans-unit>
-      <trans-unit id="DifjhI6" resname="Company accounts">
-        <source>Company accounts</source>
-        <target state="translated">Company accounts</target>
-      </trans-unit>
       <trans-unit id="2j5gH8T" resname="Company administrator">
         <source>Company administrator</source>
         <target state="translated">Company administrator</target>
       </trans-unit>
-      <trans-unit id="ZDrdeQk" resname="Company area">
-        <source>Company area</source>
-        <target state="translated">Company area</target>
-      </trans-unit>
       <trans-unit id="dqA1dS7" resname="Company is being edited">
         <source>Company is being edited</source>
         <target state="translated">Company is being edited</target>
-      </trans-unit>
-      <trans-unit id="0jcTC3E" resname="Company profile">
-        <source>Company profile</source>
-        <target state="translated">Company profile</target>
       </trans-unit>
       <trans-unit id="k.dn_DH" resname="Company profiles">
         <source>Company profiles</source>
@@ -2612,10 +2452,6 @@
       <trans-unit id="_GXgKds" resname="Continue Body">
         <source>Continue Body</source>
         <target state="translated">Continue Body</target>
-      </trans-unit>
-      <trans-unit id="0kOeFqp" resname="Continue your draft">
-        <source>Continue your draft</source>
-        <target state="translated">Continue your draft</target>
       </trans-unit>
       <trans-unit id="JF6Pquz" resname="Contract">
         <source>Contract</source>
@@ -2781,10 +2617,6 @@
         <source>Create external application</source>
         <target>Create external application</target>
       </trans-unit>
-      <trans-unit id="Noj5uJ4" resname="Create my account">
-        <source>Create my account</source>
-        <target state="translated">Create my account</target>
-      </trans-unit>
       <trans-unit id="17GpwOR" resname="Create new API principal">
         <source>Create new API principal</source>
         <target state="translated">Create new API principal</target>
@@ -2820,10 +2652,6 @@
       <trans-unit id="ENNAt59" resname="Currently on the board as">
         <source>Currently on the board as</source>
         <target state="translated">Currently on the board as</target>
-      </trans-unit>
-      <trans-unit id="CLV479f" resname="Currently on the career page">
-        <source>Currently on the career page</source>
-        <target state="translated">Currently on the career page</target>
       </trans-unit>
       <trans-unit id="ql421nq" resname="Custom">
         <source>Custom</source>
@@ -3329,10 +3157,6 @@
         <source>Draft</source>
         <target state="translated">Draft</target>
       </trans-unit>
-      <trans-unit id="Iv2b3Nc" resname="Drafts">
-        <source>Drafts</source>
-        <target state="translated">Drafts</target>
-      </trans-unit>
       <trans-unit id="K7bMJ_K" resname="Drag PDFs here or click to select">
         <source>Drag PDFs here or click to select</source>
         <target>Drag PDFs here or click to select</target>
@@ -3441,10 +3265,6 @@
         <source>Edit album</source>
         <target state="translated">Edit album</target>
       </trans-unit>
-      <trans-unit id="pSVPqZU" resname="Edit company profile">
-        <source>Edit company profile</source>
-        <target state="translated">Edit company profile</target>
-      </trans-unit>
       <trans-unit id="Jvv8OUo" resname="Edit course">
         <source>Edit course</source>
         <target state="translated">Edit course</target>
@@ -3489,17 +3309,9 @@
         <source>Edit the round</source>
         <target state="translated">Edit the round</target>
       </trans-unit>
-      <trans-unit id="5ImdDDP" resname="Edit your profile">
-        <source>Edit your profile</source>
-        <target state="translated">Edit your profile</target>
-      </trans-unit>
       <trans-unit id="E4Bhrqz" resname="Edit your sign-up">
         <source>Edit your sign-up</source>
         <target>Edit your sign-up</target>
-      </trans-unit>
-      <trans-unit id="AXw4Ns4" resname="Edit your vacancy">
-        <source>Edit your vacancy</source>
-        <target state="translated">Edit your vacancy</target>
       </trans-unit>
       <trans-unit id="zNQA7.2" resname="Edited">
         <source>Edited</source>
@@ -3573,10 +3385,6 @@
         <source>Email verified?</source>
         <target>Email verified?</target>
       </trans-unit>
-      <trans-unit id="wCkyDyA" resname="Email your contact at GEWIS">
-        <source>Email your contact at GEWIS</source>
-        <target state="translated">Email your contact at GEWIS</target>
-      </trans-unit>
       <trans-unit id="8THsPC2" resname="Enable Dutch and/or English and fill in the fields below. At least one language must be used.">
         <source>Enable Dutch and/or English and fill in the fields below. At least one language must be used.</source>
         <target state="translated">Enable Dutch and/or English and fill in the fields below. At least one language must be used.</target>
@@ -3605,17 +3413,9 @@
         <source>End</source>
         <target>End</target>
       </trans-unit>
-      <trans-unit id="hOepERI" resname="End all sessions?">
-        <source>End all sessions?</source>
-        <target state="translated">End all sessions?</target>
-      </trans-unit>
       <trans-unit id="liO9jgY" resname="End date and time">
         <source>End date and time</source>
         <target state="translated">End date and time</target>
-      </trans-unit>
-      <trans-unit id="yNUVnqC" resname="End sessions">
-        <source>End sessions</source>
-        <target state="translated">End sessions</target>
       </trans-unit>
       <trans-unit id="KLjXk98" resname="Ended">
         <source>Ended</source>
@@ -3793,10 +3593,6 @@
         <source>Everybody still waiting for a place on at least one list.</source>
         <target>Everybody still waiting for a place on at least one list.</target>
       </trans-unit>
-      <trans-unit id="xMd0Hq2" resname="Everybody who can act for %company% here. To add somebody, or to remove one of them, ask your contact at GEWIS.">
-        <source>Everybody who can act for %company% here. To add somebody, or to remove one of them, ask your contact at GEWIS.</source>
-        <target state="translated">Everybody who can act for %company% here. To add somebody, or to remove one of them, ask your contact at GEWIS.</target>
-      </trans-unit>
       <trans-unit id="b4smB2G" resname="Everybody who signed up before %date% is in the draw.">
         <source>Everybody who signed up before %date% is in the draw.</source>
         <target state="translated">Everybody who signed up before %date% is in the draw.</target>
@@ -3876,14 +3672,6 @@
       <trans-unit id="uqEuwiO" resname="Everything uploaded for this page, whether or not it is shown. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.">
         <source>Everything uploaded for this page, whether or not it is shown. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.</source>
         <target state="translated">Everything uploaded for this page, whether or not it is shown. Taking a picture out of the text leaves it here, so it can be put back; removing it here throws the file away.</target>
-      </trans-unit>
-      <trans-unit id="utOBMqh" resname="Everything you can do for your company on the GEWIS website.">
-        <source>Everything you can do for your company on the GEWIS website.</source>
-        <target state="translated">Everything you can do for your company on the GEWIS website.</target>
-      </trans-unit>
-      <trans-unit id="jBUBMWE" resname="Everything you have on the GEWIS career page, plus what is still waiting on you or on us.">
-        <source>Everything you have on the GEWIS career page, plus what is still waiting on you or on us.</source>
-        <target state="translated">Everything you have on the GEWIS career page, plus what is still waiting on you or on us.</target>
       </trans-unit>
       <trans-unit id="ZjTJJ5t" resname="Exam">
         <source>Exam</source>
@@ -4060,10 +3848,6 @@
       <trans-unit id="idkT3DH" resname="Family name">
         <source>Family name</source>
         <target state="translated">Family name</target>
-      </trans-unit>
-      <trans-unit id="_TDnkfl" resname="Feature on the career page">
-        <source>Feature on the career page</source>
-        <target state="translated">Feature on the career page</target>
       </trans-unit>
       <trans-unit id="sQ4WiFu" resname="Featured">
         <source>Featured</source>
@@ -4297,10 +4081,6 @@
         <source>GEWIS has many different committees, learn more about them below!</source>
         <target state="translated">GEWIS has many different committees, learn more about them below!</target>
       </trans-unit>
-      <trans-unit id="ZGQ.bmS" resname="GEWIS is reviewing your proposed banner">
-        <source>GEWIS is reviewing your proposed banner</source>
-        <target>GEWIS is reviewing your proposed banner</target>
-      </trans-unit>
       <trans-unit id="M5kUte1" resname="GEWIS is the study association of the department of Mathematics and Computer Science at Eindhoven University of Technology.">
         <source>GEWIS is the study association of the department of Mathematics and Computer Science at Eindhoven University of Technology.</source>
         <target state="translated">GEWIS is the study association of the department of Mathematics and Computer Science at Eindhoven University of Technology.</target>
@@ -4380,14 +4160,6 @@
       <trans-unit id="uBkTf4O" resname="Get in touch">
         <source>Get in touch</source>
         <target state="translated">Get in touch</target>
-      </trans-unit>
-      <trans-unit id="c3XTpok" resname="Get in touch with your contact at GEWIS to renew it.">
-        <source>Get in touch with your contact at GEWIS to renew it.</source>
-        <target state="translated">Get in touch with your contact at GEWIS to renew it.</target>
-      </trans-unit>
-      <trans-unit id="C5UFqqz" resname="Get in touch with your contact at GEWIS to renew.">
-        <source>Get in touch with your contact at GEWIS to renew.</source>
-        <target state="translated">Get in touch with your contact at GEWIS to renew.</target>
       </trans-unit>
       <trans-unit id="fWcy6pp" resname="Give Function">
         <source>Give Function</source>
@@ -4533,10 +4305,6 @@
         <source>Have a GEWIS account? Log in to sign up.</source>
         <target>Have a GEWIS account? Log in to sign up.</target>
       </trans-unit>
-      <trans-unit id="eal3zjR" resname="Have a look at the feedback and send it back in.">
-        <source>Have a look at the feedback and send it back in.</source>
-        <target state="translated">Have a look at the feedback and send it back in.</target>
-      </trans-unit>
       <trans-unit id="Azl4qKj" resname="Heads up!">
         <source>Heads up!</source>
         <target state="translated">Heads up!</target>
@@ -4620,10 +4388,6 @@
       <trans-unit id="XdAlCJ6" resname="Highlighted vacancies">
         <source>Highlighted vacancies</source>
         <target state="translated">Highlighted vacancies</target>
-      </trans-unit>
-      <trans-unit id="tSusVTR" resname="Highlights">
-        <source>Highlights</source>
-        <target state="translated">Highlights</target>
       </trans-unit>
       <trans-unit id="DsduDV2" resname="Hiring GEWIS members?">
         <source>Hiring GEWIS members?</source>
@@ -4993,10 +4757,6 @@
         <source>Internships, graduation projects and full-time positions, all of them from companies that know what a GEWIS member studies.</source>
         <target state="translated">Internships, graduation projects and full-time positions, all of them from companies that know what a GEWIS member studies.</target>
       </trans-unit>
-      <trans-unit id="ZqaMMgQ" resname="Invite a representative">
-        <source>Invite a representative</source>
-        <target state="translated">Invite a representative</target>
-      </trans-unit>
       <trans-unit id="HEXPss6" resname="Is 18+?">
         <source>Is 18+?</source>
         <target state="translated">Is 18+?</target>
@@ -5013,10 +4773,6 @@
         <source>It exists only in the complex plane of wishful thinking.</source>
         <target state="translated">It exists only in the complex plane of wishful thinking.</target>
       </trans-unit>
-      <trans-unit id="byybl0N" resname="It goes up once your contact has looked at it.">
-        <source>It goes up once your contact has looked at it.</source>
-        <target state="translated">It goes up once your contact has looked at it.</target>
-      </trans-unit>
       <trans-unit id="T5F3zK_" resname="It had no references left.">
         <source>It had no references left.</source>
         <target state="translated">It had no references left.</target>
@@ -5024,10 +4780,6 @@
       <trans-unit id="NSRd0hH" resname="It has been more than 90 days since you last used %app%. As a reminder, it has access to:">
         <source>It has been more than 90 days since you last used %app%. As a reminder, it has access to:</source>
         <target>It has been more than 90 days since you last used %app%. As a reminder, it has access to:</target>
-      </trans-unit>
-      <trans-unit id="dXJIh22" resname="It has to be approved before visitors can see your company.">
-        <source>It has to be approved before visitors can see your company.</source>
-        <target state="translated">It has to be approved before visitors can see your company.</target>
       </trans-unit>
       <trans-unit id="qDQXvub" resname="It is attached to %version%.">
         <source>It is attached to %version%.</source>
@@ -5104,10 +4856,6 @@
       <trans-unit id="DGalwXb" resname="KCC">
         <source>KCC</source>
         <target state="translated">Financial Audit Committee</target>
-      </trans-unit>
-      <trans-unit id="cWckIIo" resname="Keep editing">
-        <source>Keep editing</source>
-        <target state="translated">Keep editing</target>
       </trans-unit>
       <trans-unit id="Oaj7VyV" resname="Keep it pinned as a banner at the top of every page">
         <source>Keep it pinned as a banner at the top of every page</source>
@@ -5281,14 +5029,6 @@
         <source>Let a body continue to exist.</source>
         <target state="translated">Let a body continue to exist.</target>
       </trans-unit>
-      <trans-unit id="psSCy6w" resname="Let back in">
-        <source>Let back in</source>
-        <target state="translated">Let back in</target>
-      </trans-unit>
-      <trans-unit id="F__aghF" resname="Let this representative back in?">
-        <source>Let this representative back in?</source>
-        <target state="translated">Let this representative back in?</target>
-      </trans-unit>
       <trans-unit id="q2_TGUG" resname="Level">
         <source>Level</source>
         <target state="translated">Level</target>
@@ -5296,10 +5036,6 @@
       <trans-unit id="DLCsxmy" resname="Lid">
         <source>Lid</source>
         <target state="translated">Member</target>
-      </trans-unit>
-      <trans-unit id="udvDnp8" resname="Lift your vacancies to the top of the career page, where students looking for work start.">
-        <source>Lift your vacancies to the top of the career page, where students looking for work start.</source>
-        <target state="translated">Lift your vacancies to the top of the career page, where students looking for work start.</target>
       </trans-unit>
       <trans-unit id="7GDr10z" resname="Light">
         <source>Light</source>
@@ -5441,10 +5177,6 @@
         <source>Logo and banner</source>
         <target state="translated">Logo and banner</target>
       </trans-unit>
-      <trans-unit id="1TFZ._Z" resname="Logo, story and contact">
-        <source>Logo, story and contact</source>
-        <target state="translated">Logo, story and contact</target>
-      </trans-unit>
       <trans-unit id="5CIt_FZ" resname="Logos">
         <source>Logos</source>
         <target state="translated">Logos</target>
@@ -5553,21 +5285,9 @@
         <source>Make Member Inactive</source>
         <target state="translated">Make Member Inactive</target>
       </trans-unit>
-      <trans-unit id="hwgj1yb" resname="Make primary">
-        <source>Make primary</source>
-        <target state="translated">Make primary</target>
-      </trans-unit>
-      <trans-unit id="TYfUzkY" resname="Make primary contact?">
-        <source>Make primary contact?</source>
-        <target state="translated">Make primary contact?</target>
-      </trans-unit>
       <trans-unit id="WP2lXKC" resname="Manage">
         <source>Manage</source>
         <target state="translated">Manage</target>
-      </trans-unit>
-      <trans-unit id="QdUl1i9" resname="Manage all vacancies">
-        <source>Manage all vacancies</source>
-        <target state="translated">Manage all vacancies</target>
       </trans-unit>
       <trans-unit id="Zqc1Y9t" resname="Manage library">
         <source>Manage library</source>
@@ -5577,17 +5297,9 @@
         <source>Manage maintenance</source>
         <target state="translated">Manage maintenance</target>
       </trans-unit>
-      <trans-unit id="0AZrzL3" resname="Manage vacancies">
-        <source>Manage vacancies</source>
-        <target state="translated">Manage vacancies</target>
-      </trans-unit>
       <trans-unit id="wjgXjio" resname="Manage your logins and see which external applications have accessed your account.">
         <source>Manage your logins and see which external applications have accessed your account.</source>
         <target>Manage your logins and see which external applications have accessed your account.</target>
-      </trans-unit>
-      <trans-unit id="UyTtynL" resname="Manage your presence">
-        <source>Manage your presence</source>
-        <target state="translated">Manage your presence</target>
       </trans-unit>
       <trans-unit id="xDpozAE" resname="Manage your sign-up">
         <source>Manage your sign-up</source>
@@ -6001,10 +5713,6 @@
         <source>My Activities</source>
         <target state="translated">My Activities</target>
       </trans-unit>
-      <trans-unit id="EBFrhBY" resname="My Company">
-        <source>My Company</source>
-        <target state="translated">My Company</target>
-      </trans-unit>
       <trans-unit id="a2XjW3Q" resname="My Information">
         <source>My Information</source>
         <target state="translated">My Information</target>
@@ -6065,17 +5773,9 @@
         <source>Needs attention</source>
         <target state="translated">Needs attention</target>
       </trans-unit>
-      <trans-unit id="ZSvN7dh" resname="Needs your attention">
-        <source>Needs your attention</source>
-        <target state="translated">Needs your attention</target>
-      </trans-unit>
       <trans-unit id="3O9qm56" resname="Neither">
         <source>Neither</source>
         <target>Neither</target>
-      </trans-unit>
-      <trans-unit id="Q8e1h.i" resname="Networks">
-        <source>Networks</source>
-        <target state="translated">Networks</target>
       </trans-unit>
       <trans-unit id="pK.xkHw" resname="Never">
         <source>Never</source>
@@ -6257,10 +5957,6 @@
         <source>No companies match the current search.</source>
         <target state="translated">No companies match the current search.</target>
       </trans-unit>
-      <trans-unit id="VROC54W" resname="No company users match the current filters.">
-        <source>No company users match the current filters.</source>
-        <target state="translated">No company users match the current filters.</target>
-      </trans-unit>
       <trans-unit id="pTPRL1U" resname="No course has any material yet.">
         <source>No course has any material yet.</source>
         <target state="translated">No course has any material yet.</target>
@@ -6349,10 +6045,6 @@
         <source>No infimum could be fetched right now.</source>
         <target state="translated">No infimum could be fetched right now.</target>
       </trans-unit>
-      <trans-unit id="p6gBsIs" resname="No invitations are outstanding.">
-        <source>No invitations are outstanding.</source>
-        <target state="translated">No invitations are outstanding.</target>
-      </trans-unit>
       <trans-unit id="JEo_6ok" resname="No keycode">
         <source>No keycode</source>
         <target>No keycode</target>
@@ -6364,10 +6056,6 @@
       <trans-unit id="hlJFTbO" resname="No logo.">
         <source>No logo.</source>
         <target state="translated">No logo.</target>
-      </trans-unit>
-      <trans-unit id="I4284SP" resname="No longer active">
-        <source>No longer active</source>
-        <target state="translated">No longer active</target>
       </trans-unit>
       <trans-unit id="MLP9YvF" resname="No mailing list subscriptions.">
         <source>No mailing list subscriptions.</source>
@@ -6517,10 +6205,6 @@
         <source>No.</source>
         <target state="translated">No.</target>
       </trans-unit>
-      <trans-unit id="lvCxFGx" resname="Nobody appointed">
-        <source>Nobody appointed</source>
-        <target state="translated">Nobody appointed</target>
-      </trans-unit>
       <trans-unit id="gEswUK." resname="Nobody has been admitted yet: the draw is run by hand once sign-up has closed and the roles are handed out.">
         <source>Nobody has been admitted yet: the draw is run by hand once sign-up has closed and the roles are handed out.</source>
         <target>Nobody has been admitted yet: the draw is run by hand once sign-up has closed and the roles are handed out.</target>
@@ -6560,10 +6244,6 @@
       <trans-unit id="kicT4e0" resname="Nobody needs attention">
         <source>Nobody needs attention</source>
         <target state="translated">Nobody needs attention</target>
-      </trans-unit>
-      <trans-unit id="A4DSXXU" resname="Nobody represents this company yet.">
-        <source>Nobody represents this company yet.</source>
-        <target state="translated">Nobody represents this company yet.</target>
       </trans-unit>
       <trans-unit id="nUNPJ8C" resname="Non-member">
         <source>Non-member</source>
@@ -6729,10 +6409,6 @@
         <source>Nothing in the next two months.</source>
         <target state="translated">Nothing in the next two months.</target>
       </trans-unit>
-      <trans-unit id="JAUYMJS" resname="Nothing in this list. Try another tab.">
-        <source>Nothing in this list. Try another tab.</source>
-        <target state="translated">Nothing in this list. Try another tab.</target>
-      </trans-unit>
       <trans-unit id="uyXddNC" resname="Nothing is being announced at the moment.">
         <source>Nothing is being announced at the moment.</source>
         <target state="translated">Nothing is being announced at the moment.</target>
@@ -6740,10 +6416,6 @@
       <trans-unit id="He_LyWu" resname="Nothing is filled in here.">
         <source>Nothing is filled in here.</source>
         <target state="translated">Nothing is filled in here.</target>
-      </trans-unit>
-      <trans-unit id="Lq2OJnZ" resname="Nothing is highlighted right now.">
-        <source>Nothing is highlighted right now.</source>
-        <target state="translated">Nothing is highlighted right now.</target>
       </trans-unit>
       <trans-unit id="yeHvSjg" resname="Nothing is renewed until the preview has been confirmed.">
         <source>Nothing is renewed until the preview has been confirmed.</source>
@@ -6769,21 +6441,9 @@
         <source>Nothing of this page is on the website yet.</source>
         <target state="translated">Nothing of this page is on the website yet.</target>
       </trans-unit>
-      <trans-unit id="XRJflr8" resname="Nothing right now: your contact at GEWIS is reviewing this vacancy.">
-        <source>Nothing right now: your contact at GEWIS is reviewing this vacancy.</source>
-        <target>Nothing right now: your contact at GEWIS is reviewing this vacancy.</target>
-      </trans-unit>
-      <trans-unit id="5lCyl3s" resname="Nothing right now: your contact at GEWIS is reviewing your profile.">
-        <source>Nothing right now: your contact at GEWIS is reviewing your profile.</source>
-        <target>Nothing right now: your contact at GEWIS is reviewing your profile.</target>
-      </trans-unit>
       <trans-unit id="w72vTMl" resname="Nothing run yet">
         <source>Nothing run yet</source>
         <target state="translated">Nothing run yet</target>
-      </trans-unit>
-      <trans-unit id="3KfzYKC" resname="Nothing runs out in the next three months.">
-        <source>Nothing runs out in the next three months.</source>
-        <target state="translated">Nothing runs out in the next three months.</target>
       </trans-unit>
       <trans-unit id="3yi6JPy" resname="Nothing selected">
         <source>Nothing selected</source>
@@ -6808,10 +6468,6 @@
       <trans-unit id="Z1f59KJ" resname="Nothing yet.">
         <source>Nothing yet.</source>
         <target state="translated">Nothing yet.</target>
-      </trans-unit>
-      <trans-unit id="kR1m9jw" resname="Nothing yet: your profile has not been approved, so your company is not shown on the website.">
-        <source>Nothing yet: your profile has not been approved, so your company is not shown on the website.</source>
-        <target state="translated">Nothing yet: your profile has not been approved, so your company is not shown on the website.</target>
       </trans-unit>
       <trans-unit id="gGxnmUA" resname="Notifications">
         <source>Notifications</source>
@@ -7205,10 +6861,6 @@
         <source>Password</source>
         <target state="translated">Password</target>
       </trans-unit>
-      <trans-unit id="_gr7CDb" resname="Password and sessions">
-        <source>Password and sessions</source>
-        <target state="translated">Password and sessions</target>
-      </trans-unit>
       <trans-unit id="uX0X7tx" resname="Password changed">
         <source>Password changed</source>
         <target state="translated">Password changed</target>
@@ -7268,10 +6920,6 @@
       <trans-unit id=".ku3jMu" resname="Pending">
         <source>Pending</source>
         <target state="translated">Pending</target>
-      </trans-unit>
-      <trans-unit id="B3pX.Co" resname="Pending invitations">
-        <source>Pending invitations</source>
-        <target state="translated">Pending invitations</target>
       </trans-unit>
       <trans-unit id="CJZXCgf" resname="Penningmeester">
         <source>Penningmeester</source>
@@ -7413,10 +7061,6 @@
         <source>Pick which library documents apply to this meeting and exactly which version members see. Uploading and versioning happens in the library.</source>
         <target state="translated">Pick which library documents apply to this meeting and exactly which version members see. Uploading and versioning happens in the library.</target>
       </trans-unit>
-      <trans-unit id="kyf_fMQ" resname="Pick which of your vacancies appear on the career page. There is no limit per category.">
-        <source>Pick which of your vacancies appear on the career page. There is no limit per category.</source>
-        <target state="translated">Pick which of your vacancies appear on the career page. There is no limit per category.</target>
-      </trans-unit>
       <trans-unit id="JhpfIbJ" resname="Pin to the top of the news">
         <source>Pin to the top of the news</source>
         <target state="translated">Pin to the top of the news</target>
@@ -7529,17 +7173,9 @@
         <source>Popular:</source>
         <target state="translated">Popular:</target>
       </trans-unit>
-      <trans-unit id="xgcK0Ct" resname="Post a vacancy">
-        <source>Post a vacancy</source>
-        <target state="translated">Post a vacancy</target>
-      </trans-unit>
       <trans-unit id="UO.iCyH" resname="Post a vacancy or become a partner. Our External Affairs officer will get back to you.">
         <source>Post a vacancy or become a partner. Our External Affairs officer will get back to you.</source>
         <target state="translated">Post a vacancy or become a partner. Our External Affairs officer will get back to you.</target>
-      </trans-unit>
-      <trans-unit id="z_aq2uf" resname="Post and edit openings">
-        <source>Post and edit openings</source>
-        <target state="translated">Post and edit openings</target>
       </trans-unit>
       <trans-unit id="b09JnmT" resname="Post comment">
         <source>Post comment</source>
@@ -7657,10 +7293,6 @@
         <source>Previously on the board as</source>
         <target state="translated">Previously on the board as</target>
       </trans-unit>
-      <trans-unit id="qsr94el" resname="Primary contact">
-        <source>Primary contact</source>
-        <target state="translated">Primary contact</target>
-      </trans-unit>
       <trans-unit id="WiX.dOS" resname="Print">
         <source>Print</source>
         <target state="translated">Print</target>
@@ -7701,14 +7333,6 @@
         <source>Profile</source>
         <target state="translated">Profile</target>
       </trans-unit>
-      <trans-unit id="_OTsbT_" resname="Profile is live">
-        <source>Profile is live</source>
-        <target state="translated">Profile is live</target>
-      </trans-unit>
-      <trans-unit id="1zlyUVC" resname="Profile is not live yet">
-        <source>Profile is not live yet</source>
-        <target state="translated">Profile is not live yet</target>
-      </trans-unit>
       <trans-unit id="M8W_jVO" resname="Promo &amp; merchandise">
         <source>Promo &amp; merchandise</source>
         <target><![CDATA[Promo & merchandise]]></target>
@@ -7725,21 +7349,9 @@
         <source>Proposals</source>
         <target state="translated">Proposals</target>
       </trans-unit>
-      <trans-unit id="2heaPyO" resname="Propose a banner">
-        <source>Propose a banner</source>
-        <target state="translated">Propose a banner</target>
-      </trans-unit>
       <trans-unit id="tJ.Hddi" resname="Proposed by">
         <source>Proposed by</source>
         <target state="translated">Proposed by</target>
-      </trans-unit>
-      <trans-unit id="wo97pPJ" resname="Proposed by %name% on %date%. Uploading another one replaces it.">
-        <source>Proposed by %name% on %date%. Uploading another one replaces it.</source>
-        <target state="translated">Proposed by %name% on %date%. Uploading another one replaces it.</target>
-      </trans-unit>
-      <trans-unit id="BvTIit9" resname="Proposed on">
-        <source>Proposed on</source>
-        <target state="translated">Proposed on</target>
       </trans-unit>
       <trans-unit id="mXE_47V" resname="Proposing">
         <source>Proposing</source>
@@ -7828,10 +7440,6 @@
       <trans-unit id="Rx5irUP" resname="Questions">
         <source>Questions</source>
         <target>Questions</target>
-      </trans-unit>
-      <trans-unit id="kkOf_T8" resname="Questions about your profile, vacancies, banner or package all go here.">
-        <source>Questions about your profile, vacancies, banner or package all go here.</source>
-        <target state="translated">Questions about your profile, vacancies, banner or package all go here.</target>
       </trans-unit>
       <trans-unit id="gYtZoYm" resname="Queues">
         <source>Queues</source>
@@ -8161,10 +7769,6 @@
         <source>Remove this package?</source>
         <target state="translated">Remove this package?</target>
       </trans-unit>
-      <trans-unit id="xiAsCnv" resname="Remove this representative?">
-        <source>Remove this representative?</source>
-        <target state="translated">Remove this representative?</target>
-      </trans-unit>
       <trans-unit id="fMfbGYv" resname="Remove this round?">
         <source>Remove this round?</source>
         <target state="translated">Remove this round?</target>
@@ -8252,14 +7856,6 @@
       <trans-unit id="FcC7urS" resname="Reply">
         <source>Reply</source>
         <target state="translated">Reply</target>
-      </trans-unit>
-      <trans-unit id="WiUb4Xm" resname="Representative">
-        <source>Representative</source>
-        <target state="translated">Representative</target>
-      </trans-unit>
-      <trans-unit id="lafCQUX" resname="Representatives">
-        <source>Representatives</source>
-        <target state="translated">Representatives</target>
       </trans-unit>
       <trans-unit id="vhDnbVe" resname="Request a copy of the data the GEWIS website contains about you. We will email you a link to download it once it is ready; it stays available for 3 days.">
         <source>Request a copy of the data the GEWIS website contains about you. We will email you a link to download it once it is ready; it stays available for 3 days.</source>
@@ -8517,10 +8113,6 @@
         <source>Save draft</source>
         <target state="translated">Save draft</target>
       </trans-unit>
-      <trans-unit id="kYUuFsM" resname="Save selection">
-        <source>Save selection</source>
-        <target state="translated">Save selection</target>
-      </trans-unit>
       <trans-unit id="RX0Ug9X" resname="Save settings">
         <source>Save settings</source>
         <target>Save settings</target>
@@ -8533,17 +8125,9 @@
         <source>Save them now: write them down, print this page, or store them in a secure place. Each code can be used once if you lose access to your authenticator app. When you regenerate, all previous codes are invalidated.</source>
         <target state="translated">Save them now: write them down, print this page, or store them in a secure place. Each code can be used once if you lose access to your authenticator app. When you regenerate, all previous codes are invalidated.</target>
       </trans-unit>
-      <trans-unit id="yYPpJpq" resname="Saving keeps this as a draft. It only appears on the website once the committee approves it.">
-        <source>Saving keeps this as a draft. It only appears on the website once the committee approves it.</source>
-        <target state="translated">Saving keeps this as a draft. It only appears on the website once the committee approves it.</target>
-      </trans-unit>
       <trans-unit id="6A6ClvU" resname="Saving keeps this as a draft. It only reaches the website once the board approves it.">
         <source>Saving keeps this as a draft. It only reaches the website once the board approves it.</source>
         <target state="translated">Saving keeps this as a draft. It only reaches the website once the board approves it.</target>
-      </trans-unit>
-      <trans-unit id="qlb7CCM" resname="Saving keeps this as a draft. It only reaches the website once the committee approves it.">
-        <source>Saving keeps this as a draft. It only reaches the website once the committee approves it.</source>
-        <target state="translated">Saving keeps this as a draft. It only reaches the website once the committee approves it.</target>
       </trans-unit>
       <trans-unit id="DKMkNpd" resname="Saving with a name that is already in use overwrites that query and updates its category.">
         <source>Saving with a name that is already in use overwrites that query and updates its category.</source>
@@ -8616,10 +8200,6 @@
       <trans-unit id="XjL6auo" resname="Search by company name">
         <source>Search by company name</source>
         <target state="translated">Search by company name</target>
-      </trans-unit>
-      <trans-unit id="YWrWXBq" resname="Search by company, representative name, or email">
-        <source>Search by company, representative name, or email</source>
-        <target state="translated">Search by company, representative name, or email</target>
       </trans-unit>
       <trans-unit id="6kHgBD1" resname="Search by course code or name">
         <source>Search by course code or name</source>
@@ -8741,10 +8321,6 @@
         <source>Security log</source>
         <target state="translated">Security log</target>
       </trans-unit>
-      <trans-unit id="SQkSbRN" resname="See all">
-        <source>See all</source>
-        <target state="translated">See all</target>
-      </trans-unit>
       <trans-unit id="h2pX2BJ" resname="Segmentation fault while accessing this page">
         <source>Segmentation fault while accessing this page</source>
         <target state="translated">Segmentation fault while accessing this page</target>
@@ -8809,10 +8385,6 @@
         <source>Send a test to me</source>
         <target>Send a test to me</target>
       </trans-unit>
-      <trans-unit id="IfR2MG4" resname="Send again">
-        <source>Send again</source>
-        <target state="translated">Send again</target>
-      </trans-unit>
       <trans-unit id="pmPuP5X" resname="Send an announcement">
         <source>Send an announcement</source>
         <target state="translated">Send an announcement</target>
@@ -8821,17 +8393,9 @@
         <source>Send announcement</source>
         <target state="translated">Send announcement</target>
       </trans-unit>
-      <trans-unit id="fe5w045" resname="Send invitation">
-        <source>Send invitation</source>
-        <target state="translated">Send invitation</target>
-      </trans-unit>
       <trans-unit id="5XiCCZa" resname="Send password reset email">
         <source>Send password reset email</source>
         <target state="translated">Send password reset email</target>
-      </trans-unit>
-      <trans-unit id="s_Uf4Ci" resname="Send the invitation again?">
-        <source>Send the invitation again?</source>
-        <target state="translated">Send the invitation again?</target>
       </trans-unit>
       <trans-unit id=".8LX2fr" resname="Send this email?">
         <source>Send this email?</source>
@@ -9024,14 +8588,6 @@
       <trans-unit id="Zvvd4Iw" resname="Shows a toast to everyone on the website right now, including visitors who are not logged in. Pin it to also keep it as a banner at the top of every page until an end date.">
         <source>Shows a toast to everyone on the website right now, including visitors who are not logged in. Pin it to also keep it as a banner at the top of every page until an end date.</source>
         <target state="translated">Shows a toast to everyone on the website right now, including visitors who are not logged in. Pin it to also keep it as a banner at the top of every page until an end date.</target>
-      </trans-unit>
-      <trans-unit id="2h8BxrS" resname="Shut out">
-        <source>Shut out</source>
-        <target state="translated">Shut out</target>
-      </trans-unit>
-      <trans-unit id="yI7pd92" resname="Shut this representative out?">
-        <source>Shut this representative out?</source>
-        <target state="translated">Shut this representative out?</target>
       </trans-unit>
       <trans-unit id="8v4YDBU" resname="Shutter speed">
         <source>Shutter speed</source>
@@ -9232,10 +8788,6 @@
       <trans-unit id="LTyr6e2" resname="Somebody else is editing %subject% right now.">
         <source>Somebody else is editing %subject% right now.</source>
         <target state="translated">Somebody else is editing %subject% right now.</target>
-      </trans-unit>
-      <trans-unit id="2mPSd6n" resname="Somebody who cannot sign in cannot be the primary contact.">
-        <source>Somebody who cannot sign in cannot be the primary contact.</source>
-        <target state="translated">Somebody who cannot sign in cannot be the primary contact.</target>
       </trans-unit>
       <trans-unit id="20ktwc_" resname="Someone with this email address is already signed up for this list.">
         <source>Someone with this email address is already signed up for this list.</source>
@@ -9641,10 +9193,6 @@
         <source>The GEWIS website is open-source! Check out the repository on &lt;a href="https://github.com/GEWIS/radix" target="_blank"&gt;&lt;span class="fab fa-github"&gt;&lt;/span&gt;&amp;nbsp;GitHub&lt;/a&gt;%build%. Or visit our &lt;a href="https://github.com/GEWIS" target="_blank"&gt;organisation&lt;/a&gt; for more of our awesome open-source projects.</source>
         <target state="translated"><![CDATA[The GEWIS website is open-source! Check out the repository on <a href="https://github.com/GEWIS/radix" target="_blank"><span class="fab fa-github"></span>&nbsp;GitHub</a>%build%. Or visit our <a href="https://github.com/GEWIS" target="_blank">organisation</a> for more of our awesome open-source projects.]]></target>
       </trans-unit>
-      <trans-unit id="aOJuyHz" resname="The account of %name% is deleted. Their name disappears from the drafts and comments they left behind. Shutting them out instead keeps that history readable.">
-        <source>The account of %name% is deleted. Their name disappears from the drafts and comments they left behind. Shutting them out instead keeps that history readable.</source>
-        <target state="translated">The account of %name% is deleted. Their name disappears from the drafts and comments they left behind. Shutting them out instead keeps that history readable.</target>
-      </trans-unit>
       <trans-unit id="2Q35f7_" resname="The activities of GEWIS in the association year %year%.">
         <source>The activities of GEWIS in the association year %year%.</source>
         <target state="translated">The activities of GEWIS in the association year %year%.</target>
@@ -9725,10 +9273,6 @@
         <source>The association-wide library. Each meeting selects which of these apply and pins the exact version its members see; updating a document here never changes an existing selection.</source>
         <target state="translated">The association-wide library. Each meeting selects which of these apply and pins the exact version its members see; updating a document here never changes an existing selection.</target>
       </trans-unit>
-      <trans-unit id="u61SnDY" resname="The banner is now live.">
-        <source>The banner is now live.</source>
-        <target state="translated">The banner is now live.</target>
-      </trans-unit>
       <trans-unit id="wNmyYRT" resname="The banner is now on the website.">
         <source>The banner is now on the website.</source>
         <target state="translated">The banner is now on the website.</target>
@@ -9757,10 +9301,6 @@
         <source>The board still has to decide on this question.</source>
         <target state="translated">The board still has to decide on this question.</target>
       </trans-unit>
-      <trans-unit id="7QlSkVv" resname="The board will write to %name% when it needs one answer from this company.">
-        <source>The board will write to %name% when it needs one answer from this company.</source>
-        <target state="translated">The board will write to %name% when it needs one answer from this company.</target>
-      </trans-unit>
       <trans-unit id="5U5qIet" resname="The body goes back to the number every body gets.">
         <source>The body goes back to the number every body gets.</source>
         <target state="translated">The body goes back to the number every body gets.</target>
@@ -9784,14 +9324,6 @@
       <trans-unit id="m5AqsLW" resname="The changes in this draft will be lost and the live version restored.">
         <source>The changes in this draft will be lost and the live version restored.</source>
         <target state="translated">The changes in this draft will be lost and the live version restored.</target>
-      </trans-unit>
-      <trans-unit id="3u959hf" resname="The changes in this draft will be lost and your live profile restored.">
-        <source>The changes in this draft will be lost and your live profile restored.</source>
-        <target>The changes in this draft will be lost and your live profile restored.</target>
-      </trans-unit>
-      <trans-unit id="WeK9RdD" resname="The changes in this draft will be lost and your live vacancy restored.">
-        <source>The changes in this draft will be lost and your live vacancy restored.</source>
-        <target state="translated">The changes in this draft will be lost and your live vacancy restored.</target>
       </trans-unit>
       <trans-unit id="Nj0mYDY" resname="The closing date schedules the poll; it closes on this date.">
         <source>The closing date schedules the poll; it closes on this date.</source>
@@ -9993,18 +9525,6 @@
         <source>The information the token contains about the member.</source>
         <target>The information the token contains about the member.</target>
       </trans-unit>
-      <trans-unit id="C6JP7aV" resname="The invitation has been sent again.">
-        <source>The invitation has been sent again.</source>
-        <target state="translated">The invitation has been sent again.</target>
-      </trans-unit>
-      <trans-unit id="rgudVmQ" resname="The invitation has been sent.">
-        <source>The invitation has been sent.</source>
-        <target state="translated">The invitation has been sent.</target>
-      </trans-unit>
-      <trans-unit id="qIgwMSY" resname="The invitation has been withdrawn.">
-        <source>The invitation has been withdrawn.</source>
-        <target state="translated">The invitation has been withdrawn.</target>
-      </trans-unit>
       <trans-unit id="0xUBmCr" resname="The item disappears from the website and the archive. This cannot be undone.">
         <source>The item disappears from the website and the archive. This cannot be undone.</source>
         <target state="translated">The item disappears from the website and the archive. This cannot be undone.</target>
@@ -10040,10 +9560,6 @@
       <trans-unit id="q7pqMIL" resname="The library is still empty.">
         <source>The library is still empty.</source>
         <target state="translated">The library is still empty.</target>
-      </trans-unit>
-      <trans-unit id="GE3WikR" resname="The link emailed to %email% stops working and no account is created.">
-        <source>The link emailed to %email% stops working and no account is created.</source>
-        <target state="translated">The link emailed to %email% stops working and no account is created.</target>
       </trans-unit>
       <trans-unit id="jD2rvOx" resname="The logo could not be stored, so the previous one is still in use.">
         <source>The logo could not be stored, so the previous one is still in use.</source>
@@ -10173,10 +9689,6 @@
         <source>The poll was turned down.</source>
         <target state="translated">The poll was turned down.</target>
       </trans-unit>
-      <trans-unit id="W2Kyfan" resname="The primary contact has been changed.">
-        <source>The primary contact has been changed.</source>
-        <target state="translated">The primary contact has been changed.</target>
-      </trans-unit>
       <trans-unit id="HdpNhSB" resname="The proposal has been taken back and its days are free again.">
         <source>The proposal has been taken back and its days are free again.</source>
         <target state="translated">The proposal has been taken back and its days are free again.</target>
@@ -10185,25 +9697,9 @@
         <source>The proposal has been turned down and its days are free again.</source>
         <target state="translated">The proposal has been turned down and its days are free again.</target>
       </trans-unit>
-      <trans-unit id="wbwESaX" resname="The proposed banner was rejected.">
-        <source>The proposed banner was rejected.</source>
-        <target state="translated">The proposed banner was rejected.</target>
-      </trans-unit>
       <trans-unit id="QgwTjy1" resname="The query ran and matched nothing.">
         <source>The query ran and matched nothing.</source>
         <target state="translated">The query ran and matched nothing.</target>
-      </trans-unit>
-      <trans-unit id="A8gwsuy" resname="The representative can no longer sign in.">
-        <source>The representative can no longer sign in.</source>
-        <target state="translated">The representative can no longer sign in.</target>
-      </trans-unit>
-      <trans-unit id="xVZkV32" resname="The representative can sign in again.">
-        <source>The representative can sign in again.</source>
-        <target state="translated">The representative can sign in again.</target>
-      </trans-unit>
-      <trans-unit id="8zgF_n9" resname="The representative has been removed.">
-        <source>The representative has been removed.</source>
-        <target state="translated">The representative has been removed.</target>
       </trans-unit>
       <trans-unit id="Ap4k.G2" resname="The revision was updated.">
         <source>The revision was updated.</source>
@@ -10553,10 +10049,6 @@
         <source>This company has no packages.</source>
         <target state="translated">This company has no packages.</target>
       </trans-unit>
-      <trans-unit id="0HNl.sQ" resname="This company has no primary contact. Appoint one so the board knows who to write to.">
-        <source>This company has no primary contact. Appoint one so the board knows who to write to.</source>
-        <target state="translated">This company has no primary contact. Appoint one so the board knows who to write to.</target>
-      </trans-unit>
       <trans-unit id="dAKUORH" resname="This course">
         <source>This course</source>
         <target state="translated">This course</target>
@@ -10637,10 +10129,6 @@
         <source>This image cannot be placed in the page until it is ready</source>
         <target state="translated">This image cannot be placed in the page until it is ready</target>
       </trans-unit>
-      <trans-unit id="b1iOSjC" resname="This invitation is no longer valid. Ask your contact at GEWIS for a new one.">
-        <source>This invitation is no longer valid. Ask your contact at GEWIS for a new one.</source>
-        <target state="translated">This invitation is no longer valid. Ask your contact at GEWIS for a new one.</target>
-      </trans-unit>
       <trans-unit id="YD7fBr6" resname="This is %source%.">
         <source>This is %source%.</source>
         <target state="translated">This is %source%.</target>
@@ -10656,10 +10144,6 @@
       <trans-unit id="Gxgf.Ho" resname="This is the only time these codes will be shown.">
         <source>This is the only time these codes will be shown.</source>
         <target state="translated">This is the only time these codes will be shown.</target>
-      </trans-unit>
-      <trans-unit id="zLN0WqE" resname="This is your first version, so there is nothing to compare it against.">
-        <source>This is your first version, so there is nothing to compare it against.</source>
-        <target state="translated">This is your first version, so there is nothing to compare it against.</target>
       </trans-unit>
       <trans-unit id="D6saQgG" resname="This label is already offered.">
         <source>This label is already offered.</source>
@@ -10885,10 +10369,6 @@
         <source>This thread is locked.</source>
         <target state="translated">This thread is locked.</target>
       </trans-unit>
-      <trans-unit id="UiCI.LN" resname="This vacancy is not a draft right now. Revise it to start a new one.">
-        <source>This vacancy is not a draft right now. Revise it to start a new one.</source>
-        <target state="translated">This vacancy is not a draft right now. Revise it to start a new one.</target>
-      </trans-unit>
       <trans-unit id="J.E92v9" resname="This vacancy is not a draft. Revise it to start a new one.">
         <source>This vacancy is not a draft. Revise it to start a new one.</source>
         <target state="translated">This vacancy is not a draft. Revise it to start a new one.</target>
@@ -10897,17 +10377,9 @@
         <source>This vacancy is under review by the committee and cannot be revised until they have decided.</source>
         <target>This vacancy is under review by the committee and cannot be revised until they have decided.</target>
       </trans-unit>
-      <trans-unit id="vNU2xcY" resname="This vacancy is under review by the committee. Wait for their decision before revising it again.">
-        <source>This vacancy is under review by the committee. Wait for their decision before revising it again.</source>
-        <target>This vacancy is under review by the committee. Wait for their decision before revising it again.</target>
-      </trans-unit>
       <trans-unit id="qGHY2Z_" resname="This vacancy was closed by the board and can no longer be revised.">
         <source>This vacancy was closed by the board and can no longer be revised.</source>
         <target state="translated">This vacancy was closed by the board and can no longer be revised.</target>
-      </trans-unit>
-      <trans-unit id="LX8OCaL" resname="This vacancy was closed. Get in touch with the committee to reopen it.">
-        <source>This vacancy was closed. Get in touch with the committee to reopen it.</source>
-        <target state="translated">This vacancy was closed. Get in touch with the committee to reopen it.</target>
       </trans-unit>
       <trans-unit id="woCE4nm" resname="This window overlaps an existing maintenance window.">
         <source>This window overlaps an existing maintenance window.</source>
@@ -10952,10 +10424,6 @@
       <trans-unit id="swKwU_O" resname="Today">
         <source>Today</source>
         <target state="translated">Today</target>
-      </trans-unit>
-      <trans-unit id="5DLr8E1" resname="Toggle company menu">
-        <source>Toggle company menu</source>
-        <target state="translated">Toggle company menu</target>
       </trans-unit>
       <trans-unit id="OuCTMNj" resname="Toggle member menu">
         <source>Toggle member menu</source>
@@ -11329,10 +10797,6 @@
         <source>Vacancies</source>
         <target state="translated">Vacancies</target>
       </trans-unit>
-      <trans-unit id="2qlC8EK" resname="Vacancies to highlight">
-        <source>Vacancies to highlight</source>
-        <target state="translated">Vacancies to highlight</target>
-      </trans-unit>
       <trans-unit id="LA0K3kO" resname="Vacancies, internships and student jobs">
         <source>Vacancies, internships and student jobs</source>
         <target state="translated">Vacancies, internships and student jobs</target>
@@ -11352,10 +10816,6 @@
       <trans-unit id="28qOmF2" resname="Valid">
         <source>Valid</source>
         <target state="translated">Valid</target>
-      </trans-unit>
-      <trans-unit id="Lek9dPj" resname="Valid until">
-        <source>Valid until</source>
-        <target state="translated">Valid until</target>
       </trans-unit>
       <trans-unit id="cxaAFw2" resname="Verify">
         <source>Verify</source>
@@ -11421,10 +10881,6 @@
         <source>View the activity</source>
         <target state="translated">View the activity</target>
       </trans-unit>
-      <trans-unit id="R71NjA5" resname="View the banners">
-        <source>View the banners</source>
-        <target state="translated">View the banners</target>
-      </trans-unit>
       <trans-unit id="69IqXuH" resname="View the proposal">
         <source>View the proposal</source>
         <target state="translated">View the proposal</target>
@@ -11472,10 +10928,6 @@
       <trans-unit id="cmDrSH2" resname="Visible to whoever may see the sign-ups">
         <source>Visible to whoever may see the sign-ups</source>
         <target>Visible to whoever may see the sign-ups</target>
-      </trans-unit>
-      <trans-unit id="VcuSKVC" resname="Visible to you and your contact at GEWIS.">
-        <source>Visible to you and your contact at GEWIS.</source>
-        <target state="translated">Visible to you and your contact at GEWIS.</target>
       </trans-unit>
       <trans-unit id="fXTip_t" resname="Visit website">
         <source>Visit website</source>
@@ -11649,10 +11101,6 @@
         <source>Welcome! With this form you can register for a membership of GEWIS. Becoming a member of the assocation costs a one-time fee of 20 euros and your membership is valid as long as you study.</source>
         <target state="translated">Welcome! With this form you can register for a membership of GEWIS. Becoming a member of the assocation costs a one-time fee of 20 euros and your membership is valid as long as you study.</target>
       </trans-unit>
-      <trans-unit id="2EooDJ5" resname="Welcome. Your account is ready.">
-        <source>Welcome. Your account is ready.</source>
-        <target state="translated">Welcome. Your account is ready.</target>
-      </trans-unit>
       <trans-unit id="o4YsbS0" resname="Wellbeing">
         <source>Wellbeing</source>
         <target state="translated">Wellbeing</target>
@@ -11664,10 +11112,6 @@
       <trans-unit id="OQoAQUB" resname="What happened to accounts: who signed in, who could not, whose session was ended and why. Kept for half a year, after which entries are removed. The application's own log files keep the same events for a little longer.">
         <source>What happened to accounts: who signed in, who could not, whose session was ended and why. Kept for half a year, after which entries are removed. The application's own log files keep the same events for a little longer.</source>
         <target state="translated">What happened to accounts: who signed in, who could not, whose session was ended and why. Kept for half a year, after which entries are removed. The application's own log files keep the same events for a little longer.</target>
-      </trans-unit>
-      <trans-unit id="Plh8MiX" resname="What has happened">
-        <source>What has happened</source>
-        <target state="translated">What has happened</target>
       </trans-unit>
       <trans-unit id="rxPBP3T" resname="What it is">
         <source>What it is</source>
@@ -11708,10 +11152,6 @@
       <trans-unit id="oQlyaKK" resname="What you are editing">
         <source>What you are editing</source>
         <target state="translated">What you are editing</target>
-      </trans-unit>
-      <trans-unit id="SfCm20f" resname="What you can do">
-        <source>What you can do</source>
-        <target state="translated">What you can do</target>
       </trans-unit>
       <trans-unit id="7ftXQ1N" resname="What you can reach here follows the body you are in. The board changes who may do what.">
         <source>What you can reach here follows the body you are in. The board changes who may do what.</source>
@@ -11817,10 +11257,6 @@
         <source>Who and when</source>
         <target state="translated">Who and when</target>
       </trans-unit>
-      <trans-unit id="3iKym6n" resname="Who can sign in">
-        <source>Who can sign in</source>
-        <target state="translated">Who can sign in</target>
-      </trans-unit>
       <trans-unit id="GEsIPLP" resname="Who do you want to authorize?">
         <source>Who do you want to authorize?</source>
         <target state="translated">Who do you want to authorize?</target>
@@ -11861,10 +11297,6 @@
         <source>Whole day</source>
         <target state="translated">Whole day</target>
       </trans-unit>
-      <trans-unit id="mukH0bv" resname="With GEWIS">
-        <source>With GEWIS</source>
-        <target state="translated">With GEWIS</target>
-      </trans-unit>
       <trans-unit id="fqZfDzZ" resname="With Modifications">
         <source>With Modifications</source>
         <target state="translated">With Modifications</target>
@@ -11888,10 +11320,6 @@
       <trans-unit id="hOWnXKo" resname="Withdraw a key code that was granted.">
         <source>Withdraw a key code that was granted.</source>
         <target state="translated">Withdraw a key code that was granted.</target>
-      </trans-unit>
-      <trans-unit id="_gCbiBG" resname="Withdraw this invitation?">
-        <source>Withdraw this invitation?</source>
-        <target state="translated">Withdraw this invitation?</target>
       </trans-unit>
       <trans-unit id="VOOo4SS" resname="Withdraw this proposal?">
         <source>Withdraw this proposal?</source>
@@ -12069,14 +11497,6 @@
         <source>You currently sign in with only a password. Adding MFA significantly reduces the risk of account takeover.</source>
         <target state="translated">You currently sign in with only a password. Adding MFA significantly reduces the risk of account takeover.</target>
       </trans-unit>
-      <trans-unit id="rvPAnQ2" resname="You do not have a banner package">
-        <source>You do not have a banner package</source>
-        <target state="translated">You do not have a banner package</target>
-      </trans-unit>
-      <trans-unit id=".oyzg.a" resname="You do not have a highlight package">
-        <source>You do not have a highlight package</source>
-        <target state="translated">You do not have a highlight package</target>
-      </trans-unit>
       <trans-unit id="OWPRxny" resname="You do not have the required privileges to perform this action.">
         <source>You do not have the required privileges to perform this action.</source>
         <target state="translated">You do not have the required privileges to perform this action.</target>
@@ -12088,10 +11508,6 @@
       <trans-unit id="AiU8lXV" resname="You have authorized %name% to vote on your behalf during this GMM.">
         <source>You have authorized %name% to vote on your behalf during this GMM.</source>
         <target state="translated">You have authorized %name% to vote on your behalf during this GMM.</target>
-      </trans-unit>
-      <trans-unit id="aX1EXTp" resname="You have been invited to represent %company% on the GEWIS website. Choose a password to finish setting up your account.">
-        <source>You have been invited to represent %company% on the GEWIS website. Choose a password to finish setting up your account.</source>
-        <target state="translated">You have been invited to represent %company% on the GEWIS website. Choose a password to finish setting up your account.</target>
       </trans-unit>
       <trans-unit id="lAXDq5A" resname="You have been unsubscribed.">
         <source>You have been unsubscribed.</source>
@@ -12108,10 +11524,6 @@
       <trans-unit id="3KHHscz" resname="You have not been tagged in any photos yet.">
         <source>You have not been tagged in any photos yet.</source>
         <target state="translated">You have not been tagged in any photos yet.</target>
-      </trans-unit>
-      <trans-unit id="Z2Y_wil" resname="You have not posted any vacancies yet.">
-        <source>You have not posted any vacancies yet.</source>
-        <target state="translated">You have not posted any vacancies yet.</target>
       </trans-unit>
       <trans-unit id="tRg6_qx" resname="You have not signed in to any external applications yet.">
         <source>You have not signed in to any external applications yet.</source>
@@ -12157,10 +11569,6 @@
         <source>Your GEWIS registration</source>
         <target state="translated">Your GEWIS registration</target>
       </trans-unit>
-      <trans-unit id="7dplKZg" resname="Your account is ready, but your company has no running contract with GEWIS. You can sign in once the board has entered it.">
-        <source>Your account is ready, but your company has no running contract with GEWIS. You can sign in once the board has entered it.</source>
-        <target state="translated">Your account is ready, but your company has no running contract with GEWIS. You can sign in once the board has entered it.</target>
-      </trans-unit>
       <trans-unit id="5k7XFx6" resname="Your account was signed in %count% times from an unrecognised device or location.">
         <source>Your account was signed in %count% times from an unrecognised device or location.</source>
         <target state="translated">Your account was signed in %count% times from an unrecognised device or location.</target>
@@ -12181,18 +11589,6 @@
         <source>Your authorization has been revoked.</source>
         <target state="translated">Your authorization has been revoked.</target>
       </trans-unit>
-      <trans-unit id="HXV2Ccp" resname="Your banner between the news items">
-        <source>Your banner between the news items</source>
-        <target state="translated">Your banner between the news items</target>
-      </trans-unit>
-      <trans-unit id="ricA.aM" resname="Your banner has been proposed. The committee will look at it.">
-        <source>Your banner has been proposed. The committee will look at it.</source>
-        <target state="translated">Your banner has been proposed. The committee will look at it.</target>
-      </trans-unit>
-      <trans-unit id="FAlgKoh" resname="Your banner runs between the news items on the home page and on the career page, so your contact at GEWIS looks at a new one before it goes up.">
-        <source>Your banner runs between the news items on the home page and on the career page, so your contact at GEWIS looks at a new one before it goes up.</source>
-        <target state="translated">Your banner runs between the news items on the home page and on the career page, so your contact at GEWIS looks at a new one before it goes up.</target>
-      </trans-unit>
       <trans-unit id="G.te6UJ" resname="Your bodies have not claimed anything in this round yet.">
         <source>Your bodies have not claimed anything in this round yet.</source>
         <target state="translated">Your bodies have not claimed anything in this round yet.</target>
@@ -12212,18 +11608,6 @@
       <trans-unit id="U7L2lLX" resname="Your comment">
         <source>Your comment</source>
         <target state="translated">Your comment</target>
-      </trans-unit>
-      <trans-unit id="0D6FVvd" resname="Your contact at GEWIS">
-        <source>Your contact at GEWIS</source>
-        <target state="translated">Your contact at GEWIS</target>
-      </trans-unit>
-      <trans-unit id="6pB7B8m" resname="Your contact at GEWIS looks at what you upload before it goes onto the website. Until they do, the banner you already have stays where it is.">
-        <source>Your contact at GEWIS looks at what you upload before it goes onto the website. Until they do, the banner you already have stays where it is.</source>
-        <target state="translated">Your contact at GEWIS looks at what you upload before it goes onto the website. Until they do, the banner you already have stays where it is.</target>
-      </trans-unit>
-      <trans-unit id="wEjJbC8" resname="Your contract">
-        <source>Your contract</source>
-        <target state="translated">Your contract</target>
       </trans-unit>
       <trans-unit id="rKyt.as" resname="Your copy of %code% is being watermarked. This usually takes a moment.">
         <source>Your copy of %code% is being watermarked. This usually takes a moment.</source>
@@ -12256,10 +11640,6 @@
       <trans-unit id="yQfmyCY" resname="Your graduate status has been renewed">
         <source>Your graduate status has been renewed</source>
         <target state="translated">Your graduate status has been renewed</target>
-      </trans-unit>
-      <trans-unit id="C3pbkFh" resname="Your highlighted vacancies are saved.">
-        <source>Your highlighted vacancies are saved.</source>
-        <target state="translated">Your highlighted vacancies are saved.</target>
       </trans-unit>
       <trans-unit id="jpx_gla" resname="Your mark and name side by side, at least %width% pixels wide and wider than it is tall.">
         <source>Your mark and name side by side, at least %width% pixels wide and wider than it is tall.</source>
@@ -12301,34 +11681,6 @@
         <source>Your poll was sent to the board. You will hear back once they decide.</source>
         <target state="translated">Your poll was sent to the board. You will hear back once they decide.</target>
       </trans-unit>
-      <trans-unit id="b7Enumf" resname="Your profile came back with changes requested">
-        <source>Your profile came back with changes requested</source>
-        <target state="translated">Your profile came back with changes requested</target>
-      </trans-unit>
-      <trans-unit id="oT0M9WY" resname="Your profile is not a draft right now. Revise it to start a new one.">
-        <source>Your profile is not a draft right now. Revise it to start a new one.</source>
-        <target state="translated">Your profile is not a draft right now. Revise it to start a new one.</target>
-      </trans-unit>
-      <trans-unit id="17vXyOx" resname="Your profile is not on the website yet">
-        <source>Your profile is not on the website yet</source>
-        <target state="translated">Your profile is not on the website yet</target>
-      </trans-unit>
-      <trans-unit id="usZnXRe" resname="Your profile is under review by the committee. Wait for their decision before revising it again.">
-        <source>Your profile is under review by the committee. Wait for their decision before revising it again.</source>
-        <target>Your profile is under review by the committee. Wait for their decision before revising it again.</target>
-      </trans-unit>
-      <trans-unit id="OYTj_EO" resname="Your profile was closed. Get in touch with the committee to reopen it.">
-        <source>Your profile was closed. Get in touch with the committee to reopen it.</source>
-        <target state="translated">Your profile was closed. Get in touch with the committee to reopen it.</target>
-      </trans-unit>
-      <trans-unit id="Pe1Nxjy" resname="Your profile was submitted for review.">
-        <source>Your profile was submitted for review.</source>
-        <target state="translated">Your profile was submitted for review.</target>
-      </trans-unit>
-      <trans-unit id="Su_Dddk" resname="Your profile was updated.">
-        <source>Your profile was updated.</source>
-        <target>Your profile was updated.</target>
-      </trans-unit>
       <trans-unit id="_8gjgsN" resname="Your proposal has been updated.">
         <source>Your proposal has been updated.</source>
         <target state="translated">Your proposal has been updated.</target>
@@ -12336,10 +11688,6 @@
       <trans-unit id="HD1tPVJ" resname="Your proposal is in. The board decides which day you get.">
         <source>Your proposal is in. The board decides which day you get.</source>
         <target state="translated">Your proposal is in. The board decides which day you get.</target>
-      </trans-unit>
-      <trans-unit id="Mphe_VO" resname="Your proposed profile">
-        <source>Your proposed profile</source>
-        <target state="translated">Your proposed profile</target>
       </trans-unit>
       <trans-unit id="68N5tQO" resname="Your question">
         <source>Your question</source>
@@ -12385,22 +11733,6 @@
         <source>Your submission was not sent. Confirming below returns you to the page, where you can submit it again.</source>
         <target>Your submission was not sent. Confirming below returns you to the page, where you can submit it again.</target>
       </trans-unit>
-      <trans-unit id="GNnZfox" resname="Your vacancies">
-        <source>Your vacancies</source>
-        <target state="translated">Your vacancies</target>
-      </trans-unit>
-      <trans-unit id="KGdGGB0" resname="Your vacancy is saved as a draft. Submit it for review when you are ready.">
-        <source>Your vacancy is saved as a draft. Submit it for review when you are ready.</source>
-        <target state="translated">Your vacancy is saved as a draft. Submit it for review when you are ready.</target>
-      </trans-unit>
-      <trans-unit id="RAtt1Di" resname="Your vacancy was submitted for review.">
-        <source>Your vacancy was submitted for review.</source>
-        <target state="translated">Your vacancy was submitted for review.</target>
-      </trans-unit>
-      <trans-unit id="KNmf6uO" resname="Your vacancy was updated.">
-        <source>Your vacancy was updated.</source>
-        <target>Your vacancy was updated.</target>
-      </trans-unit>
       <trans-unit id="qmzBvIW" resname="Yours">
         <source>Yours</source>
         <target state="translated">Yours</target>
@@ -12428,10 +11760,6 @@
       <trans-unit id="NTb776I" resname="[at]">
         <source>[at]</source>
         <target>[at]</target>
-      </trans-unit>
-      <trans-unit id="uT9.D25" resname="a former representative">
-        <source>a former representative</source>
-        <target state="translated">a former representative</target>
       </trans-unit>
       <trans-unit id="LeOGx4h" resname="a limit the board set for your body">
         <source>a limit the board set for your body</source>
@@ -12873,10 +12201,6 @@
         <source>unreleased build</source>
         <target state="translated">unreleased build</target>
       </trans-unit>
-      <trans-unit id="XNSOjqt" resname="until %date%">
-        <source>until %date%</source>
-        <target state="translated">until %date%</target>
-      </trans-unit>
       <trans-unit id="71eIhB7" resname="uploaded %date%">
         <source>uploaded %date%</source>
         <target state="translated">uploaded %date%</target>
@@ -12892,14 +12216,6 @@
       <trans-unit id="yqfaihZ" resname="waiting">
         <source>waiting</source>
         <target>waiting</target>
-      </trans-unit>
-      <trans-unit id="LK8qg03" resname="you">
-        <source>you</source>
-        <target state="translated">you</target>
-      </trans-unit>
-      <trans-unit id="2jEJs_H" resname="your profile">
-        <source>your profile</source>
-        <target state="translated">your profile</target>
       </trans-unit>
       <trans-unit id="g6iurXi" resname="¹ DSA Pattern is the study association for students of the data science programs. The introduction week, round table discussions, and other education activities for these programs are organized by Pattern. Although you can join GEWIS, you might benefit more from joining Pattern on &lt;a href=&quot;https://dsapattern.nl/&quot; target=&quot;_blank&quot;&gt;their website&lt;/a&gt;.">
         <source>¹ DSA Pattern is the study association for students of the data science programs. The introduction week, round table discussions, and other education activities for these programs are organized by Pattern. Although you can join GEWIS, you might benefit more from joining Pattern on &lt;a href="https://dsapattern.nl/" target="_blank"&gt;their website&lt;/a&gt;.</source>

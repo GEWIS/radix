@@ -13,16 +13,12 @@ security:
                 - bcrypt
 
     providers:
-        # Both accounts live in the application database, and the declarative provider looks up the manager it is
+        # The account lives in the application database, and the declarative provider looks up the manager it is
         # named rather than the one that maps the class. Left unnamed it would use the default manager, which is the
         # register, and every lookup would fail on a class it does not map.
         user_provider:
             entity:
                 class: App\Entity\User\User
-                manager_name: application
-        company_user_provider:
-            entity:
-                class: App\Entity\User\CompanyUser
                 manager_name: application
 
     firewalls:
@@ -54,30 +50,6 @@ security:
             custom_authenticators:
                 - App\Security\Api\ApiTokenAuthenticator
 
-        company:
-            pattern: '^/(%app.locales%)/company'
-            lazy: true
-            login_throttling: true
-            user_checker: App\Security\User\UserChecker
-            provider: company_user_provider
-            form_login:
-                login_path: company_user_login
-                check_path: company_user_login
-                enable_csrf: true
-            # Use our own re-authentication logic that allows for one form that can ask for both the password and,
-            # where the account has it, the second factor.
-            re_authentication_entry_point: App\Security\User\SudoReAuthenticationEntryPoint
-            remember_me:
-                always_remember_me: true
-                service: app.security.remember_me.company
-                name: GWS_COMPANY_REMEMBERME
-            two_factor:
-                auth_form_path: company_user_mfa_challenge
-                check_path: company_user_mfa_challenge_check
-                enable_csrf: true
-            logout:
-                path: company_user_logout
-                target: frontpage/index
         main:
             pattern: ^/
             lazy: true
@@ -114,7 +86,6 @@ security:
         ROLE_GUEST: [ 'PUBLIC_ACCESS' ]
         ROLE_TUE_GUEST: [ 'ROLE_GUEST' ]
         ROLE_USER: [ ]
-        ROLE_COMPANY_USER: [ ]
         # The role a bearer token is given. Authorization on the API is decided per permission by ApiPermissionVoter, so
         # this grants nothing and exists only so the role a token has is declared like every other.
         ROLE_API: [ ]
@@ -140,7 +111,6 @@ security:
     access_control:
         - { path: ^/logout, role: PUBLIC_ACCESS }
         - { path: ^/user/mfa/challenge, role: IS_AUTHENTICATED_2FA_IN_PROGRESS }
-        - { path: '^/(%app.locales%)/company/mfa/challenge', role: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         # The register's own subtrees, which no other part of the administration reaches into. Anything that changes
         # something needs the administrator; everything else needs no more than the reader, which the administrator
         # inherits. Matching on the method rather than on the path is what keeps a write that forgets to say so from
@@ -160,11 +130,6 @@ security:
         # pages are shared with the board: this rule lets a register reader through, and the controllers behind it
         # decide what they are shown.
         - { path: '^/(%app.locales%)/admin', allow_if: "is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_REGISTER_READ_ONLY')" }
-        # Everything a representative needs before they have a session, which the rule below would otherwise send them
-        # to the login page for, which is itself one of these paths.
-        # `realtime/grant` is open on purpose: what a subscribe cookie grants is read from the current user.
-        - { path: '^/(%app.locales%)/company/(login|logout|forgot-password|reset-password|invite|realtime/grant)', role: PUBLIC_ACCESS }
-        - { path: '^/(%app.locales%)/company', roles: [ROLE_COMPANY_USER] }
         # - { path: ^/profile, roles: ROLE_USER }
 
         # `openapi.yaml` is committed to a public repository, so gating the same document buys no secrecy.

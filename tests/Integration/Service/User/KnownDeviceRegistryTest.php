@@ -187,7 +187,7 @@ final class KnownDeviceRegistryTest extends DatabaseTestCase
         ));
         self::assertFalse($registry->recognise(
             self::USER,
-            'company',
+            'other',
             $request,
         ));
     }

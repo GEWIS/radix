@@ -30,7 +30,7 @@
     <ul class="sidebar-list">
         {{ sidebar.link(path('user_login'), 'fa-right-to-bracket', 'Login'|trans, false) }}
     </ul>
-{% elseif enum('App\\Entity\\User\\Enums\\UserTypes').User == app.user.userType %}
+{% else %}
     <ul class="sidebar-list">
         {{ sidebar.link(path('admin/index'), 'fa-gauge', 'Dashboard'|trans, route starts with 'admin/index') }}
     </ul>
@@ -183,8 +183,7 @@
                             'label': 'Overview'|trans,
                             'active': is_module_active(['career', 'admin'])
                                 or is_module_active(['career', 'adminpackage'])
-                                or is_module_active(['career', 'adminvacancy'])
-                                or is_module_active(['career', 'adminrepresentative']),
+                                or is_module_active(['career', 'adminvacancy']),
                         },
                         {
                             'href': path('admin/career/approvals/index'),
@@ -262,19 +261,12 @@
                    the other rows lit the wrong one as soon as a page was added. #}
                 {% set memberAccounts = is_module_active(['user', 'admin', 'index'])
                     or is_module_active(['user', 'admin', 'usersessions']) %}
-                {% set companyAccounts = is_module_active(['user', 'admin', 'companyusersindex'])
-                    or is_module_active(['user', 'admin', 'companyusersessions']) %}
                 {{ sidebar.section('users', 'fa-user-shield', 'Users'|trans,
-                    memberAccounts or companyAccounts, [
+                    memberAccounts, [
                     {
                         'href': path('admin/users/index'),
                         'label': "Members' accounts"|trans,
                         'active': memberAccounts,
-                    },
-                    {
-                        'href': path('admin/users/company-users/index'),
-                        'label': 'Company accounts'|trans,
-                        'active': companyAccounts,
                     },
                 ]) }}
 

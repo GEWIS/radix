@@ -7,7 +7,6 @@ namespace App\Tests\Service\Application;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Service\Application\NotificationChannelInterface;
 use App\Service\Application\NotificationPublisher;
@@ -105,46 +104,6 @@ final class NotificationPublisherTest extends TestCase
         self::assertSame(
             $user,
             $notification->recipientUser,
-        );
-        self::assertNull($notification->recipientCompanyUser);
-    }
-
-    /**
-     * The same notice, addressed to a company representative, must not land in any member's notification centre.
-     */
-    public function testANoticeForACompanyUserIsAddressedToThem(): void
-    {
-        $notification = null;
-        $channel = $this->channel(static function (Notification $delivered) use (&$notification): void {
-            $notification = $delivered;
-        });
-
-        $companyUser = self::createStub(CompanyUser::class);
-        $this->publisher(
-            $this->entityManager(),
-            null,
-            $channel,
-        )->publishFor(
-            $companyUser,
-            NotificationType::CompanyRevisionAwaitingReview,
-        );
-
-        self::assertInstanceOf(
-            Notification::class,
-            $notification,
-        );
-        self::assertSame(
-            $companyUser,
-            $notification->recipientCompanyUser,
-        );
-        self::assertNull($notification->recipientUser);
-        self::assertSame(
-            AlertTypes::Info,
-            $notification->level,
-        );
-        self::assertSame(
-            [],
-            $notification->context,
         );
     }
 

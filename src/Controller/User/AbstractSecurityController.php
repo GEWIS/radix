@@ -7,9 +7,7 @@ namespace App\Controller\User;
 use App\Controller\Application\NoLeakHeadersTrait;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\SecurityEventType;
-use App\Entity\User\Enums\UserTypes;
 use App\Entity\User\PasswordReset;
 use App\Entity\User\User;
 use App\Form\User\ChangePasswordFormType;
@@ -72,6 +70,12 @@ abstract class AbstractSecurityController extends AbstractController
 {
     use NoLeakHeadersTrait;
 
+    /**
+     * Binds a verified {@see PasswordReset} id to the browser session between the temp-hash GET and the
+     * password-submission POST.
+     */
+    private const string PASSWORD_RESET_SESSION_KEY = '_pwr_id_user';
+
     public function __construct(
         protected readonly TranslatorInterface $translator,
         protected readonly SessionManager $sessionManager,
@@ -85,7 +89,6 @@ abstract class AbstractSecurityController extends AbstractController
         protected readonly RealtimeAuthorization $realtime,
         protected readonly SecurityEventLogger $securityEvents,
         protected readonly string $routePrefix,
-        protected readonly UserTypes $userType,
     ) {
     }
 
@@ -98,7 +101,6 @@ abstract class AbstractSecurityController extends AbstractController
         return $this->render(
             'user/login.html.twig',
             [
-                'type' => $this->userType->value,
                 'last_username' => $authenticationUtils->getLastUsername(),
                 'error' => $authenticationUtils->getLastAuthenticationError(),
             ],
@@ -130,8 +132,6 @@ abstract class AbstractSecurityController extends AbstractController
     ): Response {
         $form = $this->createForm(
             PasswordResetRequestFormType::class,
-            null,
-            $this->passwordResetRequestFormOptions(),
         )->handleRequest($request);
 
         if (
@@ -142,7 +142,6 @@ abstract class AbstractSecurityController extends AbstractController
                 'user/password-reset-request.html.twig',
                 [
                     'form' => $form,
-                    'type' => $this->userType,
                 ],
             );
         }
@@ -211,7 +210,6 @@ abstract class AbstractSecurityController extends AbstractController
         // can still reveal it.
         if (
             null === $passwordReset
-            || $this->userType !== $passwordReset->userType
             || $passwordReset->isExpired()
             || !SplitToken::matches(
                 $passwordReset->hashedToken,
@@ -259,7 +257,7 @@ abstract class AbstractSecurityController extends AbstractController
         PasswordResetRepository $passwordResetRepository,
     ): Response {
         $session = $request->getSession();
-        $sessionKey = $this->passwordResetSessionKey();
+        $sessionKey = self::PASSWORD_RESET_SESSION_KEY;
 
         if ($request->isMethod('GET')) {
             $tempHash = $request->query->get('th');
@@ -269,7 +267,6 @@ abstract class AbstractSecurityController extends AbstractController
 
                 if (
                     null === $passwordReset
-                    || $this->userType !== $passwordReset->userType
                     || $passwordReset->isTempHashExpired()
                 ) {
                     return $this->staleLinkRedirect();
@@ -304,7 +301,6 @@ abstract class AbstractSecurityController extends AbstractController
         // Defence in depth: even with a valid session id, re-validate the underlying state.
         if (
             null === $passwordReset
-            || $this->userType !== $passwordReset->userType
             || $passwordReset->isExpired()
         ) {
             $session->remove($sessionKey);
@@ -377,14 +373,13 @@ abstract class AbstractSecurityController extends AbstractController
         ExternalAppAuthenticationRepository $externalAppAuthenticationRepository,
         SecurityNotifier $securityNotifier,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
         $firewall = $this->firewall($request);
 
-        // External applications only authenticate members, so company users never have any.
-        $externalApps = $user instanceof User
-            ? $externalAppAuthenticationRepository->getFirstAndLastAuthenticationPerExternalApp($user->member)
-            : [];
+        $externalApps = $externalAppAuthenticationRepository->getFirstAndLastAuthenticationPerExternalApp(
+            $user->member,
+        );
 
         $form = $this->createForm(
             ChangePasswordFormType::class,
@@ -442,7 +437,7 @@ abstract class AbstractSecurityController extends AbstractController
                     $firewall,
                 ),
                 'mfaEnabled' => $user->isTotpAuthenticationEnabled(),
-                'mfaRequired' => $user instanceof User && $mfaPolicy->isRequiredFor($user),
+                'mfaRequired' => $mfaPolicy->isRequiredFor($user),
                 'externalApps' => $externalApps,
                 'routePrefix' => $this->routePrefix,
             ],
@@ -463,7 +458,7 @@ abstract class AbstractSecurityController extends AbstractController
         Request $request,
         SudoMode $sudoMode,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
         $firewall = $this->firewall($request);
 
@@ -520,7 +515,7 @@ abstract class AbstractSecurityController extends AbstractController
     public function sessionTerminateOthers(
         Request $request,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
         $count = $this->sessionManager->terminateAllExceptCurrent(
             $user,
@@ -552,7 +547,7 @@ abstract class AbstractSecurityController extends AbstractController
     public function sessionTerminateAll(
         Request $request,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
         $firewall = $this->firewall($request);
 
@@ -588,7 +583,7 @@ abstract class AbstractSecurityController extends AbstractController
         #[Autowire(service: 'limiter.sudo_confirm_credentials')]
         RateLimiterFactory $sudoConfirmCredentialsLimiter,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
         $mfaRequired = $user->isTotpAuthenticationEnabled();
         $sudoConfirmRouteName = $this->routePrefix . 'sudo_confirm';
@@ -789,7 +784,7 @@ abstract class AbstractSecurityController extends AbstractController
         BackupCodeManager $backupCodeManager,
         SecurityNotifier $securityNotifier,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
         if ($user->isTotpAuthenticationEnabled()) {
             return $this->redirectToRoute($this->routePrefix . 'security_index');
@@ -889,7 +884,7 @@ abstract class AbstractSecurityController extends AbstractController
     public function mfaBackupCodes(
         Request $request,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
         if (!$user->isTotpAuthenticationEnabled()) {
             return $this->redirectToRoute($this->routePrefix . 'security_index');
@@ -934,7 +929,7 @@ abstract class AbstractSecurityController extends AbstractController
         BackupCodeManager $backupCodeManager,
         SecurityNotifier $securityNotifier,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
         if (!$user->isTotpAuthenticationEnabled()) {
             return $this->redirectToRoute($this->routePrefix . 'security_index');
@@ -978,12 +973,9 @@ abstract class AbstractSecurityController extends AbstractController
         MfaPolicy $mfaPolicy,
         SecurityNotifier $securityNotifier,
         #[CurrentUser]
-        User|CompanyUser $user,
+        User $user,
     ): Response {
-        if (
-            $user instanceof User
-            && $mfaPolicy->isRequiredFor($user)
-        ) {
+        if ($mfaPolicy->isRequiredFor($user)) {
             $this->addFlash(
                 AlertTypes::Danger->value,
                 $this->translator->trans(
@@ -1013,18 +1005,8 @@ abstract class AbstractSecurityController extends AbstractController
     }
 
     /**
-     * Options to pass to {@see PasswordResetRequestFormType}. Defaults to "require membership number".
-     *
-     * @return array<string, mixed>
-     */
-    protected function passwordResetRequestFormOptions(): array
-    {
-        return [];
-    }
-
-    /**
-     * Build the per-credential rate-limiter key for a password-reset request. Subclasses combine the form fields
-     * that uniquely identify the requester (e.g. email + membership number, or just email).
+     * Build the per-credential rate-limiter key for a password-reset request: the form fields that uniquely
+     * identify the requester (email + membership number).
      *
      * @param FormInterface<array<string, mixed>|null> $form
      */
@@ -1038,24 +1020,16 @@ abstract class AbstractSecurityController extends AbstractController
     abstract protected function buildPasswordResetMessage(FormInterface $form): PasswordResetRequestEmail;
 
     /**
-     * Per-firewall session key used to bind a verified {@see PasswordReset} id to the browser session between the
-     * temp-hash GET and the password-submission POST. Must differ between firewalls to prevent cross-firewall
-     * resumption attacks via a shared PHP session.
-     */
-    abstract protected function passwordResetSessionKey(): string;
-
-    /**
      * Resolve the password-target entity for a verified {@see PasswordReset}. Return `null` if the underlying
-     * relationship is missing (treated as a stale link). For the User firewall this is the {@see User} entity,
-     * instantiated on first activation if absent; for the CompanyUser firewall it is the {@see CompanyUser} entity
-     * directly.
+     * relationship is missing (treated as a stale link): the {@see User} entity, instantiated on first activation
+     * if absent.
      */
     abstract protected function resolvePasswordResetTarget(
         PasswordReset $passwordReset,
-    ): User|CompanyUser|null;
+    ): ?User;
 
     /**
-     * @param FormInterface<mixed>|null $form Bound to `User|CompanyUser` data when in stage-2, null before that.
+     * @param FormInterface<mixed>|null $form Bound to `User` data when in stage-2, null before that.
      */
     private function renderPasswordResetForm(?FormInterface $form = null): Response
     {
@@ -1065,7 +1039,6 @@ abstract class AbstractSecurityController extends AbstractController
             'user/password-reset.html.twig',
             [
                 'form' => $form,
-                'type' => $this->userType,
             ],
         );
     }
@@ -1142,7 +1115,7 @@ abstract class AbstractSecurityController extends AbstractController
      */
     private function credentialsChanged(
         SecurityNotifier $securityNotifier,
-        User|CompanyUser $user,
+        User $user,
         NotificationType $type,
         SecurityEventType $event,
         Request $request,

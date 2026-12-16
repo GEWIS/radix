@@ -15,8 +15,7 @@ use function Symfony\Component\Translation\t;
 use function trim;
 
 /**
- * A company profile as entered through the form. How a company is identified and whether it appears at all is decided
- * by the board, so the step for those is only built for the board and their rules only apply there.
+ * A company profile as entered through the form.
  *
  * The two logos are files, which only the controller can store, and are collected on the last step so they are never
  * passed through the session.
@@ -135,20 +134,13 @@ final class CompanyProfileData
         return $data;
     }
 
-    /**
-     * `$identity` records whether that step was part of this flow. A company never sees those fields, so writing them
-     * back from a data object it could not fill in would blank them.
-     */
     public function applyTo(
         Company $company,
         CompanyRevision $revision,
-        bool $identity,
     ): void {
-        if ($identity) {
-            $company->name = (string) $this->name;
-            $company->slugName = (string) $this->slugName;
-            $company->published = $this->published;
-        }
+        $company->name = (string) $this->name;
+        $company->slugName = (string) $this->slugName;
+        $company->published = $this->published;
 
         $revision->slogan->updateValues(
             $this->languageEnglish ? $this->sloganEN : $revision->slogan->getValueEN(),

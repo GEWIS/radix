@@ -69,7 +69,7 @@ final class RealtimeTopicsTest extends TestCase
                 self::SERIES,
             ),
             $topics->session(
-                'company',
+                'other',
                 self::SERIES,
             ),
         );
@@ -92,9 +92,9 @@ final class RealtimeTopicsTest extends TestCase
     public function testAnAccountsOwnTopicReadsAsTheAccount(): void
     {
         self::assertSame(
-            'gewis/user/company/42',
+            'gewis/user/other/42',
             new RealtimeTopics(self::SECRET)->user(
-                'company',
+                'other',
                 '42',
             ),
         );

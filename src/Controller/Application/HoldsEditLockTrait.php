@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller\Application;
 
 use App\Entity\Application\RevisableInterface;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Security\Application\RevisionVoter;
 use App\Service\Application\EditLockService;
@@ -39,7 +38,7 @@ trait HoldsEditLockTrait
      */
     protected function pingLock(
         RevisableInterface $resource,
-        User|CompanyUser $principal,
+        User $principal,
     ): JsonResponse {
         $this->denyAccessUnlessGranted(
             RevisionVoter::SUBMIT,
@@ -59,7 +58,7 @@ trait HoldsEditLockTrait
      */
     protected function releaseLock(
         RevisableInterface $resource,
-        User|CompanyUser $principal,
+        User $principal,
     ): JsonResponse {
         $this->denyAccessUnlessGranted(
             RevisionVoter::SUBMIT,

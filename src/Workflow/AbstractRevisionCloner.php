@@ -32,7 +32,6 @@ abstract readonly class AbstractRevisionCloner implements RevisionClonerInterfac
         // reassign it afterwards, e.g. when a different member edits an approved entity); the new revision is the next
         // in the chain and starts as a Draft (the default on AbstractRevision).
         $draft->setAuthor($source->getAuthor());
-        $draft->setAuthorCompanyUser($source->getAuthorCompanyUser());
         $draft->setRevisionNumber($source->getRevisionNumber() + 1);
 
         $this->copyContent(

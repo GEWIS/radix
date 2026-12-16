@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Entity\Application;
 
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\User\CompanyUser as CompanyUserModel;
 use App\Entity\User\User as UserModel;
 use App\Repository\Application\EditLockRepository;
 use DateTimeImmutable;
@@ -51,9 +50,8 @@ class EditLock
     public int $resourceKey;
 
     /**
-     * The user (a member's account) holding the lock. Mutually exclusive with {@see $lockedByCompanyUser}. Nulled out
-     * when the account goes, as for the company user beside it; the lock then has no holder, the same state a lapsed
-     * heartbeat produces, and the next editor takes over.
+     * The user (a member's account) holding the lock. Nulled out when the account goes; the lock then has no holder,
+     * the same state a lapsed heartbeat produces, and the next editor takes over.
      */
     #[ManyToOne(targetEntity: UserModel::class)]
     #[JoinColumn(
@@ -63,17 +61,6 @@ class EditLock
     )]
     public ?UserModel $lockedBy = null;
 
-    /**
-     * The company user holding the lock (careers portal). Mutually exclusive with {@see $lockedBy}.
-     */
-    #[ManyToOne(targetEntity: CompanyUserModel::class)]
-    #[JoinColumn(
-        referencedColumnName: 'id',
-        nullable: true,
-        onDelete: 'SET NULL',
-    )]
-    public ?CompanyUserModel $lockedByCompanyUser = null;
-
     #[Column(type: Types::DATETIME_IMMUTABLE)]
     public DateTimeImmutable $acquiredAt;
 
@@ -81,12 +68,11 @@ class EditLock
     public DateTimeImmutable $lastPingAt;
 
     /**
-     * A human-readable name for the holder of the lock, whether a member's account or a company user.
+     * A human-readable name for the holder of the lock.
      */
     public function getHolderDisplayName(): string
     {
         return $this->lockedBy?->getDisplayName()
-            ?? $this->lockedByCompanyUser?->getDisplayName()
             ?? '';
     }
 }

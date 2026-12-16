@@ -113,7 +113,6 @@ class AdminVacancyController extends AbstractController
             VacancyFlowType::class,
             new VacancyData(),
             [
-                'admin' => true,
                 'flow_key' => $run,
                 'finish_label' => $this->translator->trans('Save draft'),
             ],
@@ -156,8 +155,6 @@ class AdminVacancyController extends AbstractController
             $data,
             $vacancy,
             $revision,
-            true,
-            true,
         );
 
         $this->vacancyDraftService->createDraft(
@@ -285,7 +282,6 @@ class AdminVacancyController extends AbstractController
                 $current,
             ),
             [
-                'admin' => true,
                 'company' => $vacancy->getCompany(),
                 'current_package_id' => $vacancy->package->id,
                 'flow_key' => $run,
@@ -335,8 +331,6 @@ class AdminVacancyController extends AbstractController
             $data,
             $vacancy,
             $current,
-            true,
-            true,
         );
 
         $this->vacancyDraftService->saveDraft(

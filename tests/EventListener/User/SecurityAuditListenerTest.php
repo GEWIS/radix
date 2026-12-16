@@ -122,7 +122,7 @@ final class SecurityAuditListenerTest extends TestCase
 
     /**
      * Everything the user checker refuses arrives as an account status exception: a deleted member, an expired
-     * membership, a company outside its window, the site closed to all but administrators.
+     * membership, the site closed to all but administrators.
      */
     public function testARefusedAccountIsRecordedAsRefused(): void
     {

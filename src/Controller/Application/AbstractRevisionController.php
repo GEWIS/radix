@@ -25,9 +25,8 @@ use function trim;
  * decision form, determining which button was pressed, and starting a thread entry.
  *
  * Deliberately defines no routes. Every action keeps its own `#[Route]`, `#[IsGranted]` and `#[IsCsrfTokenValid]`,
- * because the value resolver needs the concrete revision type to give an automatic 404, the career module serves two
- * aggregates with different route names from one class, and the company portal's token ids cannot be derived from a
- * revision argument it does not take.
+ * because the value resolver needs the concrete revision type to give an automatic 404, and the career module serves
+ * two aggregates with different route names from one class.
  */
 abstract class AbstractRevisionController extends AbstractController
 {

@@ -25,32 +25,22 @@ class VacancyFormMapper
     ) {
     }
 
-    /**
-     * `$identityEditable` and `$admin` mark which fields the flow offered. A field that was not built could not have
-     * been filled in, so writing it back would blank the existing value.
-     */
     public function apply(
         VacancyData $data,
         Vacancy $vacancy,
         VacancyRevision $revision,
-        bool $identityEditable,
-        bool $admin,
     ): void {
-        if ($identityEditable) {
-            $vacancy->slugName = (string) $data->slugName;
+        $vacancy->slugName = (string) $data->slugName;
 
-            $package = null !== $data->packageId
-                ? $this->packageRepository->find($data->packageId)
-                : null;
+        $package = null !== $data->packageId
+            ? $this->packageRepository->find($data->packageId)
+            : null;
 
-            if (null !== $package) {
-                $vacancy->package = $package;
-            }
+        if (null !== $package) {
+            $vacancy->package = $package;
         }
 
-        if ($admin) {
-            $vacancy->published = $data->published;
-        }
+        $vacancy->published = $data->published;
 
         if (null !== $data->category) {
             $revision->category = $data->category;

@@ -9,7 +9,6 @@ use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyBannerPackage;
 use App\Entity\Career\CompanyPackage;
-use App\Entity\Career\Enums\CompanyAuditVerbs;
 use App\Entity\Career\Enums\CompanyPackageTypes;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
@@ -37,7 +36,7 @@ use function usort;
 
 /**
  * What companies have bought: an overview of what is about to run out or start, the packages of one company, and the
- * banner of a package, both the one on the site and the one waiting to be approved or rejected.
+ * banner of a package.
  */
 #[IsGranted(
     attribute: UserRoles::CompanyAdmin->value,
@@ -281,10 +280,7 @@ class AdminPackageController extends AbstractController
     }
 
     /**
-     * The banner of one package: what is on the site, what the company has proposed, and the form that uploads a new
-     * image. It is the same surface the company gets in its own portal, so C4 is never stuck waiting for a
-     * representative to upload something on its behalf; the only difference is that what C4 uploads is already
-     * decided on and goes live straight away.
+     * The banner of one package: what is on the site, and the form that puts a new image on it.
      */
     #[Replayable]
     #[Route(
@@ -348,93 +344,6 @@ class AdminPackageController extends AbstractController
                 'form' => $form,
             ],
         );
-    }
-
-    /**
-     * A banner shows across the whole site, so approving one is a reviewer action, the same as every decision on a
-     * revision is.
-     */
-    #[Route(
-        path: '/{package}/banner/approve',
-        name: 'banner/approve',
-        requirements: ['package' => '\d+'],
-        methods: ['POST'],
-    )]
-    #[IsCsrfTokenValid(
-        id: new Expression('"company_banner_decide-" ~ args["package"].id'),
-        tokenKey: '_csrf_token',
-    )]
-    public function approveBanner(
-        CompanyPackage $package,
-        #[CurrentUser]
-        User $user,
-    ): Response {
-        $banner = $this->requirePendingBanner($package);
-
-        // The banner it replaced is no longer referenced by anything, so the file can be deleted.
-        $this->packageService->settleBanner(
-            $banner,
-            $user,
-            CompanyAuditVerbs::BannerApproved,
-            $banner->acceptPendingImage(),
-        );
-
-        $this->addFlash(
-            AlertTypes::Success->value,
-            $this->translator->trans('The banner is now live.'),
-        );
-
-        return $this->backToApprovals();
-    }
-
-    #[Route(
-        path: '/{package}/banner/reject',
-        name: 'banner/reject',
-        requirements: ['package' => '\d+'],
-        methods: ['POST'],
-    )]
-    #[IsCsrfTokenValid(
-        id: new Expression('"company_banner_decide-" ~ args["package"].id'),
-        tokenKey: '_csrf_token',
-    )]
-    public function rejectBanner(
-        CompanyPackage $package,
-        #[CurrentUser]
-        User $user,
-    ): Response {
-        $banner = $this->requirePendingBanner($package);
-
-        // Nothing points at the rejected proposal any more, so the file is deleted rather than kept.
-        $this->packageService->settleBanner(
-            $banner,
-            $user,
-            CompanyAuditVerbs::BannerRejected,
-            $banner->rejectPendingImage(),
-        );
-
-        $this->addFlash(
-            AlertTypes::Success->value,
-            $this->translator->trans('The proposed banner was rejected.'),
-        );
-
-        return $this->backToApprovals();
-    }
-
-    private function backToApprovals(): Response
-    {
-        return $this->redirectToRoute('admin/career/approvals/index');
-    }
-
-    private function requirePendingBanner(CompanyPackage $package): CompanyBannerPackage
-    {
-        if (
-            !$package instanceof CompanyBannerPackage
-            || !$package->hasPendingImage()
-        ) {
-            throw new NotFoundHttpException();
-        }
-
-        return $package;
     }
 
     private function backToCompany(Company $company): Response

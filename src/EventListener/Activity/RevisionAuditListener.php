@@ -54,7 +54,6 @@ final readonly class RevisionAuditListener
         'createdAt',
         'updatedAt',
         'lastEditedBy',
-        'lastEditedByCompanyUser',
     ];
 
     public function onFlush(OnFlushEventArgs $args): void

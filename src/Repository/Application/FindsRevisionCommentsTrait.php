@@ -35,18 +35,13 @@ trait FindsRevisionCommentsTrait
         return $this->createQueryBuilder('c')
             ->addSelect(
                 'au',
-                'acu',
                 'r',
             )
-            // A comment's author is a member's account OR a company user (mutually exclusive, both nullable), so both
-            // must be LEFT-joined: an inner join on c.author alone silently drops every CompanyUser-authored comment.
+            // The author is nullable, since removing the account nulls it out, so it is LEFT-joined: an inner join
+            // would silently drop every comment whose author is gone.
             ->leftJoin(
                 'c.author',
                 'au',
-            )
-            ->leftJoin(
-                'c.authorCompanyUser',
-                'acu',
             )
             ->join(
                 'c.revision',

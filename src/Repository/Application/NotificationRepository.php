@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Repository\Application;
 
-use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\NotificationInteraction;
@@ -54,7 +53,7 @@ class NotificationRepository extends ServiceEntityRepository
             ->andWhere(
                 'n.recipientUser = :viewer'
                 . ' OR n.recipientRole IN (:roles)'
-                . ' OR (n.recipientUser IS NULL AND n.recipientCompanyUser IS NULL AND n.recipientRole IS NULL)',
+                . ' OR (n.recipientUser IS NULL AND n.recipientRole IS NULL)',
             )
             ->andWhere(
                 'NOT EXISTS ('
@@ -82,31 +81,5 @@ class NotificationRepository extends ServiceEntityRepository
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
-    }
-
-    /**
-     * Removes the notification about a subject that has since been dealt with. Announcing is deduplicated per subject
-     * and type, so one that outlives what it was about would keep the next one from being published at all.
-     */
-    public function removeForSubject(
-        NotificationType $type,
-        int $subjectId,
-    ): void {
-        $this->createQueryBuilder('n')
-            ->delete()
-            ->where('n.type = :type')
-            ->andWhere('n.subjectId = :subjectId')
-            ->setParameter(
-                'type',
-                $type->value,
-                Types::STRING,
-            )
-            ->setParameter(
-                'subjectId',
-                $subjectId,
-                Types::INTEGER,
-            )
-            ->getQuery()
-            ->execute();
     }
 }

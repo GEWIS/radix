@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Integration\LiveComponent\Career;
 
 use App\Entity\Career\Company;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Repository\Career\CompanyRepository;
-use App\Repository\User\CompanyUserRepository;
 use App\Service\Application\FileStorage;
 use App\Service\Career\CompanyContentImageStore;
 use App\Tests\Integration\DatabaseTestCase;
@@ -28,9 +26,9 @@ use function tempnam;
 use function unlink;
 
 /**
- * The image browser of the career description editors. The committee reaches every company; a representative only
- * their own, and nobody reaches a company that does not exist yet. The scope settles on mount and is checksummed
- * from there, so what it refuses on mount is what every later request runs against.
+ * The image browser of the career description editors. The committee reaches every company, and nobody reaches a
+ * company that does not exist yet. The scope settles on mount and is checksummed from there, so what it refuses on
+ * mount is what every later request runs against.
  */
 final class ContentImagesTest extends DatabaseTestCase
 {
@@ -60,36 +58,6 @@ final class ContentImagesTest extends DatabaseTestCase
             strval($company->id),
             $component->scope,
         );
-    }
-
-    public function testARepresentativeBrowsesTheirOwnCompany(): void
-    {
-        $companyUser = $this->signInAsRepresentative();
-
-        $component = $this->component($companyUser->company->id);
-
-        self::assertSame(
-            strval($companyUser->company->id),
-            $component->scope,
-        );
-    }
-
-    public function testARepresentativeIsRefusedAnotherCompany(): void
-    {
-        $this->signInAsRepresentative();
-
-        $this->expectException(AccessDeniedException::class);
-
-        $this->component($this->company('orbit-analytics')->id);
-    }
-
-    public function testARepresentativeIsRefusedACompanyThatDoesNotExistYet(): void
-    {
-        $this->signInAsRepresentative();
-
-        $this->expectException(AccessDeniedException::class);
-
-        $this->component(null);
     }
 
     public function testAMemberWithoutTheCommitteeRoleIsRefused(): void
@@ -200,24 +168,6 @@ final class ContentImagesTest extends DatabaseTestCase
             'main',
             ['ROLE_COMPANY_ADMIN'],
         ));
-    }
-
-    private function signInAsRepresentative(): CompanyUser
-    {
-        $companyUser = self::getContainer()->get(CompanyUserRepository::class)
-            ->loadUserByIdentifier('recruitment@nexunt.example.com');
-        self::assertInstanceOf(
-            CompanyUser::class,
-            $companyUser,
-        );
-
-        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(
-            $companyUser,
-            'company',
-            ['ROLE_COMPANY_USER'],
-        ));
-
-        return $companyUser;
     }
 
     private function company(

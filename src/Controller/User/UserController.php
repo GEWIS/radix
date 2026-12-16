@@ -6,9 +6,7 @@ namespace App\Controller\User;
 
 use App\Attribute\Application\RendersOnSuccess;
 use App\Controller\Application\RendersRejectedSubmissionTrait;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
-use App\Entity\User\Enums\UserTypes;
 use App\Entity\User\ExternalApp;
 use App\Entity\User\PasswordReset;
 use App\Entity\User\User;
@@ -80,7 +78,6 @@ class UserController extends AbstractSecurityController
             $realtime,
             $securityEvents,
             routePrefix: 'user_',
-            userType: UserTypes::User,
         );
     }
 
@@ -225,22 +222,15 @@ class UserController extends AbstractSecurityController
     protected function buildPasswordResetMessage(FormInterface $form): PasswordResetRequestEmail
     {
         return new PasswordResetRequestEmail(
-            UserTypes::User,
             $form->get('email')->getData(),
             intval($form->get('membershipNumber')->getData()),
         );
     }
 
     #[Override]
-    protected function passwordResetSessionKey(): string
-    {
-        return '_pwr_id_user';
-    }
-
-    #[Override]
     protected function resolvePasswordResetTarget(
         PasswordReset $passwordReset,
-    ): User|CompanyUser|null {
+    ): ?User {
         $member = $passwordReset->member;
         if (null === $member) {
             return null;

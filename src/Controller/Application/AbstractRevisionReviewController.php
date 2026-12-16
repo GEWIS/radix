@@ -6,7 +6,6 @@ namespace App\Controller\Application;
 
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\RevisionInterface;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Security\Application\RevisionVoter;
 use App\Security\User\SudoVoter;
@@ -57,15 +56,6 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
     abstract protected function reviewResponse(RevisionInterface $revision): Response;
 
     /**
-     * Who this domain's review screen is written for. An admin surface is opened by a reviewer deciding; the company
-     * portal shows the same revision to the author who wrote it, and is told apart here rather than in the template.
-     */
-    protected function reviewAudience(): RevisionAudience
-    {
-        return RevisionAudience::ReviewerOnly;
-    }
-
-    /**
      * Opening a review screen is gated on being allowed to see it, and reviewers additionally on sudo. The path rule
      * has already been checked by the time this runs; this is kept because it is about who is looking at this revision
      * rather than about which address the screen is served at. A user who can only submit their own draft is never
@@ -109,7 +99,7 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
         $sections = $this->revisionDescribers->describe(
             $revision,
             $previous,
-        )->sectionsFor($this->reviewAudience());
+        )->sectionsFor(RevisionAudience::ReviewerOnly);
 
         $section = ReviewOutline::sectionFor(
             $sections,
@@ -152,7 +142,7 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
     protected function handleDecision(
         Request $request,
         RevisionInterface $revision,
-        User|CompanyUser $actor,
+        User $actor,
     ): Response {
         $this->denyAccessUnlessGranted(
             RevisionVoter::VIEW,
@@ -219,7 +209,7 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
     protected function applyDecision(
         FormInterface $form,
         RevisionInterface $revision,
-        User|CompanyUser $actor,
+        User $actor,
     ): ?string {
         $transition = $this->clickedTransition($form);
 
@@ -309,7 +299,7 @@ abstract class AbstractRevisionReviewController extends AbstractRevisionControll
     protected function handleCommentPost(
         Request $request,
         RevisionInterface $revision,
-        User|CompanyUser $actor,
+        User $actor,
     ): void {
         $this->denyAccessUnlessGranted(
             RevisionVoter::COMMENT,

@@ -23,7 +23,7 @@ abstract class KnownFact
     #[Column(type: Types::STRING)]
     public string $userIdentifier;
 
-    /** Scoped per firewall for the reason sessions are: the two account spaces are unrelated. */
+    /** Scoped per firewall for the reason sessions are. */
     #[Column(type: Types::STRING)]
     public string $firewallName;
 

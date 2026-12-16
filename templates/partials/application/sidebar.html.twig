@@ -4,10 +4,9 @@
 
     {% import 'partials/application/sidebar.html.twig' as sidebar %}
 
-    {{ sidebar.context('DR', 'Delta Robotics', 'Company area'|trans) }}
+    {{ sidebar.context('JD', 'Jane Doe', 'Member area'|trans) }}
     <ul class="sidebar-list">
-        {{ sidebar.link(path('company/index'), 'fa-gauge-high', 'Dashboard'|trans, active) }}
-        {{ sidebar.link(path('company/vacancies'), 'fa-list-check', 'Vacancies'|trans, active, awaiting) }}
+        {{ sidebar.link(path('members/me'), 'fa-id-card', 'My Information'|trans, active) }}
         {{ sidebar.section('career', 'fa-briefcase', 'Career'|trans, inCareer, [
             {'href': path('admin/career/index'), 'label': 'Overview'|trans, 'active': true},
         ]) }}

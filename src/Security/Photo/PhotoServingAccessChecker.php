@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
  * Full members get the fast path: the day-signature the controller already validated proves the URL came from a context
  * where fine-grained authorization ran, so no query is needed. Graduates do not get the fast path: a leaked URL must
  * never bypass their membership cutoff, so their request runs the {@see PhotoVoter} on the photo (originals) or the
- * {@see AlbumVoter} on the album (covers), resolved from the stored path. Everyone else (anonymous, company) is denied.
+ * {@see AlbumVoter} on the album (covers), resolved from the stored path. Everyone else is denied.
  */
 #[AutoconfigureTag(
     'app.serving_access_checker',
@@ -58,7 +58,7 @@ final readonly class PhotoServingAccessChecker implements ServingAccessCheckerIn
                 : $this->graduateMayViewPhoto($path);
         }
 
-        // Anonymous and company users cannot fetch members-only images.
+        // Anonymous visitors cannot fetch members-only images.
         return false;
     }
 

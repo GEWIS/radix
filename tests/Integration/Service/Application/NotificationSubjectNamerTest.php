@@ -7,11 +7,9 @@ namespace App\Tests\Integration\Service\Application;
 use App\Entity\Activity\Activity;
 use App\Entity\Activity\ActivityRevision;
 use App\Entity\Application\Enums\NotificationType;
-use App\Entity\Career\CompanyBannerPackage;
 use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\VacancyRevision;
 use App\Repository\Activity\ActivityRepository;
-use App\Repository\Career\CompanyBannerPackageRepository;
 use App\Service\Activity\ActivityNotificationSubjectNamer;
 use App\Service\Career\CareerNotificationSubjectNamer;
 use App\Tests\Integration\DatabaseTestCase;
@@ -20,8 +18,8 @@ use function array_keys;
 
 /**
  * A notice names the thing it is about in both languages, because the centre renders in whichever language the member
- * reads. An activity is named from itself or from the revision the reviewer is pointed at; a company profile and a
- * proposed banner have no name of their own and are named after their company.
+ * reads. An activity is named from itself or from the revision the reviewer is pointed at; a company profile has no
+ * name of its own and is named after its company.
  */
 final class NotificationSubjectNamerTest extends DatabaseTestCase
 {
@@ -99,7 +97,6 @@ final class NotificationSubjectNamerTest extends DatabaseTestCase
 
         self::assertTrue($namer->supports(NotificationType::CompanyRevisionAwaitingReview));
         self::assertTrue($namer->supports(NotificationType::VacancyRevisionAwaitingReview));
-        self::assertTrue($namer->supports(NotificationType::CompanyBannerAwaitingReview));
         self::assertFalse($namer->supports(NotificationType::ActivityPublished));
     }
 
@@ -146,29 +143,6 @@ final class NotificationSubjectNamerTest extends DatabaseTestCase
                 'nl' => $revision->company->name,
             ],
             $names[(int) $revision->id],
-        );
-    }
-
-    public function testAProposedBannerIsNamedByItsCompany(): void
-    {
-        $banner = self::getContainer()->get(CompanyBannerPackageRepository::class)->findOneBy([]);
-        self::assertInstanceOf(
-            CompanyBannerPackage::class,
-            $banner,
-        );
-        $namer = self::getContainer()->get(CareerNotificationSubjectNamer::class);
-
-        $names = $namer->namesFor(
-            NotificationType::CompanyBannerAwaitingReview,
-            [(int) $banner->id],
-        );
-
-        self::assertSame(
-            [
-                'en' => $banner->company->name,
-                'nl' => $banner->company->name,
-            ],
-            $names[(int) $banner->id],
         );
     }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service\User;
 
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,7 +27,7 @@ final readonly class AccountPasswordService
     }
 
     public function change(
-        User|CompanyUser $account,
+        User $account,
         string $plainPassword,
     ): void {
         $account->setPassword($this->passwordHasher->hashPassword(

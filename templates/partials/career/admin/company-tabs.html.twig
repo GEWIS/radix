@@ -1,5 +1,5 @@
 {#
-    Pass `active` as 'profile', 'vacancies', 'packages' or 'representatives'. Embed it to add the page's own
+    Pass `active` as 'profile', 'vacancies' or 'packages'. Embed it to add the page's own
     actions beside the link to the public page:
 
     {% embed 'partials/career/admin/company-tabs.html.twig' with {'company': company, 'active': 'profile'} only %}
@@ -51,12 +51,6 @@
         <a class="nav-link {% if 'packages' == active %}active{% endif %}"
            href="{{ path('admin/career/packages/company', {'company': company.id}) }}">
             {{ 'Packages'|trans }}
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {% if 'representatives' == active %}active{% endif %}"
-           href="{{ path('admin/career/companies/representatives', {'id': company.id}) }}">
-            {{ 'Representatives'|trans }}
         </a>
     </li>
 </ul>

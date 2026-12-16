@@ -189,7 +189,7 @@ final class MfaEnforcementListenerTest extends TestCase
     }
 
     /**
-     * The company portal has no enrolment page of its own, so there is nowhere to send them.
+     * A firewall the enum does not know has no enrolment page, so there is nowhere to send them.
      */
     public function testAFirewallWithoutAnEnrolmentPageKeepsTheOrdinaryPage(): void
     {
@@ -202,7 +202,7 @@ final class MfaEnforcementListenerTest extends TestCase
         $this->listener(
             $request,
             $this->inScopeUser(),
-            'company',
+            'other',
         )($event);
 
         self::assertNull($event->getResponse());

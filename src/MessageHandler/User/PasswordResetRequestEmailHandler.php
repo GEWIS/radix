@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\MessageHandler\User;
 
-use App\Entity\Association\Member;
 use App\Entity\User\Enums\SecurityEventType;
-use App\Entity\User\Enums\UserTypes;
 use App\Entity\User\PasswordReset;
 use App\Message\User\PasswordResetRequestEmail;
 use App\Repository\Association\MemberRepository;
-use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\PasswordResetRepository;
 use App\Service\User\SecurityEventLogger;
 use App\Util\Application\SplitToken;
@@ -39,7 +36,6 @@ class PasswordResetRequestEmailHandler
     public function __construct(
         private readonly MailerInterface $mailer,
         private readonly MemberRepository $memberRepository,
-        private readonly CompanyUserRepository $companyUserRepository,
         private readonly PasswordResetRepository $passwordResetRepository,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private readonly EntityManagerInterface $entityManager,
@@ -51,29 +47,19 @@ class PasswordResetRequestEmailHandler
     public function __invoke(PasswordResetRequestEmail $message): void
     {
         $existingReset = null;
-        $member = null;
-        $companyUser = null;
 
-        if (UserTypes::User === $message->getUserType()) {
-            $membershipNumber = $message->getMembershipNumber();
-            assert(null !== $membershipNumber);
+        $membershipNumber = $message->getMembershipNumber();
+        assert(null !== $membershipNumber);
 
-            // Look up the Member directly: a User row need not exist yet; it is created on confirmation
-            // (first-time activation flow for members projected from the register).
-            $member = $this->memberRepository->findForReset(
-                $message->getEmail(),
-                $membershipNumber,
-            );
+        // Look up the Member directly: a User row need not exist yet; it is created on confirmation
+        // (first-time activation flow for members projected from the register).
+        $member = $this->memberRepository->findForReset(
+            $message->getEmail(),
+            $membershipNumber,
+        );
 
-            if (null !== $member) {
-                $existingReset = $this->passwordResetRepository->findForMember($member);
-            }
-        } else {
-            $companyUser = $this->companyUserRepository->loadUserByIdentifier($message->getEmail());
-
-            if (null !== $companyUser) {
-                $existingReset = $this->passwordResetRepository->findForCompanyUser($companyUser);
-            }
+        if (null !== $member) {
+            $existingReset = $this->passwordResetRepository->findForMember($member);
         }
 
         // A still-valid token with more than the grace period left is not replaced or resent: only the hash is
@@ -91,10 +77,7 @@ class PasswordResetRequestEmailHandler
             }
         }
 
-        if (
-            null === $member
-            && null === $companyUser
-        ) {
+        if (null === $member) {
             // No subject found. Stay silent so the response does not reveal whether the email/lidnr exists; the
             // controller's flash already shows the generic "if there is an account..." message.
             return;
@@ -105,10 +88,8 @@ class PasswordResetRequestEmailHandler
         // The row has no address because a worker has no request to read one from.
         $this->securityEvents->record(
             SecurityEventType::PasswordResetRequested,
-            $member instanceof Member
-                ? (string) $member->lidnr
-                : $companyUser->getUserIdentifier(),
-            $member instanceof Member ? 'main' : 'company',
+            (string) $member->lidnr,
+            'main',
         );
 
         $split = SplitToken::generate(
@@ -125,29 +106,20 @@ class PasswordResetRequestEmailHandler
             $split['selector'],
             $split['hashedToken'],
             $member,
-            $companyUser,
         );
 
         $this->entityManager->persist($passwordReset);
         $this->entityManager->flush();
 
         $token = $split['token'];
-        $routeName = $member instanceof Member
-            ? 'user_password_reset_claim'
-            : 'company_user_password_reset_claim';
         $resetUrl = $this->urlGenerator->generate(
-            $routeName,
+            'user_password_reset_claim',
             ['token' => $token],
             UrlGeneratorInterface::ABSOLUTE_URL,
         );
 
-        if ($member instanceof Member) {
-            $recipientEmail = $member->email;
-            $fullName = $member->getFullName();
-        } else {
-            $recipientEmail = $companyUser->email;
-            $fullName = $companyUser->name;
-        }
+        $recipientEmail = $member->email;
+        $fullName = $member->getFullName();
 
         assert(null !== $recipientEmail);
 

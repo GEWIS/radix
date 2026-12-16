@@ -12,22 +12,15 @@ namespace App\Security\User;
 enum Firewall: string
 {
     case Main = 'main';
-    case Company = 'company';
 
     public function loginRoute(): string
     {
-        return match ($this) {
-            self::Main => 'user_login',
-            self::Company => 'company_user_login',
-        };
+        return 'user_login';
     }
 
     public function sudoConfirmRoute(): string
     {
-        return match ($this) {
-            self::Main => 'user_sudo_confirm',
-            self::Company => 'company_user_sudo_confirm',
-        };
+        return 'user_sudo_confirm';
     }
 
     /**
@@ -35,10 +28,7 @@ enum Firewall: string
      */
     public function forgotPasswordRoute(): string
     {
-        return match ($this) {
-            self::Main => 'user_forgot_password',
-            self::Company => 'company_user_forgot_password',
-        };
+        return 'user_forgot_password';
     }
 
     /**
@@ -46,33 +36,24 @@ enum Firewall: string
      */
     public function securityIndexRoute(): string
     {
-        return match ($this) {
-            self::Main => 'user_security_index',
-            self::Company => 'company_user_security_index',
-        };
+        return 'user_security_index';
     }
 
     /**
-     * One per firewall, each served inside its own firewall's pattern: a company user fetching a subscribe cookie
-     * from an address served by the main firewall is anonymous there, and receives an anonymous visitor's cookie.
+     * The route a subscribe cookie is fetched from, served inside the firewall's own pattern so the cookie is issued
+     * to the account the visitor is signed in as.
      */
     public function realtimeGrantRoute(): string
     {
-        return match ($this) {
-            self::Main => 'app_realtime_grant',
-            self::Company => 'app_company_realtime_grant',
-        };
+        return 'app_realtime_grant';
     }
 
     /**
-     * The multi-factor enrolment route, or null for a firewall that has none (only main members enrol here).
+     * The multi-factor enrolment route.
      */
-    public function mfaEnableRoute(): ?string
+    public function mfaEnableRoute(): string
     {
-        return match ($this) {
-            self::Main => 'user_mfa_enable',
-            self::Company => null,
-        };
+        return 'user_mfa_enable';
     }
 
     /**
@@ -80,9 +61,6 @@ enum Firewall: string
      */
     public function deviceCookieName(): string
     {
-        return match ($this) {
-            self::Main => 'GWS_USER_DEVICE',
-            self::Company => 'GWS_COMPANY_DEVICE',
-        };
+        return 'GWS_USER_DEVICE';
     }
 }

@@ -12,8 +12,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use function Symfony\Component\Translation\t;
 
 /**
- * The company profile form. A company editing its own profile cannot change the identity fields, so its flow is not
- * built with that step at all.
+ * The company profile form the committee drafts with.
  */
 class CompanyProfileFlowType extends AbstractStepperFlowType
 {
@@ -30,14 +29,11 @@ class CompanyProfileFlowType extends AbstractStepperFlowType
             $options,
         );
 
-        if (true === $options['admin']) {
-            $builder->addStep(
+        $builder
+            ->addStep(
                 CompanyProfileData::STEP_IDENTITY,
                 IdentityStepType::class,
-            );
-        }
-
-        $builder
+            )
             ->addStep(
                 CompanyProfileData::STEP_PROFILE,
                 ProfileStepType::class,
@@ -63,7 +59,6 @@ class CompanyProfileFlowType extends AbstractStepperFlowType
 
         $resolver->setDefaults([
             'data_class' => CompanyProfileData::class,
-            'admin' => false,
             'has_square_logo' => false,
             'has_banner_logo' => false,
             'step_labels' => [
@@ -76,7 +71,6 @@ class CompanyProfileFlowType extends AbstractStepperFlowType
 
         foreach (
             [
-                'admin',
                 'has_square_logo',
                 'has_banner_logo',
             ] as $option

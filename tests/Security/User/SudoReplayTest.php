@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Security\User;
 
 use App\Attribute\User\Replayable;
-use App\Controller\User\CompanyUserController;
 use App\Controller\User\UserController;
 use App\Security\User\RefusedWrite;
 use App\Security\User\ReplayableAction;
@@ -197,11 +196,6 @@ final class SudoReplayTest extends KernelTestCase
     {
         yield 'changing a password' => [
             UserController::class,
-            'security',
-        ];
-
-        yield 'changing a company password' => [
-            CompanyUserController::class,
             'security',
         ];
 

@@ -24,9 +24,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
  * Who may download course material: a logged-in member from anywhere, or anyone from the TU/e campus network. That is
  * the arrangement the department shares its exams under, so the matrix is pinned rather than left to two conditions in
  * a method.
- *
- * A company user is deliberately not a member here: being logged in as a corporate account says nothing about being
- * entitled to course material.
  */
 final class CourseDocumentVoterTest extends TestCase
 {

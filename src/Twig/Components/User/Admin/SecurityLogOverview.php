@@ -46,7 +46,7 @@ final class SecurityLogOverview extends AbstractDoctrinePaginatedOverview
     ];
 
     /**
-     * A membership number, a company user's address, or an IP address. Matched whole rather than as a fragment: this is
+     * A membership number or an IP address. Matched whole rather than as a fragment: this is
      * a lookup of an account that is already known, and a `LIKE` over a table this size is slow and finds members whose
      * number merely contains the digits typed.
      */

@@ -6,15 +6,13 @@ namespace App\Service\Career;
 
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Service\Application\EditLockService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Writing a vacancy's draft, from either surface: the committee's admin screens and the company's own portal both
- * reach this, because what is saved and in what order does not depend on who is looking at it.
+ * Writing a vacancy's draft from the committee's admin screens.
  *
  * Saving an edit and releasing the edit lock are one operation rather than two: a save that commits but does not
  * release the lock blocks the author out of their own draft until the lock's TTL lapses.
@@ -69,7 +67,7 @@ final readonly class VacancyDraftService
     public function saveDraft(
         Vacancy $vacancy,
         VacancyRevision $draft,
-        User|CompanyUser $actor,
+        User $actor,
     ): void {
         $this->completeDraftSave(
             $draft,

@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace App\DataFixtures\Career;
 
+use App\DataFixtures\User\UserFixture;
 use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Career\CareerLocalisedText;
 use App\Entity\Career\Company;
-use App\Entity\Career\CompanyBannerPackage;
 use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\CompanyRevisionComment;
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
 use App\Entity\Career\VacancyRevisionComment;
-use App\Entity\User\CompanyUser;
-use App\Entity\User\CompanyUserInvite;
 use App\Entity\User\User;
-use DateInterval;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -25,9 +22,6 @@ use Doctrine\Persistence\ObjectManager;
 use Override;
 
 use function assert;
-use function bin2hex;
-use function hash;
-use function random_bytes;
 
 /**
  * Puts the career review surfaces in every state a reviewer has to look at, so the approval queue, the status pages
@@ -39,12 +33,8 @@ use function random_bytes;
  */
 class CareerReviewFixture extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
-    /** The slogan Orbit Analytics submitted, and the line on the banner they proposed alongside it. */
+    /** The slogan Orbit Analytics submitted. */
     private const string SUBMITTED_SLOGAN = 'Turning data into decisions, faster';
-
-    public function __construct(private readonly CompanyImageGenerator $imageGenerator)
-    {
-    }
 
     #[Override]
     public function load(ObjectManager $manager): void
@@ -57,13 +47,9 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
             'career-company-delta-robotics',
             Company::class,
         );
-        $orbitRepresentative = $this->getReference(
-            'career-company-user-recruitment@orbit-analytics.example.com',
-            CompanyUser::class,
-        );
-        $deltaRepresentative = $this->getReference(
-            'career-company-user-recruitment@delta-robotics.example.com',
-            CompanyUser::class,
+        $author = $this->getReference(
+            'user-8004',
+            User::class,
         );
         $reviewer = $this->getReference(
             'user-8003',
@@ -73,27 +59,17 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
         $this->submitProfile(
             $manager,
             $orbit,
-            $orbitRepresentative,
+            $author,
         );
         $this->rejectProfile(
             $manager,
             $delta,
-            $deltaRepresentative,
+            $author,
             $reviewer,
         );
         $this->requestChangesOnAVacancy(
             $manager,
-            $deltaRepresentative,
-            $reviewer,
-        );
-        $this->proposeABanner(
-            $manager,
-            $orbit,
-            $orbitRepresentative,
-        );
-        $this->inviteSomebody(
-            $manager,
-            $delta,
+            $author,
             $reviewer,
         );
         $this->leaveAProfileInDraft(
@@ -102,10 +78,7 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
                 'career-company-halcyon-mobility',
                 Company::class,
             ),
-            $this->getReference(
-                'career-company-user-recruitment@halcyon-mobility.example.com',
-                CompanyUser::class,
-            ),
+            $author,
         );
 
         $manager->flush();
@@ -118,11 +91,11 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
     private function leaveAProfileInDraft(
         ObjectManager $manager,
         Company $company,
-        CompanyUser $author,
+        User $author,
     ): void {
         $draft = $this->nextProfileDraft($company);
         $draft->setStatus(RevisionStatus::Draft);
-        $draft->setAuthorCompanyUser($author);
+        $draft->setAuthor($author->member);
 
         $manager->persist($draft);
     }
@@ -133,12 +106,12 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
     private function submitProfile(
         ObjectManager $manager,
         Company $company,
-        CompanyUser $author,
+        User $author,
     ): void {
         $draft = $this->nextProfileDraft($company);
         $draft->setStatus(RevisionStatus::Submitted);
         $draft->setSubmittedAt(new DateTimeImmutable('-2 days'));
-        $draft->setAuthorCompanyUser($author);
+        $draft->setAuthor($author->member);
         $draft->slogan = new CareerLocalisedText(
             self::SUBMITTED_SLOGAN,
             'Sneller van data naar beslissingen',
@@ -153,12 +126,12 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
     private function rejectProfile(
         ObjectManager $manager,
         Company $company,
-        CompanyUser $author,
+        User $author,
         User $reviewer,
     ): void {
         $draft = $this->nextProfileDraft($company);
         $draft->setStatus(RevisionStatus::Rejected);
-        $draft->setAuthorCompanyUser($author);
+        $draft->setAuthor($author->member);
         $draft->setReviewer($reviewer->member);
         $draft->setReviewedAt(new DateTimeImmutable('-3 days'));
         $draft->description = new CareerLocalisedText(
@@ -182,7 +155,7 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
      */
     private function requestChangesOnAVacancy(
         ObjectManager $manager,
-        CompanyUser $author,
+        User $author,
         User $reviewer,
     ): void {
         $vacancy = $this->getReference(
@@ -199,7 +172,7 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
             $live,
         );
         $reviewed->setStatus(RevisionStatus::ChangesRequested);
-        $reviewed->setAuthorCompanyUser($author);
+        $reviewed->setAuthor($author->member);
         $reviewed->setReviewer($reviewer->member);
         $reviewed->setReviewedAt(new DateTimeImmutable('-5 days'));
 
@@ -213,67 +186,18 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
             $reviewed,
         );
         $next->setStatus(RevisionStatus::Draft);
-        $next->setAuthorCompanyUser($author);
+        $next->setAuthor($author->member);
         $vacancy->setCurrentRevision($next);
 
         $reply = new VacancyRevisionComment();
         $reply->setRevision($next);
-        $reply->authorCompanyUser = $author;
+        $reply->author = $author;
         $reply->body = 'Added the range to the description. Let us know if it needs to be more specific.';
 
         $manager->persist($reviewed);
         $manager->persist($feedback);
         $manager->persist($next);
         $manager->persist($reply);
-    }
-
-    /**
-     * New artwork waiting for the committee next to the banner that is still running. It has the slogan the
-     * company submitted along with it, which is the ordinary reason to redo a banner in the first place.
-     */
-    private function proposeABanner(
-        ObjectManager $manager,
-        Company $company,
-        CompanyUser $author,
-    ): void {
-        foreach ($company->getPackages() as $package) {
-            if (!$package instanceof CompanyBannerPackage) {
-                continue;
-            }
-
-            $package->proposeImage(
-                $this->imageGenerator->storeBanner(
-                    $company,
-                    $package->format,
-                    self::SUBMITTED_SLOGAN,
-                ),
-                $author,
-            );
-            $manager->persist($package);
-
-            return;
-        }
-    }
-
-    private function inviteSomebody(
-        ObjectManager $manager,
-        Company $company,
-        User $invitedBy,
-    ): void {
-        $verifier = bin2hex(random_bytes(32));
-
-        $manager->persist(new CompanyUserInvite(
-            $company,
-            'new-recruiter@delta-robotics.example.com',
-            'Tessa Vermeulen',
-            $invitedBy,
-            bin2hex(random_bytes(16)),
-            hash(
-                CompanyUserInvite::HASH_ALGO,
-                $verifier,
-            ),
-            new DateTimeImmutable('now')->add(new DateInterval('P7D')),
-        ));
     }
 
     /**
@@ -335,7 +259,8 @@ class CareerReviewFixture extends Fixture implements DependentFixtureInterface, 
     public function getDependencies(): array
     {
         return [
-            CompanyUserFixture::class,
+            CompanyFixture::class,
+            UserFixture::class,
         ];
     }
 

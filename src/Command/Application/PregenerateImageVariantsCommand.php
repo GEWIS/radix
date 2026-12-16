@@ -370,28 +370,22 @@ final class PregenerateImageVariantsCommand extends LockingCommand
         foreach ($this->bannerPackageRepository->findAll() as $package) {
             $profile = $package->format->imageProfile();
 
-            foreach (
-                [
-                    $package->getImage(),
-                    $package->getPendingImage(),
-                ] as $path
-            ) {
-                if (null === $path) {
-                    continue;
-                }
-
-                // Sharing a content-addressed file implies the same company and box, so first profile wins.
-                if (
-                    array_key_exists(
-                        $path,
-                        $profiles,
-                    )
-                ) {
-                    continue;
-                }
-
-                $profiles[$path] = $profile;
+            $path = $package->getImage();
+            if (null === $path) {
+                continue;
             }
+
+            // Sharing a content-addressed file implies the same company and box, so first profile wins.
+            if (
+                array_key_exists(
+                    $path,
+                    $profiles,
+                )
+            ) {
+                continue;
+            }
+
+            $profiles[$path] = $profile;
         }
 
         return $profiles;

@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Integration\EventListener\Career;
 
 use App\Entity\Application\Enums\NotificationType;
-use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
 use App\Entity\User\User;
 use App\Message\Application\PublishDomainNotificationMessage;
-use App\Message\Career\CareerReviewDecisionEmail;
 use App\Repository\Career\CompanyRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Workflow\RevisionClonerRegistry;
@@ -24,9 +22,9 @@ use Symfony\Component\Workflow\WorkflowInterface;
 use function array_map;
 
 /**
- * Submissions and decisions both use the shared revision workflow, so they see every domain's transitions and
- * must act on their own only. These pin that a career transition reaches the right side: the committee gets a
- * notification when something is submitted, the company gets an email when it is decided.
+ * Submissions use the shared revision workflow, so they see every domain's transitions and must act on their own
+ * only. These pin that a career submission reaches the right side: the committee gets a notification when something
+ * is submitted.
  */
 final class CareerNotificationWiringTest extends DatabaseTestCase
 {
@@ -85,72 +83,6 @@ final class CareerNotificationWiringTest extends DatabaseTestCase
                 $message->getType(),
             );
         }
-    }
-
-    public function testApprovingWritesToTheCompany(): void
-    {
-        $draft = $this->companyDraft();
-        $workflow = $this->workflow($draft);
-        $workflow->apply(
-            $draft,
-            'submit',
-        );
-        $workflow->apply(
-            $draft,
-            'start_review',
-        );
-        $workflow->apply(
-            $draft,
-            'approve',
-        );
-        $this->entityManager->flush();
-
-        $emails = $this->sent(CareerReviewDecisionEmail::class);
-        self::assertNotEmpty($emails);
-
-        self::assertContains(
-            RevisionStatus::Approved,
-            array_map(
-                static fn (CareerReviewDecisionEmail $email): RevisionStatus => $email->getOutcome(),
-                $emails,
-            ),
-        );
-        self::assertContains(
-            'Nexunt Systems',
-            array_map(
-                static fn (CareerReviewDecisionEmail $email): string => $email->getSubjectName(),
-                $emails,
-            ),
-        );
-    }
-
-    public function testAskingForChangesWritesToTheCompanyToo(): void
-    {
-        $draft = $this->companyDraft();
-        $workflow = $this->workflow($draft);
-        $workflow->apply(
-            $draft,
-            'submit',
-        );
-        $workflow->apply(
-            $draft,
-            'start_review',
-        );
-        $workflow->apply(
-            $draft,
-            'request_changes',
-        );
-        $this->entityManager->flush();
-
-        $emails = $this->sent(CareerReviewDecisionEmail::class);
-        self::assertNotEmpty($emails);
-        self::assertContains(
-            RevisionStatus::ChangesRequested,
-            array_map(
-                static fn (CareerReviewDecisionEmail $email): RevisionStatus => $email->getOutcome(),
-                $emails,
-            ),
-        );
     }
 
     private function companyDraft(): CompanyRevision

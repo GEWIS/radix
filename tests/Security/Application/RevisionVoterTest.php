@@ -10,8 +10,6 @@ use App\Entity\Application\RevisionInterface;
 use App\Entity\Association\Body;
 use App\Entity\Association\BodyMember;
 use App\Entity\Association\Member;
-use App\Entity\Career\Company;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Security\Application\RevisionVoter;
@@ -28,8 +26,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
  * The single authorization point for every revision chain (activities, companies, vacancies), consumed both by
  * `#[IsGranted(...)]` and by the workflow guards. Its rules are security-critical, so this pins the full matrix:
  * reviewing is board-wide but C4 (CompanyAdmin) may approve only the careers domains and never activities; ownership
- * is granted by being the creator, the revision's author, the organising body's member, or (for company users) the
- * owning company; editing in place is allowed only while a revision is still a Draft; and anonymous users are denied.
+ * is granted by being the creator, the revision's author, or the organising body's member; editing in place is allowed
+ * only while a revision is still a Draft; and anonymous users are denied.
  *
  * The subject is stubbed at the {@see RevisableInterface}/{@see RevisionInterface} seam so each rule is exercised in
  * isolation, without standing up a full entity graph.
@@ -200,37 +198,6 @@ final class RevisionVoterTest extends TestCase
         );
     }
 
-    public function testACompanyUserOwnsOnlyItsOwnCompanysResources(): void
-    {
-        $voter = new RevisionVoter($this->security());
-
-        $ownToken = $this->tokenFor($this->companyUserOf($this->companyEntity(5)));
-        self::assertSame(
-            VoterInterface::ACCESS_GRANTED,
-            $voter->vote(
-                $ownToken,
-                $this->revisable(
-                    'company',
-                    company: $this->companyEntity(5),
-                ),
-                [RevisionVoter::VIEW],
-            ),
-        );
-
-        $otherToken = $this->tokenFor($this->companyUserOf($this->companyEntity(6)));
-        self::assertSame(
-            VoterInterface::ACCESS_DENIED,
-            $voter->vote(
-                $otherToken,
-                $this->revisable(
-                    'company',
-                    company: $this->companyEntity(5),
-                ),
-                [RevisionVoter::VIEW],
-            ),
-        );
-    }
-
     public function testEditingIsAllowedOnlyWhileTheRevisionIsADraft(): void
     {
         $voter = new RevisionVoter($this->security());
@@ -307,14 +274,6 @@ final class RevisionVoterTest extends TestCase
         return $user;
     }
 
-    private function companyUserOf(Company $company): CompanyUser
-    {
-        $companyUser = self::createStub(CompanyUser::class);
-        $companyUser->company = $company;
-
-        return $companyUser;
-    }
-
     private function bodyMemberOf(Body $body): BodyMember
     {
         $bodyMember = self::createStub(BodyMember::class);
@@ -335,20 +294,8 @@ final class RevisionVoterTest extends TestCase
         return $body;
     }
 
-    private function companyEntity(int $id): Company
-    {
-        $company = self::createStub(Company::class);
-        $this->assignIdentifier(
-            $company,
-            Company::class,
-            $id,
-        );
-
-        return $company;
-    }
-
     /**
-     * An entity has an identifier here because the voter compares bodies and companies by it. Written by reflection,
+     * An entity has an identifier here because the voter compares bodies by it. Written by reflection,
      * because the identifier is Doctrine's to assign and the entities enforce that with their set visibility.
      *
      * @param class-string $entity
@@ -382,7 +329,6 @@ final class RevisionVoterTest extends TestCase
         string $resourceId = 'activity',
         ?Member $creator = null,
         ?Body $body = null,
-        ?Company $company = null,
         ?RevisionInterface $currentRevision = null,
         array $reviewerRoles = [],
     ): RevisableInterface {
@@ -390,7 +336,7 @@ final class RevisionVoterTest extends TestCase
         $revisable->method('getResourceId')->willReturn($resourceId);
         $revisable->method('getResourceCreator')->willReturn($creator);
         $revisable->method('getResourceBody')->willReturn($body);
-        $revisable->method('getResourceCompany')->willReturn($company);
+        $revisable->method('getResourceCompany')->willReturn(null);
         $revisable->method('getCurrentRevision')->willReturn($currentRevision);
         $revisable->method('getReviewerRoles')->willReturn($reviewerRoles);
 

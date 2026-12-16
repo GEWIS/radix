@@ -153,8 +153,6 @@ framework:
             # belong on the same queue as the photo pipeline rather than in front of anything time-sensitive.
             'App\Message\Education\FlattenCourseDocumentMessage': images
             'App\Message\Education\BuildWatermarkedDocumentMessage': images
-            'App\Message\User\CompanyUserInviteEmail': high_priority
-            'App\Message\Career\CareerReviewDecisionEmail': normal_priority
             # The register's transactional mail: the registration confirmation, the approval, and everything Stripe
             # reports back about a membership fee. Raised from the Stripe webhook and from the secretary's approval
             # request, where a blocking SMTP round-trip buys the sender nothing and costs a webhook redelivery (for

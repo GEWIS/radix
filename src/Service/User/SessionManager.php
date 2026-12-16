@@ -30,9 +30,8 @@ use function count;
 /**
  * High-level facade for managing a user's active sessions.
  *
- * Every method is scoped to a specific firewall. So terminating all `main` sessions never touches `company` sessions,
- * and vice versa. When a row is removed the matching PHP session is also destroyed in Valkey; an online device is then
- * signed out at once by a real-time revocation, any other on its next request.
+ * Every method is scoped to a specific firewall. When a row is removed the matching PHP session is also destroyed in
+ * Valkey; an online device is then signed out at once by a real-time revocation, any other on its next request.
  */
 final class SessionManager
 {

@@ -25,47 +25,6 @@
                 'heading': 'Vacancies'|trans,
                 'rows': vacancyRows,
             } only %}
-
-            <div class="panel">
-                <div class="panel-heading">
-                    <h3>{{ 'Banners'|trans }}</h3>
-                </div>
-                {# A banner is not a revision and has no queue row of its own; its decision is taken on the package's
-                   own page. #}
-                <div class="panel-body">
-                    {% if pendingBanners is empty %}
-                        <p class="text-muted mb-0">{{ 'There is nothing to review right now.'|trans }}</p>
-                    {% else %}
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>{{ 'Name'|trans }}</th>
-                                        <th>{{ 'Proposed by'|trans }}</th>
-                                        <th>{{ 'Proposed on'|trans }}</th>
-                                        <th class="text-end">{{ 'Actions'|trans }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for banner in pendingBanners %}
-                                        <tr>
-                                            <td><strong>{{ banner.company.name }}</strong></td>
-                                            <td class="text-muted small">
-                                                {{ banner.pendingImageSubmittedBy ? banner.pendingImageSubmittedBy.name : ('Removed account'|trans) }}
-                                            </td>
-                                            <td class="text-muted small">{{ banner.pendingImageSubmittedAt|date('j F Y') }}</td>
-                                            <td class="text-end">
-                                                <a href="{{ path('admin/career/packages/banner', {'package': banner.id}) }}"
-                                                   class="btn btn-sm btn-outline-gewis-primary">{{ 'Review'|trans }}</a>
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
         </div>
     </div>
 {% endblock %}

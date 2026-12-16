@@ -48,8 +48,8 @@ final class SecurityNotifierTest extends KernelTestCase
         );
 
         $notifier->notify(
-            Firewall::Company,
-            'recruitment@nexunt.example.com',
+            Firewall::Main,
+            '8000',
             NotificationType::SignIn,
             $this->request(),
         );
@@ -59,11 +59,11 @@ final class SecurityNotifierTest extends KernelTestCase
             $dispatched,
         );
         self::assertSame(
-            'company',
+            'main',
             $dispatched->getFirewallName(),
         );
         self::assertSame(
-            'recruitment@nexunt.example.com',
+            '8000',
             $dispatched->getUserIdentifier(),
         );
         self::assertSame(

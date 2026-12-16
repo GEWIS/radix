@@ -45,8 +45,7 @@ final class RealtimeAuthorization implements RealtimeRevoker
             return $topics;
         }
 
-        // What every member is shown at once, such as the infimum being rotated. A company user is signed in but is
-        // not a member, so this depends on the role rather than on being signed in at all.
+        // What every member is shown at once, such as the infimum being rotated.
         if ($this->security->isGranted(UserRoles::User->value)) {
             $topics[] = RealtimeTopics::MEMBERS;
         }
@@ -100,12 +99,9 @@ final class RealtimeAuthorization implements RealtimeRevoker
             $topics[] = 'frontpage/page-images/pending/{run}';
         }
 
-        // Career descriptions are uploaded by the committee and by a company's own representative. A representative
-        // is not a board member, so this grant follows these roles rather than the board roles above.
-        if (
-            $this->security->isGranted(UserRoles::CompanyAdmin->value)
-            || $this->security->isGranted(UserRoles::Company->value)
-        ) {
+        // Career descriptions are uploaded by the committee. A C4 member is not a board member, so this grant
+        // follows that role rather than the board roles above.
+        if ($this->security->isGranted(UserRoles::CompanyAdmin->value)) {
             $topics[] = 'career/content-images/{company}';
             $topics[] = 'career/content-images/pending/{run}';
         }
