@@ -25,6 +25,7 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function array_map;
+use function json_encode;
 use function Symfony\Component\Translation\t;
 
 /**
@@ -127,18 +128,43 @@ final class MemberController extends AbstractMemberController
             ? null
             : $form->getData();
 
+        $renewal = $this->memberService->bulkRenewal(
+            $data['memberIds'] ?? '',
+            $data['membershipType'] ?? null,
+            SubmitButtons::clicked(
+                $form,
+                'intent',
+            ),
+        );
+        $preview = $renewal['preview'];
+
         return $this->render(
             'register/member/bulk-renewal.html.twig',
             [
                 'form' => $form,
-                ...$this->memberService->bulkRenewal(
-                    $data['memberIds'] ?? '',
-                    $data['membershipType'] ?? null,
-                    SubmitButtons::clicked(
-                        $form,
-                        'intent',
+                'result' => $renewal['result'],
+                'preview_membership_type' => null === $preview ? null : $preview['membership_type']->value,
+                'preview_valid_count' => $preview['valid_count'] ?? 0,
+                // The preview is paginated over plain rows: the members on them are entities and a paginated
+                // overview carries its rows as props, which do not carry entities.
+                'preview_rows_json' => null === $preview
+                    ? '[]'
+                    : json_encode(
+                        array_map(
+                            static fn (array $row): array => [
+                                'member_id' => $row['member_id'],
+                                'has_member' => null !== $row['member'],
+                                'member_name' => $row['member']?->getFullName(),
+                                'last_type' => $row['member']?->getLastMembership()?->type,
+                                'current_expiration' => $row['current_expiration'],
+                                'new_expiration' => $row['new_expiration'],
+                                'valid' => $row['valid'],
+                                'executed' => $row['executed'],
+                                'message' => $row['message'],
+                            ],
+                            $preview['rows'],
+                        ),
                     ),
-                ),
             ],
             // This action declares RendersOnSuccess, because both a preview and a completed renewal return this
             // page, so rejected membership numbers must set the status here.
