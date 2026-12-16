@@ -68,7 +68,6 @@ enum SecurityEventType: string
     case ApiRateLimitExceeded = 'api_rate_limit_exceeded';
 
     // Where the request came from, where that is what decided the outcome.
-    case RegisterAccessRefused = 'register_access_refused';
     case CompanyAccessRevoked = 'company_access_revoked';
 
     // What was done with the account itself.
@@ -113,7 +112,6 @@ enum SecurityEventType: string
             self::ImpersonationStopped => SecurityEventCategory::Delegation,
             self::ApiTokenRejected,
             self::ApiRateLimitExceeded => SecurityEventCategory::Api,
-            self::RegisterAccessRefused,
             self::CompanyAccessRevoked => SecurityEventCategory::Network,
             self::DataExportRequested,
             self::DataExportDownloaded,
@@ -169,7 +167,6 @@ enum SecurityEventType: string
             self::PasswordResetRejected,
             self::ApiTokenRejected,
             self::ApiRateLimitExceeded,
-            self::RegisterAccessRefused,
             self::CompanyAccessRevoked => LogLevel::WARNING,
             self::RememberMeTokenReplayed => LogLevel::CRITICAL,
         };
@@ -229,7 +226,6 @@ enum SecurityEventType: string
             self::ImpersonationStopped => new TranslatableMessage('Impersonation stopped'),
             self::ApiTokenRejected => new TranslatableMessage('API token refused'),
             self::ApiRateLimitExceeded => new TranslatableMessage('API rate limit exceeded'),
-            self::RegisterAccessRefused => new TranslatableMessage('Register refused from this network'),
             self::CompanyAccessRevoked => new TranslatableMessage('Company access withdrawn'),
             self::DataExportRequested => new TranslatableMessage('Data export requested'),
             self::DataExportDownloaded => new TranslatableMessage('Data export downloaded'),

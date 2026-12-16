@@ -43,9 +43,6 @@ enum UserRoles: string implements TranslatableInterface
 
     /**
      * The register's member pages, granted for as long as a member sits on the board.
-     *
-     * {@see \App\Security\Register\RegisterNetworkRoleHierarchy} does not withhold this one outside the
-     * register's networks, because a board member needs the member pages away from them.
      */
     case RegisterMemberReadOnly = 'ROLE_REGISTER_MEMBER_READ_ONLY';
 

@@ -20,8 +20,6 @@ It is reached with a member's own `User`. Who may read or change it is decided b
 
 When MFA enforcement is on, an in-scope user who has not enrolled has their protective roles stripped in `getRoles()`, so every `#[IsGranted]` and `access_control` check fails until they enrol; `MfaEnforcementListener` converts the exception into the redirect.
 
-`ROLE_REGISTER_ADMIN` and `ROLE_REGISTER_READ_ONLY` are also withheld from a request that did not arrive from one of the subnets in `REGISTER_IP_RANGES`: `App\Security\Register\RegisterNetworkRoleHierarchy` filters them out of the reachable role set, so every check naming them fails and the register's menu links disappear. An empty list restricts nothing (what dev and tests run). The check refuses an address belonging to a trusted proxy, so getting `SYMFONY_TRUSTED_PROXIES` wrong shuts the register rather than opening it.
-
 `App\Security\User\UserChecker` blocks login for deleted, hidden or expired members and members without an email. Authorization beyond roles lives in voters under `src/Security/`.
 
 ## Sudo

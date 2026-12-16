@@ -10,9 +10,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Only ever used to widen access to course material, and this should stay the exception: an address is weak grounds
- * for granting access. The two other places that read one ({@see \App\Service\Register\RegistrationService} for the
- * July sign-up window and {@see \App\Security\Register\RegisterNetworkChecker} for the register) only ever restrict
- * access with it, which is why they refuse what they cannot establish and this refuses nothing.
+ * for granting access. The one other place that reads one ({@see \App\Service\Register\RegistrationService} for the
+ * July sign-up window) only ever restricts access with it, which is why it refuses what it cannot establish and this
+ * refuses nothing.
  */
 final readonly class CampusNetworkChecker
 {

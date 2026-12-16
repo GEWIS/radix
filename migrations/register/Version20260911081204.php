@@ -16,7 +16,7 @@ final class Version20260911081204 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'The ledger schema as it stood at release 5.5.0, dumped from a database the 28 migrations it replaces'
+        return 'The register schema as it stood at release 5.5.0, dumped from a database the 28 migrations it replaces'
             . ' had just built. A database that already ran those is rolled up onto this one rather than'
             . ' running it; see the commit that added it for the order that takes.';
     }
