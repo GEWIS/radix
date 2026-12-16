@@ -6,7 +6,6 @@ namespace App\Command\User;
 
 use App\Command\LockingCommand;
 use App\Entity\Association\AssociationYear;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\SecurityEventType;
 use App\Entity\User\User;
 use App\Service\User\SecurityEventLogger;
@@ -19,14 +18,12 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Scheduler\Attribute\AsCronTask;
 use Throwable;
 
-use function boolval;
 use function sprintf;
 
 #[AsCommand(
@@ -51,13 +48,6 @@ final class ForceReloginUsersCommand extends LockingCommand
     #[Override]
     protected function configure(): void
     {
-        $this->addOption(
-            'company-users',
-            null,
-            InputOption::VALUE_NONE,
-            'Also refresh the relogin timestamp for company users.',
-        );
-
         $this->addArgument(
             'date',
             InputArgument::OPTIONAL,
@@ -87,23 +77,14 @@ final class ForceReloginUsersCommand extends LockingCommand
             return Command::INVALID;
         }
 
-        $isCompany = boolval($input->getOption('company-users'));
-        $entityClass = $isCompany
-            ? CompanyUser::class
-            : User::class;
-        $label = $isCompany
-            ? 'company users'
-            : 'users';
-
         $message = sprintf(
-            'Updating forceReloginAt for %s at %s.',
-            $label,
+            'Updating forceReloginAt for users at %s.',
             $forceReloginAt->format(DateTimeImmutable::ATOM),
         );
         $this->logger->info($message);
 
         $updated = $this->runUpdate(
-            $entityClass,
+            User::class,
             $forceReloginAt,
         );
 
@@ -112,7 +93,7 @@ final class ForceReloginUsersCommand extends LockingCommand
         $this->securityEvents->record(
             SecurityEventType::ReloginForced,
             null,
-            $isCompany ? 'company' : 'main',
+            'main',
             [
                 'accounts' => $updated,
                 'forceReloginAt' => $forceReloginAt->format(DateTimeImmutable::ATOM),
@@ -120,9 +101,8 @@ final class ForceReloginUsersCommand extends LockingCommand
         );
 
         $message = sprintf(
-            'Updated forceReloginAt for %d %s.',
+            'Updated forceReloginAt for %d users.',
             $updated,
-            $label,
         );
         $this->logger->info($message);
         $io->success($message);

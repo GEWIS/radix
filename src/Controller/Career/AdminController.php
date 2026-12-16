@@ -117,7 +117,6 @@ class AdminController extends AbstractController
             CompanyProfileFlowType::class,
             new CompanyProfileData(),
             [
-                'admin' => true,
                 'flow_key' => $run,
                 'finish_label' => $this->translator->trans('Save draft'),
             ],
@@ -159,7 +158,6 @@ class AdminController extends AbstractController
         $data->applyTo(
             $company,
             $revision,
-            true,
         );
 
         [
@@ -327,7 +325,6 @@ class AdminController extends AbstractController
                 $current,
             ),
             [
-                'admin' => true,
                 'flow_key' => $run,
                 'finish_label' => $this->translator->trans('Save changes'),
                 'has_square_logo' => null !== $current->squareLogo,
@@ -376,7 +373,6 @@ class AdminController extends AbstractController
         $data->applyTo(
             $company,
             $current,
-            true,
         );
 
         $this->warnOnRefusedLogo($this->companyDraftService->saveDraft(

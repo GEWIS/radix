@@ -35,15 +35,10 @@ class CompanyAuditLogRepository extends ServiceEntityRepository
             ->select(
                 'log',
                 'actor',
-                'actorCompanyUser',
             )
             ->leftJoin(
                 'log.actor',
                 'actor',
-            )
-            ->leftJoin(
-                'log.actorCompanyUser',
-                'actorCompanyUser',
             )
             ->where('log.company = :company')
             ->setParameter(

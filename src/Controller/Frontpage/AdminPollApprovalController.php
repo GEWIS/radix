@@ -9,7 +9,6 @@ use App\Controller\Application\AbstractRevisionReviewController;
 use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\RevisionInterface;
 use App\Entity\Frontpage\PollRevision;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Form\Frontpage\PollReviewDecisionType;
@@ -139,7 +138,7 @@ class AdminPollApprovalController extends AbstractRevisionReviewController
     protected function applyDecision(
         FormInterface $form,
         RevisionInterface $revision,
-        User|CompanyUser $actor,
+        User $actor,
     ): ?string {
         assert($revision instanceof PollRevision);
 

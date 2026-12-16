@@ -7,10 +7,8 @@ namespace App\Tests\Security\User;
 use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Repository\Application\MaintenanceWindowRepository;
-use App\Repository\Career\CompanyPackageRepository;
 use App\Security\User\UserChecker;
 use App\Service\Application\MaintenanceStatusProvider;
-use App\Service\User\CompanyUserAccessPolicy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
@@ -80,7 +78,7 @@ final class UserCheckerMembershipTest extends TestCase
     }
 
     /**
-     * Anything that is neither a member nor a representative is not this checker's to refuse.
+     * Anything that is not a member is not this checker's to refuse.
      */
     #[DoesNotPerformAssertions]
     public function testAnotherKindOfUserIsLeftAlone(): void
@@ -99,9 +97,6 @@ final class UserCheckerMembershipTest extends TestCase
         $roleHierarchy = self::createStub(RoleHierarchyInterface::class);
         $roleHierarchy->method('getReachableRoleNames')->willReturn(['ROLE_USER']);
 
-        $packages = self::createStub(CompanyPackageRepository::class);
-        $packages->method('hasNonExpiredPackage')->willReturn(true);
-
         $translator = self::createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
@@ -112,7 +107,6 @@ final class UserCheckerMembershipTest extends TestCase
                 $requestStack,
             ),
             $roleHierarchy,
-            new CompanyUserAccessPolicy($packages),
         );
     }
 

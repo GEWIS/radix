@@ -41,8 +41,8 @@ parameters:
     # Fallback contact for board/committee correspondence with no more specific sender/reply-to (e.g. a bulk email to
     # an activity's sign-ups when the organising body has no public email).
     app.email.internal_affairs: 'cib@gewis.nl'
-    # Who a company writes to about its profile, vacancies, banner and package. Read by the company area templates
-    # through the `external_affairs_email` Twig global.
+    # Who a company writes to about its profile, vacancies, banner and package. Read by the career pages through
+    # the `external_affairs_email` Twig global.
     app.email.external_affairs: 'ceb@gewis.nl'
     # The Education Officer: who a member sends a summary to, and who takes a complaint about a course to the
     # department. Read by the education pages through the `education_email` Twig global.
@@ -212,7 +212,7 @@ services:
             $transportLocator: '@messenger.receiver_locator'
             $failureTransportName: '%app.messenger.failure_transport%'
 
-    # Named against each firewall's own event dispatcher, which is where `LogoutEvent` is fired. Here rather than in
+    # Named against the firewall's own event dispatcher, which is where `LogoutEvent` is fired. Here rather than in
     # `packages/session.yaml` with the rest of the session wiring, because the `App\` prototype above is loaded last
     # and would replace a definition made there.
     App\EventListener\User\ClearRealtimeGrantListener:
@@ -220,19 +220,12 @@ services:
             - name: kernel.event_listener
               event: Symfony\Component\Security\Http\Event\LogoutEvent
               dispatcher: security.event_dispatcher.main
-            - name: kernel.event_listener
-              event: Symfony\Component\Security\Http\Event\LogoutEvent
-              dispatcher: security.event_dispatcher.company
 
     App\EventListener\User\ClearSudoGrantListener:
         tags:
             - name: kernel.event_listener
               event: Symfony\Component\Security\Http\Event\LogoutEvent
               dispatcher: security.event_dispatcher.main
-              priority: 10
-            - name: kernel.event_listener
-              event: Symfony\Component\Security\Http\Event\LogoutEvent
-              dispatcher: security.event_dispatcher.company
               priority: 10
 
     # The public archive is read over WebDAV from Nextcloud. flysystem's WebDAV adapter requires a Sabre client for the

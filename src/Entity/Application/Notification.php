@@ -7,7 +7,6 @@ namespace App\Entity\Application;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Traits\IdentifiableTrait;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Repository\Application\NotificationRepository;
@@ -120,15 +119,6 @@ class Notification
     )]
     public private(set) ?UserRoles $recipientRole = null;
 
-    #[ManyToOne(targetEntity: CompanyUser::class)]
-    #[JoinColumn(
-        name: 'recipientCompanyUser',
-        referencedColumnName: 'id',
-        nullable: true,
-        onDelete: 'CASCADE',
-    )]
-    public private(set) ?CompanyUser $recipientCompanyUser = null;
-
     #[Column(
         type: Types::STRING,
         length: 16,
@@ -142,7 +132,6 @@ class Notification
     public function hasRecipient(): bool
     {
         return null !== $this->recipientUser
-            || null !== $this->recipientCompanyUser
             || null !== $this->recipientRole;
     }
 
@@ -151,16 +140,14 @@ class Notification
      */
     public function setRecipient(
         ?User $user,
-        ?CompanyUser $companyUser,
         ?UserRoles $role = null,
     ): void {
         $addressed = array_filter(
             [
                 $user,
-                $companyUser,
                 $role,
             ],
-            static fn (User|CompanyUser|UserRoles|null $to): bool => null !== $to,
+            static fn (User|UserRoles|null $to): bool => null !== $to,
         );
 
         if (count($addressed) > 1) {
@@ -168,7 +155,6 @@ class Notification
         }
 
         $this->recipientUser = $user;
-        $this->recipientCompanyUser = $companyUser;
         $this->recipientRole = $role;
     }
 }

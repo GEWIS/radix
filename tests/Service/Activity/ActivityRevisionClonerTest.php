@@ -96,7 +96,6 @@ final class ActivityRevisionClonerTest extends TestCase
             $author,
             $draft->getAuthor(),
         );
-        self::assertNull($draft->getAuthorCompanyUser());
     }
 
     public function testDeepCopiesTheLocalisedTextsIntoFreshRows(): void

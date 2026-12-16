@@ -7,7 +7,6 @@ namespace App\Service\Career;
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\Enums\CompanyAuditVerbs;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Service\Application\EditLockService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,8 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * Writing a company's draft, from either surface: the committee's admin screens and the company's own portal both
- * reach this, because what is saved and in what order does not depend on who is looking at it.
+ * Writing a company's draft from the committee's admin screens.
  *
  * Storing the logos, recording who edited, committing and releasing the edit lock are one operation: a save that
  * commits but does not release the lock blocks the author out of their own draft until the lock's TTL lapses.
@@ -93,7 +91,7 @@ final readonly class CompanyDraftService
     public function saveDraft(
         Company $company,
         CompanyRevision $draft,
-        User|CompanyUser $actor,
+        User $actor,
         ?UploadedFile $squareLogo,
         ?UploadedFile $bannerLogo,
     ): bool {
@@ -121,7 +119,7 @@ final readonly class CompanyDraftService
     private function applyLogos(
         Company $company,
         CompanyRevision $revision,
-        User|CompanyUser $actor,
+        User $actor,
         ?UploadedFile $squareLogo,
         ?UploadedFile $bannerLogo,
     ): bool {
@@ -164,7 +162,7 @@ final readonly class CompanyDraftService
      */
     private function storeLogo(
         Company $company,
-        User|CompanyUser $actor,
+        User $actor,
         UploadedFile $file,
     ): ?string {
         $path = $this->imageUploadService->uploadLogo(

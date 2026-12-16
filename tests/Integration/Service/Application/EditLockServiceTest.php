@@ -43,7 +43,6 @@ final class EditLockServiceTest extends DatabaseTestCase
             $holder->lidnr,
             $lock->lockedBy?->lidnr,
         );
-        self::assertNull($lock->lockedByCompanyUser);
         self::assertTrue($this->service()->isAlive($lock));
         // It is persisted under the resource's key, so a later look-up finds the same row.
         self::assertNotNull($this->locks()->findOneByResource(

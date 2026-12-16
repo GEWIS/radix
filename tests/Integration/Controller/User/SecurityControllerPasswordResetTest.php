@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Controller\User;
 
-use App\Controller\User\CompanyUserController;
 use App\Controller\User\UserController;
 use App\Entity\Association\Member;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\PasswordReset;
 use App\Entity\User\User;
-use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\PasswordResetRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Util\Application\SplitToken;
@@ -26,13 +23,11 @@ use function str_repeat;
 
 /**
  * The reset link, in two stages: the emailed token is exchanged for a single-use hash, and the hash is bound to the
- * session so that the form can be submitted without the token in the address. Both firewalls are served by the same
- * abstract controller, so a representative's reset is worth exercising as well.
+ * session so that the form can be submitted without the token in the address.
  */
 final class SecurityControllerPasswordResetTest extends DatabaseTestCase
 {
     private const int MEMBER = 8030;
-    private const string COMPANY_EMAIL = 'recruitment@nexunt.example.com';
     private const string NEW_PASSWORD = 'Correct-Horse-Battery-9';
 
     public function testAClaimedLinkIsExchangedForAOneUseHash(): void
@@ -79,19 +74,6 @@ final class SecurityControllerPasswordResetTest extends DatabaseTestCase
     public function testAnExpiredLinkIsNotFound(): void
     {
         $token = $this->memberReset(new DateTimeImmutable('-1 minute'));
-
-        $this->expectException(NotFoundHttpException::class);
-
-        self::getContainer()->get(UserController::class)->passwordResetClaim(
-            $token,
-            $this->resets(),
-        );
-    }
-
-    public function testSomeoneElsesResetLinkIsNotFound(): void
-    {
-        // A representative's reset is served by the company firewall, and must not open the member's form.
-        $token = $this->companyReset();
 
         $this->expectException(NotFoundHttpException::class);
 
@@ -290,48 +272,17 @@ final class SecurityControllerPasswordResetTest extends DatabaseTestCase
         );
     }
 
-    public function testARepresentativesResetIsServedByTheCompanyFirewall(): void
-    {
-        $reset = $this->companyResetRow();
-        $request = $this->postPassword(
-            '/en/company/security',
-            $reset,
-            '_pwr_id_company_user',
-        );
-        // A new account is only activated by the reset the first time; this one already exists.
-        $request->attributes->set(
-            '_route',
-            'company_user_password_reset',
-        );
-
-        $response = self::getContainer()->get(CompanyUserController::class)->passwordResetForm(
-            $request,
-            $this->resets(),
-        );
-
-        self::assertSame(
-            Response::HTTP_FOUND,
-            $response->getStatusCode(),
-        );
-
-        $companyUser = self::getContainer()
-            ->get(CompanyUserRepository::class)
-            ->loadUserByIdentifier(self::COMPANY_EMAIL);
-        self::assertInstanceOf(
-            CompanyUser::class,
-            $companyUser,
-        );
-        self::assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid(
-            $companyUser,
-            self::NEW_PASSWORD,
-        ));
-    }
-
     private function memberReset(?DateTimeImmutable $expiresAt = null): string
     {
+        $member = $this->entityManager->getRepository(Member::class)->find(self::MEMBER);
+        self::assertInstanceOf(
+            Member::class,
+            $member,
+        );
+
         return $this->persistReset(
             $expiresAt,
-            $this->entityManager->getRepository(Member::class)->find(self::MEMBER),
+            $member,
         );
     }
 
@@ -348,24 +299,9 @@ final class SecurityControllerPasswordResetTest extends DatabaseTestCase
         return $reset;
     }
 
-    private function companyReset(): string
-    {
-        return $this->persistReset(
-            null,
-            null,
-            self::getContainer()->get(CompanyUserRepository::class)->loadUserByIdentifier(self::COMPANY_EMAIL),
-        );
-    }
-
-    private function companyResetRow(): PasswordReset
-    {
-        return $this->memberResetRow($this->companyReset());
-    }
-
     private function persistReset(
         ?DateTimeImmutable $expiresAt,
-        ?Member $member = null,
-        ?CompanyUser $companyUser = null,
+        Member $member,
     ): string {
         $split = SplitToken::generate(
             16,
@@ -378,7 +314,6 @@ final class SecurityControllerPasswordResetTest extends DatabaseTestCase
             $split['selector'],
             $split['hashedToken'],
             $member,
-            $companyUser,
         );
         $this->entityManager->persist($reset);
         $this->entityManager->flush();

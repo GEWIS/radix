@@ -55,10 +55,6 @@ final readonly class MaintenanceListener
         'user_mfa_challenge',
         'user_mfa_challenge_check',
         'user_sudo_confirm',
-        'company_user_login',
-        'company_user_mfa_challenge',
-        'company_user_mfa_challenge_check',
-        'company_user_sudo_confirm',
     ];
 
     /** The container healthcheck, which reports on maintenance rather than being subject to it. */

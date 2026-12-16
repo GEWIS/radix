@@ -7,9 +7,7 @@ namespace App\Tests\Integration\Service\Career;
 use App\Entity\Career\CompanyJobPackage;
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
-use App\Repository\User\CompanyUserRepository;
 use App\Service\Career\VacancyDraftService;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -66,26 +64,6 @@ final class VacancyDraftServiceTest extends DatabaseTestCase
             $user,
             $revision->lastEditedBy,
         );
-        self::assertNull($revision->lastEditedByCompanyUser);
-    }
-
-    public function testSavingRecordsTheRepresentativeWhoEditedIt(): void
-    {
-        $vacancy = $this->vacancy();
-        $revision = $this->revision($vacancy);
-        $companyUser = $this->companyUser();
-
-        $this->service()->saveDraft(
-            $vacancy,
-            $revision,
-            $companyUser,
-        );
-
-        self::assertSame(
-            $companyUser,
-            $revision->lastEditedByCompanyUser,
-        );
-        self::assertNull($revision->lastEditedBy);
     }
 
     /**
@@ -173,17 +151,5 @@ final class VacancyDraftServiceTest extends DatabaseTestCase
         );
 
         return $user;
-    }
-
-    private function companyUser(): CompanyUser
-    {
-        $companyUser = self::getContainer()->get(CompanyUserRepository::class)
-            ->loadUserByIdentifier('recruitment@nexunt.example.com');
-        self::assertInstanceOf(
-            CompanyUser::class,
-            $companyUser,
-        );
-
-        return $companyUser;
     }
 }

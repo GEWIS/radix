@@ -31,7 +31,7 @@ final class SessionRowSignatureTest extends TestCase
         $row = $this->row();
         $row->signature = $signature->forRow($row);
 
-        $row->firewallName = 'company';
+        $row->firewallName = 'other';
 
         self::assertFalse($signature->verify($row));
     }

@@ -140,7 +140,7 @@ final class KnownFactRepositoriesTest extends DatabaseTestCase
         );
         self::assertNull($devices->findOneByFingerprint(
             'member:1',
-            'company',
+            'other',
             'older',
         ));
 

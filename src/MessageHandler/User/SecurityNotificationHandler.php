@@ -6,10 +6,8 @@ namespace App\MessageHandler\User;
 
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\Languages;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Message\User\SecurityNotificationMessage;
-use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\UserRepository;
 use App\Security\User\Firewall;
 use App\Service\Application\NotificationPublisher;
@@ -41,7 +39,6 @@ class SecurityNotificationHandler
     public function __construct(
         private readonly NotificationPublisher $publisher,
         private readonly UserRepository $userRepository,
-        private readonly CompanyUserRepository $companyUserRepository,
         private readonly MailerInterface $mailer,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly LoggerInterface $logger,
@@ -169,27 +166,21 @@ class SecurityNotificationHandler
     private function account(
         Firewall $firewall,
         string $userIdentifier,
-    ): User|CompanyUser|null {
+    ): ?User {
         return match ($firewall) {
             Firewall::Main => $this->userRepository->find((int) $userIdentifier),
-            Firewall::Company => $this->companyUserRepository->loadUserByIdentifier($userIdentifier),
         };
     }
 
     /**
-     * A member always has an address (they could not have signed in otherwise), a representative signs in with theirs.
+     * A member always has an address (they could not have signed in otherwise).
      *
      * @return array{email: string, name: string}|null
      */
-    private static function mailbox(User|CompanyUser $account): ?array
+    private static function mailbox(User $account): ?array
     {
-        if ($account instanceof User) {
-            $email = $account->member->email;
-            $name = $account->member->getFullName();
-        } else {
-            $email = $account->email;
-            $name = $account->name;
-        }
+        $email = $account->member->email;
+        $name = $account->member->getFullName();
 
         if (null === $email) {
             return null;

@@ -6,11 +6,9 @@ namespace App\Tests\Integration\Service\Career;
 
 use App\Entity\Career\Company;
 use App\Entity\Career\Enums\CompanyAuditVerbs;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Repository\Career\CompanyAuditLogRepository;
 use App\Repository\Career\CompanyRepository;
-use App\Repository\User\CompanyUserRepository;
 use App\Service\Career\CompanyAuditLogger;
 use App\Tests\Integration\DatabaseTestCase;
 
@@ -20,17 +18,18 @@ final class CompanyAuditLoggerTest extends DatabaseTestCase
     {
         $company = $this->company();
         $logger = $this->logger();
+        $actor = $this->boardMember();
 
         $logger->log(
             $company,
-            $this->boardMember(),
-            CompanyAuditVerbs::RepresentativeInvited,
-            'someone@example.com',
+            null,
+            CompanyAuditVerbs::CompanyCreated,
         );
         $logger->log(
             $company,
-            $this->representative(),
-            CompanyAuditVerbs::BannerProposed,
+            $actor,
+            CompanyAuditVerbs::PackageCreated,
+            'a package sold to the company',
         );
         $this->entityManager->flush();
 
@@ -41,23 +40,23 @@ final class CompanyAuditLoggerTest extends DatabaseTestCase
             $entries,
         );
         self::assertSame(
-            CompanyAuditVerbs::BannerProposed,
+            CompanyAuditVerbs::PackageCreated,
             $entries[0]->verb,
         );
         self::assertSame(
-            'Ilse Vermeer (Nexunt Systems)',
+            $actor->getDisplayName(),
             $entries[0]->getActorDisplayName(),
         );
         self::assertSame(
-            '',
+            'a package sold to the company',
             $entries[0]->detail,
         );
         self::assertSame(
-            CompanyAuditVerbs::RepresentativeInvited,
+            CompanyAuditVerbs::CompanyCreated,
             $entries[1]->verb,
         );
         self::assertSame(
-            'someone@example.com',
+            '',
             $entries[1]->detail,
         );
     }
@@ -97,18 +96,6 @@ final class CompanyAuditLoggerTest extends DatabaseTestCase
         );
 
         return $user;
-    }
-
-    private function representative(): CompanyUser
-    {
-        $companyUser = self::getContainer()->get(CompanyUserRepository::class)
-            ->loadUserByIdentifier('recruitment@nexunt.example.com');
-        self::assertInstanceOf(
-            CompanyUser::class,
-            $companyUser,
-        );
-
-        return $companyUser;
     }
 
     private function logger(): CompanyAuditLogger

@@ -223,7 +223,7 @@ class CompanyFixture extends Fixture implements FixtureGroupInterface
             ],
         );
 
-        // Its contract lapsed, so it is invisible to the public and its representative can no longer sign in.
+        // Its contract lapsed, so it is invisible to the public.
         $this->createCompany(
             $manager,
             slug: 'halcyon-mobility',

@@ -43,22 +43,6 @@ final class RealtimeAuthorizationTest extends KernelTestCase
         );
     }
 
-    /**
-     * A company user is signed in but is not a member, so what every member is shown at once is not theirs to
-     * receive.
-     */
-    public function testACompanyUserDoesNotGetTheMembersTopic(): void
-    {
-        self::assertNotContains(
-            'gewis/members',
-            $this->topicsFor(new UsernamePasswordToken(
-                $this->member(),
-                'main',
-                ['ROLE_COMPANY_USER'],
-            )),
-        );
-    }
-
     public function testAPasserByDoesNotGetTheMembersTopic(): void
     {
         self::assertNotContains(
@@ -124,20 +108,21 @@ final class RealtimeAuthorizationTest extends KernelTestCase
     }
 
     /**
-     * A company's representative is not a board member, so they are granted the career image browser topics and
-     * none of the board's.
+     * Career descriptions are uploaded by the committee: a C4 member is granted the career image browser topics on
+     * top of what every member listens to.
      */
-    public function testACompanyRepresentativeIsGrantedTheCareerImageBrowser(): void
+    public function testACompanyAdminIsGrantedTheCareerImageBrowser(): void
     {
         $token = new UsernamePasswordToken(
             $this->member(),
             'main',
-            ['ROLE_COMPANY_USER'],
+            ['ROLE_COMPANY_ADMIN'],
         );
 
         self::assertSame(
             [
                 'gewis/public',
+                'gewis/members',
                 'gewis/user/main/8025',
                 'career/content-images/{company}',
                 'career/content-images/pending/{run}',
@@ -195,14 +180,6 @@ final class RealtimeAuthorizationTest extends KernelTestCase
             [
                 '/en/user/security',
                 'app_realtime_grant',
-            ],
-            [
-                '/en/company/vacancies',
-                'app_company_realtime_grant',
-            ],
-            [
-                '/nl/company/security',
-                'app_company_realtime_grant',
             ],
         ];
     }

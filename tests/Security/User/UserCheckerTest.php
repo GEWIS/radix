@@ -6,13 +6,9 @@ namespace App\Tests\Security\User;
 
 use App\Entity\Application\Enums\MaintenanceStatus;
 use App\Entity\Application\MaintenanceWindow;
-use App\Entity\Career\Company;
-use App\Entity\User\CompanyUser;
 use App\Repository\Application\MaintenanceWindowRepository;
-use App\Repository\Career\CompanyPackageRepository;
 use App\Security\User\UserChecker;
 use App\Service\Application\MaintenanceStatusProvider;
-use App\Service\User\CompanyUserAccessPolicy;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -67,38 +63,6 @@ final class UserCheckerTest extends TestCase
         )->checkPostAuth(self::createStub(UserInterface::class));
     }
 
-    #[DoesNotPerformAssertions]
-    public function testARepresentativeWhoseCompanyStillHasAContractMaySignIn(): void
-    {
-        $this->checker(
-            null,
-            ['ROLE_COMPANY_USER'],
-            allowed: true,
-        )->checkPreAuth($this->companyUser());
-    }
-
-    public function testARepresentativeWithoutAccessIsRefusedTheSameWayAnyoneElseIs(): void
-    {
-        $this->expectException(CustomUserMessageAccountStatusException::class);
-
-        $this->checker(
-            null,
-            ['ROLE_COMPANY_USER'],
-            allowed: false,
-        )->checkPreAuth($this->companyUser());
-    }
-
-    /**
-     * The access policy reads the company from the user, and a stub never runs the constructor that would have set it.
-     */
-    private function companyUser(): CompanyUser
-    {
-        $companyUser = self::createStub(CompanyUser::class);
-        $companyUser->company = self::createStub(Company::class);
-
-        return $companyUser;
-    }
-
     private function window(MaintenanceStatus $status): MaintenanceWindow
     {
         $window = new MaintenanceWindow();
@@ -113,7 +77,6 @@ final class UserCheckerTest extends TestCase
     private function checker(
         ?MaintenanceWindow $active,
         array $reachableRoles,
-        bool $allowed = true,
     ): UserChecker {
         $repository = self::createStub(MaintenanceWindowRepository::class);
         $repository->method('findActiveAt')->willReturn($active);
@@ -124,9 +87,6 @@ final class UserCheckerTest extends TestCase
         $roleHierarchy = self::createStub(RoleHierarchyInterface::class);
         $roleHierarchy->method('getReachableRoleNames')->willReturn($reachableRoles);
 
-        $companyPackages = self::createStub(CompanyPackageRepository::class);
-        $companyPackages->method('hasNonExpiredPackage')->willReturn($allowed);
-
         return new UserChecker(
             self::createStub(TranslatorInterface::class),
             new MaintenanceStatusProvider(
@@ -134,7 +94,6 @@ final class UserCheckerTest extends TestCase
                 $requestStack,
             ),
             $roleHierarchy,
-            new CompanyUserAccessPolicy($companyPackages),
         );
     }
 }

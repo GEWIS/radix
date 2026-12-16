@@ -6,25 +6,19 @@ namespace App\Tests\Entity\Application;
 
 use App\Entity\Activity\ActivityRevision;
 use App\Entity\Association\Member;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use PHPUnit\Framework\TestCase;
 
 /**
- * AbstractRevision's shared workflow fields, exercised through the concrete ActivityRevision. The single-actor
- * invariant is deliberately asymmetric: a revision may be authored (or last edited) by EITHER a member or a company
- * user, or by neither (before either is assigned); only being claimed by BOTH at once is forbidden, which the setters
- * rule out by clearing the other side. The display helpers fall back from member to company to '' for the author, and
- * to null for the last editor.
+ * AbstractRevision's shared workflow fields, exercised through the concrete ActivityRevision: the display helpers
+ * name the member who authored the revision and the account that last edited it, and fall back to '' and null
+ * respectively when neither has been set.
  */
 final class AbstractRevisionInvariantsTest extends TestCase
 {
-    public function testNeitherActorBeingSetIsAllowed(): void
+    public function testAFreshRevisionHasNoAuthorOrLastEditorName(): void
     {
         $revision = new ActivityRevision();
-
-        // Both pairs empty: a freshly spawned revision (before authorship/editor are assigned) must not trip the guard.
-        $revision->assertSingleActor();
 
         self::assertSame(
             '',
@@ -33,91 +27,31 @@ final class AbstractRevisionInvariantsTest extends TestCase
         self::assertNull($revision->getLastEditorDisplayName());
     }
 
-    /**
-     * The board picking up what a company put forward, and the other way around: authorship moves across rather than
-     * accumulating, so the revision is never claimed by both.
-     */
-    public function testTakingOverAuthorshipReleasesTheOtherSide(): void
-    {
-        $revision = new ActivityRevision();
-        $revision->setAuthorCompanyUser(self::createStub(CompanyUser::class));
-        $revision->setAuthor(self::createStub(Member::class));
-
-        $revision->assertSingleActor();
-        self::assertNull($revision->getAuthorCompanyUser());
-
-        $revision->setAuthorCompanyUser(self::createStub(CompanyUser::class));
-
-        $revision->assertSingleActor();
-        self::assertNull($revision->getAuthor());
-    }
-
-    public function testTakingOverAnEditReleasesTheOtherSide(): void
-    {
-        $revision = new ActivityRevision();
-        $revision->setLastEditedByCompanyUser(self::createStub(CompanyUser::class));
-        $revision->setLastEditedBy(self::createStub(User::class));
-
-        $revision->assertSingleActor();
-        self::assertNull($revision->lastEditedByCompanyUser);
-
-        $revision->setLastEditedByCompanyUser(self::createStub(CompanyUser::class));
-
-        $revision->assertSingleActor();
-        self::assertNull($revision->lastEditedBy);
-    }
-
-    /**
-     * Clearing one side leaves the other alone, so releasing an author does not silently reassign the revision.
-     */
-    public function testClearingOneActorDoesNotTouchTheOther(): void
-    {
-        $revision = new ActivityRevision();
-        $revision->setAuthorCompanyUser(self::createStub(CompanyUser::class));
-        $revision->setAuthor(null);
-
-        self::assertNotNull($revision->getAuthorCompanyUser());
-    }
-
-    public function testAuthorDisplayNamePrefersTheMemberOtherwiseTheCompanyUser(): void
+    public function testAuthorDisplayNameComesFromTheMember(): void
     {
         $member = self::createStub(Member::class);
         $member->method('getFullName')->willReturn('Jane Member');
-        $byMember = new ActivityRevision();
-        $byMember->setAuthor($member);
+
+        $revision = new ActivityRevision();
+        $revision->setAuthor($member);
+
         self::assertSame(
             'Jane Member',
-            $byMember->getAuthorDisplayName(),
-        );
-
-        $companyUser = self::createStub(CompanyUser::class);
-        $companyUser->method('getDisplayName')->willReturn('Jane Rep (ACME)');
-        $byCompany = new ActivityRevision();
-        $byCompany->setAuthorCompanyUser($companyUser);
-        self::assertSame(
-            'Jane Rep (ACME)',
-            $byCompany->getAuthorDisplayName(),
+            $revision->getAuthorDisplayName(),
         );
     }
 
-    public function testLastEditorDisplayNamePrefersTheMemberOtherwiseTheCompanyUser(): void
+    public function testLastEditorDisplayNameComesFromTheAccount(): void
     {
         $user = self::createStub(User::class);
         $user->method('getDisplayName')->willReturn('Jane Account');
-        $byMember = new ActivityRevision();
-        $byMember->setLastEditedBy($user);
+
+        $revision = new ActivityRevision();
+        $revision->setLastEditedBy($user);
+
         self::assertSame(
             'Jane Account',
-            $byMember->getLastEditorDisplayName(),
-        );
-
-        $companyUser = self::createStub(CompanyUser::class);
-        $companyUser->method('getDisplayName')->willReturn('ACME login');
-        $byCompany = new ActivityRevision();
-        $byCompany->setLastEditedByCompanyUser($companyUser);
-        self::assertSame(
-            'ACME login',
-            $byCompany->getLastEditorDisplayName(),
+            $revision->getLastEditorDisplayName(),
         );
     }
 }

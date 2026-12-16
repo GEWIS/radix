@@ -13,7 +13,7 @@ use Twig\TwigFunction;
 
 /**
  * Exposes `colour_vision()` to templates: the palette the current user chose, or null for the default. Anonymous
- * visitors and company users have no such setting, so they always get the default.
+ * visitors have no such setting, so they always get the default.
  */
 class AccessibilityExtension extends AbstractExtension
 {

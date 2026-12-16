@@ -30,7 +30,6 @@ final class SudoAreaTest extends TestCase
         yield 'a page under the administration' => ['/en/admin/pages/create'];
         yield 'the settings' => ['/nl/user/settings'];
         yield 'the security settings' => ['/en/user/security'];
-        yield 'the company security settings' => ['/en/company/security'];
     }
 
     #[DataProvider('uncoveredPaths')]

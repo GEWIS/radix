@@ -40,7 +40,7 @@ final class SudoModeTest extends TestCase
         $this->sudoMode(
             $session,
             $tokenStorage,
-            'company',
+            'other',
             valkey: $valkey,
         )->grant();
 
@@ -141,19 +141,19 @@ final class SudoModeTest extends TestCase
             'main',
             valkey: $valkey,
         );
-        $company = $this->sudoMode(
+        $other = $this->sudoMode(
             $session,
             $tokenStorage,
-            'company',
+            'other',
             valkey: $valkey,
         );
 
         $main->grant();
-        $company->grant();
-        $company->revoke();
+        $other->grant();
+        $other->revoke();
 
         self::assertTrue($main->isActive());
-        self::assertFalse($company->isActive());
+        self::assertFalse($other->isActive());
     }
 
     /** A second tab can overwrite the session it has read, dropping a grant written in the meantime. */

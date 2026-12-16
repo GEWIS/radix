@@ -48,7 +48,7 @@ class StudentEmailExtension extends AbstractExtension
     {
         $user = $this->security->getUser();
 
-        // A company user has no membership this applies to, and an anonymous visitor is not shown the notice.
+        // An anonymous visitor is not shown the notice.
         if (!$user instanceof User) {
             return false;
         }

@@ -8,7 +8,6 @@ use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\Traits\IdentifiableTrait;
 use App\Entity\Application\Traits\TimestampableTrait;
 use App\Entity\Association\Member as MemberModel;
-use App\Entity\User\CompanyUser as CompanyUserModel;
 use App\Entity\User\User as UserModel;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
@@ -16,10 +15,7 @@ use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\MappedSuperclass;
-use Doctrine\ORM\Mapping\PrePersist;
-use Doctrine\ORM\Mapping\PreUpdate;
 use Doctrine\ORM\Mapping\Version;
-use LogicException;
 use Override;
 
 /**
@@ -32,8 +28,8 @@ use Override;
  * aggregate back-reference are declared per subclass.
  *
  * Everyone a revision names is named for attribution; the text itself is on the revision and outlives the person who
- * wrote it. All six of those columns are therefore nullable with `ON DELETE SET NULL`, so removing a member, their
- * account or a company user leaves the revision (and the thing it is a revision of) in place but unsigned.
+ * wrote it. All four of those columns are therefore nullable with `ON DELETE SET NULL`, so removing a member or their
+ * account leaves the revision (and the thing it is a revision of) in place but unsigned.
  *
  * Concrete subclasses MUST declare {@see \Doctrine\ORM\Mapping\HasLifecycleCallbacks} so the timestamp callbacks from
  * {@see TimestampableTrait} are registered.
@@ -55,7 +51,7 @@ abstract class AbstractRevision implements RevisionInterface
 
     /**
      * The member who authored this revision (for member-authored domains such as activities, and for revisions a
-     * board/C4 member drafts on behalf of a company). Mutually exclusive with {@see $authorCompanyUser}.
+     * board/C4 member drafts on behalf of a company).
      */
     #[ManyToOne(targetEntity: MemberModel::class)]
     #[JoinColumn(
@@ -64,18 +60,6 @@ abstract class AbstractRevision implements RevisionInterface
         onDelete: 'SET NULL',
     )]
     private ?MemberModel $author = null;
-
-    /**
-     * The company user who authored this revision (a company drafting for its own vacancy/profile). Mutually
-     * exclusive with {@see $author}.
-     */
-    #[ManyToOne(targetEntity: CompanyUserModel::class)]
-    #[JoinColumn(
-        referencedColumnName: 'id',
-        nullable: true,
-        onDelete: 'SET NULL',
-    )]
-    private ?CompanyUserModel $authorCompanyUser = null;
 
     /**
      * The member who last reviewed this revision (approved/rejected/requested changes), if any.
@@ -118,8 +102,7 @@ abstract class AbstractRevision implements RevisionInterface
 
     /**
      * The user (a member's account) who last saved an edit to this revision. Unlike {@see $author} (fixed when the
-     * draft is spawned) this reflects in-place edits by a co-owner. Mutually exclusive with
-     * {@see $lastEditedByCompanyUser}.
+     * draft is spawned) this reflects in-place edits by a co-owner.
      */
     #[ManyToOne(targetEntity: UserModel::class)]
     #[JoinColumn(
@@ -128,17 +111,6 @@ abstract class AbstractRevision implements RevisionInterface
         onDelete: 'SET NULL',
     )]
     public private(set) ?UserModel $lastEditedBy = null;
-
-    /**
-     * The company user who last saved an edit (careers portal). Mutually exclusive with {@see $lastEditedBy}.
-     */
-    #[ManyToOne(targetEntity: CompanyUserModel::class)]
-    #[JoinColumn(
-        referencedColumnName: 'id',
-        nullable: true,
-        onDelete: 'SET NULL',
-    )]
-    public private(set) ?CompanyUserModel $lastEditedByCompanyUser = null;
 
     #[Override]
     public function getStatus(): RevisionStatus
@@ -170,55 +142,19 @@ abstract class AbstractRevision implements RevisionInterface
         return $this->author;
     }
 
-    /**
-     * Taking over authorship transfers it entirely: a board member who picks up a profile a company submitted is now
-     * its author, and the company user no longer is.
-     */
     #[Override]
     public function setAuthor(?MemberModel $author): void
     {
         $this->author = $author;
-
-        if (null === $author) {
-            return;
-        }
-
-        $this->authorCompanyUser = null;
-    }
-
-    #[Override]
-    public function getAuthorCompanyUser(): ?CompanyUserModel
-    {
-        return $this->authorCompanyUser;
-    }
-
-    #[Override]
-    public function setAuthorCompanyUser(?CompanyUserModel $authorCompanyUser): void
-    {
-        $this->authorCompanyUser = $authorCompanyUser;
-
-        if (null === $authorCompanyUser) {
-            return;
-        }
-
-        $this->author = null;
     }
 
     /**
-     * A human-readable name for the author of this revision, regardless of whether that was a member or a company.
+     * A human-readable name for the author of this revision.
      */
     #[Override]
     public function getAuthorDisplayName(): string
     {
-        if (null !== $this->author) {
-            return $this->author->getFullName();
-        }
-
-        if (null !== $this->authorCompanyUser) {
-            return $this->authorCompanyUser->getDisplayName();
-        }
-
-        return '';
+        return $this->author?->getFullName() ?? '';
     }
 
     #[Override]
@@ -260,23 +196,6 @@ abstract class AbstractRevision implements RevisionInterface
     public function setLastEditedBy(?UserModel $lastEditedBy): void
     {
         $this->lastEditedBy = $lastEditedBy;
-
-        if (null === $lastEditedBy) {
-            return;
-        }
-
-        $this->lastEditedByCompanyUser = null;
-    }
-
-    public function setLastEditedByCompanyUser(?CompanyUserModel $lastEditedByCompanyUser): void
-    {
-        $this->lastEditedByCompanyUser = $lastEditedByCompanyUser;
-
-        if (null === $lastEditedByCompanyUser) {
-            return;
-        }
-
-        $this->lastEditedBy = null;
     }
 
     /**
@@ -284,8 +203,7 @@ abstract class AbstractRevision implements RevisionInterface
      */
     public function getLastEditorDisplayName(): ?string
     {
-        return $this->lastEditedBy?->getDisplayName()
-            ?? $this->lastEditedByCompanyUser?->getDisplayName();
+        return $this->lastEditedBy?->getDisplayName();
     }
 
     /**
@@ -302,29 +220,5 @@ abstract class AbstractRevision implements RevisionInterface
         return $live === $this
             ? null
             : $live;
-    }
-
-    /**
-     * Enforce the documented invariant that a revision is never authored, nor last edited, by both a member and a
-     * company user at once. The setters clear the other side rather than let both be set, so this catches only what
-     * reached the fields another way, such as a row hydrated from the database.
-     */
-    #[PrePersist]
-    #[PreUpdate]
-    public function assertSingleActor(): void
-    {
-        if (
-            null !== $this->author
-            && null !== $this->authorCompanyUser
-        ) {
-            throw new LogicException('A revision cannot be authored by both a member and a company user.');
-        }
-
-        if (
-            null !== $this->lastEditedBy
-            && null !== $this->lastEditedByCompanyUser
-        ) {
-            throw new LogicException('A revision cannot be last edited by both a member and a company user.');
-        }
     }
 }

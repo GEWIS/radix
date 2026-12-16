@@ -1914,8 +1914,7 @@ class ActivityFixture extends Fixture implements DependentFixtureInterface, Fixt
     ): void {
         $comment = new ActivityRevisionComment();
         $comment->setRevision($revision);
-        // The comment author is the member's user account (a CompanyUser would author careers comments); the board
-        // members who comment all have a seeded user.
+        // The comment author is the member's user account; the board members who comment all have a seeded user.
         $comment->author = $this->getReference(
             'user-' . $author->lidnr,
             User::class,

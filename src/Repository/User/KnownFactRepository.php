@@ -9,8 +9,7 @@ use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 
 /**
- * As with sessions, every query that reads or deletes facts for a user MUST also filter by firewallName: a fact
- * recognised on `main` does not apply to the same browser arriving at `company`.
+ * As with sessions, every query that reads or deletes facts for a user MUST also filter by firewallName.
  *
  * @template T of KnownFact
  *

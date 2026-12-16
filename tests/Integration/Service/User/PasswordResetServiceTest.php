@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\User;
 
 use App\Entity\Association\Member;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\PasswordReset;
 use App\Entity\User\User;
-use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\PasswordResetRepository;
 use App\Service\User\PasswordResetService;
 use App\Tests\Integration\DatabaseTestCase;
@@ -76,45 +74,6 @@ final class PasswordResetServiceTest extends DatabaseTestCase
             $repository->findBy(['member' => $member]),
         );
         self::assertNotNull($this->user()->getPasswordChangedOn());
-    }
-
-    /**
-     * A reset names either a member or a company representative, never both, and each target retires its own links.
-     */
-    public function testCompletingAResetForACompanyAccountRetiresItsResets(): void
-    {
-        $companyUser = self::getContainer()->get(CompanyUserRepository::class)
-            ->loadUserByIdentifier('recruitment@nexunt.example.com');
-        self::assertInstanceOf(
-            CompanyUser::class,
-            $companyUser,
-        );
-
-        $used = new PasswordReset(
-            new DateTimeImmutable('now +1 day'),
-            bin2hex(random_bytes(8)),
-            bin2hex(random_bytes(16)),
-            companyUser: $companyUser,
-        );
-        $outstanding = new PasswordReset(
-            new DateTimeImmutable('now +1 day'),
-            bin2hex(random_bytes(8)),
-            bin2hex(random_bytes(16)),
-            companyUser: $companyUser,
-        );
-        $this->entityManager->persist($used);
-        $this->entityManager->persist($outstanding);
-        $this->entityManager->flush();
-
-        $this->service()->complete(
-            $used,
-            $companyUser,
-        );
-
-        self::assertSame(
-            [],
-            self::getContainer()->get(PasswordResetRepository::class)->findBy(['companyUser' => $companyUser]),
-        );
     }
 
     private function service(): PasswordResetService

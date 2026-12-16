@@ -42,8 +42,7 @@ use function array_values;
 use function in_array;
 
 /**
- * The member-facing settings/privacy page. Member-only, so it does not share the
- * {@see AbstractSecurityController} base, which also serves company users.
+ * The member-facing settings/privacy page.
  *
  * Everything here is behind sudo by path; see {@see \App\EventListener\User\SudoEnforcementListener}. The navbar's
  * cosmetics switch was one of these actions and moved to {@see CosmeticsController}, because a `fetch` can do nothing

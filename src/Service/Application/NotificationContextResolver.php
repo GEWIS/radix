@@ -39,7 +39,6 @@ final readonly class NotificationContextResolver
             NotificationType::ActivityAwaitingReview,
             NotificationType::CompanyRevisionAwaitingReview,
             NotificationType::VacancyRevisionAwaitingReview,
-            NotificationType::CompanyBannerAwaitingReview,
             NotificationType::BodyInformationRevisionAwaitingReview,
             NotificationType::PollRevisionAwaitingReview => null,
             // The proposal's own name is in the context, since these are keyed on nothing the resolver could look up.

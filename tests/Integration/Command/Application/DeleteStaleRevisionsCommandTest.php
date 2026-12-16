@@ -25,7 +25,6 @@ use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
 use App\Entity\Frontpage\Poll;
 use App\Entity\Frontpage\PollRevision;
-use App\Entity\User\CompanyUser;
 use App\Service\Application\FileStorage;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Workflow\RevisionClonerRegistry;
@@ -771,16 +770,13 @@ final class DeleteStaleRevisionsCommandTest extends DatabaseTestCase
             )
             ->where('c.currentRevision = c.liveRevision')
             ->andWhere('SIZE(c.packages) > 0')
-            // No accounts, so the package is the only thing that can be keeping it: a company with representatives
-            // would be kept by the other guard and the test would pass without proving anything.
-            ->andWhere('NOT EXISTS (SELECT u FROM ' . CompanyUser::class . ' u WHERE u.company = c)')
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
         self::assertInstanceOf(
             Company::class,
             $company,
-            'The seed is expected to contain an approved company that was sold a package and has no accounts.',
+            'The seed is expected to contain an approved company that was sold a package.',
         );
 
         return $company;

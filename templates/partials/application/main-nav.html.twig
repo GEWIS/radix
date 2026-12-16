@@ -39,9 +39,6 @@
 
 {% import _self as menu %}
 
-{# Checked rather than assumed, so an account class that has neither accessor cannot fatal the navigation. #}
-{% set user_type = null !== app.user and app.user.userType is defined ? app.user.userType : null %}
-
 <nav class="navbar navbar-expand navbar-gewis{{ is_granted('ROLE_BOARD') and not cosmetics_disabled() ? ' navbar-rainbow' : '' }}">
     <div class="container">
         <a href="{{ path('frontpage/index') }}" class="navbar-brand">
@@ -324,7 +321,7 @@
                                 </li>
                                 {{ menu.item(path('photo/index'), 'fa-images', 'Overview'|trans) }}
                                 {{ menu.item(path('photo/weekly'), 'fa-camera', 'Photos of the Week'|trans) }}
-                                {% if enum('App\\Entity\\User\\Enums\\UserTypes').User === user_type %}
+                                {% if null !== app.user %}
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <h6 class="dropdown-header">{{ 'Yours'|trans }}</h6>
@@ -344,7 +341,7 @@
                         {% endif %}
                     </li>
                 </ul>
-                {% if enum('App\\Entity\\User\\Enums\\UserTypes').User === user_type %}
+                {% if null !== app.user %}
                     <hr class="d-lg-none">
                     <ul class="navbar-nav flex-row flex-wrap ms-md-auto">
                         <li class="nav-item col-12 col-lg-auto {{ is_module_active(['decision']) ? 'active' : '' }}">
@@ -379,31 +376,7 @@
                                 'Subscribe'|trans,
                             ) }}
                         </ul>
-                    {% elseif enum('App\\Entity\\User\\Enums\\UserTypes').CompanyUser === user_type %}
-                        {% set company = app.user.company %}
-                        <button id="gws-company" type="button" aria-expanded="false" data-bs-toggle="dropdown"
-                                class="nav-link dropdown-toggle"
-                                aria-label="{{ 'Toggle company menu'|trans }}"
-                        >
-                            <span class="fas fa-building d-md-none" aria-hidden="true"></span>
-                            <span id="gws-company-text" class="d-none d-md-inline">{{ company.name }}</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="gws-company">
-                            <li>
-                                <div class="nav-menu-identity">
-                                    <span class="nav-menu-avatar" aria-hidden="true">{{ company.name|slice(0, 1) }}</span>
-                                    <span class="nav-menu-identity-text">
-                                        <span class="nav-menu-identity-name">{{ company.name }}</span>
-                                        <span class="nav-menu-identity-meta">{{ app.user.email }}</span>
-                                    </span>
-                                </div>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            {{ menu.item(path('company/index'), 'fa-building', 'My Company'|trans) }}
-                            <li><hr class="dropdown-divider"></li>
-                            {{ menu.item(path('company_user_logout'), 'fa-arrow-right-from-bracket', 'Logout'|trans, null, false, false) }}
-                        </ul>
-                    {% elseif enum('App\\Entity\\User\\Enums\\UserTypes').User === user_type %}
+                    {% else %}
                         {% set member = app.user.member %}
                         <button id="gws-member" type="button" aria-expanded="false" data-bs-toggle="dropdown"
                                 class="nav-link dropdown-toggle"
@@ -451,7 +424,7 @@
                    check whether that sign-in finished rather than whether there is a user. #}
                 {% if
                     is_granted('IS_AUTHENTICATED_REMEMBERED') and
-                    enum('App\\Entity\\User\\Enums\\UserTypes').User == user_type
+                    null !== app.user
                 %}
                     {{ component('Notification:Bell') }}
                 {% endif %}

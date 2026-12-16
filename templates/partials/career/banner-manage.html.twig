@@ -1,6 +1,5 @@
 {#
-    Only the committee decides, so `canDecide` adds the two buttons to the pending panel; a company sees the
-    same proposal without them. `submitLabel` and `formIntro` say what uploading means here.
+    `submitLabel` and `formIntro` say what uploading means here.
 #}
 <div class="row g-4">
     <div class="col-lg-8">
@@ -20,37 +19,6 @@
             </div>
         </div>
 
-        {% if package.hasPendingImage %}
-            <div class="panel">
-                <div class="panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <h3>{{ 'Waiting for a decision'|trans }}</h3>
-                    {% if canDecide %}
-                        <div class="d-flex flex-wrap gap-2">
-                            <form method="post" action="{{ path('admin/career/packages/banner/approve', {'package': package.id}) }}">
-                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('company_banner_decide-' ~ package.id) }}">
-                                <button type="submit" class="btn btn-sm btn-outline-success">{{ 'Approve'|trans }}</button>
-                            </form>
-                            <form method="post" action="{{ path('admin/career/packages/banner/reject', {'package': package.id}) }}">
-                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('company_banner_decide-' ~ package.id) }}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">{{ 'Reject'|trans }}</button>
-                            </form>
-                        </div>
-                    {% endif %}
-                </div>
-                <div class="panel-body">
-                    <p class="text-muted small">
-                        {{ 'Proposed by %name% on %date%. Uploading another one replaces it.'|trans({
-                            '%name%': package.pendingImageSubmittedBy ? package.pendingImageSubmittedBy.name : ('a former representative'|trans),
-                            '%date%': package.pendingImageSubmittedAt|date('j F Y'),
-                        }) }}
-                    </p>
-                    {% include 'partials/career/banner.html.twig' with {
-                        'path': package.pendingImage,
-                        'format': package.format,
-                    } only %}
-                </div>
-            </div>
-        {% endif %}
     </div>
 
     <div class="col-lg-4">

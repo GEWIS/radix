@@ -28,25 +28,10 @@ final class CompanyAuditVerbsTest extends TestCase
     public function testTheActorAndWhatTheyActedOnAreBothFilledIn(): void
     {
         self::assertSame(
-            'Ada Lovelace invited rep@example.com to represent this company',
-            CompanyAuditVerbs::RepresentativeInvited->message(
+            'Ada Lovelace added the job package',
+            CompanyAuditVerbs::PackageCreated->message(
                 'Ada Lovelace',
-                'rep@example.com',
-            )->trans(new IdentityTranslator()),
-        );
-    }
-
-    /**
-     * An accepted invitation is the representative's own doing, so the sentence names them rather than the user who
-     * invited them.
-     */
-    public function testJoiningIsAttributedToWhoeverJoined(): void
-    {
-        self::assertSame(
-            'Bram de Wit accepted their invitation',
-            CompanyAuditVerbs::RepresentativeJoined->message(
-                '',
-                'Bram de Wit',
+                'job',
             )->trans(new IdentityTranslator()),
         );
     }

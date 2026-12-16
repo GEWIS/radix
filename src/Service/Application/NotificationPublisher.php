@@ -7,7 +7,6 @@ namespace App\Service\Application;
 use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -43,7 +42,7 @@ final class NotificationPublisher
      * @param array<string, string> $context
      */
     public function publishFor(
-        User|CompanyUser $recipient,
+        User $recipient,
         NotificationType $type,
         array $context = [],
         AlertTypes $level = AlertTypes::Info,
@@ -52,10 +51,7 @@ final class NotificationPublisher
         $notification->type = $type;
         $notification->level = $level;
         $notification->context = $context;
-        $notification->setRecipient(
-            $recipient instanceof User ? $recipient : null,
-            $recipient instanceof CompanyUser ? $recipient : null,
-        );
+        $notification->setRecipient($recipient);
 
         $this->publish($notification);
     }

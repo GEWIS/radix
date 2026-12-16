@@ -61,7 +61,7 @@ final class RealtimeNotifierTest extends TestCase
     public function testToUserTargetsThePrivatePerUserTopic(): void
     {
         $this->notifier()->toUser(
-            'company',
+            'other',
             '42',
             new RealtimePayload(
                 AlertTypes::Info,
@@ -73,7 +73,7 @@ final class RealtimeNotifierTest extends TestCase
         );
 
         self::assertSame(
-            ['gewis/user/company/42'],
+            ['gewis/user/other/42'],
             $this->updates[0]->getTopics(),
         );
         self::assertTrue($this->updates[0]->isPrivate());

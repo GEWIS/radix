@@ -145,7 +145,7 @@ final class NotificationTypePresentationTest extends TestCase
         );
         self::assertSame(
             NotificationCategory::CareerReviews,
-            NotificationType::CompanyBannerAwaitingReview->category(),
+            NotificationType::CompanyRevisionAwaitingReview->category(),
         );
         self::assertSame(
             NotificationCategory::BodyReviews,
@@ -221,7 +221,6 @@ final class NotificationTypePresentationTest extends TestCase
 
         foreach (
             [
-                NotificationType::CompanyBannerAwaitingReview,
                 NotificationType::SignIn,
                 NotificationType::PasswordChanged,
                 NotificationType::MfaEnabled,
@@ -290,7 +289,7 @@ final class NotificationTypePresentationTest extends TestCase
 
     /**
      * A single notification points at one thing and a run of them at the list they belong to; an account notice points
-     * at the security page of the firewall the reader is on.
+     * at the member's security page.
      */
     public function testASingleNotificationAndARunPointAtDifferentPages(): void
     {
@@ -317,31 +316,19 @@ final class NotificationTypePresentationTest extends TestCase
                 $type->route(Firewall::Main),
                 $type->value,
             );
-            self::assertSame(
-                'company_user_security_index',
-                $type->route(Firewall::Company),
-                $type->value,
-            );
-            self::assertSame(
-                'company_user_security_index',
-                $type->manyRoute(Firewall::Company),
-                $type->value,
-            );
         }
 
         foreach (NotificationType::cases() as $type) {
-            foreach ([Firewall::Main, Firewall::Company] as $firewall) {
-                self::assertNotSame(
-                    '',
-                    $type->route($firewall),
-                    $type->value,
-                );
-                self::assertNotSame(
-                    '',
-                    $type->manyRoute($firewall),
-                    $type->value,
-                );
-            }
+            self::assertNotSame(
+                '',
+                $type->route(Firewall::Main),
+                $type->value,
+            );
+            self::assertNotSame(
+                '',
+                $type->manyRoute(Firewall::Main),
+                $type->value,
+            );
         }
     }
 

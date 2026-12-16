@@ -7,9 +7,8 @@ namespace App\Service\Application;
 /**
  * A domain's objection to removing a never-approved aggregate, and whether an operator may overrule it.
  *
- * Most objections are about someone else's record: a package a company was sold, an account a representative still
- * signs in with, a vote a member cast on a poll. Those are not for the cleanup to remove at any prompting, so they
- * are raised with {@see self::hard()}.
+ * Most objections are about someone else's record: a package a company was sold, a vote a member cast on a poll.
+ * Those are not for the cleanup to remove at any prompting, so they are raised with {@see self::hard()}.
  *
  * A {@see self::forceable()} objection is one the domain raises because the state is not supposed to occur, rather
  * than because something valuable hangs on it. Sign-ups on an activity nobody ever approved are the case this exists

@@ -37,8 +37,6 @@ final class SudoEnforcementListenerTest extends TestCase
             ['/nl/user/settings/privacy'],
             ['/en/user/security'],
             ['/nl/user/security/mfa/backup-codes'],
-            ['/en/company/security'],
-            ['/nl/company/security/sessions/terminate-all'],
         ];
     }
 
@@ -49,16 +47,13 @@ final class SudoEnforcementListenerTest extends TestCase
     {
         return [
             ['/en/'],
-            ['/en/company/vacancies'],
             ['/en/_components/UsersOverview'],
             ['/health'],
             ['/api/members'],
             // A user with no grant has to be able to request one.
             ['/en/user/sudo'],
-            ['/nl/company/sudo'],
             ['/en/user/login'],
             ['/en/user/forgot-password'],
-            ['/nl/company/reset-password'],
             // The navbar's cosmetics switch posts here from every page.
             ['/en/user/cosmetics'],
             // The segment has to be the area itself, not anything that starts the same way.

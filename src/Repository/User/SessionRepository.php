@@ -14,9 +14,8 @@ use SortDirection;
  * @extends ServiceEntityRepository<Session>
  *
  * NOTE: All queries that list, count, or delete sessions for a user MUST
- * also filter by firewallName. This guarantees that:
- *   - A "terminate all" action on the `main` firewall does not touch `company` sessions.
- *   - The session management UI shows only the sessions relevant to the current user context.
+ * also filter by firewallName. This guarantees that the session management UI shows only the sessions
+ * relevant to the current user context.
  *
  * The only exception is findOneBySeries(), which is looked up globally (series values are globally unique). The
  * firewall ownership is then verified by the handler after the lookup.

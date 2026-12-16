@@ -5,41 +5,28 @@ declare(strict_types=1);
 namespace App\Tests\Entity\Career;
 
 use App\Entity\Career\CompanyAuditLog;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
-use LogicException;
 use PHPUnit\Framework\TestCase;
 
 final class CompanyAuditLogTest extends TestCase
 {
-    public function testAnEntryNobodyIsBehindIsAllowed(): void
+    public function testAnEntryNobodyIsBehindShowsNoActorName(): void
     {
         $entry = new CompanyAuditLog();
-        $entry->assertSingleActor();
 
         self::assertNull($entry->getActorDisplayName());
     }
 
-    public function testRejectsBeingAttributedToBothAMemberAndARepresentative(): void
+    public function testTheActorNameComesFromTheActor(): void
     {
-        $entry = new CompanyAuditLog();
-        $entry->actor = self::createStub(User::class);
-        $entry->actorCompanyUser = self::createStub(CompanyUser::class);
-
-        $this->expectException(LogicException::class);
-        $entry->assertSingleActor();
-    }
-
-    public function testTheActorNameComesFromWhicheverSideActed(): void
-    {
-        $companyUser = self::createStub(CompanyUser::class);
-        $companyUser->method('getDisplayName')->willReturn('Ilse Vermeer (Nexunt Systems)');
+        $actor = self::createStub(User::class);
+        $actor->method('getDisplayName')->willReturn('Ilse Vermeer');
 
         $entry = new CompanyAuditLog();
-        $entry->actorCompanyUser = $companyUser;
+        $entry->actor = $actor;
 
         self::assertSame(
-            'Ilse Vermeer (Nexunt Systems)',
+            'Ilse Vermeer',
             $entry->getActorDisplayName(),
         );
     }

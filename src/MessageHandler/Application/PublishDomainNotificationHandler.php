@@ -53,7 +53,6 @@ class PublishDomainNotificationHandler
         $notification->subjectId = $subjectId;
         $notification->setRecipient(
             null,
-            null,
             $message->getRecipientRole(),
         );
 

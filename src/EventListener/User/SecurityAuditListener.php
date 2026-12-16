@@ -34,8 +34,8 @@ use function substr;
 /**
  * Records what the firewalls do: who signed in, who did not, who signed out, and who impersonated another account.
  *
- * It listens rather than editing the authenticators, because the same events happen on both interactive firewalls
- * and through several authenticators, and a listener covers all of them. Events the firewalls do not emit, such as
+ * It listens rather than editing the authenticators, because the same events happen through several authenticators,
+ * and a listener covers all of them. Events the firewalls do not emit, such as
  * a session terminated after the fact, a password changed or a second factor turned off, are recorded where they
  * happen.
  */
@@ -208,7 +208,7 @@ final readonly class SecurityAuditListener
         return match (true) {
             $exception instanceof TooManyLoginAttemptsAuthenticationException => SecurityEventType::SignInThrottled,
             // Everything the `UserChecker` refuses arrives as one of these: a deleted member, an expired membership,
-            // a company account outside its window, the site closed to all but administrators.
+            // the site closed to all but administrators.
             $exception instanceof AccountStatusException => SecurityEventType::SignInRefused,
             default => SecurityEventType::SignInFailed,
         };

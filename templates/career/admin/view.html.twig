@@ -64,15 +64,6 @@
                         </dd>
                         <dt class="col-sm-4">{{ 'Shown publicly'|trans }}</dt>
                         <dd class="col-sm-8">{{ company.hidden ? 'No'|trans : 'Yes'|trans }}</dd>
-                        <dt class="col-sm-4">{{ 'Primary contact'|trans }}</dt>
-                        <dd class="col-sm-8">
-                            {% if company.primaryContact is not null %}
-                                {{ company.primaryContact.name }}
-                                <code class="small">{{ company.primaryContact.email }}</code>
-                            {% else %}
-                                <span class="text-danger">{{ 'Nobody appointed'|trans }}</span>
-                            {% endif %}
-                        </dd>
                     </dl>
                 </div>
             </div>

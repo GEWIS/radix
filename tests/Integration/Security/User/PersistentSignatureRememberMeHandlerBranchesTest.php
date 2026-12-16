@@ -114,7 +114,7 @@ final class PersistentSignatureRememberMeHandlerBranchesTest extends DatabaseTes
      */
     public function testACookieFromAnotherFirewallIsRefused(): void
     {
-        $cookie = $this->signIn($this->handler('company'));
+        $cookie = $this->signIn($this->handler('other'));
 
         try {
             $this->handler('main')->consumeRememberMeCookie($cookie);
@@ -216,7 +216,7 @@ final class PersistentSignatureRememberMeHandlerBranchesTest extends DatabaseTes
      */
     public function testClearingDoesNotRemoveAnotherFirewallsRow(): void
     {
-        $cookie = $this->signIn($this->handler('company'));
+        $cookie = $this->signIn($this->handler('other'));
         $series = $this->series($cookie);
 
         $this->request->cookies->set(

@@ -35,8 +35,7 @@ final class VacancyFlowTypeTest extends DatabaseTestCase
 
     public function testTheBoardDecidesWhetherAVacancyIsShown(): void
     {
-        self::assertTrue($this->build(admin: true)->get(VacancyData::STEP_GENERAL)->has('published'));
-        self::assertFalse($this->build()->get(VacancyData::STEP_GENERAL)->has('published'));
+        self::assertTrue($this->build()->get(VacancyData::STEP_GENERAL)->has('published'));
     }
 
     public function testAVacancyCannotCloseBeforeItOpens(): void
@@ -228,7 +227,6 @@ final class VacancyFlowTypeTest extends DatabaseTestCase
             [
                 'csrf_protection' => false,
                 'data_storage' => new NullDataStorage(),
-                'admin' => true,
                 'company' => $vacancy->getCompany(),
                 'current_package_id' => $current,
             ],
@@ -271,7 +269,6 @@ final class VacancyFlowTypeTest extends DatabaseTestCase
             [
                 'csrf_protection' => false,
                 'data_storage' => new NullDataStorage(),
-                'admin' => true,
             ],
         )->get(VacancyData::STEP_GENERAL)->get('labelIds')->createView()->vars['choices'];
 
@@ -336,7 +333,7 @@ final class VacancyFlowTypeTest extends DatabaseTestCase
     private function submitGeneral(array $overrides = []): FormFlowInterface
     {
         $company = $this->company('nexunt');
-        $flow = $this->build(admin: true);
+        $flow = $this->build();
 
         $general = $overrides + [
             'slugName' => 'a-new-role',
@@ -370,7 +367,6 @@ final class VacancyFlowTypeTest extends DatabaseTestCase
             [
                 'csrf_protection' => false,
                 'data_storage' => new NullDataStorage(),
-                'admin' => true,
             ],
         );
 
@@ -383,7 +379,6 @@ final class VacancyFlowTypeTest extends DatabaseTestCase
     }
 
     private function build(
-        bool $admin = false,
         ?Company $company = null,
     ): FormFlowInterface {
         return self::getContainer()->get(FormFactoryInterface::class)->create(
@@ -392,7 +387,6 @@ final class VacancyFlowTypeTest extends DatabaseTestCase
             [
                 'csrf_protection' => false,
                 'data_storage' => new NullDataStorage(),
-                'admin' => $admin,
                 'company' => $company,
             ],
         );

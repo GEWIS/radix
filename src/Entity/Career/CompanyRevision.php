@@ -24,8 +24,8 @@ use Override;
 
 /**
  * An immutable snapshot of a {@see Company}'s revisable content for one point in its revision chain. The stable
- * {@see Company} owns its name, slug, representative details, packages and publication flag; everything that may be
- * revised and reviewed (the localised texts, the logo and the contact details) is on this entity.
+ * {@see Company} owns its name, slug, packages and publication flag; everything that may be revised and reviewed (the
+ * localised texts, the logo and the contact details) is on this entity.
  */
 #[Entity(repositoryClass: CompanyRevisionRepository::class)]
 #[HasLifecycleCallbacks]

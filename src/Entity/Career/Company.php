@@ -12,7 +12,6 @@ use App\Entity\Application\Traits\TimestampableTrait;
 use App\Entity\Association\Body as BodyModel;
 use App\Entity\Association\Member as MemberModel;
 use App\Entity\Career\Enums\VacancyCategories;
-use App\Entity\User\CompanyUser as CompanyUserModel;
 use App\Entity\User\Enums\UserRoles;
 use App\Repository\Career\CompanyRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -25,8 +24,6 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToMany;
 use Doctrine\ORM\Mapping\OrderBy;
-use Doctrine\ORM\Mapping\PrePersist;
-use Doctrine\ORM\Mapping\PreUpdate;
 use Doctrine\ORM\Mapping\UniqueConstraint;
 use Override;
 use RuntimeException;
@@ -41,10 +38,10 @@ use function count;
 /**
  * Company aggregate root.
  *
- * The stable identity, the name, slug, primary contact, packages and publication flag are on this entity and survive
- * across edits. The revisable, reviewable content (localised texts, logo and contact details) is on the chain of
- * {@see CompanyRevision}s. The publicly live version is {@see self::getLiveRevision()} (the latest approved revision);
- * the working head is {@see self::getCurrentRevision()}.
+ * The stable identity, the name, slug, packages and publication flag are on this entity and survive across edits. The
+ * revisable, reviewable content (localised texts, logo and contact details) is on the chain of {@see CompanyRevision}s.
+ * The publicly live version is {@see self::getLiveRevision()} (the latest approved revision); the working head is
+ * {@see self::getCurrentRevision()}.
  */
 #[Entity(repositoryClass: CompanyRepository::class)]
 #[HasLifecycleCallbacks]
@@ -73,18 +70,6 @@ class Company implements RevisableInterface
      */
     #[Column(type: Types::STRING)]
     public string $slugName;
-
-    /**
-     * The representative the board writes to when it needs a single point of contact at the company. Null when no
-     * representative has been appointed yet, or when the previous one was removed; the admin interface then prompts
-     * for a new one.
-     */
-    #[ManyToOne(targetEntity: CompanyUserModel::class)]
-    #[JoinColumn(
-        nullable: true,
-        onDelete: 'SET NULL',
-    )]
-    public ?CompanyUserModel $primaryContact = null;
 
     /**
      * Whether the company is published or not.
@@ -204,23 +189,6 @@ class Company implements RevisableInterface
         }
 
         return $revision;
-    }
-
-    /**
-     * A company can only be represented towards the board by one of its own people.
-     */
-    #[PrePersist]
-    #[PreUpdate]
-    public function assertPrimaryContactBelongsToCompany(): void
-    {
-        if (
-            null === $this->primaryContact
-            || $this->primaryContact->company === $this
-        ) {
-            return;
-        }
-
-        throw new RuntimeException('The primary contact of a company must be one of its own representatives.');
     }
 
     /**

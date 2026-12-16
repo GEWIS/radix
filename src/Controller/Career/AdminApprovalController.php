@@ -11,7 +11,6 @@ use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\VacancyRevision;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\Career\CompanyPackageRepository;
 use App\Repository\Career\CompanyRevisionCommentRepository;
 use App\Repository\Career\VacancyRevisionCommentRepository;
 use App\Service\Career\CompanyReviewQueueProvider;
@@ -52,7 +51,6 @@ class AdminApprovalController extends AbstractRevisionReviewController
         private readonly VacancyReviewQueueProvider $vacancyQueueProvider,
         private readonly CompanyRevisionCommentRepository $companyCommentRepository,
         private readonly VacancyRevisionCommentRepository $vacancyCommentRepository,
-        private readonly CompanyPackageRepository $packageRepository,
     ) {
     }
 
@@ -67,7 +65,6 @@ class AdminApprovalController extends AbstractRevisionReviewController
             [
                 'companyRows' => $this->companyQueueProvider->queue()->rows,
                 'vacancyRows' => $this->vacancyQueueProvider->queue()->rows,
-                'pendingBanners' => $this->packageRepository->findPendingBanners(),
             ],
         );
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service\User;
 
-use App\Entity\User\CompanyUser;
 use App\Entity\User\PasswordReset;
 use App\Entity\User\User;
 use App\Repository\User\PasswordResetRepository;
@@ -70,34 +69,15 @@ final readonly class PasswordResetService
      */
     public function complete(
         PasswordReset $passwordReset,
-        User|CompanyUser $target,
+        User $target,
     ): void {
         $target->setPasswordChangedOn(new DateTimeImmutable());
         $this->entityManager->persist($target);
 
-        $this->deleteAllForTarget($passwordReset);
+        if (null !== $passwordReset->member) {
+            $this->passwordResetRepository->deleteAllForMember($passwordReset->member);
+        }
 
         $this->entityManager->flush();
-    }
-
-    /**
-     * A reset names either a member or a company user, never both, and which one has already been checked against the
-     * surface it came in on by the time this is reached.
-     */
-    private function deleteAllForTarget(PasswordReset $passwordReset): void
-    {
-        $member = $passwordReset->member;
-        if (null !== $member) {
-            $this->passwordResetRepository->deleteAllForMember($member);
-
-            return;
-        }
-
-        $companyUser = $passwordReset->companyUser;
-        if (null === $companyUser) {
-            return;
-        }
-
-        $this->passwordResetRepository->deleteAllForCompanyUser($companyUser);
     }
 }

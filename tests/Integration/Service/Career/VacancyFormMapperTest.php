@@ -15,9 +15,7 @@ use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
 
 /**
- * The mapper writes the vacancy form's fields onto the vacancy and its working revision. A field the form does not
- * include could not have been filled in, so writing it back would blank the existing value; that is what the two
- * flags are for.
+ * The mapper writes the vacancy form's fields onto the vacancy and its working revision.
  */
 final class VacancyFormMapperTest extends DatabaseTestCase
 {
@@ -36,8 +34,6 @@ final class VacancyFormMapperTest extends DatabaseTestCase
             $data,
             $vacancy,
             $revision,
-            true,
-            true,
         );
 
         self::assertSame(
@@ -76,39 +72,6 @@ final class VacancyFormMapperTest extends DatabaseTestCase
     }
 
     /**
-     * Nothing was offered for the identity, so the slug and the package stay exactly as they were.
-     */
-    public function testTheIdentityAndPublicationAreLeftAloneWhenTheFlowDidNotOfferThem(): void
-    {
-        $vacancy = $this->vacancy();
-        $revision = $this->revision($vacancy);
-        $slug = $vacancy->slugName;
-        $package = $vacancy->package;
-        $published = $vacancy->published;
-
-        $this->mapper()->apply(
-            $this->data(),
-            $vacancy,
-            $revision,
-            false,
-            false,
-        );
-
-        self::assertSame(
-            $slug,
-            $vacancy->slugName,
-        );
-        self::assertSame(
-            $package,
-            $vacancy->package,
-        );
-        self::assertSame(
-            $published,
-            $vacancy->published,
-        );
-    }
-
-    /**
      * A package identifier that no longer resolves (a form left open while the package was removed) may not blank the
      * package the vacancy already belongs to.
      */
@@ -124,8 +87,6 @@ final class VacancyFormMapperTest extends DatabaseTestCase
             $data,
             $vacancy,
             $this->revision($vacancy),
-            true,
-            false,
         );
 
         self::assertSame(
@@ -151,8 +112,6 @@ final class VacancyFormMapperTest extends DatabaseTestCase
             $data,
             $vacancy,
             $revision,
-            false,
-            false,
         );
 
         self::assertSame(
@@ -166,8 +125,6 @@ final class VacancyFormMapperTest extends DatabaseTestCase
             $data,
             $vacancy,
             $revision,
-            false,
-            false,
         );
 
         self::assertSame(

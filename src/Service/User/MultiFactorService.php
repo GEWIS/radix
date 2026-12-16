@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service\User;
 
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\SecurityEventType;
 use App\Entity\User\User;
 use DateTimeImmutable;
@@ -33,7 +32,7 @@ final readonly class MultiFactorService
      * made to sign in again, so none of them stays behind on single-factor.
      */
     public function enable(
-        User|CompanyUser $account,
+        User $account,
         string $secret,
     ): void {
         $account->totpSecret = $secret;
@@ -45,7 +44,7 @@ final readonly class MultiFactorService
     /**
      * Turn it off again, at the account holder's own request.
      */
-    public function disable(User|CompanyUser $account): void
+    public function disable(User $account): void
     {
         $account->totpSecret = null;
         $account->setBackupCodeSlots(null);
@@ -57,14 +56,14 @@ final readonly class MultiFactorService
      * Make every session sign in again. Done before new backup codes are issued, so a session that still has the old
      * ones cannot go on using them.
      */
-    public function forceRelogin(User|CompanyUser $account): void
+    public function forceRelogin(User $account): void
     {
         $account->forceReloginAt = new DateTimeImmutable();
 
         $this->entityManager->flush();
     }
 
-    public function reset(User|CompanyUser $account): void
+    public function reset(User $account): void
     {
         $account->totpSecret = null;
         $account->setBackupCodeSlots(null);
@@ -78,7 +77,7 @@ final readonly class MultiFactorService
         $this->securityEvents->record(
             SecurityEventType::MfaDisabled,
             $account->getUserIdentifier(),
-            $account instanceof CompanyUser ? 'company' : 'main',
+            'main',
             ['by' => 'administrator'],
         );
     }

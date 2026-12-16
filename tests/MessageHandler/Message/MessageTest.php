@@ -8,10 +8,8 @@ use App\Entity\Activity\Enums\ExternalSignupVerificationPurpose;
 use App\Entity\Application\Enums\ImageProfile;
 use App\Entity\Application\Enums\ImageVariant;
 use App\Entity\Application\Enums\NotificationType;
-use App\Entity\Application\Enums\RevisionStatus;
 use App\Entity\Application\Enums\StorageNamespace;
 use App\Entity\User\Enums\UserRoles;
-use App\Entity\User\Enums\UserTypes;
 use App\Message\Activity\ExternalSignupResendVerificationEmail;
 use App\Message\Activity\ExternalSignupTokenEmail;
 use App\Message\Activity\OrganiserAnnouncementEmail;
@@ -23,7 +21,6 @@ use App\Message\Application\PublishDomainNotificationMessage;
 use App\Message\Application\SendNotificationDigestMessage;
 use App\Message\Association\AuthorizationCreatedEmail;
 use App\Message\Association\AuthorizationRevokedEmail;
-use App\Message\Career\CareerReviewDecisionEmail;
 use App\Message\Education\BuildWatermarkedDocumentMessage;
 use App\Message\Education\FlattenCourseDocumentMessage;
 use App\Message\Photo\GenerateAlbumCoverMessage;
@@ -31,7 +28,6 @@ use App\Message\Photo\ProcessImageVariantsMessage;
 use App\Message\Register\RefundProblemEmail;
 use App\Message\Register\RegistrationUpdate;
 use App\Message\Register\RegistrationUpdateEmail;
-use App\Message\User\CompanyUserInviteEmail;
 use App\Message\User\ExportUserDataMessage;
 use App\Message\User\PasswordResetRequestEmail;
 use App\Message\User\RevokeSessionsRealtimeMessage;
@@ -195,7 +191,7 @@ final class MessageTest extends TestCase
         self::assertNull($message->getRecipientRole());
 
         $message = new PublishDomainNotificationMessage(
-            NotificationType::CompanyBannerAwaitingReview,
+            NotificationType::CompanyRevisionAwaitingReview,
             12,
             UserRoles::CompanyAdmin,
         );
@@ -234,30 +230,6 @@ final class MessageTest extends TestCase
             $entries,
             $message->getEntries(),
         );
-    }
-
-    public function testAReviewDecisionNamesTheCompanyTheOutcomeAndTheSubject(): void
-    {
-        $message = new CareerReviewDecisionEmail(
-            5,
-            RevisionStatus::ChangesRequested,
-            'Vacancy X',
-            true,
-        );
-
-        self::assertSame(
-            5,
-            $message->getCompanyId(),
-        );
-        self::assertSame(
-            RevisionStatus::ChangesRequested,
-            $message->getOutcome(),
-        );
-        self::assertSame(
-            'Vacancy X',
-            $message->getSubjectName(),
-        );
-        self::assertTrue($message->isVacancy());
     }
 
     public function testARefundProblemCarriesWhatStripeReported(): void
@@ -362,39 +334,20 @@ final class MessageTest extends TestCase
         );
     }
 
-    public function testAnInviteAndAnExportNameTheirRecord(): void
+    public function testTheExportNamesItsRecord(): void
     {
-        $invite = new CompanyUserInviteEmail(
-            14,
-            'selector.verifier',
-        );
-
-        self::assertSame(
-            14,
-            $invite->getInviteId(),
-        );
-        self::assertSame(
-            'selector.verifier',
-            $invite->getToken(),
-        );
-
         self::assertSame(
             8025,
             new ExportUserDataMessage(8025)->getLidnr(),
         );
     }
 
-    public function testAPasswordResetRequestDefaultsToNoMembershipNumber(): void
+    public function testAPasswordResetRequestCarriesTheEmailAndAnOptionalMembershipNumber(): void
     {
         $message = new PasswordResetRequestEmail(
-            UserTypes::CompanyUser,
             'rep@example.com',
         );
 
-        self::assertSame(
-            UserTypes::CompanyUser,
-            $message->getUserType(),
-        );
         self::assertSame(
             'rep@example.com',
             $message->getEmail(),
@@ -404,7 +357,6 @@ final class MessageTest extends TestCase
         self::assertSame(
             8025,
             new PasswordResetRequestEmail(
-                UserTypes::User,
                 'ada@example.com',
                 8025,
             )->getMembershipNumber(),

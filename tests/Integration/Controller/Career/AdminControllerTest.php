@@ -54,7 +54,7 @@ final class AdminControllerTest extends DatabaseTestCase
         );
     }
 
-    public function testTheCompanyPageRendersItsProfilePackagesAndRepresentatives(): void
+    public function testTheCompanyPageRendersItsProfile(): void
     {
         $this->authenticate();
         $this->pushRequestWithSession();
@@ -67,11 +67,15 @@ final class AdminControllerTest extends DatabaseTestCase
         );
         $content = (string) $response->getContent();
         self::assertStringContainsString(
-            'recruitment@nexunt.example.com',
+            'Nexunt Systems',
             $content,
         );
         self::assertStringContainsString(
-            'Ilse Vermeer',
+            'Working version',
+            $content,
+        );
+        self::assertStringContainsString(
+            'Live version',
             $content,
         );
     }

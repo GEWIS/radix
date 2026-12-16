@@ -55,11 +55,9 @@ final readonly class RealtimeNotificationChannel implements NotificationChannelI
         }
 
         $recipientUser = $notification->recipientUser;
-        $recipientCompanyUser = $notification->recipientCompanyUser;
 
         $recipient = match (true) {
             null !== $recipientUser => Firewall::Main,
-            null !== $recipientCompanyUser => Firewall::Company,
             default => null,
         };
 
@@ -87,7 +85,7 @@ final readonly class RealtimeNotificationChannel implements NotificationChannelI
         if (null !== $recipient) {
             $this->realtimeNotifier->toUser(
                 $recipient->value,
-                strval($recipientUser?->getUserIdentifier() ?? $recipientCompanyUser?->getUserIdentifier()),
+                strval($recipientUser?->getUserIdentifier()),
                 $payload,
             );
 

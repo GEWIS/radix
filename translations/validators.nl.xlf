@@ -357,17 +357,9 @@
         <source>Pick the round this is for.</source>
         <target state="translated">Kies de ronde waarvoor dit is.</target>
       </trans-unit>
-      <trans-unit id="vWblsZz" resname="Please enter a name.">
-        <source>Please enter a name.</source>
-        <target state="translated">Vul een naam in.</target>
-      </trans-unit>
       <trans-unit id="0wZ1438" resname="Please enter a password.">
         <source>Please enter a password.</source>
         <target state="translated">Voer een wachtwoord in.</target>
-      </trans-unit>
-      <trans-unit id="KX8U.WV" resname="Please enter an email address.">
-        <source>Please enter an email address.</source>
-        <target state="translated">Vul een e-mailadres in.</target>
       </trans-unit>
       <trans-unit id="J_hnQBi" resname="Please enter your current password.">
         <source>Please enter your current password.</source>
@@ -552,10 +544,6 @@
       <trans-unit id="mUlGeaN" resname="Write the text in both languages.">
         <source>Write the text in both languages.</source>
         <target state="translated">Schrijf de tekst in beide talen.</target>
-      </trans-unit>
-      <trans-unit id="fcfNWQJ" resname="You can only highlight your own vacancies that are currently shown on the website.">
-        <source>You can only highlight your own vacancies that are currently shown on the website.</source>
-        <target state="translated">Je kunt alleen je eigen vacatures uitlichten die op dit moment op de website staan.</target>
       </trans-unit>
       <trans-unit id="FLbmfMo" resname="You cannot become a member of the association without agreeing to the terms.">
         <source>You cannot become a member of the association without agreeing to the terms.</source>

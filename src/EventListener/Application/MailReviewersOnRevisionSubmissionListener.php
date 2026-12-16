@@ -89,8 +89,7 @@ final readonly class MailReviewersOnRevisionSubmissionListener
     }
 
     /**
-     * Whether the author who submitted this is one of the people it would be sent to. A company user never is: the
-     * roles that review a domain are the association's, and a company account has none of them.
+     * Whether the author who submitted this is one of the people it would be sent to.
      */
     private function submitterReviewsThis(
         RevisionInterface $revision,

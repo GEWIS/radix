@@ -12,11 +12,9 @@ use App\Entity\Career\CompanyJobPackage;
 use App\Entity\Career\Enums\CompanyAuditVerbs;
 use App\Entity\Career\Vacancy;
 use App\Entity\Career\VacancyRevision;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Repository\Career\CompanyAuditLogRepository;
 use App\Repository\Career\CompanyRepository;
-use App\Repository\User\CompanyUserRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Tests\Support\UploadsBanners;
 use DateTimeImmutable;
@@ -49,68 +47,6 @@ final class AdminPackageControllerTest extends DatabaseTestCase
         self::assertStringContainsString(
             'Orbit Analytics',
             (string) $response->getContent(),
-        );
-    }
-
-    public function testApprovingAProposedBannerMakesItTheLiveOne(): void
-    {
-        $this->authenticate();
-        $this->pushRequestWithSession();
-
-        $banner = $this->bannerPackage();
-        $wasLive = $banner->getImage();
-        $banner->proposeImage(
-            'career/2/images/ab/proposed.png',
-            $this->representative(),
-        );
-        $this->entityManager->flush();
-
-        $this->controller()->approveBanner(
-            $banner,
-            $this->user(),
-        );
-
-        self::assertSame(
-            'career/2/images/ab/proposed.png',
-            $banner->getImage(),
-        );
-        self::assertNotSame(
-            $wasLive,
-            $banner->getImage(),
-        );
-        self::assertFalse($banner->hasPendingImage());
-        self::assertSame(
-            CompanyAuditVerbs::BannerApproved,
-            $this->timeline($banner->company)[0]->verb,
-        );
-    }
-
-    public function testRejectingAProposedBannerLeavesTheLiveOneAlone(): void
-    {
-        $this->authenticate();
-        $this->pushRequestWithSession();
-
-        $banner = $this->bannerPackage();
-        $wasLive = $banner->getImage();
-        $banner->proposeImage(
-            'career/2/images/cd/proposed.png',
-            $this->representative(),
-        );
-        $this->entityManager->flush();
-
-        $this->controller()->rejectBanner(
-            $banner,
-            $this->user(),
-        );
-
-        self::assertSame(
-            $wasLive,
-            $banner->getImage(),
-        );
-        self::assertFalse($banner->hasPendingImage());
-        self::assertSame(
-            CompanyAuditVerbs::BannerRejected,
-            $this->timeline($banner->company)[0]->verb,
         );
     }
 
@@ -154,8 +90,8 @@ final class AdminPackageControllerTest extends DatabaseTestCase
     }
 
     /**
-     * A company that emails its artwork to the committee instead of uploading it should not be stuck waiting for a
-     * representative account, so the committee puts the banner up itself and it is live at once.
+     * A company that emails its artwork to the committee instead of uploading it should not be stuck, so the
+     * committee puts the banner up itself and it is live at once.
      */
     public function testTheCommitteeCanPutABannerUpItself(): void
     {
@@ -181,27 +117,6 @@ final class AdminPackageControllerTest extends DatabaseTestCase
         );
     }
 
-    public function testTheBannerPageShowsWhatIsWaitingForADecision(): void
-    {
-        $this->authenticate();
-        $this->pushRequestWithSession();
-
-        $response = $this->controller()->banner(
-            new Request(),
-            $this->bannerPackage(),
-            $this->user(),
-        );
-
-        self::assertSame(
-            Response::HTTP_OK,
-            $response->getStatusCode(),
-        );
-        self::assertStringContainsString(
-            'Waiting for a decision',
-            (string) $response->getContent(),
-        );
-    }
-
     public function testOnlyABannerPackageHasABannerPage(): void
     {
         $this->authenticate();
@@ -211,23 +126,6 @@ final class AdminPackageControllerTest extends DatabaseTestCase
         $this->controller()->banner(
             new Request(),
             $this->jobPackage(),
-            $this->user(),
-        );
-    }
-
-    public function testThereIsNothingToDecideOnABannerWithoutAProposal(): void
-    {
-        $this->authenticate();
-        $this->pushRequestWithSession();
-
-        // The seed leaves a proposal waiting, so clear it before asking about a banner that has none.
-        $banner = $this->bannerPackage();
-        $banner->rejectPendingImage();
-        $this->entityManager->flush();
-
-        $this->expectException(NotFoundHttpException::class);
-        $this->controller()->approveBanner(
-            $banner,
             $this->user(),
         );
     }
@@ -267,18 +165,6 @@ final class AdminPackageControllerTest extends DatabaseTestCase
         }
 
         self::fail('The seed is expected to give Orbit Analytics a job package with vacancies.');
-    }
-
-    private function representative(): CompanyUser
-    {
-        $companyUser = self::getContainer()->get(CompanyUserRepository::class)
-            ->loadUserByIdentifier('recruitment@orbit-analytics.example.com');
-        self::assertInstanceOf(
-            CompanyUser::class,
-            $companyUser,
-        );
-
-        return $companyUser;
     }
 
     private function company(string $slug): Company

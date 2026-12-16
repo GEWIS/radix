@@ -18,7 +18,6 @@ enum UserRoles: string implements TranslatableInterface
     case TueGuest = 'ROLE_TUE_GUEST';
 
     case ApiUser = 'ROLE_API_USER';
-    case Company = 'ROLE_COMPANY_USER';
     case User = 'ROLE_USER';
     case Member = 'ROLE_MEMBER';
     case Graduate = 'ROLE_GRADUATE';
@@ -52,7 +51,6 @@ enum UserRoles: string implements TranslatableInterface
             self::Guest => new TranslatableMessage('Guest'),
             self::TueGuest => new TranslatableMessage('TU/e Guest'),
             self::ApiUser => new TranslatableMessage('API User'),
-            self::Company => new TranslatableMessage('Company'),
             self::User => new TranslatableMessage('User'),
             self::Member => new TranslatableMessage('Member'),
             self::Graduate => new TranslatableMessage('Graduate'),
@@ -87,11 +85,9 @@ enum UserRoles: string implements TranslatableInterface
             self::TueGuest->value => $translator->trans(
                 'TU/e Guest - Anyone who can access the website from within the TU/e',
             ),
-            self::Company->value => $translator->trans('Company - Authenticated company representative'),
             self::User->value => $translator->trans('User - Authenticated member or graduate'),
             self::Member->value => $translator->trans('Member - Authenticated member'),
             self::Graduate->value => $translator->trans('Graduate - Authenticated graduate'),
-            self::ActiveMember->value => $translator->trans('Active Member - Authenticated member and in a body'),
             self::CompanyAdmin->value => $translator->trans('Company Admin - C4 members'),
             self::Board->value => $translator->trans('Admin - Board'),
             self::Admin->value => $translator->trans('Admin - Tom'),

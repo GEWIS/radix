@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Twig\Components\Career;
 
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Service\Career\CompanyContentImageStore;
 use App\Twig\Components\Application\AbstractContentImages;
@@ -18,9 +17,8 @@ use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
  * Everything uploaded for one company's descriptions, listed for the browser in the editor. Live, because the form
  * around it is usually half filled in and must survive a thumbnail being removed.
  *
- * Rendered from the board's screens and from a company's own. A representative only ever reaches their own company's
- * images: {@see self::assertAccess()} checks that at mount, and the checksummed scope enforces it on every request
- * after.
+ * Rendered from the committee's screens; {@see self::assertAccess()} checks at mount that the viewer may administer
+ * companies, and the checksummed scope enforces it on every request after.
  */
 #[AsLiveComponent(
     name: 'Career:ContentImages',
@@ -39,24 +37,13 @@ final class ContentImages extends AbstractContentImages
     }
 
     /**
-     * The board edits every company; a representative only their own. A company being created has no representative
-     * yet, so only the board reaches that form.
+     * Only the committee edits companies.
      */
     #[Override]
     protected function assertAccess(
         ?int $owner,
     ): void {
-        if ($this->security->isGranted(UserRoles::CompanyAdmin->value)) {
-            return;
-        }
-
-        $user = $this->security->getUser();
-
-        if (
-            null === $owner
-            || !$user instanceof CompanyUser
-            || $user->company->id !== $owner
-        ) {
+        if (!$this->security->isGranted(UserRoles::CompanyAdmin->value)) {
             throw new AccessDeniedException('You are not allowed to look at these images.');
         }
     }

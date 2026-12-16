@@ -29,9 +29,8 @@ use Symfony\Component\Validator\Validation;
 use function assert;
 
 /**
- * One flow serves the board and the company itself. What separates them is not a permission check inside the form but
- * which steps exist at all: how a company is identified and whether it is shown is the board's decision, so a
- * representative's flow is not built with that step.
+ * The profile flow the committee drafts with. How a company is identified and whether it is shown is the board's
+ * decision, so the identity step is part of every flow.
  */
 // TypeTestCase creates an unconfigured EventDispatcher mock internally; opt out of the no-expectations notice.
 #[AllowMockObjectsWithoutExpectations]
@@ -69,7 +68,7 @@ final class CompanyProfileFlowTypeTest extends TypeTestCase
 
     public function testTheBoardIsAskedForTheNameTheSlugAndWhetherItIsShown(): void
     {
-        $flow = $this->flow(['admin' => true]);
+        $flow = $this->flow();
 
         self::assertSame(
             CompanyProfileData::STEP_IDENTITY,
@@ -90,21 +89,7 @@ final class CompanyProfileFlowTypeTest extends TypeTestCase
         }
     }
 
-    public function testACompanyEditingItselfNeverReachesThatStep(): void
-    {
-        $flow = $this->flow();
-
-        self::assertNotContains(
-            CompanyProfileData::STEP_IDENTITY,
-            $flow->getCursor()->getSteps(),
-        );
-        self::assertSame(
-            CompanyProfileData::STEP_PROFILE,
-            $flow->getCursor()->getFirstStep(),
-        );
-    }
-
-    public function testTheContentAndContactStepsAreOfferedToBothAudiences(): void
+    public function testTheContentAndContactStepsAreOffered(): void
     {
         $steps = $this->flow()->getCursor()->getSteps();
 

@@ -10,7 +10,6 @@ use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\ColourVision;
 use App\Entity\User\Enums\PhotoVisibility;
 use App\Entity\User\Enums\UserRoles;
-use App\Entity\User\Enums\UserTypes;
 use App\Entity\User\Traits\BackupCodeAwareTrait;
 use App\Repository\User\UserRepository;
 use App\Security\User\MfaEnforcementSwitch;
@@ -308,7 +307,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     }
 
     /**
-     * A human-readable name for this account, for display alongside a {@see CompanyUser}.
+     * A human-readable name for this account.
      */
     public function getDisplayName(): string
     {
@@ -323,11 +322,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public function setPasswordChangedOn(DateTimeImmutable $passwordChangedOn): void
     {
         $this->passwordChangedOn = $passwordChangedOn;
-    }
-
-    public function getUserType(): UserTypes
-    {
-        return UserTypes::User;
     }
 
     #[Override]

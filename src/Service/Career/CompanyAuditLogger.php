@@ -7,7 +7,6 @@ namespace App\Service\Career;
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyAuditLog;
 use App\Entity\Career\Enums\CompanyAuditVerbs;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -26,7 +25,7 @@ final readonly class CompanyAuditLogger
 
     public function log(
         Company $company,
-        User|CompanyUser|null $actor,
+        ?User $actor,
         CompanyAuditVerbs $verb,
         string $detail = '',
     ): void {
@@ -35,10 +34,8 @@ final readonly class CompanyAuditLogger
         $entry->verb = $verb;
         $entry->detail = $detail;
 
-        if ($actor instanceof User) {
+        if (null !== $actor) {
             $entry->actor = $actor;
-        } elseif ($actor instanceof CompanyUser) {
-            $entry->actorCompanyUser = $actor;
         }
 
         $this->entityManager->persist($entry);

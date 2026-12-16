@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\User;
 
 use App\Entity\Application\Enums\AlertTypes;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\UserRepository;
 use App\Service\User\MultiFactorService;
 use App\Service\User\SessionManager;
@@ -36,7 +34,6 @@ class AdminController extends AbstractController
 {
     public function __construct(
         private readonly UserRepository $userRepository,
-        private readonly CompanyUserRepository $companyUserRepository,
         private readonly MultiFactorService $multiFactorService,
         private readonly SessionManager $sessionManager,
         private readonly TranslatorInterface $translator,
@@ -52,17 +49,8 @@ class AdminController extends AbstractController
         return $this->render('user/admin/index.html.twig');
     }
 
-    #[Route(
-        path: '/company-users',
-        name: 'company-users/index',
-    )]
-    public function companyUsersIndex(): Response
-    {
-        return $this->render('user/admin/company-users.html.twig');
-    }
-
     /**
-     * Both firewalls' events in one list. It is not per account on purpose: the questions this list is for (where a
+     * Security events in one list. It is not per account on purpose: the questions this list is for (where a
      * burst of failed sign-ins is coming from, whether a torn-down session happened to one member or to fifty) cannot
      * be asked of a per-account page.
      */
@@ -163,91 +151,6 @@ class AdminController extends AbstractController
         );
     }
 
-    #[Route(
-        path: '/company-users/{id}/sessions',
-        name: 'company-users/sessions',
-        requirements: ['id' => '\d+'],
-        methods: ['GET'],
-    )]
-    public function companyUserSessions(int $id): Response
-    {
-        $companyUser = $this->requireCompanyUser($id);
-
-        return $this->render(
-            'user/admin/sessions.html.twig',
-            [
-                'subjectLabel' => $companyUser->company->name,
-                'sessions' => $this->sessionManager->getActiveSessions(
-                    $companyUser,
-                    'company',
-                ),
-                'backRoute' => 'admin/users/company-users/index',
-                'terminateRoute' => 'admin/users/company-users/sessions/terminate',
-                'terminateAllRoute' => 'admin/users/company-users/sessions/terminate-all',
-                'routeParams' => ['id' => $id],
-                'mfaEnabled' => $companyUser->isTotpAuthenticationEnabled(),
-            ],
-        );
-    }
-
-    #[IsCsrfTokenValid(
-        id: new Expression('"admin_session_terminate-" ~ args["series"]'),
-        tokenKey: '_csrf_token',
-    )]
-    #[Route(
-        path: '/company-users/{id}/sessions/{series}/terminate',
-        name: 'company-users/sessions/terminate',
-        requirements: ['id' => '\d+'],
-        methods: ['POST'],
-    )]
-    public function terminateCompanyUserSession(
-        int $id,
-        string $series,
-        Request $request,
-    ): Response {
-        $companyUser = $this->requireCompanyUser($id);
-
-        $success = $this->sessionManager->terminateSession(
-            $companyUser,
-            $series,
-            $request,
-            'company',
-        );
-
-        $this->flashSessionTerminated($success);
-
-        return $this->redirectToRoute(
-            'admin/users/company-users/sessions',
-            ['id' => $id],
-        );
-    }
-
-    #[IsCsrfTokenValid(
-        id: 'admin_session_terminate_all',
-        tokenKey: '_csrf_token',
-    )]
-    #[Route(
-        path: '/company-users/{id}/sessions/terminate-all',
-        name: 'company-users/sessions/terminate-all',
-        requirements: ['id' => '\d+'],
-        methods: ['POST'],
-    )]
-    public function terminateAllCompanyUserSessions(int $id): Response
-    {
-        $companyUser = $this->requireCompanyUser($id);
-        $count = $this->sessionManager->terminateAll(
-            $companyUser,
-            'company',
-        );
-
-        $this->flashAllSessionsTerminated($count);
-
-        return $this->redirectToRoute(
-            'admin/users/company-users/sessions',
-            ['id' => $id],
-        );
-    }
-
     #[IsCsrfTokenValid(
         id: new Expression('"admin_mfa_reset-" ~ args["lidnr"]'),
         tokenKey: '_csrf_token',
@@ -280,40 +183,8 @@ class AdminController extends AbstractController
         return $this->redirectToRoute('admin/users/index');
     }
 
-    #[IsCsrfTokenValid(
-        id: new Expression('"admin_mfa_reset-" ~ args["id"]'),
-        tokenKey: '_csrf_token',
-    )]
-    #[Route(
-        path: '/company-users/{id}/mfa/reset',
-        name: 'company-users/mfa/reset',
-        requirements: ['id' => '\d+'],
-        methods: ['POST'],
-    )]
-    public function resetCompanyUserMfa(int $id): Response
-    {
-        $companyUser = $this->requireCompanyUser($id);
-
-        if (!$companyUser->isTotpAuthenticationEnabled()) {
-            $this->flashMfaNotEnabled();
-
-            return $this->redirectToRoute('admin/users/company-users/index');
-        }
-
-        $this->multiFactorService->reset($companyUser);
-
-        $this->sessionManager->terminateAll(
-            $companyUser,
-            'company',
-        );
-
-        $this->flashMfaReset();
-
-        return $this->redirectToRoute('admin/users/company-users/index');
-    }
-
     /**
-     * The flashes the session and MFA screens show, worded once for both account types.
+     * The flashes the session and MFA screens show.
      */
     private function flashSessionTerminated(bool $success): void
     {
@@ -362,15 +233,5 @@ class AdminController extends AbstractController
         }
 
         return $user;
-    }
-
-    private function requireCompanyUser(int $id): CompanyUser
-    {
-        $companyUser = $this->companyUserRepository->find($id);
-        if (null === $companyUser) {
-            throw new NotFoundHttpException();
-        }
-
-        return $companyUser;
     }
 }

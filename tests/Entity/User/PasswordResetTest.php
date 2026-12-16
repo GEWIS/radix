@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Entity\User;
 
 use App\Entity\Association\Member;
-use App\Entity\User\CompanyUser;
-use App\Entity\User\Enums\UserTypes;
 use App\Entity\User\PasswordReset;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -17,9 +14,9 @@ use PHPUnit\Framework\TestCase;
 final class PasswordResetTest extends TestCase
 {
     /**
-     * A reset belongs to exactly one account space; the type follows from which account it names.
+     * A reset names the member whose password it may change.
      */
-    public function testAResetForAMemberIsAUserReset(): void
+    public function testAResetNamesItsMember(): void
     {
         $reset = new PasswordReset(
             new DateTimeImmutable('+1 hour'),
@@ -29,40 +26,8 @@ final class PasswordResetTest extends TestCase
         );
 
         self::assertSame(
-            UserTypes::User,
-            $reset->userType,
-        );
-        self::assertSame(
             8100,
             $reset->member?->lidnr,
-        );
-        self::assertNull($reset->companyUser);
-    }
-
-    /**
-     * A reset that names nobody, or names both an account and a company user, cannot say whose password it may change.
-     */
-    public function testAResetMustNameExactlyOneAccount(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        new PasswordReset(
-            new DateTimeImmutable('+1 hour'),
-            'selector',
-            'hash',
-        );
-    }
-
-    public function testAResetCannotNameBothAccountSpaces(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        new PasswordReset(
-            new DateTimeImmutable('+1 hour'),
-            'selector',
-            'hash',
-            $this->member(),
-            new CompanyUser(),
         );
     }
 

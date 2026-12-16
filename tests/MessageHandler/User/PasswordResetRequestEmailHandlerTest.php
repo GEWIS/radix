@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\MessageHandler\User;
 
 use App\Entity\Association\Member;
-use App\Entity\Career\Company;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\SecurityEventType;
-use App\Entity\User\Enums\UserTypes;
 use App\Entity\User\PasswordReset;
 use App\Entity\User\SecurityLog;
 use App\Message\User\PasswordResetRequestEmail;
 use App\MessageHandler\User\PasswordResetRequestEmailHandler;
 use App\Monolog\Processor\RequestIdProcessor;
 use App\Repository\Association\MemberRepository;
-use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\PasswordResetRepository;
 use App\Repository\User\SecurityLogRepository;
 use App\Security\User\UserAgentParser;
@@ -42,7 +38,7 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
 {
     private const string EMAIL = 'ada@example.com';
 
-    public function testAMemberGetsACompanylessResetLinkAndTheRequestIsRecorded(): void
+    public function testAMemberGetsAResetLinkAndTheRequestIsRecorded(): void
     {
         $sent = [];
         $persisted = [];
@@ -56,7 +52,7 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
             $member,
         );
 
-        $handler($this->message(UserTypes::User));
+        $handler($this->message());
 
         self::assertCount(
             1,
@@ -93,10 +89,6 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
         );
         $reset = $persisted[0];
         self::assertSame(
-            UserTypes::User,
-            $reset->userType,
-        );
-        self::assertSame(
             $member,
             $reset->member,
         );
@@ -128,68 +120,6 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
         );
     }
 
-    public function testACompanyRepresentativeGetsTheCompanyResetLink(): void
-    {
-        $sent = [];
-        $persisted = [];
-        $appended = [];
-
-        $companyUser = new CompanyUser();
-        $companyUser->email = 'rep@example.com';
-        $companyUser->name = 'Grace Hopper';
-        $companyUser->company = new Company();
-
-        $handler = $this->handler(
-            $sent,
-            $persisted,
-            $appended,
-            null,
-            $companyUser,
-        );
-
-        $handler(new PasswordResetRequestEmail(
-            UserTypes::CompanyUser,
-            'rep@example.com',
-        ));
-
-        self::assertCount(
-            1,
-            $sent,
-        );
-        self::assertSame(
-            'rep@example.com',
-            $sent[0]->getTo()[0]->getAddress(),
-        );
-        self::assertSame(
-            'Grace Hopper',
-            $sent[0]->getContext()['fullName'],
-        );
-        self::assertSame(
-            1,
-            preg_match(
-                '#\Ahttps://gewis\.nl/company_user_password_reset_claim\?token=[0-9a-f]{32}\.[0-9a-f]{64}\z#',
-                $sent[0]->getContext()['resetUrl'],
-            ),
-        );
-
-        self::assertSame(
-            UserTypes::CompanyUser,
-            $persisted[0]->userType,
-        );
-        self::assertSame(
-            $companyUser,
-            $persisted[0]->companyUser,
-        );
-        self::assertSame(
-            'company',
-            $appended[0]->firewallName,
-        );
-        self::assertSame(
-            'rep@example.com',
-            $appended[0]->userIdentifier,
-        );
-    }
-
     public function testANonMemberAddressIsSilentlyIgnored(): void
     {
         $sent = [];
@@ -200,10 +130,9 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
             $sent,
             $persisted,
             $appended,
-            null,
         );
 
-        $handler($this->message(UserTypes::User));
+        $handler($this->message());
 
         self::assertSame(
             [],
@@ -237,11 +166,10 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
             $persisted,
             $appended,
             $this->member(),
-            null,
             $existing,
         );
 
-        $handler($this->message(UserTypes::User));
+        $handler($this->message());
 
         self::assertSame(
             [],
@@ -277,11 +205,10 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
             $persisted,
             $appended,
             $this->member(),
-            null,
             $existing,
         );
 
-        $handler($this->message(UserTypes::User));
+        $handler($this->message());
 
         self::assertCount(
             1,
@@ -319,11 +246,10 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
             $persisted,
             $appended,
             $this->member(),
-            null,
             $existing,
         );
 
-        $handler($this->message(UserTypes::User));
+        $handler($this->message());
 
         self::assertCount(
             1,
@@ -345,7 +271,6 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
         array &$persisted,
         array &$appended,
         ?Member $member = null,
-        ?CompanyUser $companyUser = null,
         ?PasswordReset $existing = null,
     ): PasswordResetRequestEmailHandler {
         $mailer = self::createStub(MailerInterface::class);
@@ -358,12 +283,8 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
         $members = self::createStub(MemberRepository::class);
         $members->method('findForReset')->willReturn($member);
 
-        $companyUsers = self::createStub(CompanyUserRepository::class);
-        $companyUsers->method('loadUserByIdentifier')->willReturn($companyUser);
-
         $resets = self::createStub(PasswordResetRepository::class);
         $resets->method('findForMember')->willReturn($existing);
-        $resets->method('findForCompanyUser')->willReturn($existing);
 
         $entityManager = self::createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(
@@ -389,7 +310,6 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
         return new PasswordResetRequestEmailHandler(
             $mailer,
             $members,
-            $companyUsers,
             $resets,
             $entityManager,
             $urlGenerator,
@@ -405,12 +325,11 @@ final class PasswordResetRequestEmailHandlerTest extends TestCase
         );
     }
 
-    private function message(UserTypes $type): PasswordResetRequestEmail
+    private function message(): PasswordResetRequestEmail
     {
         return new PasswordResetRequestEmail(
-            $type,
             self::EMAIL,
-            UserTypes::User === $type ? 8025 : null,
+            8025,
         );
     }
 

@@ -13,7 +13,6 @@ use App\Entity\Career\CompanyJobPackage;
 use App\Entity\Career\CompanyPackage;
 use App\Entity\Career\CompanyRevision;
 use App\Entity\Career\Vacancy;
-use App\Entity\User\CompanyUser;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -101,25 +100,6 @@ final class CompanyTest extends TestCase
             'Live',
             $company->getContactName(),
         );
-    }
-
-    public function testAPrimaryContactMustBeOneOfTheCompanysOwnPeople(): void
-    {
-        $company = $this->company();
-
-        // Nothing chosen is not a mistake: the board does not have to name anybody.
-        $company->assertPrimaryContactBelongsToCompany();
-
-        $own = new CompanyUser();
-        $own->company = $company;
-        $company->primaryContact = $own;
-        $company->assertPrimaryContactBelongsToCompany();
-
-        $company->primaryContact = new CompanyUser();
-        $company->primaryContact->company = $this->company();
-
-        $this->expectException(RuntimeException::class);
-        $company->assertPrimaryContactBelongsToCompany();
     }
 
     public function testACompanyIsOnlyShownWhileSomethingOfTheirsRuns(): void

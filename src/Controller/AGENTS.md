@@ -8,4 +8,4 @@ The application is bilingual (`en`, `nl`).
 - **There is no session-stored locale.** A request's language is its `_locale`; `App\Service\Application\LocalePreference` handles the handful of addresses that have no room to say it. E-mail is written in English and links to `/en/...` explicitly.
 - **Live-component routes are locale-prefixed** (`config/routes/ux_live_component.yaml` maps to `/{_locale}/_components`); without the segment, re-renders come back in the framework default.
 - Addresses that carry no locale (sign-up and renewal links on posters and in mailboxes, checkout return addresses, `/user/token/{app}`, `image_serve`, the public JWKS document, the Stripe webhook and `/health`) are served via `App\Controller\Application\LocaleRedirectController`. The redirect is a **302**, not a 301: where it lands depends on `Accept-Language`, so it must not be remembered.
-- New controllers under `/{_locale}/{admin, user/settings, user/security, company/security}` are automatically behind sudo; see `src/Security/AGENTS.md`.
+- New controllers under `/{_locale}/{admin, user/settings, user/security}` are automatically behind sudo; see `src/Security/AGENTS.md`.

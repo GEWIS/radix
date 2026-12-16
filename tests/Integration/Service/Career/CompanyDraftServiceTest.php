@@ -6,10 +6,8 @@ namespace App\Tests\Integration\Service\Career;
 
 use App\Entity\Career\Company;
 use App\Entity\Career\CompanyRevision;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Repository\Career\CompanyAuditLogRepository;
-use App\Repository\User\CompanyUserRepository;
 use App\Service\Career\CompanyDraftService;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -114,27 +112,6 @@ final class CompanyDraftServiceTest extends DatabaseTestCase
         );
     }
 
-    public function testSavingRecordsTheRepresentativeWhoEditedIt(): void
-    {
-        $company = $this->company();
-        $revision = $this->currentRevision($company);
-        $companyUser = $this->companyUser();
-
-        $this->service()->saveDraft(
-            $company,
-            $revision,
-            $companyUser,
-            null,
-            null,
-        );
-
-        self::assertSame(
-            $companyUser,
-            $revision->lastEditedByCompanyUser,
-        );
-        self::assertNull($revision->lastEditedBy);
-    }
-
     /**
      * A content-only save changes no field of the revision itself, so the row's timestamp changes only when the
      * save writes it.
@@ -143,7 +120,7 @@ final class CompanyDraftServiceTest extends DatabaseTestCase
     {
         $company = $this->company();
         $revision = $this->currentRevision($company);
-        $actor = $this->companyUser();
+        $actor = $this->user();
 
         // The first save records the actor, so the second save changes nothing on the revision but the timestamp.
         $this->service()->saveDraft(
@@ -243,18 +220,6 @@ final class CompanyDraftServiceTest extends DatabaseTestCase
         );
 
         return $user;
-    }
-
-    private function companyUser(): CompanyUser
-    {
-        $companyUser = self::getContainer()->get(CompanyUserRepository::class)
-            ->loadUserByIdentifier('recruitment@nexunt.example.com');
-        self::assertInstanceOf(
-            CompanyUser::class,
-            $companyUser,
-        );
-
-        return $companyUser;
     }
 
     private function png(): UploadedFile

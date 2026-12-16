@@ -6,17 +6,11 @@
 {% block page_title %}{{ 'Security'|trans }}{% endblock %}
 
 {% block sidebar %}
-    {% if routePrefix == 'user_' %}
-        {% include 'partials/member-sidebar.html.twig' with {
-            'member': app.user.member,
-            'isSelf': true,
-            'activeRoute': 'security',
-        } %}
-    {% else %}
-        {% include 'partials/company-sidebar.html.twig' with {
-            'activeRoute': 'security',
-        } %}
-    {% endif %}
+    {% include 'partials/member-sidebar.html.twig' with {
+        'member': app.user.member,
+        'isSelf': true,
+        'activeRoute': 'security',
+    } %}
 {% endblock %}
 
 {% block contents %}

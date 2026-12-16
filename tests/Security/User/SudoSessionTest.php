@@ -148,9 +148,9 @@ final class SudoSessionTest extends TestCase
     public function testTheKeyOfAGivenFirewallAndSessionIsStatedOnce(): void
     {
         self::assertSame(
-            'company_a-session-id',
+            'main_a-session-id',
             $this->sudoSession(new RequestStack())->of(
-                Firewall::Company,
+                Firewall::Main,
                 'a-session-id',
             ),
         );

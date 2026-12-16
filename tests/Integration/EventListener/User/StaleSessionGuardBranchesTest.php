@@ -103,7 +103,7 @@ final class StaleSessionGuardBranchesTest extends DatabaseTestCase
         $phpSession = $this->session();
         $series = $this->row(
             $user,
-            firewall: 'company',
+            firewall: 'other',
             phpSessionId: $phpSession->getId(),
         );
 

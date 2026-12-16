@@ -8,12 +8,9 @@ use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
 use App\Entity\Association\Member;
-use App\Entity\Career\Company;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Message\User\SecurityNotificationMessage;
 use App\MessageHandler\User\SecurityNotificationHandler;
-use App\Repository\User\CompanyUserRepository;
 use App\Repository\User\UserRepository;
 use App\Service\Application\NotificationPublisher;
 use DateTimeImmutable;
@@ -71,7 +68,6 @@ final class SecurityNotificationHandlerTest extends TestCase
             $notification->level,
         );
         self::assertNotNull($notification->recipientUser);
-        self::assertNull($notification->recipientCompanyUser);
         self::assertSame(
             self::ORIGIN,
             $notification->context,
@@ -92,23 +88,6 @@ final class SecurityNotificationHandlerTest extends TestCase
         );
         self::assertSame(
             'https://gewis.nl/user_forgot_password',
-            $this->sent[0]->getContext()['resetUrl'],
-        );
-    }
-
-    public function testACompanyIsEmailedAtItsRepresentativeAndLinkedToItsOwnPage(): void
-    {
-        $this->handler()($this->message(
-            firewallName: 'company',
-            userIdentifier: 'rep@example.com',
-        ));
-
-        self::assertSame(
-            'rep@example.com',
-            $this->sent[0]->getTo()[0]->getAddress(),
-        );
-        self::assertSame(
-            'https://gewis.nl/company_user_forgot_password',
             $this->sent[0]->getContext()['resetUrl'],
         );
     }
@@ -318,7 +297,6 @@ final class SecurityNotificationHandlerTest extends TestCase
                 [],
             ),
             $this->users(),
-            $this->companyUsers(),
             $mailer,
             $urlGenerator,
             new NullLogger(),
@@ -340,20 +318,5 @@ final class SecurityNotificationHandlerTest extends TestCase
         );
 
         return $users;
-    }
-
-    private function companyUsers(): CompanyUserRepository
-    {
-        $companyUser = self::createStub(CompanyUser::class);
-        $companyUser->company = self::createStub(Company::class);
-        $companyUser->email = 'rep@example.com';
-        $companyUser->name = 'Grace Hopper';
-
-        $companyUsers = self::createStub(CompanyUserRepository::class);
-        $companyUsers->method('loadUserByIdentifier')->willReturnCallback(
-            static fn (string $identifier): ?CompanyUser => 'rep@example.com' === $identifier ? $companyUser : null,
-        );
-
-        return $companyUsers;
     }
 }

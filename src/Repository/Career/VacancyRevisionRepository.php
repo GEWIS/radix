@@ -35,14 +35,12 @@ class VacancyRevisionRepository extends ServiceEntityRepository
      */
     public function findForReview(): array
     {
-        // The queue shows who put each one forward, which is either a member or a representative, and what is live
-        // while it waits.
+        // The queue shows who put each one forward and what is live while it waits.
         $builder = $this->createQueryBuilder('r')
             ->addSelect(
                 'n',
                 'j',
                 'a',
-                'acu',
                 'lr',
             )
             ->join(
@@ -56,10 +54,6 @@ class VacancyRevisionRepository extends ServiceEntityRepository
             ->leftJoin(
                 'r.author',
                 'a',
-            )
-            ->leftJoin(
-                'r.authorCompanyUser',
-                'acu',
             )
             ->leftJoin(
                 'j.liveRevision',

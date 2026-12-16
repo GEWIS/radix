@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Application;
 
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Service\User\CompanyUserAccessPolicy;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Tests\Support\SignsInThroughTheKernel;
-use DateTimeImmutable;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
@@ -73,11 +70,6 @@ final class RouteSmokeTest extends DatabaseTestCase
     private const string ADMIN_PAGE = 'user_api_principal_index';
 
     /**
-     * The prefix of the company pages, which are behind a firewall of their own.
-     */
-    private const string COMPANY = '/en/company';
-
-    /**
      * Not pages: the bearer-authenticated API, the profiler, and the health check.
      */
     private const array NOT_PAGES = [
@@ -108,7 +100,6 @@ final class RouteSmokeTest extends DatabaseTestCase
             'MFA enforcement must be disabled for the administration to be covered by this sweep.',
         );
 
-        $representative = $this->aRepresentative();
         $asked = 0;
         $raised = [];
         $outcomes = [];
@@ -120,16 +111,7 @@ final class RouteSmokeTest extends DatabaseTestCase
             // Signed in again for every page. The application rotates the session and remember-me values as they
             // are used, so a single sign-in reused across the sweep is invalidated partway through and the result
             // differs between runs.
-            //
-            // The representative only for the company pages: that sign-in writes a session row and a remember-me
-            // cookie of its own, and outside the company firewall nothing reads either.
-            $cookies = $this->signedInCookies(
-                $user,
-                str_starts_with(
-                    $path,
-                    self::COMPANY,
-                ) ? $representative : null,
-            );
+            $cookies = $this->signedInCookies($user);
 
             $request = Request::create($path);
             foreach ($cookies as $name => $value) {
@@ -239,38 +221,6 @@ final class RouteSmokeTest extends DatabaseTestCase
                 (string) json_encode($outcomes),
             ),
         );
-    }
-
-    /**
-     * A company representative the access policy still admits. The company pages are behind a firewall of their own,
-     * with its own provider, remember-me cookie and sudo area, so a member's session does not authenticate there.
-     *
-     * Selected by querying the policy rather than by naming one, because which representative is disabled and which
-     * company still has a package are defined by the fixtures rather than by this test.
-     */
-    private function aRepresentative(): ?CompanyUser
-    {
-        $policy = self::getContainer()->get(CompanyUserAccessPolicy::class);
-        self::assertInstanceOf(
-            CompanyUserAccessPolicy::class,
-            $policy,
-        );
-
-        $now = new DateTimeImmutable();
-        foreach ($this->entityManager->getRepository(CompanyUser::class)->findAll() as $companyUser) {
-            if (
-                !$policy->isAllowed(
-                    $companyUser,
-                    $now,
-                )
-            ) {
-                continue;
-            }
-
-            return $companyUser;
-        }
-
-        return null;
     }
 
     /**

@@ -30,7 +30,6 @@ enum NotificationType: string
     case SignupClosingWithFields = 'signup_closing_with_fields';
     case CompanyRevisionAwaitingReview = 'company_revision_awaiting_review';
     case VacancyRevisionAwaitingReview = 'vacancy_revision_awaiting_review';
-    case CompanyBannerAwaitingReview = 'company_banner_awaiting_review';
     case BodyInformationRevisionAwaitingReview = 'body_information_revision_awaiting_review';
     case PollRevisionAwaitingReview = 'poll_revision_awaiting_review';
     case ActivityProposalAwaitingDecision = 'proposal_awaiting_decision';
@@ -53,7 +52,6 @@ enum NotificationType: string
             self::ActivityAwaitingReview => 'fa-clipboard-check',
             self::SignupClosing, self::SignupClosingWithFields => 'fa-hourglass-half',
             self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview => 'fa-clipboard-check',
-            self::CompanyBannerAwaitingReview => 'fa-image',
             self::BodyInformationRevisionAwaitingReview => 'fa-clipboard-check',
             self::PollRevisionAwaitingReview => 'fa-square-poll-vertical',
             self::ActivityProposalAwaitingDecision => 'fa-calendar-plus',
@@ -78,8 +76,8 @@ enum NotificationType: string
             self::DataExportReady => NotificationCategory::DataExports,
             self::ActivityAwaitingReview => NotificationCategory::ActivityReviews,
             self::SignupClosing, self::SignupClosingWithFields => NotificationCategory::SignupReminders,
-            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::CompanyBannerAwaitingReview => NotificationCategory::CareerReviews,
+            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview
+                => NotificationCategory::CareerReviews,
             self::BodyInformationRevisionAwaitingReview => NotificationCategory::BodyReviews,
             self::PollRevisionAwaitingReview => NotificationCategory::PollReviews,
             self::ActivityProposalAwaitingDecision, self::ActivityProposalScheduled,
@@ -103,7 +101,7 @@ enum NotificationType: string
             self::AlbumPublished, self::ActivityPublished, self::DataExportReady,
             self::ActivityAwaitingReview, self::SignupClosing, self::SignupClosingWithFields,
             self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::CompanyBannerAwaitingReview, self::BodyInformationRevisionAwaitingReview,
+            self::BodyInformationRevisionAwaitingReview,
             self::PollRevisionAwaitingReview, self::ActivityProposalAwaitingDecision,
             self::ActivityProposalScheduled, self::ActivityProposalDeclined,
             self::ActivityProposalBudgetDue, self::ActivityProposalLapsed => true,
@@ -119,8 +117,8 @@ enum NotificationType: string
             self::DataExportReady => NotificationAddressing::Account,
             self::ActivityAwaitingReview => NotificationAddressing::Role,
             self::SignupClosing, self::SignupClosingWithFields => NotificationAddressing::Account,
-            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::CompanyBannerAwaitingReview => NotificationAddressing::Role,
+            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview
+                => NotificationAddressing::Role,
             self::BodyInformationRevisionAwaitingReview, self::PollRevisionAwaitingReview
                 => NotificationAddressing::Role,
             self::ActivityProposalAwaitingDecision => NotificationAddressing::Role,
@@ -148,7 +146,6 @@ enum NotificationType: string
             self::SignupClosing, self::SignupClosingWithFields => 'activity/view',
             self::CompanyRevisionAwaitingReview => 'admin/career/approvals/company',
             self::VacancyRevisionAwaitingReview => 'admin/career/approvals/vacancy',
-            self::CompanyBannerAwaitingReview => 'admin/career/approvals/index',
             self::BodyInformationRevisionAwaitingReview => 'admin/bodies/approvals/review',
             self::PollRevisionAwaitingReview => 'admin/frontpage/polls/approvals/review',
             self::ActivityProposalAwaitingDecision => 'admin/activities/calendar/decisions/index',
@@ -172,8 +169,8 @@ enum NotificationType: string
             self::SignIn, self::PasswordChanged, self::MfaEnabled,
             self::MfaDisabled, self::BackupCodesRegenerated => ($recipient ?? Firewall::Main)->securityIndexRoute(),
             self::DataExportReady => 'user_settings_data_export_download',
-            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::CompanyBannerAwaitingReview => 'admin/career/approvals/index',
+            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview
+                => 'admin/career/approvals/index',
             self::BodyInformationRevisionAwaitingReview => 'admin/bodies/approvals/index',
             self::PollRevisionAwaitingReview => 'admin/frontpage/polls/approvals/index',
             self::ActivityProposalAwaitingDecision => 'admin/activities/calendar/decisions/index',
@@ -224,10 +221,6 @@ enum NotificationType: string
             ),
             self::VacancyRevisionAwaitingReview => new TranslatableMessage(
                 '%count% vacancies have been submitted for review.',
-                ['%count%' => $count],
-            ),
-            self::CompanyBannerAwaitingReview => new TranslatableMessage(
-                '%count% banners are waiting for a decision.',
                 ['%count%' => $count],
             ),
             self::BodyInformationRevisionAwaitingReview => new TranslatableMessage(
@@ -308,7 +301,6 @@ enum NotificationType: string
             self::ActivityAwaitingReview, self::CompanyRevisionAwaitingReview,
             self::VacancyRevisionAwaitingReview, self::BodyInformationRevisionAwaitingReview,
             self::PollRevisionAwaitingReview => ['revision' => $subjectId],
-            self::CompanyBannerAwaitingReview => [],
             self::SignIn, self::PasswordChanged, self::MfaEnabled,
             self::MfaDisabled, self::BackupCodesRegenerated, self::DataExportReady => [],
             // The other four never reach here: they have the proposal in their context and returned above.
@@ -334,7 +326,6 @@ enum NotificationType: string
             self::ActivityAwaitingReview, self::CompanyRevisionAwaitingReview,
             self::VacancyRevisionAwaitingReview, self::BodyInformationRevisionAwaitingReview,
             self::PollRevisionAwaitingReview => new TranslatableMessage('Review it'),
-            self::CompanyBannerAwaitingReview => new TranslatableMessage('View the banners'),
             self::ActivityProposalAwaitingDecision => new TranslatableMessage('Decide'),
             self::ActivityProposalScheduled, self::ActivityProposalDeclined,
             self::ActivityProposalBudgetDue,
@@ -398,10 +389,6 @@ enum NotificationType: string
                 'The vacancy "%name%" has been submitted for review.',
                 ['%name%' => $name],
             ),
-            self::CompanyBannerAwaitingReview => new TranslatableMessage(
-                '%name% has proposed a new banner.',
-                ['%name%' => $name],
-            ),
             self::BodyInformationRevisionAwaitingReview => new TranslatableMessage(
                 '%name% has submitted changes to its page for review.',
                 ['%name%' => $name],
@@ -447,7 +434,7 @@ enum NotificationType: string
             self::AlbumPublished, self::ActivityPublished, self::DataExportReady,
             self::ActivityAwaitingReview, self::SignupClosing, self::SignupClosingWithFields,
             self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::CompanyBannerAwaitingReview, self::BodyInformationRevisionAwaitingReview,
+            self::BodyInformationRevisionAwaitingReview,
             self::PollRevisionAwaitingReview, self::ActivityProposalAwaitingDecision,
             self::ActivityProposalScheduled, self::ActivityProposalDeclined,
             self::ActivityProposalBudgetDue, self::ActivityProposalLapsed => null,
@@ -475,7 +462,7 @@ enum NotificationType: string
             self::AlbumPublished, self::ActivityPublished, self::DataExportReady,
             self::ActivityAwaitingReview, self::SignupClosing, self::SignupClosingWithFields,
             self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::CompanyBannerAwaitingReview, self::BodyInformationRevisionAwaitingReview,
+            self::BodyInformationRevisionAwaitingReview,
             self::PollRevisionAwaitingReview, self::ActivityProposalAwaitingDecision,
             self::ActivityProposalScheduled, self::ActivityProposalDeclined,
             self::ActivityProposalBudgetDue, self::ActivityProposalLapsed => null,

@@ -30,10 +30,6 @@ use function serialize;
  *
  * The cookies and their database rows are created by the application's own handler, so a test uses the same values
  * that signing in produces.
- *
- * A member and a company representative sign in to different firewalls, each with its own provider, remember-me
- * cookie and sudo area, so a test that needs both requests both. One session is used for both: the tokens are stored
- * under a separate key per firewall and the remember-me cookies have distinct names.
  */
 trait SignsInThroughTheKernel
 {
@@ -42,7 +38,6 @@ trait SignsInThroughTheKernel
      */
     private function signedInCookies(
         ?UserInterface $member = null,
-        ?UserInterface $companyUser = null,
         bool $sudo = true,
     ): array {
         $session = $this->newSession();
@@ -54,16 +49,6 @@ trait SignsInThroughTheKernel
                 $member,
                 'main',
                 '/en/user/settings/general',
-                $sudo,
-            );
-        }
-
-        if (null !== $companyUser) {
-            $cookies += $this->signIn(
-                $session,
-                $companyUser,
-                'company',
-                '/en/company/security',
                 $sudo,
             );
         }

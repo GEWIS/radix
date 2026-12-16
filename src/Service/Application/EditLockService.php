@@ -6,7 +6,6 @@ namespace App\Service\Application;
 
 use App\Entity\Application\EditLock;
 use App\Entity\Application\RevisableInterface;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 use App\Repository\Application\EditLockRepository;
 use DateTimeImmutable;
@@ -48,7 +47,7 @@ final readonly class EditLockService
      */
     public function acquire(
         RevisableInterface $resource,
-        User|CompanyUser $principal,
+        User $principal,
         bool $force = false,
     ): ?EditLock {
         // Serialise concurrent acquisitions of the same resource at the DB level. Otherwise the find-then-insert /
@@ -116,7 +115,7 @@ final readonly class EditLockService
      */
     public function ping(
         RevisableInterface $resource,
-        User|CompanyUser $principal,
+        User $principal,
     ): bool {
         $lock = $this->find($resource);
         if (
@@ -152,7 +151,7 @@ final readonly class EditLockService
      */
     public function release(
         RevisableInterface $resource,
-        User|CompanyUser $principal,
+        User $principal,
     ): void {
         $lock = $this->find($resource);
         if (
@@ -191,7 +190,7 @@ final readonly class EditLockService
      */
     public function blockingLock(
         RevisableInterface $resource,
-        User|CompanyUser $principal,
+        User $principal,
     ): ?EditLock {
         $lock = $this->find($resource);
         if (
@@ -236,33 +235,18 @@ final readonly class EditLockService
 
     private function heldBy(
         EditLock $lock,
-        User|CompanyUser $principal,
+        User $principal,
     ): bool {
-        if ($principal instanceof User) {
-            $holder = $lock->lockedBy;
-
-            return null !== $holder
-                && $holder->lidnr === $principal->lidnr;
-        }
-
-        $holder = $lock->lockedByCompanyUser;
+        $holder = $lock->lockedBy;
 
         return null !== $holder
-            && $holder->id === $principal->id;
+            && $holder->lidnr === $principal->lidnr;
     }
 
     private function assign(
         EditLock $lock,
-        User|CompanyUser $principal,
+        User $principal,
     ): void {
-        if ($principal instanceof User) {
-            $lock->lockedBy = $principal;
-            $lock->lockedByCompanyUser = null;
-
-            return;
-        }
-
-        $lock->lockedByCompanyUser = $principal;
-        $lock->lockedBy = null;
+        $lock->lockedBy = $principal;
     }
 }

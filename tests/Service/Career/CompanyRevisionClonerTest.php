@@ -63,7 +63,6 @@ final class CompanyRevisionClonerTest extends TestCase
             $author,
             $draft->getAuthor(),
         );
-        self::assertNull($draft->getAuthorCompanyUser());
     }
 
     public function testDeepCopiesTheLocalisedTextsAndCopiesTheScalarsByValue(): void

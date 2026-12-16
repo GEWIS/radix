@@ -6,7 +6,6 @@ namespace App\Service\Career;
 
 use App\Entity\Application\AbstractRevision;
 use App\Entity\Application\RevisableInterface;
-use App\Entity\User\CompanyUser;
 use App\Entity\User\User;
 
 /**
@@ -22,13 +21,9 @@ trait DraftSaveTrait
     protected function completeDraftSave(
         AbstractRevision $draft,
         RevisableInterface $resource,
-        User|CompanyUser $actor,
+        User $actor,
     ): void {
-        if ($actor instanceof User) {
-            $draft->setLastEditedBy($actor);
-        } else {
-            $draft->setLastEditedByCompanyUser($actor);
-        }
+        $draft->setLastEditedBy($actor);
 
         $draft->touch();
 

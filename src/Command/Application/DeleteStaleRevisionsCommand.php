@@ -34,8 +34,8 @@ use function sprintf;
  * A domain that refuses removal of an aggregate states whether the refusal may be overruled, and `--force` overrules
  * the ones that may be. In practice that is the activity whose sign-up lists have sign-ups on them: an activity nobody
  * ever approved is not reachable from anywhere on the site, so neither are the sign-ups on it, and the pair appears in
- * the skipped column of every nightly run for good. A vote, a comment, a sold package and a representative's account
- * are not overruled by anything, forced or not.
+ * the skipped column of every nightly run for good. A vote, a comment and a sold package are not overruled by
+ * anything, forced or not.
  */
 #[AsCommand(
     name: 'app:application:delete-stale-revisions',

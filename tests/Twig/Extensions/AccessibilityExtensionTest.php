@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Twig\Extensions;
 
-use App\Entity\User\CompanyUser;
 use App\Entity\User\Enums\ColourVision;
 use App\Entity\User\User;
 use App\Twig\Extensions\AccessibilityExtension;
@@ -14,8 +13,8 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * Only a member can have chosen a palette. A company user and a visitor without an account cannot. The default is
- * reported as null, so the body gets no attribute for it.
+ * Only a member can have chosen a palette. A visitor without an account cannot. The default is reported as null, so
+ * the body gets no attribute for it.
  */
 final class AccessibilityExtensionTest extends TestCase
 {
@@ -36,11 +35,6 @@ final class AccessibilityExtensionTest extends TestCase
         $user->method('getColourVision')->willReturn(ColourVision::Default);
 
         self::assertNull($this->extension($user)->colourVision());
-    }
-
-    public function testACompanyUserGetsNone(): void
-    {
-        self::assertNull($this->extension(self::createStub(CompanyUser::class))->colourVision());
     }
 
     public function testAPasserByGetsNone(): void

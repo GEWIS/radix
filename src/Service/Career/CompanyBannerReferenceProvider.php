@@ -32,7 +32,7 @@ final readonly class CompanyBannerReferenceProvider implements FileReferenceProv
                 CompanyBannerPackage::class,
                 'package',
             )
-            ->where('package.image = :path OR package.pendingImage = :path')
+            ->where('package.image = :path')
             ->setParameter(
                 'path',
                 $path,
