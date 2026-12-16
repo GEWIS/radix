@@ -51,6 +51,16 @@ final class MailingListOverview extends AbstractDoctrinePaginatedOverview
     }
 
     /**
+     * The subscription count per list name, for the overview's Subscribers column.
+     *
+     * @return array<string, int>
+     */
+    public function getSubscriberCounts(): array
+    {
+        return $this->mailingListRepository->subscriberCounts();
+    }
+
+    /**
      * @return list<mixed>
      */
     #[Override]

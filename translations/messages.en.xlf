@@ -5725,10 +5725,6 @@
         <source>Name (English)</source>
         <target state="translated">Name (English)</target>
       </trans-unit>
-      <trans-unit id="Qyg2JVR" resname="Name (Sync)">
-        <source>Name (Sync)</source>
-        <target state="translated">Name (Sync)</target>
-      </trans-unit>
       <trans-unit id="z3HIGz0" resname="Name the list and say when it is open. Everything else about this list comes later.">
         <source>Name the list and say when it is open. Everything else about this list comes later.</source>
         <target>Name the list and say when it is open. Everything else about this list comes later.</target>
@@ -8949,6 +8945,10 @@
         <source>Subscribe</source>
         <target state="translated">Subscribe</target>
       </trans-unit>
+      <trans-unit id="ehVT.c2" resname="Subscribers">
+        <source>Subscribers</source>
+        <target state="translated">Subscribers</target>
+      </trans-unit>
       <trans-unit id="etRjvgO" resname="Subscriptions cannot be changed safely while it runs. Try again in a few minutes.">
         <source>Subscriptions cannot be changed safely while it runs. Try again in a few minutes.</source>
         <target state="translated">Subscriptions cannot be changed safely while it runs. Try again in a few minutes.</target>
@@ -9016,6 +9016,10 @@
       <trans-unit id="6mYMHiN" resname="Synchronisation is paused">
         <source>Synchronisation is paused</source>
         <target state="translated">Synchronisation is paused</target>
+      </trans-unit>
+      <trans-unit id="7x9Plfw" resname="Syncs with">
+        <source>Syncs with</source>
+        <target state="translated">Syncs with</target>
       </trans-unit>
       <trans-unit id="6C92oaM" resname="System">
         <source>System</source>

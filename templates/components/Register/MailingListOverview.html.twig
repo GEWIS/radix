@@ -25,7 +25,9 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th scope="col">{{ 'Name (Sync)'|trans }}</th>
+                        <th scope="col">{{ 'Name'|trans }}</th>
+                        <th scope="col">{{ 'Syncs with'|trans }}</th>
+                        <th scope="col">{{ 'Subscribers'|trans }}</th>
                         <th scope="col">{{ 'Dutch Description'|trans }}</th>
                         <th scope="col">{{ 'English Description'|trans }}</th>
                         <th scope="col">{{ 'On Form'|trans }}</th>
@@ -34,20 +36,21 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% set counts = this.getSubscriberCounts() %}
                     {% for list in this.lists %}
                         <tr>
+                            <td>{{ list.name }}</td>
+                            {# A list synchronises with at most one external system, so at most one badge is set. #}
                             <td>
-                                {{ list.name }}
-                                {# A list synchronises with at most one external system, so at most one of these is
-                                   set. #}
-                                ({% if list.isOnListmonk %}
-                                    {{ list.listmonkList.name }}
-                                {% elseif list.isOnMailman %}
-                                    {{ list.mailmanList.mailmanId }}
+                                {% if list.isOnMailman %}
+                                    <span class="badge badge-gewis-primary">Mailman</span>
+                                {% elseif list.isOnListmonk %}
+                                    <span class="badge badge-secondary">Listmonk</span>
                                 {% else %}
-                                    {{ 'n/a'|trans }}
-                                {% endif %})
+                                    <span class="badge badge-secondary">{{ 'n/a'|trans }}</span>
+                                {% endif %}
                             </td>
+                            <td>{{ counts[list.name] ?? 0 }}</td>
                             <td>{{ list.nlDescription }}</td>
                             <td>{{ list.enDescription }}</td>
                             <td>{{ flag.yes_no(list.onForm) }}</td>
@@ -66,7 +69,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="6">
+                            <td colspan="8">
                                 {% include 'partials/application/empty-state.html.twig' with {
                                     icon: 'fa-envelope',
                                     title: this.search is empty ? 'No mailing lists'|trans : 'No mailing lists match'|trans,
