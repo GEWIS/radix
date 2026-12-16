@@ -1,13 +1,10 @@
 {% extends 'layout-admin.html.twig' %}
 {% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
-{% block page_title %}{{ 'Overview'|trans|page_title }}{{ 'Pages'|trans|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ 'Pages'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
-    <li class="breadcrumb-item">
-        <a href="{{ path('admin/frontpage/pages/index') }}">{{ 'Pages'|trans }}</a>
-    </li>
-    <li class="breadcrumb-item active" aria-current="page">{{ 'Overview'|trans }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Pages'|trans }}</li>
 {% endblock %}
 
 {% block contents %}

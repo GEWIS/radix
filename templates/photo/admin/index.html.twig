@@ -2,17 +2,10 @@
 
 {% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
-{% block page_title %}{{ 'Overview'|trans|page_title }}{{ 'Photos'|trans|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ 'Photos'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
-    <li class="breadcrumb-item active" aria-current="page">
-        <a href="{{ path('admin/photos/index') }}">
-            {{ 'Photos'|trans }}
-        </a>
-    </li>
-    <li class="breadcrumb-item active" aria-current="page">
-        {{ 'Overview'|trans }}
-    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Photos'|trans }}</li>
 {% endblock %}
 
 {% block contents %}

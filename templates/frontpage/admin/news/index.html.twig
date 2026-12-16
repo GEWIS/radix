@@ -1,12 +1,9 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% block page_title %}{{ 'Overview'|trans|page_title }}{{ 'News'|trans|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ 'News'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
-    <li class="breadcrumb-item">
-        <a href="{{ path('admin/frontpage/news/index') }}">{{ 'News'|trans }}</a>
-    </li>
-    <li class="breadcrumb-item active" aria-current="page">{{ 'Overview'|trans }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ 'News'|trans }}</li>
 {% endblock %}
 
 {% block contents %}
