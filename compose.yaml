@@ -119,10 +119,6 @@ x-app-environment: &app_environment
     # The entrypoint migrates on boot unless SKIP_MIGRATIONS is set; compose passes the variable through so an
     # operator can name it, and the CI migration check sets it to drive the migrations itself.
     SKIP_MIGRATIONS: "${SKIP_MIGRATIONS:-}"
-    # The subnets `ROLE_REGISTER_ADMIN` and `ROLE_REGISTER_READ_ONLY` are granted on, comma separated, CIDR notation.
-    # Never the same list as TUE_IP_RANGES above: that one is as wide as a university, and a value that wide restricts
-    # nothing here. Addresses in SYMFONY_TRUSTED_PROXIES are refused whatever this says. Empty restricts nothing.
-    REGISTER_IP_RANGES: "${REGISTER_IP_RANGES:-}"
 
     # Who the application writes as, and who it writes to. An address has to be named by the deployment; the display
     # name beside it is defaulted, because a deployment that says nothing should still sign its mail readably.

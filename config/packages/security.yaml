@@ -153,8 +153,8 @@ security:
         - { path: '^/(%app.locales%)/admin/(members|query)', roles: [ROLE_REGISTER_READ_ONLY] }
         # Bearer tokens that read the register over the API. Credentials rather than a page about them, so reading the
         # list requires an administrator as much as changing it does. The association's administrator is named next to
-        # the register's because a token is not the register: nothing about issuing one or revoking one has to happen
-        # from the network the register itself is restricted to.
+        # the register's because a token is not the register: issuing or revoking one is administration of the
+        # association, not only of the register.
         - { path: '^/(%app.locales%)/admin/users/api-principals', allow_if: "is_granted('ROLE_ADMIN') or is_granted('ROLE_REGISTER_ADMIN')" }
         # The rest of the administration. The register's roles are named here as well because the meeting and body
         # pages are shared with the board: this rule lets a register reader through, and the controllers behind it

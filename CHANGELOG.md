@@ -119,7 +119,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Added roles that an activity cannot go ahead without, each with a guaranteed number of seats. The organiser assigns them after sign-up has closed, and the draw then fills only the shortfall that is left. Such a list is drawn by hand, because two of the three cutoff rules trigger before the list closes.
 * Added storage of the position the draw assigned to every sign-up, admitted or not, so the waiting list keeps that order instead of being recalculated later against a pool that has changed since.
 * Added a separate step for each part of a sign-up list: an overview, followed by the basics, the allocation, and the questions of each list. Submitting and approving are blocked while a part is incomplete, so a list without a name or a window can no longer reach the board.
-* Added the study a member follows to the projection, which previously recorded it in the ledger only. Existing rows read `Unknown` until the ledger next writes the member, or immediately if the projection is rebuilt with `app:decision:generate`.
+* Added the study a member follows to the projection, which previously recorded it in the register only. Existing rows read `Unknown` until the register next writes the member, or immediately if the projection is rebuilt with `app:decision:generate`.
 * Added the initials, name, e-mail address, and date of birth of a member to the profile as the board sees it, which the board may be asked by the member to look up or to pass on to a third party. Addresses remain visible to the member alone.
 * Added `--force` to `app:application:delete-stale-revisions`, which also removes abandoned activities that have sign-ups on their lists. These activities were never approved, so neither they nor their sign-ups can be reached from the site, and they were skipped by every nightly run. Votes, comments, sold packages, and representative accounts are still never removed.
 * Improved the review of a revision, which was a single long page of panels, by splitting it into the steps the author filled in, one at a time, each with a count of how much changed. Every domain that revises something now uses the same outline.
@@ -210,7 +210,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Improved the public overviews that grow their list rather than paging it by giving them one step of twenty-four, which leaves no half-finished row at any width the site's grids are laid out in.
 * Improved the bodies and mailing list overviews, which rendered everything they had, by paging them.
 * Improved the questions asked before something irreversible by putting all of them through the two shared modals, one for a single action and one serving a whole table.
-* Improved the removal of a decision, which is confirmed on the meeting itself instead of on a page of its own, and which says there why the ledger turned it down.
+* Improved the removal of a decision, which is confirmed on the meeting itself instead of on a page of its own, and which says there why the register turned it down.
 * Improved the register's addresses by naming a meeting throughout by the abbreviation every decision cites it with. The website keeps its own token, as those addresses are printed, bookmarked and linked to.
 * Improved the length of a sudo grant, which lasts thirty minutes rather than ten, so a longer job no longer asks for the password again halfway through.
 * Improved the gates on external applications and API principals, both of which are credentials that can authenticate as somebody else and now ask for sudo, and opened the API principals to an administrator rather than to the register's administrator alone.
@@ -237,7 +237,7 @@ The releases of the merged application. Tags and links point at this repository.
 ### [v5.1.0](https://github.com/GEWIS/radix/tree/v5.1.0) (2026-08-25)
 
 * Added restriction of the register to the association's own network; `ROLE_DATABASE_ADMIN` and `ROLE_DATABASE_READ_ONLY` are only granted to requests coming from `REGISTER_IP_RANGES`.
-* Added a 'Decisions' tab to the meeting management component, which reads the decisions of a meeting straight from the ledger and knows the next free numbers.
+* Added a 'Decisions' tab to the meeting management component, which reads the decisions of a meeting straight from the register and knows the next free numbers.
 * Added `app:image:pregenerate` to fill the image variant cache ahead of time, at a paced rate.
 * Added lapsing of abandoned revisions for companies, vacancies, bodies, and polls, instead of only for activities.
 * Added cleanup of the files a lapsed revision named, such as company logos and body images, once the removal is committed.
@@ -254,7 +254,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Improved the GitHub issue templates.
 * Changed when a revision lapses: everything that is not approved now lapses after thirty days, and only once the activity, vacancy, or poll it belongs to is in the past.
 * Changed `app:activity:delete-stale-drafts` to `app:application:delete-stale-revisions`, as it is no longer an activity command.
-* Removed the panel that spoke of synchronising a meeting, as the projection follows the ledger within the same request.
+* Removed the panel that spoke of synchronising a meeting, as the projection follows the register within the same request.
 * Removed the requirement on the LDAP extension, which is no longer used.
 * Fixed an issue where the commit hash was not available in production.
 * Fixed an issue where the link to the Confidential Peer Support page still used the old term (CCP).
@@ -299,10 +299,10 @@ the merge. It is long because two applications' worth of rewriting arrives at on
 * Merged GEWISWEB and GEWISDB into a single Symfony application, radix: one `src/`, one `config/`, one `templates/`,
   one `composer.json`.
 * Replaced the twice-hourly synchronisation between the two applications with two entity managers in one kernel: the
-  ledger on PostgreSQL, and everything else (the website's own data and the projection of the ledger it renders) on
+  register on PostgreSQL, and everything else (the website's own data and the projection of the register it renders) on
   MariaDB.
 * Retired the separate report database. The projection lives alongside the rest of the website's data and is
-  regenerated from the ledger.
+  regenerated from the register.
 * Moved the register into the administration, answering under `/{_locale}/admin` with the rest of it, and grouped the
   sidebar by subject rather than by application. A meeting used to be described twice, by its decisions in one place
   and by its documents in the other, and a body likewise had its composition in one and its page in the other. Each
@@ -433,7 +433,7 @@ the merge. It is long because two applications' worth of rewriting arrives at on
   subdecision.
 * Made annulment propagate. Annulling a decision reverts or removes each subdecision it made, so a body founded at a
   board switch and later annulled no longer lingers in the projection because the entity behind it was never removed.
-* Fixed the replay where it walks into the parts of the ledger the old per-type generation never looked at. A decision
+* Fixed the replay where it walks into the parts of the register the old per-type generation never looked at. A decision
   put right by turning the original into a textual one and taking it again is now replaced by what the register
   actually says, and what it brought about is reverted first, so the body member it discharged is a member again.
 * Gave the register's status one reader and one home. The admin sidebar's two badges ran a dozen queries on every page

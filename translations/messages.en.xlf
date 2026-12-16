@@ -8005,10 +8005,6 @@
         <source>Register reader</source>
         <target state="translated">Register reader</target>
       </trans-unit>
-      <trans-unit id="3Gl7d2r" resname="Register refused from this network">
-        <source>Register refused from this network</source>
-        <target state="translated">Register refused from this network</target>
-      </trans-unit>
       <trans-unit id="W_u56BZ" resname="Registered">
         <source>Registered</source>
         <target state="translated">Registered</target>
@@ -10196,10 +10192,6 @@
       <trans-unit id="QgwTjy1" resname="The query ran and matched nothing.">
         <source>The query ran and matched nothing.</source>
         <target state="translated">The query ran and matched nothing.</target>
-      </trans-unit>
-      <trans-unit id="SLOOP0O" resname="The register can only be read and changed from the association's own network. Everything else on your account is unaffected.">
-        <source>The register can only be read and changed from the association's own network. Everything else on your account is unaffected.</source>
-        <target state="translated">The register can only be read and changed from the association's own network. Everything else on your account is unaffected.</target>
       </trans-unit>
       <trans-unit id="A8gwsuy" resname="The representative can no longer sign in.">
         <source>The representative can no longer sign in.</source>
