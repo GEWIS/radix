@@ -8,23 +8,6 @@
     {% include 'partials/admin-sidebar.html.twig' %}
 {% endblock %}
 
-{# An image built outside the release pipeline has no commit, and a link to one that is not there is worse
-   than saying so. #}
-{% block sidebar_footer %}
-    {% if git_commit is not empty %}
-        <a class="sidebar-link" href="https://github.com/GEWIS/radix/commit/{{ git_commit }}"
-           target="_blank" rel="noopener">
-            <span class="sidebar-icon fab fa-github" aria-hidden="true"></span>
-            <span class="sidebar-label sidebar-build-ref">{{ git_commit|slice(0, 7) }}</span>
-        </a>
-    {% else %}
-        <span class="sidebar-link sidebar-build-static">
-            <span class="sidebar-icon fab fa-github" aria-hidden="true"></span>
-            <span class="sidebar-label">{{ 'unreleased build'|trans }}</span>
-        </span>
-    {% endif %}
-{% endblock %}
-
 {% block breadcrumbs %}
     <li class="breadcrumb-item active" aria-current="page">
         <a href="{{ path('admin/index') }}">

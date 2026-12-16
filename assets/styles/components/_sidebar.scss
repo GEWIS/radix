@@ -1,22 +1,23 @@
 .container-sidebar {
-    // The sidebar column stretches to the row, which the flex-column body already grows to fill the screen. Giving the
-    // column its own viewport height instead made every page a navbar taller than the screen, so even an empty one
-    // scrolled.
+    // A flex item will not shrink below the intrinsic width of its content, so without this a wide table stretches the
+    // whole column and the page scrolls sideways instead of the table scrolling inside it.
+    > main {
+        min-width: 0;
+    }
+
     > aside {
         @include media-breakpoint-up(lg) {
             .offcanvas-lg {
                 position: sticky;
                 top: var(--sticky-offset);
+                // The cap is what allows the sticky rule to offset: at the full column height the panel cannot
+                // offset at all. The sidebar-fit controller caps it at the space left below the navbar, so the menu
+                // scrolls inside the visible band; the fallback is the pinned fit.
+                max-height: var(--sidebar-panel-max-height, calc(100vh - var(--sticky-offset)));
                 // Below the special notices: one taller than the viewport never pins, so its box reaches the top.
                 z-index: ($zindex-dropdown - 2);
             }
         }
-    }
-
-    // A flex item will not shrink below the intrinsic width of its content, so without this a wide table stretches the
-    // whole column and the page scrolls sideways instead of the table doing it.
-    > main {
-        min-width: 0;
     }
 
     .navbar-breadcrumb {
@@ -120,6 +121,19 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    // The nav takes the space left in the body, so the menu can shrink inside it; `min-height: 0` allows the nav to
+    // go below its content height, without which it overflows the body instead.
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+// The menu list is the scrollable part of the sidebar; the context block above it stays put.
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 // Lines up with the icons of the rows below it, not with the edge of their fill.
@@ -250,31 +264,6 @@
         background-color: var(--#{$prefix}sidebar-active-bg);
         color: var(--#{$prefix}sidebar-active-color);
         font-weight: 600;
-    }
-}
-
-.sidebar-footer {
-    margin-inline: $sidebar-list-padding-x;
-    padding-block: 0.5rem;
-    border-top: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color-translucent);
-    color: var(--#{$prefix}secondary-color);
-    font-size: 0.75rem;
-
-    a {
-        color: inherit;
-    }
-}
-
-.sidebar-build-ref {
-    font-family: var(--#{$prefix}font-monospace);
-}
-
-.sidebar-build-static {
-    cursor: default;
-
-    &:hover,
-    &:focus-visible {
-        background-color: transparent;
     }
 }
 

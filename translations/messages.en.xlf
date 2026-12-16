@@ -4025,10 +4025,6 @@
         <source>From</source>
         <target>From</target>
       </trans-unit>
-      <trans-unit id="kCLhNY7" resname="Frontpage">
-        <source>Frontpage</source>
-        <target state="translated">Frontpage</target>
-      </trans-unit>
       <trans-unit id="0ooNiTs" resname="Full">
         <source>Full</source>
         <target state="translated">Full</target>
@@ -5472,10 +5468,6 @@
       <trans-unit id="TkLKyPc" resname="Members who are still studying become ordinary.">
         <source>Members who are still studying become ordinary.</source>
         <target state="translated">Members who are still studying become ordinary.</target>
-      </trans-unit>
-      <trans-unit id="kbUxIYb" resname="Members' accounts">
-        <source>Members' accounts</source>
-        <target state="translated">Members' accounts</target>
       </trans-unit>
       <trans-unit id="GRjUIu_" resname="Membership Ends On (Expires On)">
         <source>Membership Ends On (Expires On)</source>
@@ -7152,10 +7144,6 @@
       <trans-unit id="9zq2qhM" resname="Poll">
         <source>Poll</source>
         <target state="translated">Poll</target>
-      </trans-unit>
-      <trans-unit id="2Xi8Us8" resname="Poll approvals">
-        <source>Poll approvals</source>
-        <target state="translated">Poll approvals</target>
       </trans-unit>
       <trans-unit id="qT565tK" resname="Polls">
         <source>Polls</source>
@@ -12196,10 +12184,6 @@
       <trans-unit id="9F.soPI" resname="unread notifications">
         <source>unread notifications</source>
         <target state="translated">unread notifications</target>
-      </trans-unit>
-      <trans-unit id="heGlbrC" resname="unreleased build">
-        <source>unreleased build</source>
-        <target state="translated">unreleased build</target>
       </trans-unit>
       <trans-unit id="71eIhB7" resname="uploaded %date%">
         <source>uploaded %date%</source>

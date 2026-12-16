@@ -2,7 +2,7 @@
 
 {% block body %}
     <div class="container-fluid container-sidebar flex-grow-1 d-flex flex-row px-0">
-        <aside class="px-0">
+        <aside class="px-0" data-controller="sidebar-fit">
             <nav class="sidebar d-flex flex-column h-100">
                 <div class="d-lg-none d-flex justify-content-center py-1">
                     <button class="navbar-toggler p-2" type="button" data-bs-toggle="offcanvas"
@@ -24,11 +24,6 @@
                         <div class="sidebar-nav">
                             {% block sidebar %}{% endblock %}
                         </div>
-                        {% if block('sidebar_footer') is defined and block('sidebar_footer')|trim != '' %}
-                            <div class="sidebar-footer mt-auto">
-                                {{ block('sidebar_footer') }}
-                            </div>
-                        {% endif %}
                     </div>
                 </div>
             </nav>
