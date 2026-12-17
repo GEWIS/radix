@@ -52,7 +52,7 @@
         "scheb/2fa-totp": "^8.9.1",
         "sensiolabs/typescript-bundle": "^0.2.2",
         "setasign/fpdf": "^1.9",
-        "stripe/stripe-php": "^22.1.0",
+        "stripe/stripe-php": "^23.0.0",
         "symfony/asset": "8.2.*",
         "symfony/asset-mapper": "8.2.*",
         "symfony/cache": "8.2.*",
