@@ -32,7 +32,7 @@ use App\Form\Register\MinutesType;
 use App\Form\Register\OtherTranslationType;
 use App\Form\Register\OtherType;
 use App\Service\Register\Meeting as MeetingService;
-use App\ViewModel\Register\UntranslatedDecision;
+use App\ViewModel\Register\TranslationQueueRow;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -468,7 +468,6 @@ final class DecisionController extends AbstractController
         }
 
         $rows = [];
-        $forms = [];
 
         foreach ($result['items'] as $subdecision) {
             $name = self::translationFormName(
@@ -478,11 +477,7 @@ final class DecisionController extends AbstractController
                 $subdecision->getDecisionNumber(),
                 $subdecision->sequence,
             );
-            $rows[] = UntranslatedDecision::fromSubDecision(
-                $subdecision,
-                $name,
-            );
-            $forms[$name] = (
+            $form = (
                 null !== $submitted
                 && $name === $submitted->getName()
                     ? $submitted
@@ -496,13 +491,17 @@ final class DecisionController extends AbstractController
                         $pageSize,
                     )
             )->createView();
+            $rows[] = TranslationQueueRow::fromSubDecision(
+                $subdecision,
+                $form,
+                $name,
+            );
         }
 
         return $this->render(
             'register/decision/decision/translations.html.twig',
             [
                 'rows' => $rows,
-                'forms' => $forms,
                 'currentPage' => $page,
                 'pageSize' => $pageSize,
                 'totalPages' => $totalPages,

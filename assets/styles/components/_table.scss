@@ -2,6 +2,21 @@
     --#{$prefix}table-bg: transparent;
 }
 
+// The translation queue fixes its column widths, so the Dutch and English columns stay the same width
+// however long a row's text is; the last column takes what is left.
+.translation-queue-table {
+    table-layout: fixed;
+
+    th:nth-child(1) {
+        width: 16%;
+    }
+
+    th:nth-child(2),
+    th:nth-child(3) {
+        width: 34%;
+    }
+}
+
 @include color-mode(gewis-night) {
     .table {
         --#{$prefix}table-color: var(--#{$prefix}body-color);
