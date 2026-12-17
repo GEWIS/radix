@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\LiveComponent\User\Admin;
 
+use App\Entity\Association\Member;
 use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\User\Admin\UsersOverview;
+use DateTimeImmutable;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 use function array_map;
 use function count;
 use function rsort;
 use function sort;
+use function sprintf;
 
 /**
  * The member administration: which members a page shows once the search, the flags and the sort have been applied,
@@ -210,6 +213,43 @@ final class UsersOverviewTest extends DatabaseTestCase
             $row->lidnr,
             $found,
         );
+    }
+
+    public function testSearchingIgnoresAccentsAndCase(): void
+    {
+        $member = new Member();
+        $member->lidnr = 899901;
+        $member->firstName = 'René';
+        $member->middleName = '';
+        $member->initials = 'R';
+        $member->lastName = 'Mockingbird';
+        $member->generation = 2026;
+        $member->type = MembershipTypes::Ordinary;
+        $member->changedOn = new DateTimeImmutable();
+        $member->birth = new DateTimeImmutable('1990-01-01');
+        $member->expiration = new DateTimeImmutable('2030-01-01');
+
+        $this->entityManager->persist($member);
+        $this->entityManager->flush();
+
+        foreach (['René', 'rene', 'RENÉ', 'mockingbird'] as $needle) {
+            $overview = $this->overview();
+            $overview->search = $needle;
+
+            $found = array_map(
+                static fn ($found): int => $found->lidnr,
+                $overview->getMembers(),
+            );
+
+            self::assertContains(
+                $member->lidnr,
+                $found,
+                sprintf(
+                    'Searching for %s finds the accented name.',
+                    $needle,
+                ),
+            );
+        }
     }
 
     public function testTheFilterOffersEveryKindOfMembership(): void
