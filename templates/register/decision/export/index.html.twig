@@ -13,11 +13,6 @@
     {% embed 'partials/application/page-header.html.twig' %}
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Export Decisions'|trans }}{% endblock %}
-        {% block header_subtitle %}
-            <p class="page-header-meta mb-0">
-                {{ 'Pick the meetings to include and build one decision list from them.'|trans }}
-            </p>
-        {% endblock %}
     {% endembed %}
 {% endblock %}
 

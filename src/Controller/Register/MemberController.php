@@ -6,6 +6,7 @@ namespace App\Controller\Register;
 
 use App\Attribute\Application\RendersOnSuccess;
 use App\Controller\Application\RendersRejectedSubmissionTrait;
+use App\Entity\Register\Enums\MemberFilter;
 use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\Register\Member;
 use App\Form\Register\AuditNoteType;
@@ -59,9 +60,17 @@ final class MemberController extends AbstractMemberController
         name: 'member_index',
         methods: ['GET'],
     )]
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        return $this->render('register/member/index.html.twig');
+        return $this->render(
+            'register/member/index.html.twig',
+            [
+                'filters' => MemberFilter::cases(),
+                'counts' => $this->memberService->overviewCounts(),
+                'filter' => MemberFilter::tryFrom($request->query->getString('filter')) ?? MemberFilter::Everyone,
+                'search' => $request->query->getString('search'),
+            ],
+        );
     }
 
     /**

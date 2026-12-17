@@ -11,41 +11,45 @@
     </li>
 {% endblock %}
 
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Option calendar'|trans }}{% endblock %}
+        {% block header_subtitle %}
+            <p class="page-header-meta mb-0">
+                {{ 'Claim a day before you plan an activity on it. Whoever asks first has priority, and the board decides.'|trans }}
+            </p>
+        {% endblock %}
+        {% block header_actions %}
+            {% if is_granted('ROLE_BOARD') %}
+                <a href="{{ path('admin/activities/calendar/decisions/index') }}"
+                   class="btn btn-outline-secondary">
+                    <span class="fas fa-gavel"></span> {{ 'Decisions'|trans }}
+                </a>
+                <a href="{{ path('admin/activities/calendar/periods/index') }}"
+                   class="btn btn-outline-secondary">
+                    <span class="fas fa-calendar-week"></span> {{ 'Rounds'|trans }}
+                </a>
+                <a href="{{ path('admin/activities/calendar/limits/index') }}"
+                   class="btn btn-outline-secondary">
+                    <span class="fas fa-scale-balanced"></span> {{ 'Exceptions'|trans }}
+                </a>
+            {% endif %}
+            {% if openPeriods is not empty %}
+                <a href="{{ path('admin/activities/calendar/propose') }}" class="btn btn-gewis-primary">
+                    <span class="fas fa-plus"></span> {{ 'Claim a day'|trans }}
+                </a>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
+
 {% block contents %}
     {{ component('Activity:Admin:OptionCalendar') }}
 
     <div class="row">
         <div class="col-lg-8">
             <div class="panel">
-                <div class="panel-heading d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <div>
-                        <h3 class="mb-0">{{ 'Option calendar'|trans }}</h3>
-                        <p class="text-muted small mb-0">
-                            {{ 'Claim a day before you plan an activity on it. Whoever asks first has priority, and the board decides.'|trans }}
-                        </p>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        {% if is_granted('ROLE_BOARD') %}
-                            <a href="{{ path('admin/activities/calendar/decisions/index') }}"
-                               class="btn btn-outline-secondary">
-                                <span class="fas fa-gavel"></span> {{ 'Decisions'|trans }}
-                            </a>
-                            <a href="{{ path('admin/activities/calendar/periods/index') }}"
-                               class="btn btn-outline-secondary">
-                                <span class="fas fa-calendar-week"></span> {{ 'Rounds'|trans }}
-                            </a>
-                            <a href="{{ path('admin/activities/calendar/limits/index') }}"
-                               class="btn btn-outline-secondary">
-                                <span class="fas fa-scale-balanced"></span> {{ 'Exceptions'|trans }}
-                            </a>
-                        {% endif %}
-                        {% if openPeriods is not empty %}
-                            <a href="{{ path('admin/activities/calendar/propose') }}" class="btn btn-gewis-primary">
-                                <span class="fas fa-plus"></span> {{ 'Claim a day'|trans }}
-                            </a>
-                        {% endif %}
-                    </div>
-                </div>
                 <div class="panel-body">
                     {% if openPeriods is empty %}
                         <p class="text-muted mb-0">

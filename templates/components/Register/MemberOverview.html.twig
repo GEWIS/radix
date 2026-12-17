@@ -1,30 +1,11 @@
 <div {{ attributes }}>
     <div class="panel">
-        <div class="panel-body d-flex flex-column gap-3">
-            <div>
-                <label class="form-label" for="member-overview-search">{{ 'Search'|trans }}</label>
-                <input type="search" class="form-control" id="member-overview-search"
-                       placeholder="{{ 'Name, e-mail address, member number or student number'|trans }}"
-                       data-model="debounce(300)|search"
-                       value="{{ this.search }}">
-            </div>
-
-            {# Counts are of the current search, so narrowing shows how many of these matches are expired. #}
-            <ul class="nav nav-pills" role="tablist">
-                {% for option in this.filters %}
-                    <li class="nav-item" role="presentation">
-                        <button type="button" role="tab"
-                                class="nav-link{{ this.filter == option.value ? ' active' : '' }}"
-                                {% if this.filter == option.value %}aria-selected="true"{% endif %}
-                                data-action="live#action"
-                                data-live-action-param="filterBy"
-                                data-live-filter-param="{{ option.value }}">
-                            {{ option.getName|trans }}
-                            <span class="badge">{{ this.counts[option.value] ?? 0 }}</span>
-                        </button>
-                    </li>
-                {% endfor %}
-            </ul>
+        <div class="panel-body">
+            <label class="form-label" for="member-overview-search">{{ 'Search'|trans }}</label>
+            <input type="search" class="form-control" id="member-overview-search"
+                   placeholder="{{ 'Name, e-mail address, member number or student number'|trans }}"
+                   data-model="debounce(300)|search"
+                   value="{{ this.search }}">
         </div>
     </div>
 

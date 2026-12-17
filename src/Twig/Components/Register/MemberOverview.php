@@ -8,7 +8,6 @@ use App\Entity\Register\Enums\MemberFilter;
 use App\Entity\Register\Member;
 use App\Repository\Register\MemberRepository;
 use App\Twig\Components\Application\AbstractDoctrinePaginatedOverview;
-use App\Twig\Components\Concerns\FilterPillsTrait;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Override;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
@@ -17,8 +16,8 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 /**
  * The member register, filtered by the search text and by the state the record is in.
  *
- * The counts on the chips are of the current search rather than of the whole table, so narrowing the search shows how
- * many of those matches are expired rather than how many members are.
+ * The state comes from the tabs in the page header, which link here with the filter in the query string; the search
+ * is typed into the list itself.
  *
  * @extends AbstractDoctrinePaginatedOverview<Member>
  */
@@ -28,8 +27,6 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 )]
 final class MemberOverview extends AbstractDoctrinePaginatedOverview
 {
-    use FilterPillsTrait;
-
     #[LiveProp(
         writable: true,
         url: true,
@@ -38,14 +35,10 @@ final class MemberOverview extends AbstractDoctrinePaginatedOverview
     public string $search = '';
 
     #[LiveProp(
-        writable: true,
         url: true,
         onUpdated: 'onFilterUpdated',
     )]
     public string $filter = MemberFilter::Everyone->value;
-
-    /** @var array<string, int>|null */
-    private ?array $counts = null;
 
     public function __construct(private readonly MemberRepository $memberRepository)
     {
@@ -53,7 +46,6 @@ final class MemberOverview extends AbstractDoctrinePaginatedOverview
 
     public function onFilterUpdated(): void
     {
-        $this->counts = null;
         $this->resetToFirstPage();
     }
 
@@ -63,22 +55,6 @@ final class MemberOverview extends AbstractDoctrinePaginatedOverview
     public function getMembers(): array
     {
         return $this->getRows();
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    public function getCounts(): array
-    {
-        return $this->counts ??= $this->memberRepository->countsForOverview($this->search);
-    }
-
-    /**
-     * @return MemberFilter[]
-     */
-    public function getFilters(): array
-    {
-        return MemberFilter::cases();
     }
 
     /**

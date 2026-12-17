@@ -7,6 +7,15 @@
         {% block header_title %}...{% endblock %}
         {% block header_subtitle %}<p class="page-header-meta">...</p>{% endblock %}
         {% block header_actions %}<a class="btn btn-outline-gewis-primary">...</a>{% endblock %}
+        {% block header_tabs_label %}...{% endblock %}
+        {% block header_tabs %}
+            {% include 'partials/application/page-header-tab.html.twig' with {
+                'url': path('...'),
+                'label': 'Everyone'|trans,
+                'count': 191,
+                'active': true,
+            } %}
+        {% endblock %}
         {% block header_stats %}
             <div class="page-header-stat">
                 <span class="page-header-stat-value">12</span>
@@ -18,8 +27,9 @@
     Breadcrumbs go in the layout's own `breadcrumbs` block. Inside a sidebar layout there is no page-wide
     container to line up with, so those pages override `header_container_class` with `container-fluid px-3`.
 #}
+{% set headerHasTabs = block('header_tabs') is defined and block('header_tabs')|trim != '' %}
 <header class="page-header">
-    <div class="{% block header_container_class %}container{% endblock %} pt-3 pb-4">
+    <div class="{% block header_container_class %}container{% endblock %} pt-3 {{ headerHasTabs ? 'pb-0' : 'pb-4' }}">
         {% block header_top %}{% endblock %}
         <div class="d-flex flex-wrap justify-content-between align-items-end column-gap-4 row-gap-3">
             <div>
@@ -33,6 +43,12 @@
                 </div>
             {% endif %}
         </div>
+        {% if headerHasTabs %}
+            {% set headerTabsLabel = block('header_tabs_label')|default('')|trim %}
+            <nav class="page-header-tabs"{% if headerTabsLabel != '' %} aria-label="{{ headerTabsLabel }}"{% endif %}>
+                {{ block('header_tabs') }}
+            </nav>
+        {% endif %}
     </div>
     {% if block('header_stats') is defined and block('header_stats')|trim != '' %}
         <div class="page-header-stats">

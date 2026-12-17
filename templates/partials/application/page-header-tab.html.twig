@@ -1,0 +1,20 @@
+{#
+    One tab in a page header's `header_tabs` row.
+
+    Pass the tab's `url` and `label`, the number of rows behind it as `count` when it has one, and `active: true`
+    for the tab that is selected. The count sits above the label so a row of tabs reads as the stats row does.
+
+    {% include 'partials/application/page-header-tab.html.twig' with {
+        'url': path('member_index', {'filter': option.value}),
+        'label': option.getName|trans,
+        'count': counts[option.value] ?? 0,
+        'active': option.value == filter,
+    } %}
+#}
+{% set active = active|default(false) %}
+<a class="page-header-tab{{ active ? ' active' : '' }}" href="{{ url }}"{% if active %} aria-current="page"{% endif %}>
+    {% if count is defined %}
+        <span class="page-header-tab-count">{{ count }}</span>
+    {% endif %}
+    <span class="page-header-tab-label">{{ label }}</span>
+</a>

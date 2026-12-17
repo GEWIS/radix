@@ -1,7 +1,7 @@
 {#
+    The heading and the intro go in the page header of the calling page; this partial renders the tables only.
+
     {% include 'partials/application/label-overview.html.twig' with {
-        'heading': 'Activity labels'|trans,
-        'intro': 'Labels are shared by every organiser, ...'|trans,
         'labels': labels,
         'form': form,
         'editRoute': 'admin/activities/labels/edit',
@@ -17,16 +17,6 @@
     found by grepping for the name rather than for the half of it that is put together here.
 #}
 {% import 'partials/application/confirm-target-modal.html.twig' as modals %}
-
-<div class="row mb-3">
-    <div class="col-md-12">
-        <h3 class="mb-0">{{ heading }}</h3>
-        <p class="text-muted mb-0">
-            {{ intro }}
-            {{ 'A label that is in use cannot be removed. Retire it instead: it is kept where it is already used, but is no longer offered.'|trans }}
-        </p>
-    </div>
-</div>
 
 <div class="row">
     <div class="col-md-8">

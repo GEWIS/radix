@@ -56,7 +56,7 @@ final class AdminMeetingControllerTest extends DatabaseTestCase
             $response->getStatusCode(),
         );
         self::assertStringContainsString(
-            'Every meeting that has been minuted',
+            'Meeting types',
             (string) $response->getContent(),
         );
     }

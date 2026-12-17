@@ -2,16 +2,11 @@
 
 {% block page_title %}{{ 'Overview'|trans|page_title }}{{ parent() }}{% endblock %}
 
-{% block contents %}
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-        <div>
-            <h2 class="mb-1">{{ 'Administration'|trans }}</h2>
-            {% if totalCount == 0 %}
-                <p class="text-muted mb-0">{{ 'Nothing is waiting on you right now.'|trans }}</p>
-            {% endif %}
-        </div>
-
-        <div class="d-flex flex-wrap gap-2">
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Administration'|trans }}{% endblock %}
+        {% block header_actions %}
             {% if register is defined %}
                 <a href="{{ path('query_index') }}" class="btn btn-outline-secondary">
                     <span class="fas fa-terminal" aria-hidden="true"></span> {{ 'Run a query'|trans }}
@@ -31,33 +26,37 @@
                     <span class="fas fa-bullhorn"></span> {{ 'Announcements'|trans }}
                 </a>
             {% endif %}
-        </div>
-    </div>
+        {% endblock %}
+        {% block header_tabs_label %}{{ 'Review queues'|trans }}{% endblock %}
+        {% block header_tabs %}
+            {% if queues is not empty %}
+                {% include 'partials/application/page-header-tab.html.twig' with {
+                    'url': path('admin/index'),
+                    'label': 'Everything'|trans,
+                    'count': totalCount,
+                    'active': selected is null,
+                } %}
+                {% for summary in queues %}
+                    {% include 'partials/application/page-header-tab.html.twig' with {
+                        'url': path('admin/index', {'queue': summary.key}),
+                        'label': summary.name|trans,
+                        'count': summary.rows|length,
+                        'active': selected is not null and selected.key == summary.key,
+                    } %}
+                {% endfor %}
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
 
+{% block contents %}
     <div class="row">
         <div class="col-lg-8">
             {% set attention = register is defined ? register.notifications : [] %}
             {% if queues is not empty %}
                 <div class="panel mt-0">
-                    <div class="panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <h3>{{ 'Waiting on you'|trans }}</h3>
-                        <ul class="nav nav-pills nav-pills-compact">
-                            <li class="nav-item">
-                                <a class="nav-link {{ selected is null ? 'active' }}" href="{{ path('admin/index') }}">
-                                    {{ 'Everything'|trans }}
-                                    <span class="badge">{{ totalCount }}</span>
-                                </a>
-                            </li>
-                            {% for summary in queues %}
-                                <li class="nav-item">
-                                    <a class="nav-link {{ selected is not null and selected.key == summary.key ? 'active' }}"
-                                       href="{{ path('admin/index', {'queue': summary.key}) }}">
-                                        {{ summary.name|trans }}
-                                        <span class="badge">{{ summary.rows|length }}</span>
-                                    </a>
-                                </li>
-                            {% endfor %}
-                        </ul>
+                    <div class="panel-heading">
+                        <h3 class="mb-0">{{ 'Waiting on you'|trans }}</h3>
                     </div>
 
                     {% if waiting is empty %}

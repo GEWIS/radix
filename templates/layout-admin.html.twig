@@ -4,6 +4,8 @@
 
 {% block sidebar_label %}{{ 'Administration'|trans }}{% endblock %}
 
+{% block page_body_class %}page-body {{ parent() }}{% endblock %}
+
 {% block sidebar %}
     {% include 'partials/admin-sidebar.html.twig' %}
 {% endblock %}

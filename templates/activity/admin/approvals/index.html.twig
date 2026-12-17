@@ -13,12 +13,14 @@
     </li>
 {% endblock %}
 
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Activities awaiting review'|trans }}{% endblock %}
+    {% endembed %}
+{% endblock %}
+
 {% block contents %}
-    <div class="row mb-3">
-        <div class="col-md-12">
-            <h3 class="mb-0">{{ 'Activities awaiting review'|trans }}</h3>
-        </div>
-    </div>
     <div class="row">
         <div class="col-md-12">
             <twig:Activity:Admin:ApprovalOverview />

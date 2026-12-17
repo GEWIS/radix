@@ -23,6 +23,52 @@
     font-size: $font-size-sm;
 }
 
+.page-header-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2rem;
+    margin-top: map-get($spacers, 3);
+    row-gap: 0.5rem;
+}
+
+.page-header-tab {
+    display: flex;
+    flex-direction: column;
+    padding-top: 0.5rem;
+    padding-bottom: 0.75rem;
+    color: var(--#{$prefix}secondary-color);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+
+    // Bootstrap underlines hovered links; the tab row marks the selected tab with its border instead.
+    &:hover {
+        color: var(--#{$prefix}body-color);
+        text-decoration: none;
+    }
+
+    .page-header-tab-count {
+        font-size: 1.25rem;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    .page-header-tab-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    &.active {
+        color: $gewis-red;
+        border-bottom-color: $gewis-red;
+
+        &:hover {
+            color: $gewis-red;
+        }
+    }
+}
+
 .page-header-stats {
     border-top: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color-translucent);
 }

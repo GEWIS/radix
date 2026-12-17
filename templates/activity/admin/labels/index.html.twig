@@ -9,10 +9,21 @@
     <li class="breadcrumb-item active" aria-current="page">{{ 'Labels'|trans }}</li>
 {% endblock %}
 
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Activity labels'|trans }}{% endblock %}
+        {% block header_subtitle %}
+            <p class="page-header-meta mb-0">
+                {{ 'Labels are shared by every organiser, so renaming one changes it everywhere it is used.'|trans }}
+                {{ 'A label that is in use cannot be removed. Retire it instead: it is kept where it is already used, but is no longer offered.'|trans }}
+            </p>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
+
 {% block contents %}
     {% include 'partials/application/label-overview.html.twig' with {
-        'heading': 'Activity labels'|trans,
-        'intro': 'Labels are shared by every organiser, so renaming one changes it everywhere it is used.'|trans,
         'labels': labels,
         'form': form,
         'editRoute': 'admin/activities/labels/edit',

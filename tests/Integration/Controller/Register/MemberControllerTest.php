@@ -32,9 +32,10 @@ final class MemberControllerTest extends DatabaseTestCase
     public function testTheOverviewIsAStaticPageThatTheBrowserFills(): void
     {
         $this->authenticate();
-        $this->pushRequest(new Request());
+        $request = new Request();
+        $this->pushRequest($request);
 
-        $response = self::getContainer()->get(MemberController::class)->index();
+        $response = self::getContainer()->get(MemberController::class)->index($request);
 
         self::assertSame(
             Response::HTTP_OK,
