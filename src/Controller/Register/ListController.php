@@ -30,7 +30,7 @@ final class ListController extends AbstractController
     {
         // The table itself is `Register:MailingListOverview`, which searches and pages over the lists on its own.
         return $this->render(
-            'register/mailing/list/index.html.twig',
+            'register/mailing-list/index.html.twig',
             ['listmonk_last_fetch' => $this->mailingListService->getListmonkLastFetch()],
         );
     }
@@ -76,7 +76,7 @@ final class ListController extends AbstractController
         }
 
         return $this->render(
-            'register/mailing/list/form.html.twig',
+            'register/mailing-list/form.html.twig',
             [
                 'form' => $form,
                 'list' => null,
@@ -130,7 +130,7 @@ final class ListController extends AbstractController
         }
 
         return $this->render(
-            'register/mailing/list/form.html.twig',
+            'register/mailing-list/form.html.twig',
             [
                 'form' => $form,
                 'list' => $list,
