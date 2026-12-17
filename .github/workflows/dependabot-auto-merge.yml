@@ -23,7 +23,7 @@ jobs:
             actions: write
             contents: write
             pull-requests: write
-        uses: 'GEWIS/actions/.github/workflows/dependabot-auto-merge.yml@49cc0f3f1e5970be3a64be38321cb8a457f18f16' # v1.22.0
+        uses: 'GEWIS/actions/.github/workflows/dependabot-auto-merge.yml@c94ba2b35171f763056d7f66b72ced042d1f8c9f' # v1.22.1
         with:
             auto-approve: true
             auto-merge: true
