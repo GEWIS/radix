@@ -12,42 +12,44 @@
                     }) }}
                 </span>
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ 'Membership number'|trans }}</th>
-                            <th scope="col">{{ 'Name'|trans }}</th>
-                            <th scope="col">{{ 'Last type'|trans }}</th>
-                            <th scope="col">{{ 'New type'|trans }}</th>
-                            <th scope="col">{{ 'Current expiration'|trans }}</th>
-                            <th scope="col">{{ 'New expiration'|trans }}</th>
-                            <th scope="col">{{ 'Status'|trans }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in this.getRows() %}
-                            {# A number that could not be resolved, or that is already renewed, has no member. #}
-                            <tr class="{{ row.executed ? 'table-success' : (row.valid ? '' : 'table-danger') }}">
-                                <td>{{ row.member_id ?? 'n/a'|trans }}</td>
-                                <td>{{ row.member_name ?? 'n/a'|trans }}</td>
-                                <td>
-                                    {{- row.has_member and row.last_type is not null
-                                        ? labels.membership_type(row.last_type)
-                                        : 'n/a'|trans -}}
-                                </td>
-                                <td>
-                                    {{- row.has_member
-                                        ? labels.membership_type(this.newType)
-                                        : 'n/a'|trans -}}
-                                </td>
-                                <td>{{ row.current_expiration ?? 'n/a'|trans }}</td>
-                                <td>{{ row.new_expiration ?? 'n/a'|trans }}</td>
-                                <td>{{ row.message }}</td>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ 'Membership number'|trans }}</th>
+                                <th scope="col">{{ 'Name'|trans }}</th>
+                                <th scope="col">{{ 'Last type'|trans }}</th>
+                                <th scope="col">{{ 'New type'|trans }}</th>
+                                <th scope="col">{{ 'Current expiration'|trans }}</th>
+                                <th scope="col">{{ 'New expiration'|trans }}</th>
+                                <th scope="col">{{ 'Status'|trans }}</th>
                             </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {% for row in this.getRows() %}
+                                {# A number that could not be resolved, or that is already renewed, has no member. #}
+                                <tr class="{{ row.executed ? 'table-success' : (row.valid ? '' : 'table-danger') }}">
+                                    <td>{{ row.member_id ?? 'n/a'|trans }}</td>
+                                    <td>{{ row.member_name ?? 'n/a'|trans }}</td>
+                                    <td>
+                                        {{- row.has_member and row.last_type is not null
+                                            ? labels.membership_type(row.last_type)
+                                            : 'n/a'|trans -}}
+                                    </td>
+                                    <td>
+                                        {{- row.has_member
+                                            ? labels.membership_type(this.newType)
+                                            : 'n/a'|trans -}}
+                                    </td>
+                                    <td>{{ row.current_expiration ?? 'n/a'|trans }}</td>
+                                    <td>{{ row.new_expiration ?? 'n/a'|trans }}</td>
+                                    <td>{{ row.message }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             </div>
             <div class="panel-body">
                 {% include 'partials/application/pagination.html.twig' with {

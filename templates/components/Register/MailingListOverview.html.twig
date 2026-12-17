@@ -21,67 +21,69 @@
     </div>
 
     <div class="panel">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">{{ 'Name'|trans }}</th>
-                        <th scope="col">{{ 'Syncs with'|trans }}</th>
-                        <th scope="col">{{ 'Subscribers'|trans }}</th>
-                        <th scope="col">{{ 'Dutch Description'|trans }}</th>
-                        <th scope="col">{{ 'English Description'|trans }}</th>
-                        <th scope="col">{{ 'On Form'|trans }}</th>
-                        <th scope="col">{{ 'Auto-subscription'|trans }}</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% set counts = this.getSubscriberCounts() %}
-                    {% for list in this.lists %}
+        <div class="panel-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
                         <tr>
-                            <td>{{ list.name }}</td>
-                            {# A list synchronises with at most one external system, so at most one badge is set. #}
-                            <td>
-                                {% if list.isOnMailman %}
-                                    <span class="badge badge-gewis-primary">Mailman</span>
-                                {% elseif list.isOnListmonk %}
-                                    <span class="badge badge-secondary">Listmonk</span>
-                                {% else %}
-                                    <span class="badge badge-secondary">{{ 'n/a'|trans }}</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ counts[list.name] ?? 0 }}</td>
-                            <td>{{ list.nlDescription }}</td>
-                            <td>{{ list.enDescription }}</td>
-                            <td>{{ flag.yes_no(list.onForm) }}</td>
-                            <td>{{ flag.yes_no(list.defaultSub) }}</td>
-                            <td class="text-end text-nowrap">
-                                <a href="{{ path('mailing_list_edit', {'name': list.name}) }}"
-                                   class="btn btn-sm btn-outline-gewis-primary">
-                                    {{ 'Edit'|trans }}
-                                </a>
-                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modal-delete-mailing-list-{{ list.name }}">
-                                    {{ 'Delete'|trans }}
-                                </button>
-                            </td>
+                            <th scope="col">{{ 'Name'|trans }}</th>
+                            <th scope="col">{{ 'Syncs with'|trans }}</th>
+                            <th scope="col">{{ 'Subscribers'|trans }}</th>
+                            <th scope="col">{{ 'Dutch Description'|trans }}</th>
+                            <th scope="col">{{ 'English Description'|trans }}</th>
+                            <th scope="col">{{ 'On Form'|trans }}</th>
+                            <th scope="col">{{ 'Auto-subscription'|trans }}</th>
+                            <th scope="col"></th>
                         </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="8">
-                                {% include 'partials/application/empty-state.html.twig' with {
-                                    icon: 'fa-envelope',
-                                    title: this.search is empty ? 'No mailing lists'|trans : 'No mailing lists match'|trans,
-                                    body: this.search is empty
-                                        ? 'Add one to offer it on the registration form.'|trans
-                                        : 'Try a different name or description.'|trans,
-                                } only %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% set counts = this.getSubscriberCounts() %}
+                        {% for list in this.lists %}
+                            <tr>
+                                <td>{{ list.name }}</td>
+                                {# A list synchronises with at most one external system, so at most one badge is set. #}
+                                <td>
+                                    {% if list.isOnMailman %}
+                                        <span class="badge badge-gewis-primary">Mailman</span>
+                                    {% elseif list.isOnListmonk %}
+                                        <span class="badge badge-secondary">Listmonk</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">{{ 'n/a'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ counts[list.name] ?? 0 }}</td>
+                                <td>{{ list.nlDescription }}</td>
+                                <td>{{ list.enDescription }}</td>
+                                <td>{{ flag.yes_no(list.onForm) }}</td>
+                                <td>{{ flag.yes_no(list.defaultSub) }}</td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{{ path('mailing_list_edit', {'name': list.name}) }}"
+                                       class="btn btn-sm btn-outline-gewis-primary">
+                                        {{ 'Edit'|trans }}
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modal-delete-mailing-list-{{ list.name }}">
+                                        {{ 'Delete'|trans }}
+                                    </button>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="8">
+                                    {% include 'partials/application/empty-state.html.twig' with {
+                                        icon: 'fa-envelope',
+                                        title: this.search is empty ? 'No mailing lists'|trans : 'No mailing lists match'|trans,
+                                        body: this.search is empty
+                                            ? 'Add one to offer it on the registration form.'|trans
+                                            : 'Try a different name or description.'|trans,
+                                    } only %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div class="panel-body">
