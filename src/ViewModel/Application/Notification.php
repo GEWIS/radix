@@ -74,24 +74,20 @@ final readonly class Notification
             );
         }
 
-        foreach (['mailman' => 'Mailman', 'listmonk' => 'Listmonk'] as $key => $label) {
-            if (true !== $data[$key . '_last_fetch_overdue']) {
-                continue;
-            }
-
+        if (true === $data['listmonk_last_fetch_overdue']) {
             $notifications[] = new self(
                 'fa-envelope',
                 'danger',
                 t(
                     '%service% lists are not being fetched',
-                    ['%service%' => $label],
+                    ['%service%' => 'Listmonk'],
                 ),
                 $integration,
                 t(
                     '%service% lists have not been fetched recently. The mailing list server may be down, '
                     . 'or fetching may be failing.',
                     [
-                        '%service%' => $label,
+                        '%service%' => 'Listmonk',
                     ],
                 ),
                 t('Diagnose'),

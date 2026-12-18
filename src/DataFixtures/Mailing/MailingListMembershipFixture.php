@@ -19,9 +19,9 @@ use Override;
 /**
  * Who is on which list.
  *
- * Without these the synchronisation has nothing to carry to either server, so nothing about the mailing list
- * integration can be seen to work. The three states a membership can be in are all here: one waiting to be created,
- * one that has been carried across already, and one waiting to be removed again.
+ * The sync pushes these memberships to Listmonk, so a stack without them has nothing to synchronise. All three
+ * states a membership can be in are seeded: one pending creation, one already synchronised, and one pending
+ * deletion.
  */
 class MailingListMembershipFixture extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
 {
@@ -63,7 +63,7 @@ class MailingListMembershipFixture extends Fixture implements DependentFixtureIn
         $carried->lastSyncSuccess = true;
         $manager->persist($carried);
 
-        // A membership on its way out: the record stays until the servers have been updated.
+        // A membership pending deletion: the record stays until the sync removes it from Listmonk.
         $leaving = $this->subscribe(
             $activities,
             $graduate,

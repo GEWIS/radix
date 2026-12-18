@@ -53,7 +53,6 @@ final class ListController extends AbstractController
             MailingListType::class,
             $list,
             [
-                'mailman_lists' => $this->mailingListService->getSelectableMailmanLists(),
                 'listmonk_lists' => $this->mailingListService->getSelectableListmonkLists(),
             ],
         );
@@ -107,7 +106,6 @@ final class ListController extends AbstractController
             MailingListType::class,
             $list,
             [
-                'mailman_lists' => $this->mailingListService->getSelectableMailmanLists($list),
                 'listmonk_lists' => $this->mailingListService->getSelectableListmonkLists($list),
             ],
         );

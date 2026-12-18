@@ -306,16 +306,6 @@
         "reason": "Igor reads a mutator-shaped method name as a property assignment. This line calls a collaborator (file storage, a repository or another service); it assigns nothing on this service, and the collaborator does not keep request data."
       }
     ],
-    "src/Service/Register/MailmanService.php": [
-      {
-        "message": "Mutation detected on an injected dependency ($this->mailingListMemberRepository). Risk of State Leak in a worker.",
-        "reason": "Igor reads a mutator-shaped method name as a property assignment. This line calls a collaborator (file storage, a repository or another service); it assigns nothing on this service, and the collaborator does not keep request data."
-      },
-      {
-        "message": "Mutation detected on an injected dependency ($this->mailingListMemberRepository). Risk of State Leak in a worker.",
-        "reason": "Igor reads a mutator-shaped method name as a property assignment. This line calls a collaborator (file storage, a repository or another service); it assigns nothing on this service, and the collaborator does not keep request data."
-      }
-    ],
     "src/Service/Register/Member.php": [
       {
         "message": "Mutation detected on an injected dependency ($this->memberRepository). Risk of State Leak in a worker.",

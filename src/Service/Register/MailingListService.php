@@ -6,7 +6,6 @@ namespace App\Service\Register;
 
 use App\Entity\Register\ListmonkMailingList;
 use App\Entity\Register\MailingList;
-use App\Entity\Register\MailmanMailingList;
 use App\Repository\Register\MailingListMemberRepository;
 use App\Repository\Register\MailingListRepository;
 use DateTimeImmutable;
@@ -24,7 +23,6 @@ class MailingListService
         private readonly MailingListRepository $mailingListRepository,
         private readonly MailingListMemberRepository $mailingListMemberRepository,
         private readonly ListmonkService $listmonkService,
-        private readonly MailmanService $mailmanService,
         private readonly EntityManagerInterface $entityManager,
     ) {
     }
@@ -66,14 +64,8 @@ class MailingListService
         $original = $this->entityManager->getUnitOfWork()->getOriginalEntityData($list);
 
         if (
-            (
-                $list->isOnMailman()
-                && $list->mailmanList !== ($original['mailmanList'] ?? null)
-            )
-            || (
-                $list->isOnListmonk()
-                && $list->listmonkList !== ($original['listmonkList'] ?? null)
-            )
+            $list->isOnListmonk()
+            && $list->listmonkList !== ($original['listmonkList'] ?? null)
         ) {
             $this->markAllMembersForCreation($list);
         }
@@ -87,25 +79,6 @@ class MailingListService
     public function delete(MailingList $list): void
     {
         $this->mailingListRepository->remove($list);
-    }
-
-    /**
-     * The Mailman lists that may be bound to a mailing list.
-     *
-     * A Mailman list belongs to at most one mailing list, so one that is already taken is not offered again. The
-     * list being edited is the exception: saving it again with the binding it already has must remain possible.
-     *
-     * @return MailmanMailingList[]
-     */
-    public function getSelectableMailmanLists(?MailingList $list = null): array
-    {
-        return array_values(array_filter(
-            $this->mailmanService->getMailingLists(),
-            static function (MailmanMailingList $mailmanList) use ($list): bool {
-                return !$mailmanList->isManaged()
-                    || $mailmanList->mailingList?->name === $list?->name;
-            },
-        ));
     }
 
     /**
@@ -141,7 +114,7 @@ class MailingListService
     }
 
     /**
-     * Perform maintenance for abnormal mailing list situations. This does not operate on Mailman directly.
+     * Perform maintenance for abnormal mailing list situations. This does not operate on Listmonk directly.
      */
     public function performMaintenance(
         OutputInterface $output = new NullOutput(),
@@ -182,7 +155,7 @@ class MailingListService
     /**
      * Process pending local-only mailing list memberships.
      *
-     * For lists without a Mailman or Listmonk binding, external sync is impossible, so
+     * For lists without a Listmonk binding, external sync is impossible, so
      * pending creations are marked successful and pending deletions are removed.
      */
     public function syncLocalOnlyMembership(
@@ -256,12 +229,12 @@ class MailingListService
     }
 
     /**
-     * Check whether any of the mailing list syncs are locked.
+     * Check whether the mailing list sync is locked.
      *
      * @return bool sync locked
      */
     public function isSyncLocked(): bool
     {
-        return $this->listmonkService->isSyncLocked() || $this->mailmanService->isSyncLocked();
+        return $this->listmonkService->isSyncLocked();
     }
 }

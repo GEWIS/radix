@@ -14,7 +14,7 @@ use Symfony\Contracts\Service\Attribute\Required;
  * Has a lock for the length of a scheduled command's run, so two runs of it never overlap.
  *
  * Work goes onto transports with several consumers, so two runs of the same command can overlap (an hourly mailing
- * list sync that takes over an hour would push membership diffs at Mailman twice over); the exclusion has to be
+ * list sync that takes over an hour would push membership diffs at Listmonk twice over); the exclusion has to be
  * stated rather than inherited from a one-worker-per-schedule topology.
  *
  * A run that finds the lock taken reports success. Every command here recomputes what the previous run would have

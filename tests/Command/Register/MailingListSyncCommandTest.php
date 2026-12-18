@@ -7,7 +7,6 @@ namespace App\Tests\Command\Register;
 use App\Command\Register\MailingListSyncCommand;
 use App\Service\Register\ListmonkService;
 use App\Service\Register\MailingListService;
-use App\Service\Register\MailmanService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
@@ -16,7 +15,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Which backend a run pushes to, and whether it pushes at all. Without `-f` every run is a rehearsal; with the
- * switch reversed, either nothing is written for weeks or the hourly schedule writes to both servers.
+ * switch reversed, either nothing is written for weeks or the hourly schedule writes to Listmonk.
  */
 #[CoversClass(MailingListSyncCommand::class)]
 final class MailingListSyncCommandTest extends TestCase
@@ -24,19 +23,12 @@ final class MailingListSyncCommandTest extends TestCase
     public function testWithoutForceEveryBackendIsRehearsed(): void
     {
         $local = $this->createMock(MailingListService::class);
-        $mailman = $this->createMock(MailmanService::class);
         $listmonk = $this->createMock(ListmonkService::class);
 
         // No `-f` means a rehearsal, so no backend writes anything.
         $dryRun = true;
         $local->expects(self::once())
             ->method('syncLocalOnlyMembership')
-            ->with(
-                self::isInstanceOf(OutputInterface::class),
-                $dryRun,
-            );
-        $mailman->expects(self::once())
-            ->method('syncMembership')
             ->with(
                 self::isInstanceOf(OutputInterface::class),
                 $dryRun,
@@ -50,7 +42,6 @@ final class MailingListSyncCommandTest extends TestCase
 
         $tester = $this->tester(
             $local,
-            $mailman,
             $listmonk,
         );
 
@@ -85,7 +76,6 @@ final class MailingListSyncCommandTest extends TestCase
 
         $tester = $this->tester(
             $local,
-            self::createStub(MailmanService::class),
             self::createStub(ListmonkService::class),
         );
 
@@ -99,8 +89,8 @@ final class MailingListSyncCommandTest extends TestCase
 
     public function testForcePerformsTheChanges(): void
     {
-        $mailman = $this->createMock(MailmanService::class);
-        $mailman->expects(self::once())
+        $listmonk = $this->createMock(ListmonkService::class);
+        $listmonk->expects(self::once())
             ->method('syncMembership')
             ->with(
                 self::isInstanceOf(OutputInterface::class),
@@ -109,14 +99,13 @@ final class MailingListSyncCommandTest extends TestCase
 
         $tester = $this->tester(
             self::createStub(MailingListService::class),
-            $mailman,
-            self::createStub(ListmonkService::class),
+            $listmonk,
         );
 
         self::assertSame(
             Command::SUCCESS,
             $tester->execute([
-                'backend' => 'mailman',
+                'backend' => 'listmonk',
                 '--force' => true,
             ]),
         );
@@ -128,23 +117,19 @@ final class MailingListSyncCommandTest extends TestCase
     }
 
     /**
-     * A backend named on the command line is the only one written to, so repairing Mailman's bindings does not
-     * also change Listmonk.
+     * A backend named on the command line is the only one written to, so a repair run on Listmonk does not
+     * also change the local lists.
      */
     public function testOneBackendLeavesTheOthersAlone(): void
     {
         $local = $this->createMock(MailingListService::class);
         $local->expects(self::never())->method(self::anything());
 
-        $mailman = $this->createMock(MailmanService::class);
-        $mailman->expects(self::never())->method(self::anything());
-
         $listmonk = $this->createMock(ListmonkService::class);
         $listmonk->expects(self::once())->method('syncMembership');
 
         $tester = $this->tester(
             $local,
-            $mailman,
             $listmonk,
         );
 
@@ -159,22 +144,18 @@ final class MailingListSyncCommandTest extends TestCase
     }
 
     /**
-     * The local-only backend is a backend of its own, so a run that names it must not reach Mailman or Listmonk.
+     * The local-only backend is a backend of its own, so a run that names it must not reach Listmonk.
      */
     public function testTheLocalBackendDoesNotReachAnExternalServer(): void
     {
         $local = $this->createMock(MailingListService::class);
         $local->expects(self::once())->method('syncLocalOnlyMembership');
 
-        $mailman = $this->createMock(MailmanService::class);
-        $mailman->expects(self::never())->method(self::anything());
-
         $listmonk = $this->createMock(ListmonkService::class);
         $listmonk->expects(self::never())->method(self::anything());
 
         $tester = $this->tester(
             $local,
-            $mailman,
             $listmonk,
         );
 
@@ -186,12 +167,10 @@ final class MailingListSyncCommandTest extends TestCase
 
     private function tester(
         MailingListService $local,
-        MailmanService $mailman,
         ListmonkService $listmonk,
     ): CommandTester {
         return new CommandTester(new MailingListSyncCommand(
             $local,
-            $mailman,
             $listmonk,
         ));
     }

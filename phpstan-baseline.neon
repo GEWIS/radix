@@ -859,7 +859,7 @@ parameters:
 			path: src/Service/Api/ApiService.php
 
 		-
-			message: '#^Method App\\Service\\Application\\RegisterStatusService\:\:getStatus\(\) should return array\{members\: int, graduates\: int, expired\: int, prospectives\: array\{total\: int, paid\: int\}, syncPaused\: bool, syncPausedUntil\: DateTimeImmutable\|null, totalCount\: int, mailmanLastFetch\: DateTimeImmutable\|null, \.\.\.\} but returns array\<string, mixed\>\.$#'
+			message: '#^Method App\\Service\\Application\\RegisterStatusService\:\:getStatus\(\) should return array\{members\: int, graduates\: int, expired\: int, prospectives\: array\{total\: int, paid\: int\}, syncPaused\: bool, syncPausedUntil\: DateTimeImmutable\|null, totalCount\: int, listmonkLastFetch\: DateTimeImmutable\|null, \.\.\.\} but returns array\<string, mixed\>\.$#'
 			identifier: return.type
 			count: 1
 			path: src/Service/Application/RegisterStatusService.php
@@ -1043,102 +1043,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: src/Service/Register/MailingListService.php
-
-		-
-			message: '#^Call to function in_array\(\) requires parameter \#3 to be set\.$#'
-			identifier: function.strict
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Calling in_array\(\) is forbidden, set the third parameter \$strict to `true` to also check the types to prevent type juggling bugs\.$#'
-			identifier: disallowed.function
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Cannot access property \$lastCheck on App\\Entity\\Register\\MailmanMailingList\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Cannot access property \$mailmanId on App\\Entity\\Register\\MailmanMailingList\|null\.$#'
-			identifier: property.nonObject
-			count: 6
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Cannot call method getFullName\(\) on App\\Entity\\Register\\Member\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Cannot call method setLastCheck\(\) on App\\Entity\\Register\\MailmanMailingList\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYMODE_DIGESTS_MIME is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYMODE_DIGESTS_PLAIN is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_BOUNCES is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_MODERATOR is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELIVERYSTATUS_DISABLED_BY_USER is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_DELLIVERYMODE_DIGESTS_SUMMARY is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_ROLE_MODERATOR is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_ROLE_NONMEMBER is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Constant App\\Service\\Register\\MailmanService\:\:MM_ROLE_OWNER is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/Register/MailmanService.php
-
-		-
-			message: '#^Parameter \#1 \$list of method App\\Repository\\Register\\MailmanMailingListRepository\:\:persist\(\) expects App\\Entity\\Register\\MailmanMailingList, App\\Entity\\Register\\MailmanMailingList\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Service/Register/MailmanService.php
 
 		-
 			message: '#^Cannot access property \$email on App\\Entity\\Register\\MailingListMember\|null\.$#'

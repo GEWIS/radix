@@ -55,7 +55,6 @@
 	"forwardPorts": [
 		80,
 		82,
-		8021,
 		8022,
 		8025,
 		8080,
@@ -69,11 +68,6 @@
 		},
 		"82": {
 			"label": "Matomo",
-			"onAutoForward": "silent",
-			"protocol": "http"
-		},
-		"8021": {
-			"label": "Mailman web interface",
 			"onAutoForward": "silent",
 			"protocol": "http"
 		},

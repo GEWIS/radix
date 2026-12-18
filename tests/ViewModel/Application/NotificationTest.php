@@ -8,7 +8,6 @@ use App\ViewModel\Application\Notification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-use function array_map;
 use function array_replace;
 
 /**
@@ -104,34 +103,7 @@ final class NotificationTest extends TestCase
         );
     }
 
-    public function testEveryServiceThatHasNotFetchedRecentlyIsNamed(): void
-    {
-        $notifications = Notification::fromRegisterStatus($this->registerStatus([
-            'mailman_last_fetch_overdue' => true,
-            'listmonk_last_fetch_overdue' => true,
-        ]));
-
-        self::assertCount(
-            2,
-            $notifications,
-        );
-        self::assertSame(
-            [
-                'Mailman',
-                'Listmonk',
-            ],
-            array_map(
-                static fn (Notification $notification): string => $notification->title->getParameters()['%service%'],
-                $notifications,
-            ),
-        );
-        self::assertSame(
-            'Diagnose',
-            $notifications[0]->action->getMessage(),
-        );
-    }
-
-    public function testAServiceThatFetchedRecentlyIsNotReported(): void
+    public function testAServiceThatHasNotFetchedRecentlyIsNamed(): void
     {
         $notifications = Notification::fromRegisterStatus($this->registerStatus([
             'listmonk_last_fetch_overdue' => true,
@@ -144,6 +116,10 @@ final class NotificationTest extends TestCase
         self::assertSame(
             'Listmonk',
             $notifications[0]->title->getParameters()['%service%'],
+        );
+        self::assertSame(
+            'Diagnose',
+            $notifications[0]->action->getMessage(),
         );
     }
 
@@ -158,7 +134,6 @@ final class NotificationTest extends TestCase
             [
                 'prospectives' => ['paid' => 0],
                 'sync_paused' => false,
-                'mailman_last_fetch_overdue' => false,
                 'listmonk_last_fetch_overdue' => false,
             ],
             $overrides,

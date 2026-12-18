@@ -6,7 +6,6 @@ namespace App\Form\Register;
 
 use App\Entity\Register\ListmonkMailingList;
 use App\Entity\Register\MailingList;
-use App\Entity\Register\MailmanMailingList;
 use Override;
 use ReflectionProperty;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
@@ -20,7 +19,6 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 use function sprintf;
 use function Symfony\Component\Translation\t;
@@ -28,8 +26,8 @@ use function Symfony\Component\Translation\t;
 /**
  * Form to create and edit a mailing list.
  *
- * Which Mailman and Listmonk lists may be picked is decided by the caller (a list that is already bound to another
- * mailing list must not be offered again) and passed in through the `mailman_lists` and `listmonk_lists` options.
+ * Which Listmonk lists may be picked is decided by the caller (a list that is already bound to another
+ * mailing list must not be offered again) and passed in through the `listmonk_lists` option.
  */
 class MailingListType extends AbstractType
 {
@@ -105,25 +103,6 @@ class MailingListType extends AbstractType
         );
 
         $builder->add(
-            'mailmanList',
-            EntityType::class,
-            [
-                'label' => t('Mailman Mailing List'),
-                'class' => MailmanMailingList::class,
-                'choices' => $options['mailman_lists'],
-                'choice_label' => static function (MailmanMailingList $mailmanList): string {
-                    return sprintf(
-                        '%s (%s)',
-                        $mailmanList->name,
-                        $mailmanList->mailmanId,
-                    );
-                },
-                'placeholder' => t('Choose a mailing list'),
-                'required' => false,
-            ],
-        );
-
-        $builder->add(
             'listmonkList',
             EntityType::class,
             [
@@ -172,42 +151,12 @@ class MailingListType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => MailingList::class,
-            'mailman_lists' => [],
             'listmonk_lists' => [],
-            'constraints' => [new Assert\Callback(self::validateSingleExternalList(...))],
         ]);
 
-        $resolver->setAllowedTypes(
-            'mailman_lists',
-            MailmanMailingList::class . '[]',
-        );
         $resolver->setAllowedTypes(
             'listmonk_lists',
             ListmonkMailingList::class . '[]',
         );
-    }
-
-    /**
-     * A mailing list is synchronised to at most one external system.
-     */
-    public static function validateSingleExternalList(
-        ?MailingList $list,
-        ExecutionContextInterface $context,
-    ): void {
-        if (
-            null === $list
-            || !$list->isOnMailman()
-            || !$list->isOnListmonk()
-        ) {
-            return;
-        }
-
-        $context->buildViolation(t(
-            'Mailman and Listmonk mailing lists cannot both be set at the same time',
-            [],
-            'validators',
-        )->getMessage())
-            ->atPath('listmonkList')
-            ->addViolation();
     }
 }

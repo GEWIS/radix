@@ -21,9 +21,9 @@ use LogicException;
  * Connector for the many-to-many association between {@see MailingList}s and {@see Member}s, carrying the
  * additional properties the synchronization needs.
  *
- * Associations are never propagated to Mailman directly: the database must always show the state of a member's
- * mailing list subscriptions, so persisting this entity takes priority and synchronization runs through cron
- * jobs driven by the properties below.
+ * Associations are never propagated to the external list services directly: the database must always show the
+ * state of a member's mailing list subscriptions, so persisting this entity takes priority and synchronization
+ * runs through cron jobs driven by the properties below.
  */
 #[Entity(repositoryClass: MailingListMemberRepository::class)]
 #[UniqueConstraint(
@@ -76,7 +76,7 @@ class MailingListMember
     public string $email;
 
     /**
-     * When this association was last synced to/from Mailman.
+     * When this association was last synced to/from the external list service.
      */
     #[Column(
         type: Types::DATETIME_IMMUTABLE,
@@ -94,13 +94,13 @@ class MailingListMember
     public bool $lastSyncSuccess = false;
 
     /**
-     * Whether this entry still needs to be created in Mailman.
+     * Whether this entry still needs to be created on the external list service.
      */
     #[Column(type: Types::BOOLEAN)]
     public bool $toBeCreated = true;
 
     /**
-     * Whether this entry still needs to be removed from Mailman.
+     * Whether this entry still needs to be removed from the external list service.
      *
      * It indicates that there is no longer an association between the mailing list and the member.
      */

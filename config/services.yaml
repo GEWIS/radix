@@ -100,9 +100,6 @@ parameters:
     # live account before the SDK catches up) overrides it. The SDK is built for 2026-06-24.dahlia; both are the same
     # major, within which Stripe only adds.
     env(STRIPE_API_VERSION): '2026-07-29.dahlia'
-    # Which REST version of the Mailman API is used. It follows the Mailman a deployment points at, so it is a variable
-    # like the endpoint and the credentials; 3.1 is what the versions we run support.
-    env(MAILMAN_API_VERSION): '3.1'
     # The Supremum's API, which the infimum on the front page and in the footer is drawn from. Without a key the
     # request is refused and the panel keeps whatever it last had, so an empty key is a working deployment rather than
     # a broken one.

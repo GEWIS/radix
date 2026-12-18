@@ -7,7 +7,6 @@ namespace App\Service\Application;
 use App\Service\Api\ApiService;
 use App\Service\Register\ListmonkService;
 use App\Service\Register\MailingListService;
-use App\Service\Register\MailmanService;
 use App\Service\Register\Member as MemberService;
 use DateTimeImmutable;
 use Override;
@@ -47,7 +46,6 @@ class RegisterStatusService implements ResetInterface
         private readonly ApiService $apiService,
         private readonly ListmonkService $listmonkService,
         private readonly MailingListService $mailingListService,
-        private readonly MailmanService $mailmanService,
         private readonly MemberService $memberService,
         private readonly CacheInterface $cache,
     ) {
@@ -65,9 +63,6 @@ class RegisterStatusService implements ResetInterface
      *   syncPaused: bool,
      *   syncPausedUntil: ?DateTimeImmutable,
      *   totalCount: int,
-     *   mailmanLastFetch: ?DateTimeImmutable,
-     *   mailmanLastFetchOverdue: bool,
-     *   mailmanLastSync: ?DateTimeImmutable,
      *   listmonkLastFetch: ?DateTimeImmutable,
      *   listmonkLastFetchOverdue: bool,
      *   listmonkLastSync: ?DateTimeImmutable,
@@ -91,7 +86,6 @@ class RegisterStatusService implements ResetInterface
                 $figures = array_merge(
                     $this->memberService->getStatusFigures(),
                     $this->apiService->getStatusFigures(),
-                    $this->mailmanService->getStatusFigures(),
                     $this->listmonkService->getStatusFigures(),
                     $this->mailingListService->getStatusFigures(),
                 );
@@ -100,7 +94,6 @@ class RegisterStatusService implements ResetInterface
                 // different numbers, and it saves running every one of those queries a second time.
                 $figures['totalCount'] = $figures['prospectives']['paid']
                     + (int) $figures['syncPaused']
-                    + (int) $figures['mailmanLastFetchOverdue']
                     + (int) $figures['listmonkLastFetchOverdue'];
 
                 return $figures;
@@ -132,8 +125,6 @@ class RegisterStatusService implements ResetInterface
             'prospectives' => $data['prospectives'],
             'sync_paused' => $data['syncPaused'],
             'sync_paused_until' => $data['syncPausedUntil'],
-            'mailman_last_fetch' => $data['mailmanLastFetch'],
-            'mailman_last_fetch_overdue' => $data['mailmanLastFetchOverdue'],
             'listmonk_last_fetch' => $data['listmonkLastFetch'],
             'listmonk_last_fetch_overdue' => $data['listmonkLastFetchOverdue'],
             'mailing_list_changes_pending' => $data['mailingListChangesPending'],

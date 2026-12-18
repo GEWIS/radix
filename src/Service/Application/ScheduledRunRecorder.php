@@ -110,8 +110,8 @@ final readonly class ScheduledRunRecorder
     }
 
     /**
-     * A command line is not a valid cache key: `database:mailinglist:fetch all` contains both a reserved character
-     * and a space. The hash distinguishes two commands that sanitise to the same string.
+     * A command line is not a valid cache key: `database:mailinglist:sync-membership -f -vv all` contains both a
+     * reserved character and a space. The hash distinguishes two commands that sanitise to the same string.
      */
     private function key(string $command): string
     {

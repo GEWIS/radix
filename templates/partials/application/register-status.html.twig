@@ -35,20 +35,15 @@
 <div class="panel">
     <div class="panel-heading"><h3>{{ 'Integrations'|trans }}</h3></div>
     <div class="panel-body">
-        {% for service in [
-            {'label': 'Mailman', 'fetch': mailman_last_fetch, 'overdue': mailman_last_fetch_overdue},
-            {'label': 'Listmonk', 'fetch': listmonk_last_fetch, 'overdue': listmonk_last_fetch_overdue},
-        ] %}
-            {{ status.integration(
-                service.label,
-                service.overdue ? 'danger' : 'success',
-                null is same as(service.fetch)
-                    ? 'Never fetched'|trans
-                    : 'Fetched %when%'|trans({'%when%': service.fetch|format_datetime('short', 'short')}),
-                'mailing_list_index',
-                'Lists'|trans,
-            ) }}
-        {% endfor %}
+        {{ status.integration(
+            'Listmonk',
+            listmonk_last_fetch_overdue ? 'danger' : 'success',
+            null is same as(listmonk_last_fetch)
+                ? 'Never fetched'|trans
+                : 'Fetched %when%'|trans({'%when%': listmonk_last_fetch|format_datetime('short', 'short')}),
+            'mailing_list_index',
+            'Lists'|trans,
+        ) }}
         {% set pending = mailing_list_changes_pending.creations + mailing_list_changes_pending.deletions %}
         {{ status.integration(
             'Mailing list synchronisation'|trans,

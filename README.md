@@ -97,7 +97,6 @@ During development, several other services are accessible on your local machine:
 
 - **pgAdmin** - Management interface for PostgreSQL at [`http://localhost:8080/`](http://localhost:8080/).
 - **MailPit** - Email testing at [`http://localhost:8025/`](http://localhost:8025/).
-- **Mailman** - Mailing list management at [`http://localhost:8021/`](http://localhost:8021/) (its REST API is on `8020`).
 - **Listmonk** - Newsletter management at [`http://localhost:8022/`](http://localhost:8022/).
 - **RabbitMQ** - Message broker management at [`http://localhost:15672/`](http://localhost:15672/).
 
@@ -112,7 +111,7 @@ environment is missing aborts the deploy rather than using a development default
 runs the migrations on start.
 
 Values that rarely differ between deployments are passed the same way, but with a default instead of a guard: the mail
-display names, the pinned Stripe and Mailman API versions, the watermark tag, the TU/e subnets. `config/services.yaml`
+display names, the pinned Stripe API version, the watermark tag, the TU/e subnets. `config/services.yaml`
 defaults each of them as well, which is the default for a run outside the stack, so setting one in the stack
 environment is all it takes to change it.
 

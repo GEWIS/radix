@@ -60,7 +60,7 @@ class MainScheduleTest extends KernelTestCase
         'app:users:force-relogin' => 'cron',
         'check:database' => 'maintenance',
         'check:membership:renewal:graduate' => 'maintenance',
-        'database:mailinglist:fetch all' => 'maintenance',
+        'database:mailinglist:fetch' => 'maintenance',
         'database:mailinglist:maintenance -f -vv' => 'maintenance',
         'database:mailinglist:sync-membership -f -vv all' => 'maintenance',
         'database:prospective-members:delete-expired' => 'gdpr',

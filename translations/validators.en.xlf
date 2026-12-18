@@ -321,10 +321,6 @@
         <source>Key code cannot be withdrawn in the past.</source>
         <target state="translated">Key code cannot be withdrawn in the past.</target>
       </trans-unit>
-      <trans-unit id="beIGZxZ" resname="Mailman and Listmonk mailing lists cannot both be set at the same time">
-        <source>Mailman and Listmonk mailing lists cannot both be set at the same time</source>
-        <target state="translated">Mailman and Listmonk mailing lists cannot both be set at the same time</target>
-      </trans-unit>
       <trans-unit id="ctWZwxa" resname="More places are reserved than the list has to give out.">
         <source>More places are reserved than the list has to give out.</source>
         <target>More places are reserved than the list has to give out.</target>

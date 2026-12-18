@@ -7,7 +7,6 @@ namespace App\Command\Register;
 use App\Command\LockingCommand;
 use App\Service\Register\ListmonkService;
 use App\Service\Register\MailingListService;
-use App\Service\Register\MailmanService;
 use Override;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -19,7 +18,7 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
 
 #[AsCommand(
     name: 'database:mailinglist:sync-membership',
-    description: 'Sync mailing list memberships (backends: all, local, mailman, listmonk).',
+    description: 'Sync mailing list memberships (backends: all, local, listmonk).',
 )]
 #[AsCronTask(
     expression: '5 * * * *',
@@ -35,7 +34,6 @@ class MailingListSyncCommand extends LockingCommand
 
     public function __construct(
         private readonly MailingListService $mailingListService,
-        private readonly MailmanService $mailmanService,
         private readonly ListmonkService $listmonkService,
     ) {
         parent::__construct();
@@ -47,12 +45,11 @@ class MailingListSyncCommand extends LockingCommand
         $this->addArgument(
             self::ARGUMENT_BACKEND,
             InputArgument::OPTIONAL,
-            'Target backend: all|local|mailman|listmonk',
+            'Target backend: all|local|listmonk',
             'all',
             [
                 'all',
                 'local',
-                'mailman',
                 'listmonk',
             ],
         );
@@ -85,14 +82,6 @@ class MailingListSyncCommand extends LockingCommand
                 );
                 break;
 
-            case 'mailman':
-                $output->writeln('Syncing mailman mailing list membership:');
-                $this->mailmanService->syncMembership(
-                    $output,
-                    $dryRun,
-                );
-                break;
-
             case 'listmonk':
                 $output->writeln('Syncing listmonk mailing list membership:');
                 $this->listmonkService->syncMembership(
@@ -105,10 +94,6 @@ class MailingListSyncCommand extends LockingCommand
             default:
                 $output->writeln('Syncing all mailing list backends:');
                 $this->mailingListService->syncLocalOnlyMembership(
-                    $output,
-                    $dryRun,
-                );
-                $this->mailmanService->syncMembership(
                     $output,
                     $dryRun,
                 );
