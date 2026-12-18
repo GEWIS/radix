@@ -2,7 +2,8 @@
     <div class="widget-popout">
         <p>{{ 'GEWIS uses functional cookies to make the website function and analytical cookies to provide you with an optimal user experience. If you do not want analytical cookies, you can opt out below.'|trans }}</p>
         <div class="widget-opt-out">
-            <input type="checkbox" id="opt-out" name="opt-out">
+            {# Inert until privacy-widget.js confirms a state with Matomo; the script enables the checkbox. #}
+            <input type="checkbox" id="opt-out" name="opt-out" disabled>
             <label for="opt-out">
                 <strong>
                     {{ 'Analytics are currently'|trans }}
