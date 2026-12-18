@@ -78,6 +78,7 @@ class MemberService
         $projectionMember->middleName = $member->middleName;
         $projectionMember->initials = $member->initials;
         $projectionMember->firstName = $member->firstName;
+        $projectionMember->studentNumber = $member->studentNumber;
         $projectionMember->generation = $member->getGeneration();
         $projectionMember->type = $member->getCurrentOrLastMembership()->type ?? MembershipTypes::Graduate;
         $projectionMember->study = $member->study;

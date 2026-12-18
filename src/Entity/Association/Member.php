@@ -39,6 +39,7 @@ use function array_reduce;
  *     middleName: string,
  *     initials: string,
  *     firstName: string,
+ *     studentNumber: ?string,
  *     birth: string,
  *     generation: int,
  *     type: string,
@@ -103,6 +104,15 @@ class Member
      */
     #[Column(type: Types::STRING)]
     public string $firstName;
+
+    /**
+     * TU/e student number.
+     */
+    #[Column(
+        type: Types::STRING,
+        nullable: true,
+    )]
+    public ?string $studentNumber = null;
 
     /**
      * Generation.
@@ -582,6 +592,7 @@ class Member
             'middleName' => $this->middleName,
             'initials' => $this->initials,
             'firstName' => $this->firstName,
+            'studentNumber' => $this->studentNumber,
             'birth' => $this->birth->format(DateTimeInterface::ATOM),
             'generation' => $this->generation,
             'type' => $this->type->value,
