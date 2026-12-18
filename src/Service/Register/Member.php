@@ -340,6 +340,16 @@ class Member
     }
 
     /**
+     * How many members each overview filter selects over the whole register, for the tabs above the member list.
+     *
+     * @return array<string, int>
+     */
+    public function overviewCounts(): array
+    {
+        return $this->memberRepository->countsForOverview('');
+    }
+
+    /**
      * Check whether a member can be removed.
      */
     public function canRemove(MemberModel $member): bool

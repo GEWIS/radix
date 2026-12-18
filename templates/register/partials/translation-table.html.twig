@@ -1,0 +1,51 @@
+{#
+    A queue of records that still lack a translation: one row per record, the inline form in the target column.
+    The source column is Dutch and the target column English, the direction every register translation runs in,
+    so this partial also works for a queue of another kind of record as long as its rows are TranslationQueueRow.
+    The submit button sits in a column of its own and submits its row's form through the form attribute,
+    because a form cannot span table cells.
+
+    {% include 'register/partials/translation-table.html.twig' with {
+        'rows': rows,
+    } only %}
+
+    rows is a list of App\ViewModel\Register\TranslationQueueRow.
+#}
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 translation-queue-table">
+        <thead>
+            <tr>
+                <th>{{ 'Reference'|trans }}</th>
+                <th><span class="flag-icon flag-icon-nl"></span> {{ 'Dutch'|trans }}</th>
+                <th><span class="flag-icon flag-icon-en"></span> {{ 'English'|trans }}</th>
+                <th><span class="visually-hidden">{{ 'Actions'|trans }}</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td><span class="badge badge-gewis-primary font-monospace">{{ row.reference }}</span></td>
+                    <td><p class="decision-content mb-0">{{ row.sourceContent }}</p></td>
+                    <td>
+                        {{ form_start(row.form, {'attr': {'id': row.formName}}) }}
+                            {{ form_errors(row.form) }}
+                            {{ form_row(row.form.contentEN, {
+                                'label': false,
+                                'row_attr': {'class': 'mb-0'},
+                                'attr': {'class': 'form-control', 'aria-label': 'English'|trans},
+                            }) }}
+                            {# Captured before form_end, which would otherwise render the button into the form cell. #}
+                            {% set saveButton = form_widget(row.form.submit, {
+                                'attr': {
+                                    'class': 'btn btn-sm btn-gewis-primary text-nowrap',
+                                    'form': row.formName,
+                                },
+                            }) %}
+                        {{ form_end(row.form) }}
+                    </td>
+                    <td>{{ saveButton|raw }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

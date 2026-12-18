@@ -6,16 +6,11 @@
     <li class="breadcrumb-item active" aria-current="page">{{ 'Meetings'|trans }}</li>
 {% endblock %}
 
-{% block contents %}
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-        <div>
-            <h2 class="mb-1">{{ 'Meetings'|trans }}</h2>
-            <p class="text-muted mb-0">
-                {{ 'Every meeting that has been minuted, the numbered decisions taken in it, and its documents.'|trans }}
-            </p>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2">
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Meetings'|trans }}{% endblock %}
+        {% block header_actions %}
             <a class="btn btn-outline-secondary" href="{{ path('decision_export_index') }}">
                 <span class="fas fa-file-arrow-down" aria-hidden="true"></span>
                 {{ 'Export a decision list'|trans }}
@@ -26,24 +21,26 @@
                     {{ 'Add New Meeting'|trans }}
                 </a>
             {% endif %}
-        </div>
-    </div>
-    <ul class="nav nav-pills nav-pills-compact mb-3">
-        <li class="nav-item">
-            <a class="nav-link {% if type is null %}active{% endif %}" href="{{ path('admin/meetings/index') }}">
-                {{ 'All'|trans }}
-            </a>
-        </li>
-        {% for meetingType in types %}
-            <li class="nav-item">
-                <a class="nav-link {% if type == meetingType.value %}active{% endif %}"
-                   href="{{ path('admin/meetings/index', {'type': meetingType.value}) }}">
-                    {{ meetingType.getName|trans }}
-                </a>
-            </li>
-        {% endfor %}
-    </ul>
+        {% endblock %}
+        {% block header_tabs_label %}{{ 'Meeting types'|trans }}{% endblock %}
+        {% block header_tabs %}
+            {% include 'partials/application/page-header-tab.html.twig' with {
+                'url': path('admin/meetings/index'),
+                'label': 'All'|trans,
+                'active': type is null,
+            } %}
+            {% for meetingType in types %}
+                {% include 'partials/application/page-header-tab.html.twig' with {
+                    'url': path('admin/meetings/index', {'type': meetingType.value}),
+                    'label': meetingType.getName|trans,
+                    'active': type == meetingType.value,
+                } %}
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
 
+{% block contents %}
     <div class="panel">
         <div class="panel-body">
             <div class="table-responsive">

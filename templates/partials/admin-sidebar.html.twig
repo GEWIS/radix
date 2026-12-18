@@ -4,6 +4,8 @@
     Which row is highlighted is decided by route name, matched on its prefix so that a detail page keeps its
     section lit. The admin routes have a locale suffix (`admin/meetings/index.en`), which is why they are
     matched with `starts with` too rather than compared.
+
+    An area that is a single page is a link rather than a section: expanding a list with one row wastes a click.
 #}
 {% import 'partials/application/sidebar.html.twig' as sidebar %}
 
@@ -26,302 +28,296 @@
 {% endif %}
 {{ sidebar.context('A', 'Administration'|trans, role) }}
 
-{% if null == app.user %}
-    <ul class="sidebar-list">
-        {{ sidebar.link(path('user_login'), 'fa-right-to-bracket', 'Login'|trans, false) }}
-    </ul>
-{% else %}
-    <ul class="sidebar-list">
-        {{ sidebar.link(path('admin/index'), 'fa-gauge', 'Dashboard'|trans, route starts with 'admin/index') }}
-    </ul>
+<div class="sidebar-menu">
+    {% if null == app.user %}
+        <ul class="sidebar-list">
+            {{ sidebar.link(path('user_login'), 'fa-right-to-bracket', 'Login'|trans, false) }}
+        </ul>
+    {% else %}
+        <ul class="sidebar-list">
+            {{ sidebar.link(path('admin/index'), 'fa-gauge', 'Dashboard'|trans, route starts with 'admin/index') }}
+        </ul>
 
-    {% set register = is_granted('ROLE_REGISTER_READ_ONLY') %}
+        {% set register = is_granted('ROLE_REGISTER_READ_ONLY') %}
 
-    {% if register or is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_BOARD') %}
-        <div>
-            {{ sidebar.group('Association'|trans) }}
-            <ul class="sidebar-list">
-                {% if register %}
-                    {{ sidebar.section('members', 'fa-user-group', 'Members'|trans,
-                        route starts with 'member_' or route starts with 'join_prospective_member'
-                        or route starts with 'mailing_', [
+        {% if register or is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_BOARD') %}
+            <div>
+                {{ sidebar.group('Association'|trans) }}
+                <ul class="sidebar-list">
+                    {% if register %}
+                        {{ sidebar.section('members', 'fa-user-group', 'Members'|trans,
+                            route starts with 'member_' or route starts with 'join_prospective_member', [
+                            {
+                                'href': path('member_index'),
+                                'label': 'Overview'|trans,
+                                'active': route starts with 'member_' and not (
+                                    route starts with 'member_attention' or route starts with 'member_bulk_renewal'
+                                ),
+                            },
+                            {
+                                'href': path('member_attention_index'),
+                                'label': 'Attention needed'|trans,
+                                'active': route starts with 'member_attention',
+                            },
+                            {
+                                'href': path('join_prospective_member_index'),
+                                'label': 'Prospective members'|trans,
+                                'active': route starts with 'join_prospective_member',
+                                'count': prospective_awaiting_approval(),
+                            },
+                            {
+                                'href': path('member_bulk_renewal_index'),
+                                'label': 'Bulk renewal'|trans,
+                                'active': route starts with 'member_bulk_renewal',
+                            },
+                        ]) }}
+
+                        {{ sidebar.link(path('mailing_list_index'), 'fa-envelope', 'Mailing lists'|trans,
+                            route starts with 'mailing_') }}
+                    {% elseif is_granted('ROLE_REGISTER_MEMBER_READ_ONLY') %}
+                        {{ sidebar.link(path('member_index'), 'fa-user-group', 'Members'|trans,
+                            route starts with 'member_') }}
+                    {% endif %}
+
+                    {# The serving secretary keeps the meeting and has a board seat for as long as they do; a secretary
+                       who has been relieved keeps reading the register but should not see these rows. #}
+                    {% if is_granted('ROLE_BOARD') %}
+                        {% set meetingAuthorizations = route starts with 'admin/meetings/authorizations' %}
+                        {% set meetingReference = route starts with 'admin/meetings/reference' %}
+                        {{ sidebar.section('meetings', 'fa-gavel', 'Meetings'|trans,
+                            route starts with 'admin/meetings' or route starts with 'decision_export'
+                            or route starts with 'decision_decision_translat', [
+                            {
+                                'href': path('admin/meetings/index'),
+                                'label': 'Overview'|trans,
+                                'active': route starts with 'admin/meetings'
+                                    and not meetingAuthorizations and not meetingReference,
+                            },
+                            {
+                                'href': path('admin/meetings/authorizations'),
+                                'label': 'Authorizations'|trans,
+                                'active': meetingAuthorizations,
+                            },
+                            {
+                                'href': path('admin/meetings/reference/index'),
+                                'label': 'Reference documents'|trans,
+                                'active': meetingReference,
+                            },
+                            is_granted('ROLE_REGISTER_ADMIN') ? {
+                                'href': path('decision_decision_translations'),
+                                'label': 'Untranslated decisions'|trans,
+                                'active': route starts with 'decision_decision_translat',
+                                'count': decisions_awaiting_translation(),
+                            } : null,
+                            {
+                                'href': path('decision_export_index'),
+                                'label': 'Export Decisions'|trans,
+                                'active': route starts with 'decision_export',
+                            },
+                        ]|filter(child => child is not null)) }}
+                    {% endif %}
+
+                    {% set bodiesRoute = route starts with 'admin/bodies' or route starts with 'decision_body' %}
+                    {% if is_granted('ROLE_BOARD') %}
+                        {{ sidebar.section('bodies', 'fa-sitemap', 'Bodies'|trans, bodiesRoute, [
+                            {
+                                'href': path('admin/bodies/index'),
+                                'label': 'Overview'|trans,
+                                'active': (route starts with 'admin/bodies' or route starts with 'decision_body_')
+                                    and not (route starts with 'admin/bodies/approvals'),
+                            },
+                            {
+                                'href': path('admin/bodies/approvals/index'),
+                                'label': 'Approvals'|trans,
+                                'active': route starts with 'admin/bodies/approvals',
+                            },
+                            {
+                                'href': path('admin/bodies/labels/index'),
+                                'label': 'Labels'|trans,
+                                'active': route starts with 'admin/bodies/labels',
+                            },
+                        ]) }}
+                    {% else %}
+                        {{ sidebar.link(path('admin/bodies/index'), 'fa-sitemap', 'Bodies'|trans, bodiesRoute) }}
+                    {% endif %}
+
+                    {% if register %}
+                        {{ sidebar.link(path('query_index'), 'fa-terminal', 'Query'|trans, route starts with 'query_') }}
+                    {% endif %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_BOARD') or is_granted('ROLE_COMPANY_ADMIN') %}
+            <div>
+                {{ sidebar.group('Content'|trans) }}
+                <ul class="sidebar-list">
+                    {% if is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_BOARD') %}
+                        {{ sidebar.section('activities', 'fa-calendar-days', 'Activities'|trans, is_module_active(['activity']), [
+                            {
+                                'href': path('admin/activities/index'),
+                                'label': 'Overview'|trans,
+                                'active': is_module_active(['activity', 'admin']),
+                            },
+                            is_granted('ROLE_BOARD') ? {
+                                'href': path('admin/activities/approvals/index'),
+                                'label': 'Approvals'|trans,
+                                'active': is_module_active(['activity', 'adminapproval']),
+                            } : null,
+                            is_granted('ROLE_BOARD') ? {
+                                'href': path('admin/activities/labels/index'),
+                                'label': 'Labels'|trans,
+                                'active': is_module_active(['activity', 'adminactivitylabel']),
+                            } : null,
+                            {
+                                'href': path('admin/activities/calendar/index'),
+                                'label': 'Option Calendar'|trans,
+                                'active': is_module_active(['activity', 'adminactivitycalendar'])
+                                    or is_module_active(['activity', 'adminproposaldecision'])
+                                    or is_module_active(['activity', 'adminoptionperiod'])
+                                    or is_module_active(['activity', 'adminproposallimit']),
+                            },
+                        ]|filter(child => child is not null)) }}
+                    {% endif %}
+
+                    {% if is_granted('ROLE_COMPANY_ADMIN') or is_granted('ROLE_BOARD') %}
+                        {{ sidebar.section('career', 'fa-briefcase', 'Career'|trans, is_module_active(['career']), [
+                            {
+                                'href': path('admin/career/index'),
+                                'label': 'Overview'|trans,
+                                'active': is_module_active(['career', 'admin'])
+                                    or is_module_active(['career', 'adminpackage'])
+                                    or is_module_active(['career', 'adminvacancy']),
+                            },
+                            {
+                                'href': path('admin/career/approvals/index'),
+                                'label': 'Approvals'|trans,
+                                'active': is_module_active(['career', 'adminapproval']),
+                            },
+                            {
+                                'href': path('admin/career/vacancies/labels/index'),
+                                'label': 'Labels'|trans,
+                                'active': is_module_active(['career', 'adminvacancylabel']),
+                            },
+                        ]) }}
+                    {% endif %}
+
+                    {% if is_granted('ROLE_BOARD') %}
+                        {{ sidebar.section('education', 'fa-graduation-cap', 'Education'|trans, is_module_active(['education']), [
+                            {
+                                'href': path('admin/education/index'),
+                                'label': 'Courses'|trans,
+                                'active': is_module_active(['education', 'admin']),
+                            },
+                            {
+                                'href': path('admin/education/documents/upload'),
+                                'label': 'Upload documents'|trans,
+                                'active': is_module_active(['education', 'adminupload']),
+                            },
+                        ]) }}
+
+                        {{ sidebar.link(path('admin/frontpage/news/index'), 'fa-newspaper', 'News'|trans,
+                            is_module_active(['frontpage', 'adminnews'])) }}
+
+                        {{ sidebar.section('polls', 'fa-square-poll-vertical', 'Polls'|trans,
+                            is_module_active(['frontpage', 'adminpoll'])
+                            or is_module_active(['frontpage', 'adminpollapproval']), [
+                            {
+                                'href': path('admin/frontpage/polls/index'),
+                                'label': 'Overview'|trans,
+                                'active': is_module_active(['frontpage', 'adminpoll']),
+                            },
+                            {
+                                'href': path('admin/frontpage/polls/approvals/index'),
+                                'label': 'Approvals'|trans,
+                                'active': is_module_active(['frontpage', 'adminpollapproval']),
+                            },
+                        ]) }}
+
+                        {{ sidebar.link(path('admin/frontpage/pages/index'), 'fa-file-lines', 'Pages'|trans,
+                            is_module_active(['frontpage', 'adminpage'])) }}
+
+                        {% set photoWeekly = is_module_active(['photo', 'admin', 'weekly']) %}
+                        {{ sidebar.section('photos', 'fa-image', 'Photos'|trans, is_module_active(['photo']), [
+                            {
+                                'href': path('admin/photos/index'),
+                                'label': 'Overview'|trans,
+                                'active': is_module_active(['photo', 'admin']) and not photoWeekly,
+                            },
+                            {
+                                'href': path('admin/photos/weekly'),
+                                'label': 'Photo of the Week'|trans,
+                                'active': photoWeekly,
+                            },
+                        ]) }}
+                    {% endif %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if is_granted('ROLE_ADMIN') %}
+            <div>
+                {{ sidebar.group('System'|trans) }}
+                <ul class="sidebar-list">
+                    {# Every row here matches the action it belongs to. Matching the controller alone and then excluding
+                       the other rows lit the wrong one as soon as a page was added. #}
+                    {% set memberAccounts = is_module_active(['user', 'admin', 'index'])
+                        or is_module_active(['user', 'admin', 'usersessions']) %}
+                    {{ sidebar.link(path('admin/users/index'), 'fa-user-shield', 'Users'|trans, memberAccounts) }}
+
+                    {# Accounts that sign in without being a person. #}
+                    {% set apiPrincipals = route starts with 'user_api_principal' %}
+                    {% set externalApps = is_module_active(['user', 'adminexternalapp']) %}
+                    {{ sidebar.section('integrations', 'fa-plug', 'Integrations'|trans,
+                        apiPrincipals or externalApps, [
                         {
-                            'href': path('member_index'),
-                            'label': 'Overview'|trans,
-                            'active': route starts with 'member_' and not (
-                                route starts with 'member_attention' or route starts with 'member_bulk_renewal'
-                            ),
+                            'href': path('user_api_principal_index'),
+                            'label': 'API principals'|trans,
+                            'active': apiPrincipals,
                         },
                         {
-                            'href': path('member_attention_index'),
-                            'label': 'Attention needed'|trans,
-                            'active': route starts with 'member_attention',
-                        },
-                        {
-                            'href': path('join_prospective_member_index'),
-                            'label': 'Prospective members'|trans,
-                            'active': route starts with 'join_prospective_member',
-                            'count': prospective_awaiting_approval(),
-                        },
-                        {
-                            'href': path('member_bulk_renewal_index'),
-                            'label': 'Bulk renewal'|trans,
-                            'active': route starts with 'member_bulk_renewal',
-                        },
-                        {
-                            'href': path('mailing_list_index'),
-                            'label': 'Mailing lists'|trans,
-                            'active': route starts with 'mailing_',
+                            'href': path('admin/users/apps/index'),
+                            'label': 'External apps'|trans,
+                            'active': externalApps,
                         },
                     ]) }}
-                {% elseif is_granted('ROLE_REGISTER_MEMBER_READ_ONLY') %}
-                    {{ sidebar.link(path('member_index'), 'fa-user-group', 'Members'|trans,
-                        route starts with 'member_') }}
-                {% endif %}
 
-                {# The serving secretary keeps the meeting and has a board seat for as long as they do; a secretary
-                   who has been relieved keeps reading the register but should not see these rows. #}
-                {% if is_granted('ROLE_BOARD') %}
-                    {% set meetingAuthorizations = route starts with 'admin/meetings/authorizations' %}
-                    {% set meetingReference = route starts with 'admin/meetings/reference' %}
-                    {{ sidebar.section('meetings', 'fa-gavel', 'Meetings'|trans,
-                        route starts with 'admin/meetings' or route starts with 'decision_export'
-                        or route starts with 'decision_decision_translat', [
+                    {# What the application is doing, as opposed to what it is set to do. Both are read rather than
+                       changed, and both are read when something has gone wrong: what happened to accounts, and whether
+                       the workers are keeping up. Anything else that bears on those questions belongs here too. #}
+                    {% set securityLog = is_module_active(['user', 'admin', 'securitylog']) %}
+                    {% set queues = is_module_active(['application', 'queue']) %}
+                    {{ sidebar.section('monitoring', 'fa-heart-pulse', 'Monitoring'|trans,
+                        securityLog or queues, [
                         {
-                            'href': path('admin/meetings/index'),
-                            'label': 'Overview'|trans,
-                            'active': route starts with 'admin/meetings'
-                                and not meetingAuthorizations and not meetingReference,
+                            'href': path('admin/users/security-log'),
+                            'label': 'Security log'|trans,
+                            'active': securityLog,
                         },
                         {
-                            'href': path('admin/meetings/authorizations'),
-                            'label': 'Authorizations'|trans,
-                            'active': meetingAuthorizations,
+                            'href': path('admin/queues'),
+                            'label': 'Queues'|trans,
+                            'active': queues,
                         },
-                        {
-                            'href': path('admin/meetings/reference/index'),
-                            'label': 'Reference documents'|trans,
-                            'active': meetingReference,
-                        },
-                        is_granted('ROLE_REGISTER_ADMIN') ? {
-                            'href': path('decision_decision_translations'),
-                            'label': 'Untranslated decisions'|trans,
-                            'active': route starts with 'decision_decision_translat',
-                            'count': decisions_awaiting_translation(),
-                        } : null,
-                        {
-                            'href': path('decision_export_index'),
-                            'label': 'Export'|trans,
-                            'active': route starts with 'decision_export',
-                        },
-                    ]|filter(child => child is not null)) }}
-                {% endif %}
+                    ]) }}
 
-                {{ sidebar.section('bodies', 'fa-sitemap', 'Bodies'|trans,
-                    route starts with 'admin/bodies' or route starts with 'decision_body', [
-                    {
-                        'href': path('admin/bodies/index'),
-                        'label': 'Overview'|trans,
-                        'active': (route starts with 'admin/bodies' or route starts with 'decision_body_')
-                            and not (route starts with 'admin/bodies/approvals'),
-                    },
-                    is_granted('ROLE_BOARD') ? {
-                        'href': path('admin/bodies/approvals/index'),
-                        'label': 'Approvals'|trans,
-                        'active': route starts with 'admin/bodies/approvals',
-                    } : null,
-                    is_granted('ROLE_BOARD') ? {
-                        'href': path('admin/bodies/labels/index'),
-                        'label': 'Labels'|trans,
-                        'active': route starts with 'admin/bodies/labels',
-                    } : null,
-                ]|filter(child => child is not null)) }}
-
-                {% if register %}
-                    {{ sidebar.link(path('query_index'), 'fa-terminal', 'Query'|trans, route starts with 'query_') }}
-                {% endif %}
-            </ul>
-        </div>
+                    {% set announcement = is_module_active(['application', 'announcement']) %}
+                    {% set maintenance = is_module_active(['application', 'maintenance']) %}
+                    {{ sidebar.section('application', 'fa-sliders', 'Application'|trans,
+                        announcement or maintenance, [
+                        {
+                            'href': path('admin/announcement'),
+                            'label': 'Announcement'|trans,
+                            'active': announcement,
+                        },
+                        {
+                            'href': path('admin/maintenance'),
+                            'label': 'Maintenance'|trans,
+                            'active': maintenance,
+                        },
+                    ]) }}
+                </ul>
+            </div>
+        {% endif %}
     {% endif %}
-
-    {% if is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_BOARD') or is_granted('ROLE_COMPANY_ADMIN') %}
-        <div>
-            {{ sidebar.group('Content'|trans) }}
-            <ul class="sidebar-list">
-                {% if is_granted('ROLE_ACTIVE_MEMBER') or is_granted('ROLE_BOARD') %}
-                    {{ sidebar.section('activities', 'fa-calendar-days', 'Activities'|trans, is_module_active(['activity']), [
-                        {
-                            'href': path('admin/activities/index'),
-                            'label': 'Overview'|trans,
-                            'active': is_module_active(['activity', 'admin']),
-                        },
-                        is_granted('ROLE_BOARD') ? {
-                            'href': path('admin/activities/approvals/index'),
-                            'label': 'Approvals'|trans,
-                            'active': is_module_active(['activity', 'adminapproval']),
-                        } : null,
-                        is_granted('ROLE_BOARD') ? {
-                            'href': path('admin/activities/labels/index'),
-                            'label': 'Labels'|trans,
-                            'active': is_module_active(['activity', 'adminactivitylabel']),
-                        } : null,
-                        {
-                            'href': path('admin/activities/calendar/index'),
-                            'label': 'Option Calendar'|trans,
-                            'active': is_module_active(['activity', 'adminactivitycalendar'])
-                                or is_module_active(['activity', 'adminproposaldecision'])
-                                or is_module_active(['activity', 'adminoptionperiod'])
-                                or is_module_active(['activity', 'adminproposallimit']),
-                        },
-                    ]|filter(child => child is not null)) }}
-                {% endif %}
-
-                {% if is_granted('ROLE_COMPANY_ADMIN') or is_granted('ROLE_BOARD') %}
-                    {{ sidebar.section('career', 'fa-briefcase', 'Career'|trans, is_module_active(['career']), [
-                        {
-                            'href': path('admin/career/index'),
-                            'label': 'Overview'|trans,
-                            'active': is_module_active(['career', 'admin'])
-                                or is_module_active(['career', 'adminpackage'])
-                                or is_module_active(['career', 'adminvacancy']),
-                        },
-                        {
-                            'href': path('admin/career/approvals/index'),
-                            'label': 'Approvals'|trans,
-                            'active': is_module_active(['career', 'adminapproval']),
-                        },
-                        {
-                            'href': path('admin/career/vacancies/labels/index'),
-                            'label': 'Labels'|trans,
-                            'active': is_module_active(['career', 'adminvacancylabel']),
-                        },
-                    ]) }}
-                {% endif %}
-
-                {% if is_granted('ROLE_BOARD') %}
-                    {{ sidebar.section('education', 'fa-graduation-cap', 'Education'|trans, is_module_active(['education']), [
-                        {
-                            'href': path('admin/education/index'),
-                            'label': 'Courses'|trans,
-                            'active': is_module_active(['education', 'admin']),
-                        },
-                        {
-                            'href': path('admin/education/documents/upload'),
-                            'label': 'Upload documents'|trans,
-                            'active': is_module_active(['education', 'adminupload']),
-                        },
-                    ]) }}
-
-                    {{ sidebar.section('frontpage', 'fa-house', 'Frontpage'|trans, is_module_active(['frontpage']), [
-                        {
-                            'href': path('admin/frontpage/news/index'),
-                            'label': 'News'|trans,
-                            'active': is_module_active(['frontpage', 'adminnews']),
-                        },
-                        {
-                            'href': path('admin/frontpage/polls/index'),
-                            'label': 'Polls'|trans,
-                            'active': is_module_active(['frontpage', 'adminpoll']),
-                        },
-                        {
-                            'href': path('admin/frontpage/polls/approvals/index'),
-                            'label': 'Poll approvals'|trans,
-                            'active': is_module_active(['frontpage', 'adminpollapproval']),
-                        },
-                        {
-                            'href': path('admin/frontpage/pages/index'),
-                            'label': 'Pages'|trans,
-                            'active': is_module_active(['frontpage', 'adminpage']),
-                        },
-                    ]) }}
-
-                    {% set photoWeekly = is_module_active(['photo', 'admin', 'weekly']) %}
-                    {{ sidebar.section('photos', 'fa-image', 'Photos'|trans, is_module_active(['photo']), [
-                        {
-                            'href': path('admin/photos/index'),
-                            'label': 'Overview'|trans,
-                            'active': is_module_active(['photo', 'admin']) and not photoWeekly,
-                        },
-                        {
-                            'href': path('admin/photos/weekly'),
-                            'label': 'Photo of the Week'|trans,
-                            'active': photoWeekly,
-                        },
-                    ]) }}
-                {% endif %}
-            </ul>
-        </div>
-    {% endif %}
-
-    {% if is_granted('ROLE_ADMIN') %}
-        <div>
-            {{ sidebar.group('System'|trans) }}
-            <ul class="sidebar-list">
-                {# Every row here matches the action it belongs to. Matching the controller alone and then excluding
-                   the other rows lit the wrong one as soon as a page was added. #}
-                {% set memberAccounts = is_module_active(['user', 'admin', 'index'])
-                    or is_module_active(['user', 'admin', 'usersessions']) %}
-                {{ sidebar.section('users', 'fa-user-shield', 'Users'|trans,
-                    memberAccounts, [
-                    {
-                        'href': path('admin/users/index'),
-                        'label': "Members' accounts"|trans,
-                        'active': memberAccounts,
-                    },
-                ]) }}
-
-                {# Accounts that sign in without being a person. #}
-                {% set apiPrincipals = route starts with 'user_api_principal' %}
-                {% set externalApps = is_module_active(['user', 'adminexternalapp']) %}
-                {{ sidebar.section('integrations', 'fa-plug', 'Integrations'|trans,
-                    apiPrincipals or externalApps, [
-                    {
-                        'href': path('user_api_principal_index'),
-                        'label': 'API principals'|trans,
-                        'active': apiPrincipals,
-                    },
-                    {
-                        'href': path('admin/users/apps/index'),
-                        'label': 'External apps'|trans,
-                        'active': externalApps,
-                    },
-                ]) }}
-
-                {# What the application is doing, as opposed to what it is set to do. Both are read rather than
-                   changed, and both are read when something has gone wrong: what happened to accounts, and whether
-                   the workers are keeping up. Anything else that bears on those questions belongs here too. #}
-                {% set securityLog = is_module_active(['user', 'admin', 'securitylog']) %}
-                {% set queues = is_module_active(['application', 'queue']) %}
-                {{ sidebar.section('monitoring', 'fa-heart-pulse', 'Monitoring'|trans,
-                    securityLog or queues, [
-                    {
-                        'href': path('admin/users/security-log'),
-                        'label': 'Security log'|trans,
-                        'active': securityLog,
-                    },
-                    {
-                        'href': path('admin/queues'),
-                        'label': 'Queues'|trans,
-                        'active': queues,
-                    },
-                ]) }}
-
-                {% set announcement = is_module_active(['application', 'announcement']) %}
-                {% set maintenance = is_module_active(['application', 'maintenance']) %}
-                {{ sidebar.section('application', 'fa-sliders', 'Application'|trans,
-                    announcement or maintenance, [
-                    {
-                        'href': path('admin/announcement'),
-                        'label': 'Announcement'|trans,
-                        'active': announcement,
-                    },
-                    {
-                        'href': path('admin/maintenance'),
-                        'label': 'Maintenance'|trans,
-                        'active': maintenance,
-                    },
-                ]) }}
-            </ul>
-        </div>
-    {% endif %}
-{% endif %}
+</div>

@@ -101,7 +101,6 @@ class AdminController extends AbstractController
                     static fn (ReviewQueueSummary $summary): int => count($summary->rows),
                     $queues,
                 )),
-                'oldest' => ($waiting[0]['row'] ?? null)?->submittedAt,
                 'announcements' => $isAdmin
                     ? $this->announcementRepository->findActive(new DateTimeImmutable())
                     : [],

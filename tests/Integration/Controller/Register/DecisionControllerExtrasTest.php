@@ -130,7 +130,7 @@ final class DecisionControllerExtrasTest extends DatabaseTestCase
             $response->getStatusCode(),
         );
         self::assertStringContainsString(
-            'Pick the meetings to include',
+            'export[meetings]',
             (string) $response->getContent(),
         );
     }

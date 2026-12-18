@@ -1,16 +1,17 @@
 {#
     Inside a live component (the default) the controls call the component's `gotoPage` action and the dropdown
     writes the `pageSize` model. Pass `route` (and optionally `routeParams`) to render plain links instead,
-    with `page` and `pageSize` as query parameters.
+    with `page` and `pageSize` as query parameters. `pageParam` and `pageSizeParam` rename those two parameters,
+    for a page that paginates two tables at once.
 
     A component with more than one paginated table passes `table`, the name the component declared it under, so
     that the action pages that one rather than the first.
 #}
-{% macro control(label, targetPage, disabled, active, route, routeParams, pageSize, table) %}
+{% macro control(label, targetPage, disabled, active, route, routeParams, pageSize, table, pageParam, pageSizeParam) %}
     <li class="page-item{% if disabled %} disabled{% endif %}{% if active %} active{% endif %}">
         {% if route %}
             <a class="page-link"
-               href="{{ path(route, routeParams|merge({'page': targetPage, 'pageSize': pageSize})) }}"
+               href="{{ path(route, routeParams|merge({(pageParam): targetPage, (pageSizeParam): pageSize})) }}"
                {% if disabled %}aria-disabled="true" tabindex="-1"{% endif %}>{{ label }}</a>
         {% else %}
             <button type="button" class="page-link"
@@ -28,6 +29,8 @@
 {% set routeParams = routeParams|default({}) %}
 {% set pageSizes = pageSizes|default([10, 25, 50, 100]) %}
 {% set pageSize = pageSize|default(pageSizes|first) %}
+{% set pageParam = pageParam|default('page') %}
+{% set pageSizeParam = pageSizeParam|default('pageSize') %}
 
 {% if totalPages > 1 or totalCount > pageSizes|first %}
     {% set windowStart = max(1, page - 2) %}
@@ -51,7 +54,7 @@
                             data-controller="navigate-select"
                             data-action="navigate-select#navigate">
                         {% for size in pageSizes %}
-                            <option value="{{ path(route, routeParams|merge({'page': 1, 'pageSize': size})) }}"
+                            <option value="{{ path(route, routeParams|merge({(pageParam): 1, (pageSizeParam): size})) }}"
                                     {{ size == pageSize ? 'selected' : '' }}>{{ size }}</option>
                         {% endfor %}
                     </select>
@@ -66,27 +69,27 @@
 
             {% if totalPages > 1 %}
                 <ul class="pagination pagination-sm mb-0">
-                    {{ _self.control('Previous'|trans, page - 1, page <= 1, false, route, routeParams, pageSize, table) }}
+                    {{ _self.control('Previous'|trans, page - 1, page <= 1, false, route, routeParams, pageSize, table, pageParam, pageSizeParam) }}
 
                     {% if windowStart > 1 %}
-                        {{ _self.control(1, 1, false, false, route, routeParams, pageSize, table) }}
+                        {{ _self.control(1, 1, false, false, route, routeParams, pageSize, table, pageParam, pageSizeParam) }}
                         {% if windowStart > 2 %}
                             <li class="page-item disabled"><span class="page-link">...</span></li>
                         {% endif %}
                     {% endif %}
 
                     {% for p in windowStart..windowEnd %}
-                        {{ _self.control(p, p, false, p == page, route, routeParams, pageSize, table) }}
+                        {{ _self.control(p, p, false, p == page, route, routeParams, pageSize, table, pageParam, pageSizeParam) }}
                     {% endfor %}
 
                     {% if windowEnd < totalPages %}
                         {% if windowEnd < totalPages - 1 %}
                             <li class="page-item disabled"><span class="page-link">...</span></li>
                         {% endif %}
-                        {{ _self.control(totalPages, totalPages, false, false, route, routeParams, pageSize, table) }}
+                        {{ _self.control(totalPages, totalPages, false, false, route, routeParams, pageSize, table, pageParam, pageSizeParam) }}
                     {% endif %}
 
-                    {{ _self.control('Next'|trans, page + 1, page >= totalPages, false, route, routeParams, pageSize, table) }}
+                    {{ _self.control('Next'|trans, page + 1, page >= totalPages, false, route, routeParams, pageSize, table, pageParam, pageSizeParam) }}
                 </ul>
             {% endif %}
         </div>

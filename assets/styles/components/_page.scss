@@ -18,8 +18,11 @@ body {
 }
 
 // A panel has its own top margin, and the header band its own padding, so without this the two stack into a gap
-// twice the size of the one between the panels below.
+// twice the size of the one between the panels below. The chain covers the wrappers a page body can start with:
+// a live component root, a row, a column. Panels deeper in the page keep their margin.
 .page-body > .panel:first-child,
-.page-body > .row:first-child > * > .panel:first-child {
+.page-body > :first-child > .panel:first-child,
+.page-body > :first-child > :first-child > .panel:first-child,
+.page-body > :first-child > :first-child > :first-child > .panel:first-child {
     margin-block-start: 0;
 }

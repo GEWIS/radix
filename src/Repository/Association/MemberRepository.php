@@ -21,6 +21,7 @@ use SortDirection;
 
 use function array_map;
 use function ctype_digit;
+use function mb_strtolower;
 use function strtolower;
 use function trim;
 
@@ -231,7 +232,7 @@ class MemberRepository extends ServiceEntityRepository
         );
         $query->setParameter(
             ':name',
-            '%' . strtolower($name) . '%',
+            '%' . mb_strtolower($name) . '%',
         )
             ->setParameter(
                 ':limit',
@@ -532,27 +533,29 @@ class MemberRepository extends ServiceEntityRepository
 
         $search = trim($search);
         if ('' !== $search) {
-            $needle = '%' . strtolower($search) . '%';
+            // The needle folds through the same LOWER(UNACCENT(...)) as the columns, so a search without accents
+            // finds a name with them, as it does on the register's own member search.
+            $needle = '%' . mb_strtolower($search) . '%';
             $expr = $qb->expr()->orX(
                 $qb->expr()->like(
-                    'LOWER(m.firstName)',
-                    ':needle',
+                    'LOWER(UNACCENT(m.firstName))',
+                    'LOWER(UNACCENT(:needle))',
                 ),
                 $qb->expr()->like(
-                    'LOWER(m.middleName)',
-                    ':needle',
+                    'LOWER(UNACCENT(m.middleName))',
+                    'LOWER(UNACCENT(:needle))',
                 ),
                 $qb->expr()->like(
-                    'LOWER(m.lastName)',
-                    ':needle',
+                    'LOWER(UNACCENT(m.lastName))',
+                    'LOWER(UNACCENT(:needle))',
                 ),
                 $qb->expr()->like(
-                    "LOWER(CONCAT(m.firstName, ' ', m.lastName))",
-                    ':needle',
+                    "LOWER(UNACCENT(CONCAT(m.firstName, ' ', m.lastName)))",
+                    'LOWER(UNACCENT(:needle))',
                 ),
                 $qb->expr()->like(
-                    "LOWER(CONCAT(m.firstName, ' ', CONCAT(m.middleName, CONCAT(' ', m.lastName))))",
-                    ':needle',
+                    "LOWER(UNACCENT(CONCAT(m.firstName, ' ', CONCAT(m.middleName, CONCAT(' ', m.lastName)))))",
+                    'LOWER(UNACCENT(:needle))',
                 ),
             );
 

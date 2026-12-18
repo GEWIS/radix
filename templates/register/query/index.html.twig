@@ -3,15 +3,14 @@
 
 {% block page_title %}{{ 'Query'|trans|page_title }}{{ parent() }}{% endblock %}
 
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Query'|trans }}</li>
+{% endblock %}
+
 {% block page_header %}
     {% embed 'partials/application/page-header.html.twig' %}
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Query'|trans }}{% endblock %}
-        {% block header_subtitle %}
-            <p class="page-header-meta mb-0">
-                {{ 'Run Doctrine Query Language against the reporting tables and save what you will need again.'|trans }}
-            </p>
-        {% endblock %}
         {% block header_actions %}
             <a class="btn btn-outline-gewis-primary" target="_blank" rel="noopener"
                href="https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html">
@@ -99,7 +98,7 @@
                     <h3>{{ 'Results'|trans }}</h3>
                     {% if result is defined and null is not same as(result) %}
                         <span class="badge badge-success">
-                            {{ '%number% rows'|trans({'%number%': result|length}) }}
+                            {{ '%number% rows'|trans({'%number%': resultTotal}) }}
                         </span>
                         {# The response to this submission is the result as a file, and Turbo renders neither a
                            download nor any other response that is not HTML, so the browser submits this rather than
@@ -125,7 +124,18 @@
                     {% endif %}
                 </div>
                 {% if result is defined and null is not same as(result) %}
-                    {% include 'register/partials/query/result-table.html.twig' %}
+                    <div class="panel-body">
+                        {% include 'register/partials/query/result-table.html.twig' %}
+                    </div>
+
+                    {% include 'partials/application/pagination.html.twig' with {
+                        'page': currentPage,
+                        'totalPages': totalPages,
+                        'totalCount': resultTotal,
+                        'pageSize': pageSize,
+                        'route': paginationRoute,
+                        'routeParams': paginationRouteParams,
+                    } only %}
                 {% else %}
                     <div class="panel-body">
                         {% include 'partials/application/empty-state.html.twig' with {

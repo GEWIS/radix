@@ -32,7 +32,8 @@ use App\Form\Register\MinutesType;
 use App\Form\Register\OtherTranslationType;
 use App\Form\Register\OtherType;
 use App\Service\Register\Meeting as MeetingService;
-use App\ViewModel\Register\UntranslatedDecision;
+use App\Util\Pagination;
+use App\ViewModel\Register\TranslationQueueRow;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -47,7 +48,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use function array_key_exists;
 use function assert;
 use function ceil;
-use function in_array;
 use function max;
 use function sprintf;
 use function Symfony\Component\Translation\t;
@@ -82,14 +82,6 @@ final class DecisionController extends AbstractController
         'annulment' => AnnulmentType::class,
         'minutes' => MinutesType::class,
         'other' => OtherType::class,
-    ];
-
-    private const int TRANSLATIONS_PAGE_SIZE = 25;
-    private const array TRANSLATIONS_PAGE_SIZES = [
-        10,
-        25,
-        50,
-        100,
     ];
 
     public function __construct(
@@ -332,7 +324,7 @@ final class DecisionController extends AbstractController
         #[MapQueryParameter]
         int $page = 1,
         #[MapQueryParameter]
-        int $pageSize = self::TRANSLATIONS_PAGE_SIZE,
+        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
     ): Response {
         return $this->renderTranslations(
             $page,
@@ -363,7 +355,7 @@ final class DecisionController extends AbstractController
         #[MapQueryParameter]
         int $page = 1,
         #[MapQueryParameter]
-        int $pageSize = self::TRANSLATIONS_PAGE_SIZE,
+        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
     ): Response {
         $subdecision = $this->meetingService->getUntranslatedDecision(
             $type,
@@ -430,20 +422,8 @@ final class DecisionController extends AbstractController
         int $pageSize,
         ?FormInterface $submitted = null,
     ): Response {
-        if (
-            !in_array(
-                $pageSize,
-                self::TRANSLATIONS_PAGE_SIZES,
-                true,
-            )
-        ) {
-            $pageSize = self::TRANSLATIONS_PAGE_SIZE;
-        }
-
-        $page = max(
-            1,
-            $page,
-        );
+        $pageSize = Pagination::pageSize($pageSize);
+        $page = Pagination::page($page);
         $result = $this->meetingService->getUntranslatedDecisions(
             $page,
             $pageSize,
@@ -468,7 +448,6 @@ final class DecisionController extends AbstractController
         }
 
         $rows = [];
-        $forms = [];
 
         foreach ($result['items'] as $subdecision) {
             $name = self::translationFormName(
@@ -478,11 +457,7 @@ final class DecisionController extends AbstractController
                 $subdecision->getDecisionNumber(),
                 $subdecision->sequence,
             );
-            $rows[] = UntranslatedDecision::fromSubDecision(
-                $subdecision,
-                $name,
-            );
-            $forms[$name] = (
+            $form = (
                 null !== $submitted
                 && $name === $submitted->getName()
                     ? $submitted
@@ -496,13 +471,17 @@ final class DecisionController extends AbstractController
                         $pageSize,
                     )
             )->createView();
+            $rows[] = TranslationQueueRow::fromSubDecision(
+                $subdecision,
+                $form,
+                $name,
+            );
         }
 
         return $this->render(
             'register/decision/decision/translations.html.twig',
             [
                 'rows' => $rows,
-                'forms' => $forms,
                 'currentPage' => $page,
                 'pageSize' => $pageSize,
                 'totalPages' => $totalPages,

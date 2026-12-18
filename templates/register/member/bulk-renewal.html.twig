@@ -1,7 +1,5 @@
 {% extends 'layout-register.html.twig' %}
 
-{% import 'register/partials/member/labels.html.twig' as labels %}
-
 {% block page_title %}{{ 'Bulk renew memberships'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -59,68 +57,18 @@
         </div>
     </div>
 
-    {% if null is not same as(preview) %}
-        {% if null is not same as(result) %}
-            <div class="alert alert-success" role="alert">
-                {{ 'Confirmed %count% membership renewal(s).'|trans({'%count%': result.executed_count}) }}
-            </div>
-        {% endif %}
-
-        {% if preview.rows is not empty %}
-            <div class="panel">
-                <div class="panel-heading d-flex flex-wrap align-items-baseline gap-2">
-                    <h3>{{ 'Preview'|trans }}</h3>
-                    <span class="panel-heading-meta">
-                        {{ '%valid% changes, %issues% issues'|trans({
-                            '%valid%': preview.valid_count,
-                            '%issues%': preview.invalid_count,
-                        }) }}
-                    </span>
-                </div>
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ 'Membership number'|trans }}</th>
-                            <th scope="col">{{ 'Name'|trans }}</th>
-                            <th scope="col">{{ 'Last type'|trans }}</th>
-                            <th scope="col">{{ 'New type'|trans }}</th>
-                            <th scope="col">{{ 'Current expiration'|trans }}</th>
-                            <th scope="col">{{ 'New expiration'|trans }}</th>
-                            <th scope="col">{{ 'Status'|trans }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in preview.rows %}
-                            {# A number that could not be resolved, or that is already renewed, has no member. #}
-                            <tr class="{{ row.executed ? 'table-success' : (row.valid ? '' : 'table-danger') }}">
-                                <td>{{ row.member_id ?? 'n/a'|trans }}</td>
-                                <td>{{ null is same as(row.member) ? 'n/a'|trans : row.member.fullName }}</td>
-                                <td>
-                                    {%- if null is same as(row.member) or null is same as(row.member.lastMembership) -%}
-                                        {{ 'n/a'|trans }}
-                                    {%- else -%}
-                                        {{ labels.membership_type(row.member.lastMembership.type) }}
-                                    {%- endif -%}
-                                </td>
-                                <td>
-                                    {{- null is same as(row.member)
-                                        ? 'n/a'|trans
-                                        : labels.membership_type(preview.membership_type) -}}
-                                </td>
-                                <td>{{ row.current_expiration ?? 'n/a'|trans }}</td>
-                                <td>{{ row.new_expiration ?? 'n/a'|trans }}</td>
-                                <td>{{ row.message }}</td>
-                            </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        {% endif %}
+    {% if null is not same as(result) %}
+        <div class="alert alert-success" role="alert">
+            {{ 'Confirmed %count% membership renewal(s).'|trans({'%count%': result.executed_count}) }}
+        </div>
     {% endif %}
 
-    {% if null is same as(result) and null is not same as(preview) and preview.valid_count > 0 %}
+    {{ component('Register:BulkRenewalPreview', {
+        'rowsJson': preview_rows_json,
+        'membershipType': preview_membership_type,
+    }) }}
+
+    {% if null is same as(result) and preview_valid_count > 0 %}
         {{ form_widget(form.intent, {attr: {class: 'btn btn-gewis-primary'}}) }}
     {% else %}
         {# There is nothing to confirm yet, so the button is withheld rather than shown as a dead control. #}

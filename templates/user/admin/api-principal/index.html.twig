@@ -13,11 +13,6 @@
     {% embed 'partials/application/page-header.html.twig' %}
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'API principals'|trans }}{% endblock %}
-        {% block header_subtitle %}
-            <p class="page-header-meta mb-0">
-                {{ 'Who may read the database over the API, and what they may read.'|trans }}
-            </p>
-        {% endblock %}
         {% block header_actions %}
             <a href="{{ path('user_api_principal_create') }}" class="btn btn-gewis-primary">
                 <span class="fas fa-plus" aria-hidden="true"></span>
@@ -29,83 +24,99 @@
 
 {% block contents %}
     <div class="panel">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">{{ 'Description'|trans }}</th>
-                        <th scope="col">{{ 'Permissions'|trans }}</th>
-                        <th scope="col">{{ 'Status'|trans }}</th>
-                        <th scope="col">{{ 'Last used'|trans }}</th>
-                        <th scope="col"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for principal in principals %}
+        <div class="panel-body">
+            {% include 'partials/application/list-search.html.twig' with {
+                'search': search,
+                'id': 'api-principals-search',
+                'placeholder': 'Search by description or token'|trans,
+            } only %}
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
                         <tr>
-                            <td class="font-monospace">{{ principal.id }}</td>
-                            <td>{{ principal.description }}</td>
-                            <td>
-                                <ul class="list-unstyled mb-0">
-                                    {% for permission in principal.permissions %}
-                                        <li>{{ permission|trans }}</li>
-                                    {% endfor %}
-                                </ul>
-                            </td>
-                            <td>
-                                {% if principal.revoked %}
-                                    <span class="badge text-bg-danger">{{ 'Revoked'|trans }}</span>
-                                {% elseif principal.expired %}
-                                    <span class="badge text-bg-warning">{{ 'Expired'|trans }}</span>
-                                {% else %}
-                                    <span class="badge text-bg-success">{{ 'Active'|trans }}</span>
-                                {% endif %}
-                                {% if principal.expiresAt is not null and not principal.revoked %}
-                                    <div class="small text-body-secondary">
-                                        {{ 'Until %date%'|trans({'%date%': principal.expiresAt|date('Y-m-d')}) }}
-                                    </div>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if principal.lastUsedAt is null %}
-                                    <span class="text-body-secondary">{{ 'Never'|trans }}</span>
-                                {% else %}
-                                    {{ principal.lastUsedAt|date('Y-m-d') }}
-                                {% endif %}
-                            </td>
-                            <td>
-                                <div class="d-flex gap-2 justify-content-end">
-                                    <a class="btn btn-sm btn-outline-gewis-primary"
-                                       href="{{ path('user_api_principal_edit', {'id': principal.id}) }}">
-                                        {{ 'Edit'|trans }}
-                                    </a>
-                                    {% if not principal.revoked %}
-                                        <form method="post"
-                                              action="{{ path('user_api_principal_revoke', {'id': principal.id}) }}">
-                                            <input type="hidden" name="_csrf_token"
-                                                   value="{{ csrf_token('api_principal_revoke-' ~ principal.id) }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                {{ 'Revoke'|trans }}
-                                            </button>
-                                        </form>
+                            <th scope="col">#</th>
+                            <th scope="col">{{ 'Description'|trans }}</th>
+                            <th scope="col">{{ 'Permissions'|trans }}</th>
+                            <th scope="col">{{ 'Status'|trans }}</th>
+                            <th scope="col">{{ 'Last used'|trans }}</th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for principal in principals %}
+                            <tr>
+                                <td class="font-monospace">{{ principal.id }}</td>
+                                <td>{{ principal.description }}</td>
+                                <td>
+                                    <ul class="list-unstyled mb-0">
+                                        {% for permission in principal.permissions %}
+                                            <li>{{ permission|trans }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </td>
+                                <td>
+                                    {% if principal.revoked %}
+                                        <span class="badge text-bg-danger">{{ 'Revoked'|trans }}</span>
+                                    {% elseif principal.expired %}
+                                        <span class="badge text-bg-warning">{{ 'Expired'|trans }}</span>
+                                    {% else %}
+                                        <span class="badge text-bg-success">{{ 'Active'|trans }}</span>
                                     {% endif %}
-                                </div>
-                            </td>
-                        </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="6">
-                                {% include 'partials/application/empty-state.html.twig' with {
-                                    icon: 'fa-key',
-                                    title: 'No API principals'|trans,
-                                    body: 'Nothing can read the database over the API yet.'|trans,
-                                } only %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                                    {% if principal.expiresAt is not null and not principal.revoked %}
+                                        <div class="small text-body-secondary">
+                                            {{ 'Until %date%'|trans({'%date%': principal.expiresAt|date('Y-m-d')}) }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if principal.lastUsedAt is null %}
+                                        <span class="text-body-secondary">{{ 'Never'|trans }}</span>
+                                    {% else %}
+                                        {{ principal.lastUsedAt|date('Y-m-d') }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <a class="btn btn-sm btn-outline-gewis-primary"
+                                           href="{{ path('user_api_principal_edit', {'id': principal.id}) }}">
+                                            {{ 'Edit'|trans }}
+                                        </a>
+                                        {% if not principal.revoked %}
+                                            <form method="post"
+                                                  action="{{ path('user_api_principal_revoke', {'id': principal.id}) }}">
+                                                <input type="hidden" name="_csrf_token"
+                                                       value="{{ csrf_token('api_principal_revoke-' ~ principal.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    {{ 'Revoke'|trans }}
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6">
+                                    {% include 'partials/application/empty-state.html.twig' with {
+                                        icon: 'fa-key',
+                                        title: 'No API principals'|trans,
+                                        body: 'Nothing can read the database over the API yet.'|trans,
+                                    } only %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': currentPage,
+                'totalPages': totalPages,
+                'totalCount': totalCount,
+                'pageSize': pageSize,
+                'route': 'user_api_principal_index',
+            } only %}
         </div>
     </div>
 {% endblock %}

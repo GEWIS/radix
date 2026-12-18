@@ -2,15 +2,14 @@
 
 {% block page_title %}{{ 'Members'|trans|page_title }}{{ parent() }}{% endblock %}
 
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Members'|trans }}</li>
+{% endblock %}
+
 {% block page_header %}
     {% embed 'partials/application/page-header.html.twig' %}
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Members'|trans }}{% endblock %}
-        {% block header_subtitle %}
-            <p class="page-header-meta mb-0">
-                {{ 'Everyone on the register, and what needs doing about them.'|trans }}
-            </p>
-        {% endblock %}
         {% block header_actions %}
             {% if is_granted('ROLE_REGISTER_ADMIN') %}
                 <a class="btn btn-outline-gewis-primary" href="{{ path('member_bulk_renewal_index') }}">
@@ -22,6 +21,21 @@
                     {{ 'Register member'|trans }}
                 </a>
             {% endif %}
+        {% endblock %}
+        {% block header_tabs_label %}{{ 'Member views'|trans }}{% endblock %}
+        {% block header_tabs %}
+            {% for option in filters %}
+                {% set tabParams = {'filter': option.value} %}
+                {% if search != '' %}
+                    {% set tabParams = tabParams|merge({'search': search}) %}
+                {% endif %}
+                {% include 'partials/application/page-header-tab.html.twig' with {
+                    'url': path('member_index', tabParams),
+                    'label': option.getName|trans,
+                    'count': counts[option.value] ?? 0,
+                    'active': option == filter,
+                } %}
+            {% endfor %}
         {% endblock %}
     {% endembed %}
 {% endblock %}

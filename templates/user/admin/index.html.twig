@@ -1,16 +1,16 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% block page_title %}{{ 'Overview'|trans|page_title }}{{ 'Users'|trans|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ 'Users'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
-    <li class="breadcrumb-item active" aria-current="page">
-        <a href="{{ path('admin/users/index') }}">
-            {{ 'Users'|trans }}
-        </a>
-    </li>
-    <li class="breadcrumb-item active" aria-current="page">
-        {{ 'Overview'|trans }}
-    </li>
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Users'|trans }}</li>
+{% endblock %}
+
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Users'|trans }}{% endblock %}
+    {% endembed %}
 {% endblock %}
 
 {% block contents %}

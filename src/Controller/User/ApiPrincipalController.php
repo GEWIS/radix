@@ -5,18 +5,32 @@ declare(strict_types=1);
 namespace App\Controller\User;
 
 use App\Entity\User\ApiPrincipal;
+use App\Entity\User\Enums\UserRoles;
 use App\Form\User\ApiPrincipalType;
 use App\Service\User\ApiPrincipalService;
+use App\Util\Pagination;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function Symfony\Component\Translation\t;
 
+/**
+ * Bearer tokens are credentials rather than a page about them, so reading the list requires an administrator as much
+ * as changing it does; the association's administrator is named next to the register's because a token is not the
+ * register. The guard is on the controller rather than in the firewall, so it applies wherever the page is mounted.
+ */
+#[IsGranted(
+    new Expression(
+        'is_granted("' . UserRoles::Admin->value . '") or is_granted("' . UserRoles::RegisterAdmin->value . '")',
+    ),
+)]
 #[Route(path: '/users/api-principals')]
 final class ApiPrincipalController extends AbstractController
 {
@@ -29,12 +43,30 @@ final class ApiPrincipalController extends AbstractController
         name: 'user_api_principal_index',
         methods: ['GET'],
     )]
-    public function index(): Response
-    {
+    public function index(
+        #[MapQueryParameter]
+        string $search = '',
+        #[MapQueryParameter]
+        int $page = 1,
+        #[MapQueryParameter]
+        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
+    ): Response {
+        $pageSize = Pagination::pageSize($pageSize);
+        $result = $this->apiPrincipalService->paginate(
+            $page,
+            $pageSize,
+            $search,
+        );
+
         return $this->render(
             'user/admin/api-principal/index.html.twig',
             [
-                'principals' => $this->apiPrincipalService->findAll(),
+                'principals' => $result['items'],
+                'search' => $search,
+                'currentPage' => $result['page'],
+                'totalPages' => $result['totalPages'],
+                'totalCount' => $result['total'],
+                'pageSize' => $pageSize,
             ],
         );
     }

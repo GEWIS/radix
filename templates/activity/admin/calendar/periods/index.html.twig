@@ -15,19 +15,25 @@
     </li>
 {% endblock %}
 
-{% block contents %}
-    <div class="panel">
-        <div class="panel-heading d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div>
-                <h3 class="mb-0">{{ 'Rounds'|trans }}</h3>
-                <p class="text-muted small mb-0">
-                    {{ 'Opening a round sets nothing up for any body. Every body may propose straight away, including one founded after the round opened.'|trans }}
-                </p>
-            </div>
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Rounds'|trans }}{% endblock %}
+        {% block header_subtitle %}
+            <p class="page-header-meta mb-0">
+                {{ 'Opening a round sets nothing up for any body. Every body may propose straight away, including one founded after the round opened.'|trans }}
+            </p>
+        {% endblock %}
+        {% block header_actions %}
             <a href="{{ path('admin/activities/calendar/periods/create') }}" class="btn btn-gewis-primary">
                 <span class="fas fa-plus"></span> {{ 'Open a round'|trans }}
             </a>
-        </div>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
+
+{% block contents %}
+    <div class="panel">
         <div class="panel-body">
             {% if periods is empty %}
                 <p class="text-muted mb-0">

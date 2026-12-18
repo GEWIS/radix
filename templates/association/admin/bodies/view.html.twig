@@ -9,44 +9,48 @@
     <li class="breadcrumb-item active" aria-current="page">{{ body.abbr }}</li>
 {% endblock %}
 
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}
+            {{ body.name }} <small class="text-muted">({{ body.abbr }})</small>
+        {% endblock %}
+        {% block header_subtitle %}
+            {% set live = information ? information.getLiveRevision : null %}
+            <p class="page-header-meta mb-0">
+                {% if revision is null %}
+                    {{ 'This body has no page yet.'|trans }}
+                {% else %}
+                    {{ 'Revision #%number%'|trans({'%number%': revision.getRevisionNumber}) }}
+                    {% include 'partials/application/revision-status-badge.html.twig' with {
+                        'status': revision.status,
+                        'live': live ? live.getRevisionNumber : null,
+                    } only %}
+                {% endif %}
+            </p>
+        {% endblock %}
+        {% block header_actions %}
+            {% if revision is null or revision.status.isEditableByAuthor %}
+                <a href="{{ path('admin/bodies/edit', {'body': body.id}) }}"
+                   class="btn btn-gewis-primary">
+                    {{ revision is null ? 'Start a page'|trans : 'Edit the draft'|trans }}
+                </a>
+            {% else %}
+                <form method="post" action="{{ path('admin/bodies/revise', {'body': body.id}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('body_revise-' ~ body.id) }}">
+                    <button type="submit" class="btn btn-gewis-primary">{{ 'Revise the page'|trans }}</button>
+                </form>
+            {% endif %}
+            {% if revision is not null %}
+                <a href="{{ path('admin/bodies/approvals/review', {'revision': revision.id}) }}"
+                   class="btn btn-outline-secondary">{{ 'Open the review'|trans }}</a>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
+
 {% block contents %}
     {% set live = information ? information.getLiveRevision : null %}
-
-    <div class="row mb-3">
-        <div class="col-md-12 d-flex flex-wrap justify-content-between align-items-start gap-2">
-            <div>
-                <h2 class="mb-1">{{ body.name }} <small class="text-muted">({{ body.abbr }})</small></h2>
-                <p class="text-muted mb-0">
-                    {% if revision is null %}
-                        {{ 'This body has no page yet.'|trans }}
-                    {% else %}
-                        {{ 'Revision #%number%'|trans({'%number%': revision.getRevisionNumber}) }}
-                        {% include 'partials/application/revision-status-badge.html.twig' with {
-                            'status': revision.status,
-                            'live': live ? live.getRevisionNumber : null,
-                        } only %}
-                    {% endif %}
-                </p>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                {% if revision is null or revision.status.isEditableByAuthor %}
-                    <a href="{{ path('admin/bodies/edit', {'body': body.id}) }}"
-                       class="btn btn-gewis-primary">
-                        {{ revision is null ? 'Start a page'|trans : 'Edit the draft'|trans }}
-                    </a>
-                {% else %}
-                    <form method="post" action="{{ path('admin/bodies/revise', {'body': body.id}) }}">
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('body_revise-' ~ body.id) }}">
-                        <button type="submit" class="btn btn-gewis-primary">{{ 'Revise the page'|trans }}</button>
-                    </form>
-                {% endif %}
-                {% if revision is not null %}
-                    <a href="{{ path('admin/bodies/approvals/review', {'revision': revision.id}) }}"
-                       class="btn btn-outline-secondary">{{ 'Open the review'|trans }}</a>
-                {% endif %}
-            </div>
-        </div>
-    </div>
 
     {% if showsPage %}
         {% if revision is null %}

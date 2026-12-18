@@ -94,6 +94,34 @@ class MailingListRepository extends ServiceEntityRepository
     }
 
     /**
+     * The number of subscriptions per mailing list in one query, so the overview does not count each list on its
+     * own.
+     *
+     * @return array<string, int>
+     */
+    public function subscriberCounts(): array
+    {
+        /** @var list<array{name: string, total: int}> $rows */
+        $rows = $this->createQueryBuilder('l')
+            ->select('l.name')
+            ->addSelect('COUNT(m.mailingList) AS total')
+            ->leftJoin(
+                'l.mailingListMemberships',
+                'm',
+            )
+            ->groupBy('l.name')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['name']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
      * Find all mailing lists that are on the subscription form.
      *
      * @return array<array-key, MailingList>

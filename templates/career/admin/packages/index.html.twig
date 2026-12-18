@@ -33,16 +33,38 @@
     <li class="breadcrumb-item active" aria-current="page">{{ 'Career'|trans }}</li>
 {% endblock %}
 
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Career'|trans }}{% endblock %}
+        {% block header_subtitle %}
+            <p class="page-header-meta mb-0">
+                {{ 'What runs out or starts before %date%.'|trans({'%date%': horizon|date('j F Y')}) }}
+            </p>
+        {% endblock %}
+        {% block header_tabs_label %}{{ 'Career sections'|trans }}{% endblock %}
+        {% block header_tabs %}
+            {% include 'partials/application/page-header-tab.html.twig' with {
+                'url': path('admin/career/index'),
+                'label': 'Companies'|trans,
+                'count': counts.companies,
+            } %}
+            {% include 'partials/application/page-header-tab.html.twig' with {
+                'url': path('admin/career/packages/index'),
+                'label': 'Packages'|trans,
+                'count': counts.packages,
+                'active': true,
+            } %}
+            {% include 'partials/application/page-header-tab.html.twig' with {
+                'url': path('admin/career/vacancies/index'),
+                'label': 'Vacancies'|trans,
+                'count': counts.vacancies,
+            } %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
+
 {% block contents %}
-    {% include 'partials/career/admin/overview-tabs.html.twig' with {
-        'active': 'packages',
-        'counts': counts,
-    } only %}
-
-    <p class="text-muted">
-        {{ 'What runs out or starts before %date%.'|trans({'%date%': horizon|date('j F Y')}) }}
-    </p>
-
     <div class="panel">
         <div class="panel-heading">
             <h3>{{ 'Expiring soon'|trans }}</h3>

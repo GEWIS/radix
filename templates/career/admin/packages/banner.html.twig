@@ -14,12 +14,42 @@
     <li class="breadcrumb-item active" aria-current="page">{{ 'Banner'|trans }}</li>
 {% endblock %}
 
-{% block contents %}
-    {% embed 'partials/career/admin/company-tabs.html.twig' with {
-        'company': company,
-        'active': 'packages',
-    } only %}{% endembed %}
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_status %}
+            <span class="page-header-eyebrow">{{ company.slugName }}</span>
+        {% endblock %}
+        {% block header_title %}{{ company.name }}{% endblock %}
+        {% block header_actions %}
+            {% if company.liveRevision is not null and not company.hidden %}
+                <a href="{{ path('career/company', {'slug': company.slugName}) }}"
+                   class="btn btn-outline-gewis-primary" target="_blank">
+                    <span class="fas fa-arrow-up-right-from-square" aria-hidden="true"></span>
+                    {{ 'View public page'|trans }}
+                </a>
+            {% endif %}
+        {% endblock %}
+        {% block header_tabs_label %}{{ 'Company sections'|trans }}{% endblock %}
+        {% block header_tabs %}
+            {% include 'partials/application/page-header-tab.html.twig' with {
+                'url': path('admin/career/companies/view', {'company': company.id}),
+                'label': 'Profile'|trans,
+            } %}
+            {% include 'partials/application/page-header-tab.html.twig' with {
+                'url': path('admin/career/companies/vacancies', {'company': company.id}),
+                'label': 'Vacancies'|trans,
+            } %}
+            {% include 'partials/application/page-header-tab.html.twig' with {
+                'url': path('admin/career/packages/company', {'company': company.id}),
+                'label': 'Packages'|trans,
+                'active': true,
+            } %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
 
+{% block contents %}
     {% include 'partials/career/banner-manage.html.twig' with {
         'package': package,
         'form': form,
