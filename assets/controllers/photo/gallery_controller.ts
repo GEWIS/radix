@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import type PhotoSwipeLightbox from 'photoswipe/lightbox';
 
 import { spriteIcon, ViewerInteractions } from './viewer_interactions.ts';
 
@@ -92,7 +93,7 @@ export default class extends Controller<HTMLElement> {
     private slots: Slot[] = [];
     private indexByPid = new Map<number, number>();
     private slides: SlideData[] = [];
-    private lightbox: any = null;
+    private lightbox: PhotoSwipeLightbox | null = null;
     private aborted = false;
     private renderScheduled = false;
     // Whether opening the viewer pushed a history entry (an in-page open). A deep link arriving with #pid already in
@@ -203,7 +204,7 @@ export default class extends Controller<HTMLElement> {
         const closeSVG = `<svg aria-hidden="true" class="pswp__icn" viewBox="0 0 32 32" width="32" height="32"><use href="${sprite}#xmark" x="6" y="6" width="20" height="20"></use></svg>`;
         const zoomSVG = `<svg aria-hidden="true" class="pswp__icn" viewBox="0 0 32 32" width="32" height="32"><use class="pswp__icn-zoom-plus" href="${sprite}#magnifying-glass-plus" x="6" y="6" width="20" height="20"></use><use class="pswp__icn-zoom-minus" href="${sprite}#magnifying-glass-minus" x="6" y="6" width="20" height="20"></use></svg>`;
 
-        this.lightbox = new PhotoSwipeLightbox({
+        const lightbox = new PhotoSwipeLightbox({
             dataSource: this.slides,
             // secondaryZoomLevel is the gentle double-tap / zoom-button target; pinch and the mouse wheel keep zooming
             // past it, up to maxZoomLevel, for close inspection.
@@ -220,11 +221,16 @@ export default class extends Controller<HTMLElement> {
             zoomTitle: this.labelsValue.zoom ?? '',
             pswpModule: () => import('photoswipe'),
         });
-        this.registerToolbarButtons();
+        this.lightbox = lightbox;
+        this.registerToolbarButtons(lightbox);
         // Update the hash when the user navigates between photos.
-        this.lightbox.on('change', (): void => this.updateHash(this.lightbox.pswp.currIndex));
+        lightbox.on('change', (): void => {
+            if (undefined !== lightbox.pswp) {
+                this.updateHash(lightbox.pswp.currIndex);
+            }
+        });
         // The tag/vote/profile layer attaches its own lightbox listeners; it must exist before init().
-        new ViewerInteractions(this.lightbox, {
+        new ViewerInteractions(lightbox, {
             detailsUrlTemplate: this.detailsUrlValue,
             tagUrlTemplate: this.tagUrlValue,
             tagRemoveUrlTemplate: this.tagRemoveUrlValue,
@@ -236,8 +242,8 @@ export default class extends Controller<HTMLElement> {
             iconSpriteUrl: this.iconSpriteUrlValue,
             labels: this.labelsValue,
         });
-        this.lightbox.on('close', (): void => this.onViewerClosed());
-        this.lightbox.init();
+        lightbox.on('close', (): void => this.onViewerClosed());
+        lightbox.init();
     }
 
     private columnCount(width: number): number {
@@ -616,23 +622,28 @@ export default class extends Controller<HTMLElement> {
         }
     }
 
-    private registerToolbarButtons(): void {
-        this.lightbox.on('uiRegister', (): void => {
-            this.lightbox.pswp.ui.registerElement({
+    private registerToolbarButtons(lightbox: PhotoSwipeLightbox): void {
+        lightbox.on('uiRegister', (): void => {
+            const pswp = lightbox.pswp;
+            if (undefined === pswp) {
+                return;
+            }
+
+            pswp.ui.registerElement({
                 name: 'share-button',
                 order: 12,
                 isButton: true,
                 tagName: 'button',
                 html: spriteIcon(this.iconSpriteUrlValue, 'share-nodes'),
                 onClick: (_event: MouseEvent, element: HTMLElement): void => {
-                    const slide = this.slides[this.lightbox.pswp.currIndex];
+                    const slide = this.slides[pswp.currIndex];
                     const link = `${window.location.origin}${window.location.pathname}#pid=${slide.pid}`;
                     void navigator.clipboard?.writeText(link);
                     this.flashCopied(element);
                 },
             });
 
-            this.lightbox.pswp.ui.registerElement({
+            pswp.ui.registerElement({
                 name: 'download-button',
                 order: 13,
                 isButton: true,
@@ -641,15 +652,15 @@ export default class extends Controller<HTMLElement> {
                 onInit: (element: HTMLAnchorElement): void => {
                     element.setAttribute('download', '');
                     element.setAttribute('rel', 'noopener');
-                    this.lightbox.pswp.on('change', (): void => {
-                        element.href = this.slides[this.lightbox.pswp.currIndex].downloadUrl;
+                    pswp.on('change', (): void => {
+                        element.href = this.slides[pswp.currIndex].downloadUrl;
                     });
                 },
             });
 
             // Only virtual albums (the weekly album) set an albumUrl; there the button links to the photo's real album,
             // otherwise it stays hidden (order > the preloader divider so it is placed with the right-hand buttons).
-            this.lightbox.pswp.ui.registerElement({
+            pswp.ui.registerElement({
                 name: 'album-button',
                 order: 9,
                 isButton: true,
@@ -662,8 +673,8 @@ export default class extends Controller<HTMLElement> {
                     element.title = this.labelsValue.goToAlbum ?? '';
                     // Hidden until a slide with an albumUrl is shown, so it does not flash on open.
                     element.hidden = true;
-                    this.lightbox.pswp.on('change', (): void => {
-                        const albumUrl = this.slides[this.lightbox.pswp.currIndex]?.albumUrl ?? null;
+                    pswp.on('change', (): void => {
+                        const albumUrl = this.slides[pswp.currIndex]?.albumUrl ?? null;
                         element.hidden = null === albumUrl;
                         if (null !== albumUrl) {
                             element.href = albumUrl;
@@ -674,7 +685,7 @@ export default class extends Controller<HTMLElement> {
 
             // Per slide rather than per page, so a member's or a body's tagged photos link to each photo's own
             // activity.
-            this.lightbox.pswp.ui.registerElement({
+            pswp.ui.registerElement({
                 name: 'activity-button',
                 order: 8,
                 isButton: true,
@@ -685,8 +696,8 @@ export default class extends Controller<HTMLElement> {
                     element.dataset.turbo = 'false';
                     element.title = this.labelsValue.goToActivity ?? '';
                     element.hidden = true;
-                    this.lightbox.pswp.on('change', (): void => {
-                        const activityUrl = this.slides[this.lightbox.pswp.currIndex]?.activityUrl ?? null;
+                    pswp.on('change', (): void => {
+                        const activityUrl = this.slides[pswp.currIndex]?.activityUrl ?? null;
                         element.hidden = null === activityUrl;
                         if (null !== activityUrl) {
                             element.href = activityUrl;

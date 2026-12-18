@@ -7,16 +7,6 @@ const RELOAD_THROTTLE_MS = 60000;
 const RECOVER_BASE_MS = 1000;
 const RECOVER_MAX_MS = 60000;
 
-declare global {
-    interface Window {
-        bootstrap: {
-            Toast: {
-                getOrCreateInstance(element: Element): { show(): void };
-            };
-        };
-    }
-}
-
 interface Envelope {
     type: string;
     [key: string]: unknown;

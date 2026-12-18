@@ -1,19 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import type { ActionEvent } from '@hotwired/stimulus';
 
-declare global {
-    interface Window {
-        bootstrap: {
-            Modal: {
-                getOrCreateInstance(element: Element): {
-                    show(relatedTarget?: Element): void;
-                    hide(): void;
-                };
-            };
-        };
-    }
-}
-
 /** What a picture is placed into: both description editors record when they were last focused and insert an image. */
 interface ImageHostEditor {
     readonly focusedAt: number;

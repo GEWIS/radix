@@ -1,4 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
+import type Cropper from 'cropperjs';
+import type { CropperSelection } from 'cropperjs';
 
 type Rectangle = { x: number; y: number; width: number; height: number };
 
@@ -54,13 +56,9 @@ export default class extends Controller<HTMLElement> {
     declare readonly sourceWidthValue: number;
     declare readonly rectangleValue: Partial<Rectangle>;
 
-    private cropper?: {
-        getCropperImage(): (Element & { $ready(): Promise<unknown>; $center(size: string): void }) | null;
-        getCropperSelection(): Element | null;
-        destroy(): void;
-    };
+    private cropper?: Cropper;
 
-    private selection?: Element;
+    private selection?: CropperSelection;
 
     private observer?: ResizeObserver;
 
@@ -255,9 +253,7 @@ export default class extends Controller<HTMLElement> {
      * canvas it would start out partly beside it, with nothing to cut there.
      */
     private place(frame: Rectangle, bounds: Rectangle): void {
-        (this.selection as unknown as {
-            $change?(x: number, y: number, width: number, height: number): void;
-        }).$change?.(frame.x, frame.y, frame.width, frame.height);
+        this.selection?.$change(frame.x, frame.y, frame.width, frame.height);
 
         this.write(frame, bounds);
     }

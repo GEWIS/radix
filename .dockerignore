@@ -38,6 +38,8 @@ data/
 docs/
 public/bundles/
 tests/
+tsconfig.json
+types/
 var/
 vendor/
 .buildpath

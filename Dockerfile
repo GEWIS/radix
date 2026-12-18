@@ -133,6 +133,23 @@ ENV PANTHER_CHROME_ARGUMENTS='--disable-dev-shm-usage'
 RUN apt-get update && apt-get install -y --no-install-recommends chromium chromium-driver && rm -rf /var/lib/apt/lists/*
 ###< symfony/panther ###
 
+# The type checker for `make typecheck`. TypeScript 7 is a native binary, published on npm as one package per platform
+# with the lib.*.d.ts files next to it, so no Node is needed. The CI workflow reads the version from this line.
+ARG TARGETARCH
+ARG TYPESCRIPT_VERSION=7.1.2
+
+RUN <<-EOF
+    case "$TARGETARCH" in
+        amd64) TSC_ARCH=linux-x64 ;;
+        arm64) TSC_ARCH=linux-arm64 ;;
+        *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;;
+    esac
+    mkdir -p /usr/local/lib/typescript
+    curl -L --fail --no-progress-meter "https://registry.npmjs.org/@typescript/typescript-${TSC_ARCH}/-/typescript-${TSC_ARCH}-${TYPESCRIPT_VERSION}.tgz" \
+        | tar -xz -C /usr/local/lib/typescript --strip-components=2 package/lib
+    ln -s /usr/local/lib/typescript/tsc /usr/local/bin/tsc
+EOF
+
 COPY --link docker/app/frankenphp/conf.d/20-radix.dev.ini $PHP_INI_DIR/app.conf.d/
 
 ARG GIT_COMMIT

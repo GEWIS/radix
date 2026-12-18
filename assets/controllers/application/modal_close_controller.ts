@@ -1,15 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
 
-declare global {
-    interface Window {
-        bootstrap: {
-            Modal: {
-                getInstance(element: Element): { hide(): void } | null;
-            };
-        };
-    }
-}
-
 /**
  * Closes the modal on a scoped `signup:success` event. The event contains the list id in its detail, so with several
  * lists on the page only the matching modal closes. The modal is rendered inside the live component, so on a

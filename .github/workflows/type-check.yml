@@ -1,0 +1,50 @@
+name: TypeScript Type Check
+
+# Only run this action on pull requests (creation, synchronisation, and reopening).
+on: [pull_request]
+
+# Cancel running jobs that have become stale through updates to the ref (e.g., pushes to a pull request).
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+    tsc:
+        name: tsc
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+                with:
+                    persist-credentials: false
+
+            # Composer installs the declarations of @symfony/ux-live-component, which tsconfig.json reads from vendor/.
+            -   name: Install PHP
+                uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+                with:
+                    php-version: '8.5'
+                    extensions: 'curl, ffi, gd, intl, opcache, pcntl, pdo_pgsql, redis, sockets, zip'
+                    coverage: none
+
+            -   name: Install dependencies with Composer
+                uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+                with:
+                    composer-options: '--no-dev --no-scripts --no-autoloader'
+
+            # The same binary the development image installs, at the version pinned in the Dockerfile, so a local
+            # `make typecheck` and this job cannot disagree.
+            -   name: Install tsc
+                run: |
+                    version="$(sed -n 's/^ARG TYPESCRIPT_VERSION=//p' Dockerfile)"
+                    mkdir -p "$RUNNER_TEMP/typescript"
+                    curl -L --fail --no-progress-meter "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-${version}.tgz" \
+                        | tar -xz -C "$RUNNER_TEMP/typescript" --strip-components=2 package/lib
+                    echo "$RUNNER_TEMP/typescript" >> "$GITHUB_PATH"
+
+            -   name: Run tsc
+                run: tsc --pretty false
