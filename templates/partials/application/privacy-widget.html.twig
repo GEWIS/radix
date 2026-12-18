@@ -20,7 +20,12 @@
             </label>
         </div>
         <div class="widget-dismiss">
-            <a href="">
+            <a href="{{ page_path(
+                category: 'vereniging',
+                categoryEn: 'association',
+                subCategory: 'reglementen',
+                subCategoryEn: 'regulations',
+            ) }}">
                 {{ 'Privacy Policy'|trans }}
             </a>
             <button class="btn btn-gewis-primary" data-action="click->privacy-widget#dismiss">{{ 'Continue'|trans }}</button>
