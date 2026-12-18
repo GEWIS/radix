@@ -98,7 +98,7 @@
                     <h3>{{ 'Results'|trans }}</h3>
                     {% if result is defined and null is not same as(result) %}
                         <span class="badge badge-success">
-                            {{ '%number% rows'|trans({'%number%': result|length}) }}
+                            {{ '%number% rows'|trans({'%number%': resultTotal}) }}
                         </span>
                         {# The response to this submission is the result as a file, and Turbo renders neither a
                            download nor any other response that is not HTML, so the browser submits this rather than
@@ -127,6 +127,15 @@
                     <div class="panel-body">
                         {% include 'register/partials/query/result-table.html.twig' %}
                     </div>
+
+                    {% include 'partials/application/pagination.html.twig' with {
+                        'page': currentPage,
+                        'totalPages': totalPages,
+                        'totalCount': resultTotal,
+                        'pageSize': pageSize,
+                        'route': paginationRoute,
+                        'routeParams': paginationRouteParams,
+                    } only %}
                 {% else %}
                     <div class="panel-body">
                         {% include 'partials/application/empty-state.html.twig' with {

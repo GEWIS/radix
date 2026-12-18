@@ -17,6 +17,7 @@ use App\Service\Application\FileStorageException;
 use App\Service\Association\MeetingDocumentService;
 use App\Service\Association\MeetingMinutesService;
 use App\Service\Association\VersionLabelSuggester;
+use App\Util\Pagination;
 use App\ViewModel\Association\MeetingOverviewRow;
 use App\ViewModel\Association\MeetingStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -177,8 +178,17 @@ class AdminMeetingController extends AbstractController
         defaults: ['number' => null],
     )]
     #[IsGranted(UserRoles::Board->value)]
-    public function authorizations(?int $number = null): Response
-    {
+    public function authorizations(
+        ?int $number = null,
+        #[MapQueryParameter]
+        string $search = '',
+        #[MapQueryParameter]
+        int $validPage = 1,
+        #[MapQueryParameter]
+        int $revokedPage = 1,
+        #[MapQueryParameter]
+        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
+    ): Response {
         $meetings = $this->meetingRepository->findByType(MeetingTypes::ALV);
 
         if ([] === $meetings) {
@@ -187,19 +197,38 @@ class AdminMeetingController extends AbstractController
 
         $number ??= $meetings[0]->number;
 
+        $pageSize = Pagination::pageSize($pageSize);
+
+        $valid = $this->authorizationRepository->findPageByType(
+            $number,
+            false,
+            $search,
+            $validPage,
+            $pageSize,
+        );
+        $revoked = $this->authorizationRepository->findPageByType(
+            $number,
+            true,
+            $search,
+            $revokedPage,
+            $pageSize,
+        );
+
         return $this->render(
             'association/admin/meetings/authorizations.html.twig',
             [
                 'meetings' => $meetings,
                 'number' => $number,
-                'valid' => $this->authorizationRepository->findAllByType(
-                    $number,
-                    false,
-                ),
-                'revoked' => $this->authorizationRepository->findAllByType(
-                    $number,
-                    true,
-                ),
+                'search' => $search,
+                'pageSize' => $pageSize,
+                'valid' => $valid['items'],
+                'validPage' => $valid['page'],
+                'validTotalPages' => $valid['totalPages'],
+                'validTotal' => $valid['total'],
+                'revoked' => $revoked['items'],
+                'revokedPage' => $revoked['page'],
+                'revokedTotalPages' => $revoked['totalPages'],
+                'revokedTotal' => $revoked['total'],
             ],
         );
     }

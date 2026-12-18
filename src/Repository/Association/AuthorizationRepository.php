@@ -6,8 +6,15 @@ namespace App\Repository\Association;
 
 use App\Entity\Association\Authorization;
 use App\Entity\Association\Member;
+use App\Util\Pagination;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+
+use function mb_strtolower;
+use function min;
+use function sprintf;
+use function trim;
 
 /**
  * @extends ServiceEntityRepository<Authorization>
@@ -23,14 +30,76 @@ class AuthorizationRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find authorizations for a meeting.
+     * One page of a meeting's authorizations, ordered by id so paging is stable, with the numbers the pagination
+     * controls need; an empty search means every authorization of that meeting, and a page past the end falls back
+     * to the last one that exists.
      *
-     * @return Authorization[]
+     * @return array{items: Authorization[], total: int, page: int, totalPages: int}
      */
-    public function findAllByType(
+    public function findPageByType(
         int $meetingNumber,
-        bool $revoked = false,
+        bool $revoked,
+        string $search,
+        int $page,
+        int $pageSize,
     ): array {
+        $total = $this->countByType(
+            $meetingNumber,
+            $revoked,
+            $search,
+        );
+        $totalPages = Pagination::totalPages(
+            $total,
+            $pageSize,
+        );
+        $page = min(
+            Pagination::page($page),
+            $totalPages,
+        );
+
+        /** @var list<Authorization> $items */
+        $items = $this->pageByType(
+            $meetingNumber,
+            $revoked,
+            $search,
+        )
+            ->orderBy(
+                'a.id',
+                'ASC',
+            )
+            ->setFirstResult(($page - 1) * $pageSize)
+            ->setMaxResults($pageSize)
+            ->getQuery()
+            ->getResult();
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'page' => $page,
+            'totalPages' => $totalPages,
+        ];
+    }
+
+    public function countByType(
+        int $meetingNumber,
+        bool $revoked,
+        string $search,
+    ): int {
+        return (int) $this->pageByType(
+            $meetingNumber,
+            $revoked,
+            $search,
+        )
+            ->select('COUNT(a.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    private function pageByType(
+        int $meetingNumber,
+        bool $revoked,
+        string $search,
+    ): QueryBuilder {
         $qb = $this->createQueryBuilder('a');
         $qb->where('a.meetingNumber = :meetingNumber')
             ->setParameter(
@@ -44,7 +113,44 @@ class AuthorizationRepository extends ServiceEntityRepository
             $qb->andWhere('a.revokedAt IS NULL');
         }
 
-        return $qb->getQuery()->getResult();
+        $search = trim($search);
+        if ('' !== $search) {
+            // The needle folds through the same LOWER(UNACCENT(...)) as the names, so a search without accents
+            // finds a name with them, as the member searches do.
+            $fullName = static fn (string $alias): string => sprintf(
+                "LOWER(UNACCENT(CONCAT(%s.firstName, ' ', %s.middleName, ' ', %s.lastName)))",
+                $alias,
+                $alias,
+                $alias,
+            );
+
+            $qb->leftJoin(
+                'a.authorizer',
+                'aw',
+            )
+                ->leftJoin(
+                    'a.recipient',
+                    'rw',
+                )
+                ->andWhere(
+                    $qb->expr()->orX(
+                        $qb->expr()->like(
+                            $fullName('aw'),
+                            'LOWER(UNACCENT(:needle))',
+                        ),
+                        $qb->expr()->like(
+                            $fullName('rw'),
+                            'LOWER(UNACCENT(:needle))',
+                        ),
+                    ),
+                )
+                ->setParameter(
+                    'needle',
+                    '%' . mb_strtolower($search) . '%',
+                );
+        }
+
+        return $qb;
     }
 
     /**

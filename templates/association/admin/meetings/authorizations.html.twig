@@ -89,21 +89,47 @@
 {% endblock %}
 
 {% block contents %}
+    {% include 'partials/application/list-search.html.twig' with {
+        'search': search,
+        'id': 'authorizations-search',
+        'placeholder': 'Search by name'|trans,
+    } only %}
+
     <div class="panel">
         <div class="panel-heading">
-            <h3>{{ 'Valid'|trans }} ({{ valid|length }})</h3>
+            <h3>{{ 'Valid'|trans }} ({{ validTotal }})</h3>
         </div>
         <div class="panel-body">
             {{ _self.authorization_table(valid, false) }}
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': validPage,
+                'totalPages': validTotalPages,
+                'totalCount': validTotal,
+                'pageSize': pageSize,
+                'route': 'admin/meetings/authorizations',
+                'routeParams': {'number': number},
+                'pageParam': 'validPage',
+            } only %}
         </div>
     </div>
 
     <div class="panel">
         <div class="panel-heading">
-            <h3>{{ 'Revoked'|trans }} ({{ revoked|length }})</h3>
+            <h3>{{ 'Revoked'|trans }} ({{ revokedTotal }})</h3>
         </div>
         <div class="panel-body">
             {{ _self.authorization_table(revoked, true) }}
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': revokedPage,
+                'totalPages': revokedTotalPages,
+                'totalCount': revokedTotal,
+                'pageSize': pageSize,
+                'route': 'admin/meetings/authorizations',
+                'routeParams': {'number': number},
+                'pageParam': 'revokedPage',
+            } only %}
         </div>
     </div>
 {% endblock %}

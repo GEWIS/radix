@@ -7,11 +7,14 @@ namespace App\Repository\User;
 use App\Entity\User\ApiPrincipal;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use SensitiveParameter;
 use Throwable;
 
 use function count;
+use function mb_strtolower;
+use function trim;
 
 /**
  * @extends ServiceEntityRepository<ApiPrincipal>
@@ -24,6 +27,63 @@ class ApiPrincipalRepository extends ServiceEntityRepository
             $registry,
             ApiPrincipal::class,
         );
+    }
+
+    /**
+     * @return ApiPrincipal[]
+     */
+    public function findPage(
+        int $offset,
+        int $limit,
+        string $search = '',
+    ): array {
+        /** @var list<ApiPrincipal> $results */
+        $results = $this->pageAll($search)
+            ->orderBy(
+                'p.id',
+                'ASC',
+            )
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $results;
+    }
+
+    public function countAll(string $search = ''): int
+    {
+        return (int) $this->pageAll($search)
+            ->select('COUNT(p.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    private function pageAll(string $search): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('p');
+
+        $search = trim($search);
+        if ('' !== $search) {
+            $qb->andWhere(
+                $qb->expr()->orX(
+                    $qb->expr()->like(
+                        'LOWER(p.description)',
+                        ':needle',
+                    ),
+                    $qb->expr()->like(
+                        'LOWER(p.tokenHint)',
+                        ':needle',
+                    ),
+                ),
+            )
+                ->setParameter(
+                    'needle',
+                    '%' . mb_strtolower($search) . '%',
+                );
+        }
+
+        return $qb;
     }
 
     public function findByToken(

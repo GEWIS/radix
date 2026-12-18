@@ -1,0 +1,19 @@
+{#
+    The name filter of a plain list page: a GET form whose submit drops the page and size parameters, so a new
+    search starts at the first page instead of a page that no longer exists.
+
+    {% include 'partials/application/list-search.html.twig' with {
+        'search': search,
+        'id': 'authorizations-search',
+        'placeholder': 'Search by name'|trans,
+    } only %}
+
+    search is the current value, id a unique element id for the label, placeholder the hint in the input.
+#}
+<form method="get" class="d-flex gap-2 mb-3" role="search"
+      action="{{ app.request.pathInfo() }}">
+    <label class="visually-hidden" for="{{ id }}">{{ 'Search'|trans }}</label>
+    <input type="search" class="form-control" id="{{ id }}" name="search" value="{{ search }}"
+           placeholder="{{ placeholder }}">
+    <button type="submit" class="btn btn-outline-gewis-primary">{{ 'Search'|trans }}</button>
+</form>

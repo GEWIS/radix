@@ -36,6 +36,7 @@ use function tempnam;
 use function unlink;
 
 use const JSON_THROW_ON_ERROR;
+use const PHP_INT_MAX;
 
 /**
  * The board's meeting management: the overview's filters and paging, the authorization tables, and the XHR uploads the
@@ -178,10 +179,13 @@ final class AdminMeetingControllerTest extends DatabaseTestCase
         $meetings = self::getContainer()->get(MeetingRepository::class)->findUpcomingALVs();
         $meeting = $meetings[1];
 
-        $authorizations = self::getContainer()->get(AuthorizationRepository::class)->findAllByType(
+        $authorizations = self::getContainer()->get(AuthorizationRepository::class)->findPageByType(
             $meeting->number,
             false,
-        );
+            '',
+            1,
+            PHP_INT_MAX,
+        )['items'];
 
         $response = $this->controller()->authorizations($meeting->number);
 

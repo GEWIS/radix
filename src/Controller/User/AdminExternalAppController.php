@@ -13,10 +13,12 @@ use App\Form\User\ExternalApp\ExternalAppData;
 use App\Form\User\ExternalApp\ExternalAppFlowType;
 use App\Repository\User\ExternalAppRepository;
 use App\Service\User\ExternalAppService;
+use App\Util\Pagination;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -50,15 +52,30 @@ class AdminExternalAppController extends AbstractController
         path: '',
         name: 'index',
     )]
-    public function index(): Response
-    {
+    public function index(
+        #[MapQueryParameter]
+        string $search = '',
+        #[MapQueryParameter]
+        int $page = 1,
+        #[MapQueryParameter]
+        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
+    ): Response {
+        $pageSize = Pagination::pageSize($pageSize);
+        $result = $this->externalAppRepository->findPage(
+            $search,
+            $page,
+            $pageSize,
+        );
+
         return $this->render(
             'user/admin/external-app/index.html.twig',
             [
-                'apps' => $this->externalAppRepository->findBy(
-                    [],
-                    ['appId' => 'ASC'],
-                ),
+                'apps' => $result['items'],
+                'search' => $search,
+                'currentPage' => $result['page'],
+                'totalPages' => $result['totalPages'],
+                'totalCount' => $result['total'],
+                'pageSize' => $pageSize,
             ],
         );
     }

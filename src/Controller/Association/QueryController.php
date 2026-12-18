@@ -11,6 +11,7 @@ use App\Form\Association\QueryExportType;
 use App\Form\Association\QuerySaveType;
 use App\Form\SubmitButtons;
 use App\Service\Association\QueryService;
+use App\Util\Pagination;
 use Doctrine\ORM\Exception\ORMException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -18,15 +19,21 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 
+use function array_slice;
+use function count;
+use function min;
 use function str_replace;
 
 #[Route(path: '/query')]
 final class QueryController extends AbstractController
 {
     use RendersRejectedSubmissionTrait;
+
+    private const string LAST_QUERY_SESSION_KEY = 'query.last';
 
     public function __construct(private readonly QueryService $queryService)
     {
@@ -41,11 +48,18 @@ final class QueryController extends AbstractController
         ],
     )]
     #[RendersOnSuccess]
-    public function index(Request $request): Response
-    {
+    public function index(
+        Request $request,
+        #[MapQueryParameter]
+        int $page = 1,
+        #[MapQueryParameter]
+        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
+    ): Response {
         return $this->page(
             $request,
             null,
+            $page,
+            $pageSize,
         );
     }
 
@@ -65,6 +79,10 @@ final class QueryController extends AbstractController
     public function show(
         Request $request,
         int $query,
+        #[MapQueryParameter]
+        int $page = 1,
+        #[MapQueryParameter]
+        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
     ): Response {
         $savedQuery = $this->queryService->getSavedQuery($query);
 
@@ -75,6 +93,8 @@ final class QueryController extends AbstractController
         return $this->page(
             $request,
             $savedQuery,
+            $page,
+            $pageSize,
         );
     }
 
@@ -114,6 +134,8 @@ final class QueryController extends AbstractController
     private function page(
         Request $request,
         ?SavedQuery $savedQuery,
+        int $page,
+        int $pageSize,
     ): Response {
         $exportForm = $this->createForm(QueryExportType::class);
         $exportForm->handleRequest($request);
@@ -125,19 +147,36 @@ final class QueryController extends AbstractController
             return $this->export($exportForm->getData());
         }
 
+        // The result belongs to the submission that produced it, and is lost on navigation to another page. The
+        // last query that ran is kept in the session and runs again instead, and the editor is prefilled from it.
+        $stashedQuery = null === $savedQuery
+            ? $request->getSession()->get(self::LAST_QUERY_SESSION_KEY)
+            : null;
+
         $form = $this->createForm(
             QuerySaveType::class,
-            null === $savedQuery ? null : [
-                'query' => $savedQuery->query,
-                'category' => $savedQuery->category,
-                'name' => $savedQuery->name,
-            ],
+            null === $savedQuery
+                ? (null === $stashedQuery ? null : ['query' => (string) $stashedQuery])
+                : [
+                    'query' => $savedQuery->query,
+                    'category' => $savedQuery->category,
+                    'name' => $savedQuery->name,
+                ],
         );
         $form->handleRequest($request);
 
         // A stored query is run as it was opened, until the editor is submitted, from which point on what was
         // typed is what runs.
         $query = $savedQuery?->query;
+
+        if (
+            null === $savedQuery
+            && !$form->isSubmitted()
+        ) {
+            $query = null === $stashedQuery
+                ? null
+                : (string) $stashedQuery;
+        }
 
         if ($form->isSubmitted()) {
             $query = null;
@@ -165,6 +204,10 @@ final class QueryController extends AbstractController
                 }
 
                 $query = $data['query'];
+                $request->getSession()->set(
+                    self::LAST_QUERY_SESSION_KEY,
+                    $query,
+                );
             }
         }
 
@@ -181,9 +224,37 @@ final class QueryController extends AbstractController
             }
         }
 
+        $total = null === $result
+            ? 0
+            : count($result);
+        $pageSize = Pagination::pageSize($pageSize);
+        $totalPages = Pagination::totalPages(
+            $total,
+            $pageSize,
+        );
+        $page = min(
+            Pagination::page($page),
+            $totalPages,
+        );
+        $result = null === $result
+            ? null
+            : array_slice(
+                $result,
+                ($page - 1) * $pageSize,
+                $pageSize,
+            );
+
         return $this->render(
             'register/query/index.html.twig',
             [
+                'resultTotal' => $total,
+                'currentPage' => $page,
+                'totalPages' => $totalPages,
+                'pageSize' => $pageSize,
+                'paginationRoute' => null === $savedQuery ? 'query_index' : 'query_show',
+                'paginationRouteParams' => null === $savedQuery
+                    ? []
+                    : ['query' => $savedQuery->id],
                 'form' => $form,
                 'export_form' => $this->createForm(
                     QueryExportType::class,

@@ -66,6 +66,12 @@
 
     <div class="panel">
         <div class="panel-body">
+            {% include 'partials/application/list-search.html.twig' with {
+                'search': search,
+                'id': 'attention-search',
+                'placeholder': 'Search by name'|trans,
+            } only %}
+
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
@@ -126,6 +132,14 @@
                     </tbody>
                 </table>
             </div>
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': currentPage,
+                'totalPages': totalPages,
+                'totalCount': totalCount,
+                'pageSize': pageSize,
+                'route': 'member_attention_index',
+            } only %}
         </div>
     </div>
 {% endblock %}

@@ -4169,10 +4169,6 @@
         <source>Go back</source>
         <target state="translated">Go back</target>
       </trans-unit>
-      <trans-unit id="yzpO_h5" resname="Go to %type% %number%">
-        <source>Go to %type% %number%</source>
-        <target state="translated">Go to %type% %number%</target>
-      </trans-unit>
       <trans-unit id="FVNx2sk" resname="Go to checkout">
         <source>Go to checkout</source>
         <target state="translated">Go to checkout</target>
@@ -8165,6 +8161,10 @@
         <source>Search by album name</source>
         <target>Search by album name</target>
       </trans-unit>
+      <trans-unit id="3srBTCd" resname="Search by application">
+        <source>Search by application</source>
+        <target state="translated">Search by application</target>
+      </trans-unit>
       <trans-unit id="8fyPK38" resname="Search by code or name">
         <source>Search by code or name</source>
         <target state="translated">Search by code or name</target>
@@ -8176,6 +8176,14 @@
       <trans-unit id="6kHgBD1" resname="Search by course code or name">
         <source>Search by course code or name</source>
         <target>Search by course code or name</target>
+      </trans-unit>
+      <trans-unit id="0pSajky" resname="Search by description or token">
+        <source>Search by description or token</source>
+        <target state="translated">Search by description or token</target>
+      </trans-unit>
+      <trans-unit id="DZfcCjf" resname="Search by name">
+        <source>Search by name</source>
+        <target state="translated">Search by name</target>
       </trans-unit>
       <trans-unit id="6jZpReD" resname="Search by name or description">
         <source>Search by name or description</source>
