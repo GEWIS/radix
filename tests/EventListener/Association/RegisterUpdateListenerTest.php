@@ -13,19 +13,34 @@ use App\Entity\Register\MailingListMember;
 use App\Entity\Register\Meeting;
 use App\Entity\Register\Member;
 use App\Entity\Register\SubDecision\Abrogation as RegisterAbrogation;
+use App\Entity\Register\SubDecision\Foundation;
 use App\EventListener\Association\RegisterUpdateListener;
+use App\Message\Scim\SyncGroupMessage;
+use App\Message\Scim\SyncUserMessage;
+use App\Repository\Association\BoardMemberRepository;
+use App\Repository\Association\BodyMemberRepository;
+use App\Repository\Association\BodyRepository;
+use App\Repository\Association\KeyholderRepository;
+use App\Repository\Association\MemberRepository;
+use App\Repository\User\GroupRepository;
 use App\Service\Association\MeetingService;
 use App\Service\Association\MemberService;
 use App\Service\Association\MiscService;
 use App\Service\Association\ProjectionState;
 use App\Service\Association\SubDecisionService;
+use App\Service\Scim\ScimGroupResolver;
+use App\Service\Scim\ScimSyncDispatcher;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use stdClass;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Exception\TransportException;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * The projection is derived state, written in the same request as the register. The listener stops the recursion that
@@ -46,6 +61,12 @@ final class RegisterUpdateListenerTest extends TestCase
 
     private EntityManagerInterface&MockObject $emWeb;
 
+    private MessageBusInterface&MockObject $messageBus;
+
+    private LoggerInterface&MockObject $logger;
+
+    private ScimSyncDispatcher $scimSync;
+
     protected function setUp(): void
     {
         $this->state = new ProjectionState();
@@ -54,6 +75,21 @@ final class RegisterUpdateListenerTest extends TestCase
         $this->miscService = $this->createMock(MiscService::class);
         $this->subDecisionService = $this->createMock(SubDecisionService::class);
         $this->emWeb = $this->createMock(EntityManagerInterface::class);
+        $this->messageBus = $this->createMock(MessageBusInterface::class);
+        $this->logger = $this->createMock(LoggerInterface::class);
+        $this->scimSync = new ScimSyncDispatcher(
+            $this->messageBus,
+            $this->createMock(MemberRepository::class),
+            $this->createMock(GroupRepository::class),
+            new ScimGroupResolver(
+                $this->createMock(BodyRepository::class),
+                $this->createMock(BodyMemberRepository::class),
+                $this->createMock(BoardMemberRepository::class),
+                $this->createMock(MemberRepository::class),
+                $this->createMock(KeyholderRepository::class),
+            ),
+            true,
+        );
     }
 
     public function testAnAddressIsProjected(): void
@@ -65,9 +101,27 @@ final class RegisterUpdateListenerTest extends TestCase
 
     public function testAMemberIsProjected(): void
     {
-        $this->memberService->expects(self::once())->method('generateMember');
+        $member = $this->entity(Member::class);
+        $member->lidnr = 8000;
 
-        $this->persist($this->entity(Member::class));
+        $this->memberService->expects(self::once())->method('generateMember');
+        $lidnrs = [];
+        $this->messageBus->method('dispatch')->willReturnCallback(
+            static function (object $message) use (&$lidnrs): Envelope {
+                if ($message instanceof SyncUserMessage) {
+                    $lidnrs[] = $message->getLidnr();
+                }
+
+                return new Envelope($message);
+            },
+        );
+
+        $this->persist($member);
+
+        self::assertSame(
+            [8000],
+            $lidnrs,
+        );
     }
 
     public function testAMeetingIsProjected(): void
@@ -95,14 +149,37 @@ final class RegisterUpdateListenerTest extends TestCase
         $subDecision = new RegisterAbrogation();
         $subDecision->setDecision($decision);
 
+        $foundation = self::createStub(Foundation::class);
+        $foundation->method('getMeetingType')->willReturn(MeetingTypes::BV);
+        $foundation->method('getMeetingNumber')->willReturn(1);
+        $foundation->method('getDecisionPoint')->willReturn(1);
+        $foundation->method('getDecisionNumber')->willReturn(1);
+        $foundation->sequence = 1;
+        $subDecision->foundation = $foundation;
+
         $projection = self::createStub(ProjectionAbrogation::class);
 
         $this->meetingService->method('generateSubDecision')->willReturn($projection);
         $this->subDecisionService->expects(self::once())->method('generateRelated')->with($projection);
         $this->emWeb->expects(self::once())->method('persist')->with($projection);
         $this->meetingService->expects(self::once())->method('refreshDecisionContent')->with($decision);
+        $bodyHashes = [];
+        $this->messageBus->method('dispatch')->willReturnCallback(
+            static function (object $message) use (&$bodyHashes): Envelope {
+                if ($message instanceof SyncGroupMessage) {
+                    $bodyHashes[] = $message->getSourceKey();
+                }
+
+                return new Envelope($message);
+            },
+        );
 
         $this->persist($subDecision);
+
+        self::assertSame(
+            ['BV-1.1.1.1'],
+            $bodyHashes,
+        );
     }
 
     public function testAMailingListIsProjected(): void
@@ -149,6 +226,7 @@ final class RegisterUpdateListenerTest extends TestCase
         $this->state->disable();
 
         $this->memberService->expects(self::never())->method('generateMember');
+        $this->messageBus->expects(self::never())->method('dispatch');
 
         $this->persist($this->entity(Member::class));
     }
@@ -162,19 +240,55 @@ final class RegisterUpdateListenerTest extends TestCase
         $this->state->beginProjecting();
 
         $this->emWeb->expects(self::never())->method('flush');
+        $this->messageBus->expects(self::never())->method('dispatch');
 
         $this->persist($this->entity(Member::class));
     }
 
+    /**
+     * A broker that is down must not fail the register write: the dispatch throws, the listener
+     * records it and the write stands. The nightly reconciliation is the recovery path.
+     */
+    public function testATransportOutageDoesNotFailTheRegisterWrite(): void
+    {
+        $member = $this->entity(Member::class);
+        $member->lidnr = 8000;
+
+        $this->memberService->expects(self::once())->method('generateMember');
+        $this->messageBus->method('dispatch')
+            ->willThrowException(new TransportException('The broker is down'));
+        $this->logger->expects(self::once())->method('warning');
+
+        $this->persist($member);
+    }
+
     public function testAnUpdateIsProjectedLikeAPersist(): void
     {
+        $member = $this->entity(Member::class);
+        $member->lidnr = 8000;
+
         $this->memberService->expects(self::once())->method('generateMember');
+        $lidnrs = [];
+        $this->messageBus->method('dispatch')->willReturnCallback(
+            static function (object $message) use (&$lidnrs): Envelope {
+                if ($message instanceof SyncUserMessage) {
+                    $lidnrs[] = $message->getLidnr();
+                }
+
+                return new Envelope($message);
+            },
+        );
 
         $listener = $this->listener();
         $listener->postUpdate(new PostUpdateEventArgs(
-            $this->entity(Member::class),
+            $member,
             $this->emWeb,
         ));
+
+        self::assertSame(
+            [8000],
+            $lidnrs,
+        );
     }
 
     private function persist(object $entity): void
@@ -191,6 +305,8 @@ final class RegisterUpdateListenerTest extends TestCase
             $this->miscService,
             $this->subDecisionService,
             $this->emWeb,
+            $this->scimSync,
+            $this->logger,
         );
     }
 

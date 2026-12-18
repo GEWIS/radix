@@ -15,6 +15,7 @@ use App\Entity\Register\Member;
 use App\Entity\Register\Membership;
 use App\Entity\Register\SubDecision\Abrogation;
 use App\Entity\Register\SubDecision\Annulment;
+use App\Entity\Register\SubDecision\Board\Discharge as BoardDischarge;
 use App\Entity\Register\SubDecision\Board\Installation as BoardInstallation;
 use App\Entity\Register\SubDecision\Board\Release as BoardRelease;
 use App\Entity\Register\SubDecision\BodyRegulation;
@@ -251,6 +252,22 @@ final class RegisterBuilder
         $release->setDecision($this->decision($meeting));
 
         return $this->persist($release);
+    }
+
+    /**
+     * A board discharge. The projection reads the discharge date from the meeting the decision
+     * is minuted in, so the meeting's date is the discharge date.
+     */
+    public function dischargeBoard(
+        Meeting $meeting,
+        BoardInstallation $installation,
+    ): BoardDischarge {
+        $discharge = new BoardDischarge();
+        $discharge->installation = $installation;
+        $discharge->sequence = 1;
+        $discharge->setDecision($this->decision($meeting));
+
+        return $this->persist($discharge);
     }
 
     public function annul(

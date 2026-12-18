@@ -1,0 +1,6 @@
+{# The status badge of a body: active, or abrogated in the year the abrogation took effect. #}
+{% if body.abrogationDate %}
+    <span class="badge badge-secondary">{{ 'abrogated %year%'|trans({'%year%': body.abrogationDate|date('Y')}) }}</span>
+{% else %}
+    <span class="badge badge-success">{{ 'Active'|trans }}</span>
+{% endif %}

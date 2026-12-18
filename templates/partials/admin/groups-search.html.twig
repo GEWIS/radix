@@ -1,0 +1,15 @@
+{# The name search of a group overview. The data-model binding belongs to the live component
+   that includes this fragment. #}
+<div class="panel mb-3">
+    <div class="panel-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="{{ inputId }}">{{ 'Search'|trans }}</label>
+                <input type="search" class="form-control" id="{{ inputId }}"
+                       placeholder="{{ 'Search by name'|trans }}"
+                       data-model="debounce(300)|search"
+                       value="{{ value }}">
+            </div>
+        </div>
+    </div>
+</div>

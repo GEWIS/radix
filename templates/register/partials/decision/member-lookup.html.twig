@@ -1,9 +1,10 @@
 {# A member is chosen by name but stored by membership number: the text field only feeds the autocomplete, and the
    hidden `lidnr` beside it is what the form reads back.
 
-   Parameters: `field` (a `MemberLookupType` FormView) and `label`. #}
+   Parameters: `field` (a `MemberLookupType` FormView), `label`, and the optional `searchUrl`
+   that replaces the default register search endpoint. #}
 <div class="mb-2" data-controller="member-lookup"
-     data-member-lookup-url-value="{{ path('member_search_filtered') }}">
+     data-member-lookup-url-value="{{ searchUrl is defined ? searchUrl : path('member_search_filtered') }}">
     {% include 'register/partials/decision/lookup-input.html.twig' with {
         'controller': 'member-lookup',
         'field': field.name,

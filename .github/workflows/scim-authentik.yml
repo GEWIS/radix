@@ -1,0 +1,92 @@
+name: SCIM Authentik Tests
+
+# The authentik group talks to a real SCIM source and deletes what it creates, so it runs wherever
+# a throwaway source exists: an ordinary run takes the development stack's, and this job starts an
+# Authentik of its own. The job is separate from the PHPUnit run on purpose: Authentik's boot is
+# minutes of migration and blueprint application, and a run that never waits for it stays
+# independent of the unit, kernel and integration tests beside it.
+on:
+    push:
+        branches:
+            - main
+    pull_request:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+    authentik:
+        name: Authentik SCIM integration
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+
+        # The shared action prepares the test databases and the projection, and a composite action cannot
+        # declare services: the PostgreSQL and Valkey containers stay in the calling workflow, as in unit-tests.yml.
+        services:
+            postgresql:
+                image: postgres:17
+                env:
+                    POSTGRES_USER: radix
+                    POSTGRES_PASSWORD: radix
+                    POSTGRES_DB: radixdev_db
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd="pg_isready --username=radix --dbname=postgres"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=10
+
+            # symfony/lock points at Valkey in every environment, including this one; see config/packages/lock.yaml.
+            valkey:
+                image: valkey/valkey:8-alpine
+                ports:
+                    - 6379:6379
+                options: >-
+                    --health-cmd="valkey-cli ping"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=10
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+                with:
+                    persist-credentials: false
+
+            -   name: Prepare the test environment
+                uses: $/.github/actions/test-environment
+
+            # The project directory is the repo root, not the directory of the compose file: the
+            # blueprint mount is written relative to the root.
+            -   name: Start Authentik
+                run: docker compose --project-directory . --file docker/authentik-ci.yaml up --detach --wait --quiet-pull
+
+            # The worker applies the blueprint after the server is healthy, and the sources exist
+            # only once it has: poll the SCIM endpoint rather than guess when the source is ready.
+            # The budget covers a first boot, whose migrations and blueprint application take minutes.
+            -   name: Wait for the SCIM source
+                run: |
+                    for i in $(seq 1 300); do
+                        if curl --fail --silent --output /dev/null \
+                            --header "Authorization: Bearer dev-scim-test-token" \
+                            http://127.0.0.1:9000/source/scim/radix-test/v2/ServiceProviderConfig; then
+                            exit 0
+                        fi
+                        sleep 2
+                    done
+                    echo "::error::The SCIM source never became ready"
+                    docker compose --project-directory . --file docker/authentik-ci.yaml logs
+                    exit 1
+
+            -   name: Run the authentik group
+                env:
+                    APP_ENV: test
+                    SCIM_AUTHENTIK_TEST_BASE_URL: http://127.0.0.1:9000/source/scim/radix-test/v2
+                    SCIM_AUTHENTIK_TEST_TOKEN: dev-scim-test-token
+                    SCIM_AUTHENTIK_ADMIN_TOKEN: dev-scim-admin-token
+                run: bin/phpunit --group authentik

@@ -26,6 +26,19 @@ parameters:
     # The transport a message lands on once every retry is spent. Named here rather than in `messenger.yaml` alone
     # because the administration's queue page reads the same transport back, and the two must not differ.
     app.messenger.failure_transport: 'failed'
+    # Pushes to the SCIM source. Off by default, so a deployment that has not pointed
+    # SCIM_AUTHENTIK_BASE_URL at a source never pushes; development turns it on in `.env.local`.
+    env(SCIM_ENABLED): 'false'
+    app.scim.enabled: '%env(bool:SCIM_ENABLED)%'
+    # The source's endpoint and token, empty by default: a process outside the compose stack falls back
+    # to them, and with SCIM off an empty endpoint is what "no source" means. Enabled with an empty
+    # endpoint the client throws at once rather than push to no source.
+    env(SCIM_AUTHENTIK_BASE_URL): ''
+    env(SCIM_AUTHENTIK_TOKEN): ''
+    # The domain the pushed member alias (m<lidnr>@…) lives on. The alias is the SCIM user's primary
+    # address, because the legacy systems look members up by it; development points it at the test
+    # domain in `.env.local`, production leaves the association's own domain.
+    env(SCIM_MEMBER_EMAIL_DOMAIN): 'gewis.nl'
     # On the shared `data` volume, so the IP databases `app:user:update-ip-databases` fetches on a worker are the
     # ones the application reads; the entrypoint seeds them from the image until that command has run once.
     app.geoip.directory: '%kernel.project_dir%/data/geoip'
@@ -142,6 +155,8 @@ services:
             $supportedLocales: '%kernel.enabled_locales%' # array
             $enabledLocales: '%kernel.enabled_locales%' # array
             $mfaEnforcementEnabled: '%app.mfa.enforcement_enabled%' # bool
+            $scimEnabled: '%app.scim.enabled%' # bool
+            $memberEmailDomain: '%env(string:SCIM_MEMBER_EMAIL_DOMAIN)%' # string
             $internalAffairsEmail: '%app.email.internal_affairs%' # string
             $tueRanges: '%app.education.tue_ranges%' # array
             $watermarkTag: '%app.education.watermark_tag%' # string
@@ -205,6 +220,10 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    # The SCIM client behind its interface: the handlers depend on the contract, and a different
+    # SCIM target is a container change rather than a code change.
+    App\Service\Scim\ScimClientInterface: '@App\Service\Scim\AuthentikScimClient'
+
     # The queue page reads the transports themselves. `messenger.receiver_locator` is not autowirable (it is a
     # generic service locator), and it is the only place that knows every configured transport by name.
     App\Service\Application\TransportStatusProvider:
@@ -265,6 +284,9 @@ when@test:
     parameters:
         app.mfa.enforcement_enabled: false
         app.user.compromised_password_check_enabled: false
+        # The SCIM transport is in-memory under test and nothing consumes it, so pushing to the
+        # source can be enabled; the wiring tests assert on the client, not on a live endpoint.
+        app.scim.enabled: true
 
     services:
         <<: *fixture_services

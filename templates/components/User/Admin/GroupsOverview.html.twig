@@ -1,0 +1,70 @@
+<div {{ attributes }}>
+    {% include 'partials/admin/groups-search.html.twig' with {
+        'inputId': 'groups-overview-search',
+        'value': this.search,
+    } only %}
+
+    <div class="panel">
+        <div class="panel-heading d-flex align-items-center justify-content-between gap-2">
+            <h3 class="mb-0">{{ 'Groups'|trans }}</h3>
+            {% if this.mayCreate %}
+                <button type="button" class="btn btn-gewis-primary"
+                        data-bs-toggle="modal" data-bs-target="#create-group-modal">
+                    <span class="fas fa-plus" aria-hidden="true"></span> {{ 'Add'|trans }}
+                </button>
+            {% endif %}
+        </div>
+        <div class="panel-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>
+                                {% include 'partials/application/sort-header.html.twig' with {
+                                    'label': 'Group'|trans,
+                                    'column': 'name',
+                                    'currentSort': this.sort,
+                                    'currentDirection': this.direction,
+                                } only %}
+                            </th>
+                            <th>
+                                {% include 'partials/application/sort-header.html.twig' with {
+                                    'label': 'Last synced'|trans,
+                                    'column': 'synced',
+                                    'currentSort': this.sort,
+                                    'currentDirection': this.direction,
+                                } only %}
+                            </th>
+                            <th>{{ 'Remote id'|trans }}</th>
+                            <th class="text-end">{{ 'Actions'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for group in this.groups %}
+                            <tr>
+                                {% include 'partials/admin/scim-group-cells.html.twig' with {'group': group} only %}
+                                <td class="text-end">
+                                    <a href="{{ path('admin/scim-sync/groups/edit', {group: group.id}) }}"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <span class="fas fa-pen" aria-hidden="true"></span> {{ 'Manage'|trans }}
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">{{ 'No groups match the current filters.'|trans }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': this.page,
+                'totalPages': this.totalPages,
+                'totalCount': this.totalCount,
+                'pageSize': this.pageSize,
+            } only %}
+        </div>
+    </div>
+</div>

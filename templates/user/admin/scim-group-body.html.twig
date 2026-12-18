@@ -1,0 +1,144 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ body.abbr|page_title }}{{ 'Groups'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin/scim-sync/groups') }}">{{ 'Groups'|trans }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ body.abbr }}
+    </li>
+{% endblock %}
+
+{% block contents %}
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="panel h-100">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'Derived groups'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <p class="text-muted">
+                        {{ 'Derived groups take their membership from the register on every push and cannot be edited here.'|trans }}
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'Group'|trans }}</th>
+                                    <th class="text-end">{{ 'Members'|trans }}</th>
+                                    <th>{{ 'Last synced'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for group in derivedGroups %}
+                                    <tr>
+                                        <td><code>{{ group.displayName }}</code></td>
+                                        <td class="text-end">{{ group.memberCount }}</td>
+                                        <td>
+                                            {% if group.scimSyncedAt %}
+                                                <small>{{ group.scimSyncedAt|date('Y-m-d H:i') }}</small>
+                                            {% else %}
+                                                <small class="text-muted">{{ 'Never'|trans }}</small>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-4">{{ 'This body has no groups yet.'|trans }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panel h-100">
+                <div class="panel-heading d-flex align-items-center justify-content-between gap-2">
+                    <h3 class="mb-0">{{ 'Custom groups'|trans }}</h3>
+                    {% if mayManage and form is not null %}
+                        <button type="button" class="btn btn-gewis-primary"
+                                data-bs-toggle="modal" data-bs-target="#create-body-group-modal">
+                            <span class="fas fa-plus" aria-hidden="true"></span> {{ 'Add'|trans }}
+                        </button>
+                    {% endif %}
+                </div>
+                <div class="panel-body">
+                    {% if form is not null and form.vars.submitted and not form.vars.valid %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ form_errors(form) }}
+                        </div>
+                    {% endif %}
+                    <p class="text-muted">
+                        {{ 'Custom groups store their membership and are pushed as it stands.'|trans }}
+                    </p>
+                    {% if customGroups is empty %}
+                        <p class="text-muted">{{ 'This body has no custom groups yet.'|trans }}</p>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>{{ 'Group'|trans }}</th>
+                                        <th class="text-end">{{ 'Members'|trans }}</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for group in customGroups %}
+                                        <tr>
+                                            <td>{{ group.displayName }}</td>
+                                            <td class="text-end">{{ memberCounts[group.id] ?? 0 }}</td>
+                                            <td class="text-end">
+                                                {% if mayManage %}
+                                                    <a href="{{ path('admin/scim-sync/groups/edit', {group: group.id}) }}" class="btn btn-sm btn-outline-secondary">
+                                                        {{ 'Edit'|trans }}
+                                                    </a>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if mayManage and form is not null %}
+        <div class="modal fade" id="create-body-group-modal" tabindex="-1"
+             aria-labelledby="create-body-group-modal-label" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="create-body-group-modal-label">{{ 'New custom group'|trans }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="{{ 'Close'|trans }}"></button>
+                    </div>
+                    {{ form_start(form) }}
+                        <div class="modal-body">
+                            <p class="text-muted">
+                                {{ 'The group is named with the body prefix, in capitals, for example:'|trans }}
+                                <code>BODY_{{ body.abbr }}_POWER</code>
+                            </p>
+                            {{ form_row(form.displayName) }}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                            <button type="submit" class="btn btn-gewis-primary">
+                                <span class="fas fa-plus" aria-hidden="true"></span>
+                                {{ 'Create group'|trans }}
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

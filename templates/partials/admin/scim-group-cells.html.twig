@@ -1,0 +1,17 @@
+{# The three cells every group overview shares: the name, the last push and the remote id. The
+   group is either a stored row or a resolver-derived row; both carry these three. #}
+<td><code>{{ group.displayName }}</code></td>
+<td>
+    {% if group.scimSyncedAt %}
+        <small>{{ group.scimSyncedAt|date('Y-m-d H:i') }}</small>
+    {% else %}
+        <small class="text-muted">{{ 'Never'|trans }}</small>
+    {% endif %}
+</td>
+<td>
+    {% if group.scimId %}
+        <code>{{ group.scimId }}</code>
+    {% else %}
+        <small class="text-muted">{{ 'Never pushed'|trans }}</small>
+    {% endif %}
+</td>

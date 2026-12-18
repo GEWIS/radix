@@ -9,6 +9,7 @@ The projection is not a cache to bypass, and not a copy to let drift.
 - `App\Service\Association` writes it.
 - `App\EventListener\Association\RegisterUpdateListener` and `RegisterDeletionListener` keep it level with the register as the register is written.
 - `app:decision:generate` rebuilds it from the register. Run it after a bulk change.
+- The SCIM sync is the one writer outside `App\Service\Association`: after a successful push it writes `Member.scimId` and `Member.scimSyncedAt` through the application manager. `MemberService::generateMember` never assigns them, so a rebuild keeps them.
 - `App\EventListener\Association\BulkLoadListener` stands the listeners down while fixtures load.
 - A change to a register entity (`src/Entity/Register`) MUST come with the matching change in `src/Entity/Association` and `src/Service/Association`.
 - `make sf c=check:database` runs the consistency checks from the Articles of Association and Internal Regulations. Run it after anything that changes decisions or installations; it is the only thing that catches data the regulations forbid.

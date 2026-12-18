@@ -16,12 +16,15 @@ use App\Service\Association\MemberService;
 use App\Service\Association\MiscService;
 use App\Service\Association\ProjectionState;
 use App\Service\Association\SubDecisionService;
+use App\Service\Scim\ScimSyncDispatcher;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Events;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Messenger\Exception\TransportException;
 
 /**
  * Keeps the projection level with the register as the register is written.
@@ -48,6 +51,8 @@ final class RegisterUpdateListener
         private readonly SubDecisionService $subDecisionService,
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private readonly EntityManagerInterface $emWeb,
+        private readonly ScimSyncDispatcher $scimSync,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -121,6 +126,23 @@ final class RegisterUpdateListener
             $this->emWeb->flush();
         } finally {
             $this->state->endProjecting();
+        }
+
+        // The projection of the write is committed; the SCIM target gets the same write as a
+        // message, which the handlers re-read from the register. A broker that is down must not
+        // fail the register write: the message is lost, and the nightly reconciliation is the
+        // recovery path.
+        try {
+            match (true) {
+                $entity instanceof Member => $this->scimSync->memberChanged($entity->lidnr),
+                $entity instanceof SubDecision => $this->scimSync->subDecisionChanged($entity),
+                default => null,
+            };
+        } catch (TransportException $exception) {
+            $this->logger->warning(
+                'SCIM dispatch failed; the nightly reconciliation recovers: {reason}',
+                ['reason' => $exception->getMessage()],
+            );
         }
     }
 }

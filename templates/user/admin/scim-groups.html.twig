@@ -1,0 +1,54 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ 'Groups'|trans|page_title }}{{ 'SCIM sync'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ 'Groups'|trans }}
+    </li>
+{% endblock %}
+
+{% block contents %}
+    <div class="panel">
+        <div class="panel-heading">
+            <h3 class="mb-0">{{ 'Bodies'|trans }}</h3>
+        </div>
+        <div class="panel-body">
+            <p class="text-muted">
+                {{ 'The custom SCIM groups of a body are managed by its keyholders (the chair and the secretary) and by the administrators. The derived groups come from the register and are read-only.'|trans }}
+            </p>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>{{ 'Abbreviation'|trans }}</th>
+                            <th>{{ 'Name'|trans }}</th>
+                            <th>{{ 'Status'|trans }}</th>
+                            <th class="text-end">{{ 'Groups'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for body in bodies %}
+                            <tr>
+                                <td><code>{{ body.abbr }}</code></td>
+                                <td>{{ body.name }}</td>
+                                <td>
+                                    {% include 'partials/admin/body-status.html.twig' with {'body': body} only %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ path('admin/scim-sync/groups/body', {body: body.id}) }}" class="btn btn-sm btn-outline-secondary">
+                                        {{ 'View groups'|trans }}
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">{{ 'No bodies in the register.'|trans }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
