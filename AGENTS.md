@@ -73,7 +73,7 @@ How the projection is maintained, migration commands and caching: `src/Entity/AG
 
 `composer.json` is the authority on versions; do not quote them from here.
 
-- PHP 8.5; Symfony 8.1 (framework, security, messenger, scheduler, asset-mapper, ux-live-component, workflow).
+- PHP 8.5; Symfony 8.2 (framework, security, messenger, scheduler, asset-mapper, ux-live-component, workflow).
 - Doctrine ORM 3, attribute mapping, two entity managers, patched at install for sub-decision joins (`composer.json` `extra.patches`).
 - FrankenPHP worker mode behind Caddy. Worker-mode safety is non-negotiable: `make igor`.
 - API Platform 5 serves almost all of `^/api` alongside hand-written endpoints in `src/Controller/Api`.

@@ -8,6 +8,30 @@ were made by separate applications on separate schedules and reading them as one
 
 The releases of the merged application. Tags and links point at this repository.
 
+### [v5.10.0](https://github.com/GEWIS/radix/tree/v5.10.0) (2026-12-18)
+* Added discussions to meeting documents, with tags, a deadline and Agree/Disagree reactions.
+* Added videos and images to company and vacancy descriptions.
+* Added a badge to albums with recently updated sub-albums.
+* Added a Merchandise link to the navbar.
+* Changed the public archive sync from SFTP to Nextcloud WebDAV, as the old file server is being decommissioned.
+* Moved the API principals out of the register, which requires a manual data migration when deploying.
+* Fixed an issue where the privacy policy was not correctly referenced in the privacy widget.
+* Fixed an issue where the privacy widget could show multiple states at the same time.
+* Fixed inconsistencies in the admin section's sidebar menu, breadcrumbs and wording.
+* Fixed the admin member search to ignore accents.
+* Fixed an issue where a vacancy edit would not return to its company's vacancy overview.
+* Fixed an issue where the last edited timestamp of a custom page did not update when it was saved.
+* Fixed an issue where birthdays after February 29 were shown a day late in a leap year.
+* Fixed an issue where a Pwned Passwords API failure showed an error page instead of a form error.
+* Fixed an issue where the album scroll position was lost when closing the photo viewer.
+* Fixed an issue where the decision export did not work.
+* Fixed an issue where member deletion, mailing list deletion, address removal and membership extension used the old confirmation form instead of the confirmation modal.
+* Improved the admin overviews with a common page header, and pagination and search on the remaining tables.
+* Improved the sudo window, which now expires an hour after the last admin action instead of outright after two hours.
+* Removed company accounts, which allowed companies to manage their own profile and vacancies.
+* Removed the IP filter from the register, as multi-factor authentication makes it unnecessary.
+* Updated dependencies (Symfony 8.2, FrankenPHP 1.14, Matomo 6).
+
 ### [v5.9.1](https://github.com/GEWIS/radix/tree/v5.9.1) (2026-11-21)
 * Improved the dev stack by removing Matomo, MariaDB, and PhpMyAdmin.
 * Removed the script for data migration from MariaDB to PostgreSQL.
