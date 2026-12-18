@@ -31,7 +31,7 @@ env:
   # production volume back over `/app/data` and the application starts without its keys.
   COMPOSE_FILES: --env-file .env --env-file .env.local --file compose.yaml --file compose.override.yaml
   # The tag compose.override.yaml gives the development image; built below rather than by compose.
-  APP_IMAGE: registry.gewis.nl/radix/app:development
+  APP_IMAGE: registry.gewis.nl/radix/app:local
   # One set per database, each naming its own connection. Mirrors the Makefile.
   REGISTER_MIGRATIONS: --configuration=config/packages/migrations/register.yaml
   APPLICATION_MIGRATIONS: --configuration=config/packages/migrations/application.yaml
@@ -130,7 +130,7 @@ jobs:
           build-args: |
             USER_UID=${{ env.HOST_UID }}
             USER_GID=${{ env.HOST_GID }}
-          cache-from: type=gha,scope=app
+          cache-from: type=gha,scope=.
           load: true
           push: false
           tags: ${{ env.APP_IMAGE }}

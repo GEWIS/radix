@@ -34,8 +34,11 @@ jobs:
 
     # One application image, built from the root Dockerfile by target, plus the Matomo sidecar. There is no separate web
     # server image: that is Caddy inside FrankenPHP, and the messenger and scheduler workers run this same image with a
-    # different command. Releases build `radix_app_production` tagged with the version and `latest`; main builds
-    # `radix_app_development` tagged `development`.
+    # different command. Releases build `radix_app_production` tagged with the version and `latest`; main builds the same
+    # target tagged `development`, so a test instance can track main with an image that works on its own. The
+    # `radix_app_development` target is the toolchain image for development: it serves the source through a bind mount
+    # and is built locally by `make buildappdev`. It is never published, because without the mount it has no source to
+    # serve.
     build:
         needs: commit
         permissions:
@@ -45,7 +48,7 @@ jobs:
         with:
             projects: '[".", "docker/matomo"]'
             docker-paths: '["web/radix/app", "web/radix/matomo"]'
-            targets: ${{ github.ref_type == 'tag' && '["radix_app_production", ""]' || '["radix_app_development", ""]' }}
+            targets: '["radix_app_production", ""]'
             version: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
             tag: development
             build-args: GIT_COMMIT=${{ needs.commit.outputs.short-sha }}

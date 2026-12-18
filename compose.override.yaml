@@ -6,7 +6,10 @@
 # that production reaches over the network instead, the published ports, and a Mailpit that catches mail rather than
 # relaying it. The values compose.yaml's guards ask for come from `.env.local`, not from here.
 x-app-development: &app_development
-    image: registry.gewis.nl/radix/app:development
+    # `local`, not `development`: the registry's `development` tag is the production image of main, which carries its
+    # own source. This image serves the source through the bind mounts below and exists only on the machine that built
+    # it.
+    image: registry.gewis.nl/radix/app:local
     build:
         context: .
         dockerfile: Dockerfile

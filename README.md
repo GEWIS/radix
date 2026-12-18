@@ -104,6 +104,12 @@ During development, several other services are accessible on your local machine:
 Production runs the image `registry.net.gewis.nl/radix/app` through Docker, deployed with Portainer. That name serves
 pulls on the GEWIS LAN without credentials, so the Docker host needs no registry login; CI publishes the same images
 through `registry.gewis.nl`.
+
+Every merge to main publishes the image under the tag `development`, built the same way as a release: the source is
+inside it and it carries no secrets. A test instance can point its stack environment at that tag
+(`RADIX_VERSION=development`) to run what is on main, and runs it exactly as production runs: `APP_ENV=prod`, with
+every value read from the deployment environment at runtime.
+
 `compose.yaml` *is* the production stack; `compose.override.yaml` is the development part of it, and
 `docker compose up` in a checkout merges the two. Portainer names `compose.yaml` on its own, which is also what stops
 compose merging the development override. Every variable is guarded with `${VAR:?...}`, so one that Portainer's stack
