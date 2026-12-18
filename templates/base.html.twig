@@ -114,10 +114,6 @@
              data-notifications-refresh-url-value="{{ path(realtime_grant_route()) }}"
              data-notifications-locale-value="{{ app.request.locale }}"></div>
         {% include 'partials/application/privacy-widget.html.twig' %}
-        {# Load non-critical JS #}
-        {% block body_javascripts %}
-            <script src="{{ asset('js/privacy-widget.js') }}" nonce="{{ csp_nonce('script') }}" defer></script>
-        {% endblock %}
         {% block gewis_festivities %}
             {# The container always renders so the cosmetics-toggle CSS ([data-cosmetics="off"]) has a stable node to
                hide; the effects themselves are only emitted when the member has not disabled them.

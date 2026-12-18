@@ -81,6 +81,18 @@
             color: #FFFFFF;
         }
     }
+
+    // The controller writes data-status on the root; only the matching label shows.
+    .widget-popout strong > span {
+        display: none;
+    }
+
+    &[data-status="enabled"] .widget-popout strong > .status-enabled,
+    &[data-status="disabled"] .widget-popout strong > .status-disabled,
+    &[data-status="dnt"] .widget-popout strong > .status-dnt,
+    &[data-status="unavailable"] .widget-popout strong > .status-unavailable {
+        display: inline;
+    }
 }
 
 @include color-mode(gewis-night) {
