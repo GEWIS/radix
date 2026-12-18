@@ -8,7 +8,6 @@ use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\Register\ListmonkMailingList;
 use App\Entity\Register\MailingList;
 use App\Entity\Register\MailingListMember;
-use App\Entity\Register\MailmanMailingList;
 use App\Entity\Register\Member;
 use App\Entity\Register\Membership;
 use App\Entity\Register\RenewalLink;
@@ -16,7 +15,6 @@ use App\Repository\Register\MailingListMemberRepository;
 use App\Repository\Register\MailingListRepository;
 use App\Service\Register\ListmonkService;
 use App\Service\Register\MailingListService;
-use App\Service\Register\MailmanService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\UnitOfWork;
@@ -97,53 +95,6 @@ class MailingListServiceTest extends TestCase
         );
     }
 
-    /**
-     * A Mailman list belongs to at most one mailing list, so the ones that are taken are not offered; the list being
-     * edited may keep its own binding.
-     */
-    public function testAMailmanListThatBelongsToAnotherListIsNotSelectable(): void
-    {
-        $edited = $this->mailingList('edited');
-
-        $free = $this->mailmanList('free');
-        $takenElsewhere = $this->mailmanList(
-            'taken',
-            $this->mailingList('other'),
-        );
-        $own = $this->mailmanList(
-            'own',
-            $edited,
-        );
-
-        $mailmanService = self::createStub(MailmanService::class);
-        $mailmanService->method('getMailingLists')->willReturn([$free, $takenElsewhere, $own]);
-
-        self::assertSame(
-            [
-                $free,
-                $own,
-            ],
-            $this->service(mailmanService: $mailmanService)->getSelectableMailmanLists($edited),
-        );
-    }
-
-    public function testWithoutAListToEditEveryManagedMailmanListIsExcluded(): void
-    {
-        $free = $this->mailmanList('free');
-        $managed = $this->mailmanList(
-            'managed',
-            $this->mailingList('other'),
-        );
-
-        $mailmanService = self::createStub(MailmanService::class);
-        $mailmanService->method('getMailingLists')->willReturn([$free, $managed]);
-
-        self::assertSame(
-            [$free],
-            $this->service(mailmanService: $mailmanService)->getSelectableMailmanLists(),
-        );
-    }
-
     public function testAListmonkListThatBelongsToAnotherListIsNotSelectable(): void
     {
         $edited = $this->mailingList('edited');
@@ -214,29 +165,20 @@ class MailingListServiceTest extends TestCase
     }
 
     /**
-     * Either external service being locked means the mailing list sync is running, so asking both keeps the two
-     * synchronisations from overlapping.
+     * The external service being locked means the mailing list sync is running, so asking it keeps the edit from
+     * landing in the middle of one.
      */
-    public function testTheSyncIsLockedWhenEitherExternalServiceIs(): void
+    public function testTheSyncIsLockedWhenTheExternalServiceIs(): void
     {
-        foreach ([[true, false], [false, true], [true, true]] as [$listmonkLocked, $mailmanLocked]) {
-            $listmonkService = self::createStub(ListmonkService::class);
-            $listmonkService->method('isSyncLocked')->willReturn($listmonkLocked);
+        $listmonkService = self::createStub(ListmonkService::class);
+        $listmonkService->method('isSyncLocked')->willReturn(true);
 
-            $mailmanService = self::createStub(MailmanService::class);
-            $mailmanService->method('isSyncLocked')->willReturn($mailmanLocked);
-
-            self::assertTrue(
-                $this->service(
-                    listmonkService: $listmonkService,
-                    mailmanService: $mailmanService,
-                )->isSyncLocked(),
-            );
-        }
+        self::assertTrue(
+            $this->service(listmonkService: $listmonkService)->isSyncLocked(),
+        );
 
         self::assertFalse($this->service(
             listmonkService: $this->unlockedListmonk(),
-            mailmanService: $this->unlockedMailman(),
         )->isSyncLocked());
     }
 
@@ -381,30 +323,6 @@ class MailingListServiceTest extends TestCase
     /**
      * Binding a list to another external list means everyone on it still has to be created there.
      */
-    public function testChangingTheBindingMarksEveryMemberForCreation(): void
-    {
-        $oldMailman = $this->mailmanList('old');
-        $newMailman = $this->mailmanList('new');
-        $list = $this->mailingList(
-            'board',
-            $newMailman,
-        );
-
-        $repository = $this->createMock(MailingListRepository::class);
-        $repository->expects(self::once())->method('persist')->with($list);
-
-        $memberRepository = $this->createMock(MailingListMemberRepository::class);
-        $memberRepository->expects(self::once())
-            ->method('markAllMembersForCreation')
-            ->with($list);
-
-        $this->service(
-            $repository,
-            $memberRepository,
-            entityManager: $this->unitOfWorkReturning(['mailmanList' => $oldMailman, 'listmonkList' => null]),
-        )->editList($list);
-    }
-
     public function testChangingTheListmonkBindingMarksEveryMemberForCreation(): void
     {
         $oldListmonk = $this->listmonkList(
@@ -430,16 +348,19 @@ class MailingListServiceTest extends TestCase
         $this->service(
             $repository,
             $memberRepository,
-            entityManager: $this->unitOfWorkReturning(['mailmanList' => null, 'listmonkList' => $oldListmonk]),
+            entityManager: $this->unitOfWorkReturning(['listmonkList' => $oldListmonk]),
         )->editList($list);
     }
 
     public function testSavingTheSameBindingDoesNotMarkEveryMemberAgain(): void
     {
-        $mailman = $this->mailmanList('same');
+        $listmonk = $this->listmonkList(
+            1,
+            'same',
+        );
         $list = $this->mailingList(
             'board',
-            $mailman,
+            listmonkList: $listmonk,
         );
 
         $repository = $this->createMock(MailingListRepository::class);
@@ -451,7 +372,7 @@ class MailingListServiceTest extends TestCase
         $this->service(
             $repository,
             $memberRepository,
-            entityManager: $this->unitOfWorkReturning(['mailmanList' => $mailman, 'listmonkList' => null]),
+            entityManager: $this->unitOfWorkReturning(['listmonkList' => $listmonk]),
         )->editList($list);
     }
 
@@ -459,14 +380,12 @@ class MailingListServiceTest extends TestCase
         ?MailingListRepository $repository = null,
         ?MailingListMemberRepository $memberRepository = null,
         ?ListmonkService $listmonkService = null,
-        ?MailmanService $mailmanService = null,
         ?EntityManagerInterface $entityManager = null,
     ): MailingListService {
         return new MailingListService(
             $repository ?? self::createStub(MailingListRepository::class),
             $memberRepository ?? self::createStub(MailingListMemberRepository::class),
             $listmonkService ?? self::createStub(ListmonkService::class),
-            $mailmanService ?? self::createStub(MailmanService::class),
             $entityManager ?? self::createStub(EntityManagerInterface::class),
         );
     }
@@ -493,17 +412,8 @@ class MailingListServiceTest extends TestCase
         return $service;
     }
 
-    private function unlockedMailman(): MailmanService
-    {
-        $service = self::createStub(MailmanService::class);
-        $service->method('isSyncLocked')->willReturn(false);
-
-        return $service;
-    }
-
     private function mailingList(
         string $name,
-        ?MailmanMailingList $mailmanList = null,
         ?ListmonkMailingList $listmonkList = null,
     ): MailingList {
         $list = new MailingList();
@@ -512,30 +422,9 @@ class MailingListServiceTest extends TestCase
         $list->defaultSub = false;
         $list->setEnDescription('English ' . $name);
         $list->setNlDescription('Nederlands ' . $name);
-        $list->mailmanList = $mailmanList;
         $list->listmonkList = $listmonkList;
 
         return $list;
-    }
-
-    private function mailmanList(
-        string $id,
-        ?MailingList $mailingList = null,
-    ): MailmanMailingList {
-        $mailmanList = new MailmanMailingList();
-        $mailmanList->mailmanId = $id;
-        $mailmanList->name = 'Mailman ' . $id;
-        $mailmanList->setLastSeen();
-
-        if (null !== $mailingList) {
-            self::setProperty(
-                $mailmanList,
-                'mailingList',
-                $mailingList,
-            );
-        }
-
-        return $mailmanList;
     }
 
     private function listmonkList(

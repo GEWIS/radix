@@ -60,19 +60,6 @@ class MailingList
     public bool $defaultSub;
 
     /**
-     * The corresponding mailman mailing list
-     */
-    #[OneToOne(
-        targetEntity: MailmanMailingList::class,
-        inversedBy: 'mailingList',
-    )]
-    #[JoinColumn(
-        name: 'mailmanId',
-        referencedColumnName: 'id',
-    )]
-    public ?MailmanMailingList $mailmanList = null;
-
-    /**
      * The corresponding listmonk mailing list
      */
     #[OneToOne(
@@ -146,14 +133,6 @@ class MailingList
     }
 
     /**
-     * Check if this has a mailman mailing list
-     */
-    public function isOnMailman(): bool
-    {
-        return null !== $this->mailmanList;
-    }
-
-    /**
      * Check if this has a listmonk mailing list
      */
     public function isOnListmonk(): bool
@@ -188,7 +167,6 @@ class MailingList
      *     en_description: string,
      *     defaultSub: bool,
      *     onForm: bool,
-     *     mailmanList: ?string,
      *     listmonkList: ?int,
      * }
      */
@@ -200,7 +178,6 @@ class MailingList
             'en_description' => $this->getEnDescription(),
             'defaultSub' => $this->defaultSub,
             'onForm' => $this->onForm,
-            'mailmanList' => $this->mailmanList?->mailmanId,
             'listmonkList' => $this->listmonkList?->listmonkId,
         ];
     }

@@ -771,7 +771,7 @@ final class MemberLifecycleTest extends DatabaseTestCase
         self::assertFalse($mailingListService->isSyncLocked());
 
         $this->config->setConfig(
-            ConfigNamespaces::DatabaseMailman,
+            ConfigNamespaces::DatabaseListmonk,
             'locked',
             new DateTimeImmutable('+1 hour'),
         );
@@ -783,7 +783,7 @@ final class MemberLifecycleTest extends DatabaseTestCase
         );
 
         $this->config->unsetConfig(
-            ConfigNamespaces::DatabaseMailman,
+            ConfigNamespaces::DatabaseListmonk,
             'locked',
         );
     }
@@ -791,7 +791,7 @@ final class MemberLifecycleTest extends DatabaseTestCase
     public function testSubscriptionsAreNotEditableWhileTheSyncRuns(): void
     {
         $this->config->setConfig(
-            ConfigNamespaces::DatabaseMailman,
+            ConfigNamespaces::DatabaseListmonk,
             'locked',
             new DateTimeImmutable('+1 hour'),
         );
@@ -806,7 +806,7 @@ final class MemberLifecycleTest extends DatabaseTestCase
         ));
 
         $this->config->unsetConfig(
-            ConfigNamespaces::DatabaseMailman,
+            ConfigNamespaces::DatabaseListmonk,
             'locked',
         );
     }

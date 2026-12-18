@@ -167,8 +167,7 @@ class MailingListMemberRepository extends ServiceEntityRepository
             'mlm.mailingList',
             'ml',
         )
-            ->where('ml.mailmanList IS NULL')
-            ->andWhere('ml.listmonkList IS NULL')
+            ->where('ml.listmonkList IS NULL')
             ->andWhere('mlm.toBeCreated = True OR mlm.toBeDeleted = True');
 
         /** @var MailingListMember[] $result */

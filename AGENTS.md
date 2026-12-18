@@ -17,7 +17,7 @@ They used to be two applications (GEWISDB, GEWISWEB) joined by a sync script. He
 
 ```
 make start      # build images, start the stack; creates .env.local from .env.local.dist if missing
-make seed       # load fixtures into both databases, rebuild the projection, prepare Mailman and Listmonk
+make seed       # load fixtures into both databases, rebuild the projection, prepare Listmonk
 ```
 
 - The app answers at `http://localhost:$APP_PORT` (`APP_PORT` defaults to 80). `GET /health` is the liveness check; Swagger UI is at `/api-docs`. Other services (MailPit, RabbitMQ, Mercure, databases) and their ports are in `compose.yaml`.
@@ -79,7 +79,7 @@ How the projection is maintained, migration commands and caching: `src/Entity/AG
 - API Platform 5 serves almost all of `^/api` alongside hand-written endpoints in `src/Controller/Api`.
 - Messenger (RabbitMQ in dev, in-memory in test) and Scheduler; Symfony Workflow for revisions.
 - Twig + Stimulus (TypeScript via SWC) + Live Components; Bootstrap, Font Awesome, Sass, asset-mapper. No npm; third-party JS is vendored under `assets/vendor/`.
-- Altcha (captcha on public forms), Stripe, Mailman and Listmonk, Mercure, Mailer (MailPit in dev), Notifier, Matomo (production only), `scheb/2fa`.
+- Altcha (captcha on public forms), Stripe, Listmonk, Mercure, Mailer (MailPit in dev), Notifier, Matomo (production only), `scheb/2fa`.
 
 ## Layout
 

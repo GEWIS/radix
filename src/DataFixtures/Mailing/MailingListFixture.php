@@ -6,28 +6,18 @@ namespace App\DataFixtures\Mailing;
 
 use App\Entity\Register\ListmonkMailingList;
 use App\Entity\Register\MailingList;
-use App\Entity\Register\MailmanMailingList;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 use Override;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-use function sprintf;
 use function ucfirst;
 
 /**
- * The lists a registration offers to subscribe to, each bound to the list of the same name on one of the two mailing
- * list servers.
+ * The lists a registration offers to subscribe to, each bound to the Listmonk list of the same name.
  *
- * `make seed` creates every one of them on both servers, which is what makes the binding here true: a list is
- * identified on Mailman by `<name>.<domain>` and on Listmonk by a number the seed pins, so both are known before
- * either server is asked. `database:mailinglist:fetch` then recognises what it finds rather than adding it again,
- * and the development stack has a synchronisation that can actually run.
- *
- * One server per list, and between them both are covered. Binding a list to both does not work: whether a membership
- * still has to be carried across is one flag on the membership rather than one per server, so whichever server syncs
- * first clears it and the other never sees the work.
+ * `make seed` creates those Listmonk lists and pins the ids the bindings use, so every binding refers to a list
+ * that exists. `database:mailinglist:fetch` then recognises the bound lists instead of adding them again.
  */
 class MailingListFixture extends Fixture implements FixtureGroupInterface
 {
@@ -35,8 +25,8 @@ class MailingListFixture extends Fixture implements FixtureGroupInterface
     public const string REF_LIST_ACTIVITIES = 'list-activities';
 
     /**
-     * Name, descriptions, whether the registration form includes it, whether it is ticked, and which server it is on:
-     * the Listmonk id from the seed, or null where Mailman has it instead.
+     * Name, descriptions, whether the registration form includes it, whether it is ticked, and the Listmonk id from
+     * the seed.
      */
     private const array LISTS = [
         [
@@ -46,7 +36,7 @@ class MailingListFixture extends Fixture implements FixtureGroupInterface
             // Not offered as a choice: every member is on it, which is what the registration form says.
             'on_form' => false,
             'default' => true,
-            'listmonk' => null,
+            'listmonk' => 1,
             'reference' => self::REF_LIST_ANNOUNCEMENTS,
         ],
         [
@@ -69,18 +59,12 @@ class MailingListFixture extends Fixture implements FixtureGroupInterface
         ],
     ];
 
-    public function __construct(
-        #[Autowire(env: 'SERVER_HOSTNAME')]
-        private readonly string $hostname,
-    ) {
-    }
-
     #[Override]
     public function load(ObjectManager $manager): void
     {
         foreach (self::LISTS as $definition) {
             $name = $definition['name'];
-            // Both servers show a list under a capitalised name, which is what they report back when asked.
+            // Listmonk reports the name capitalised, so store it that way.
             $displayName = ucfirst($name);
 
             $list = new MailingList();
@@ -90,27 +74,13 @@ class MailingListFixture extends Fixture implements FixtureGroupInterface
             $list->onForm = $definition['on_form'];
             $list->defaultSub = $definition['default'];
 
-            if (null === $definition['listmonk']) {
-                $mailman = new MailmanMailingList();
-                $mailman->mailmanId = sprintf(
-                    '%s.%s',
-                    $name,
-                    $this->hostname,
-                );
-                $mailman->name = $displayName;
-                $mailman->setLastSeen();
-                $manager->persist($mailman);
+            $listmonk = new ListmonkMailingList();
+            $listmonk->listmonkId = $definition['listmonk'];
+            $listmonk->name = $displayName;
+            $listmonk->setLastSeen();
+            $manager->persist($listmonk);
 
-                $list->mailmanList = $mailman;
-            } else {
-                $listmonk = new ListmonkMailingList();
-                $listmonk->listmonkId = $definition['listmonk'];
-                $listmonk->name = $displayName;
-                $listmonk->setLastSeen();
-                $manager->persist($listmonk);
-
-                $list->listmonkList = $listmonk;
-            }
+            $list->listmonkList = $listmonk;
 
             $manager->persist($list);
 

@@ -17,7 +17,7 @@ use Doctrine\ORM\Mapping\OneToMany;
 /**
  * Mailing List model (partial)
  *
- * The projection does not know about Mailman or Listmonk and does not need to know.
+ * The projection does not know about Listmonk and does not need to know.
  *
  * @phpstan-type MailingListGdprArrayType = array{
  *     name: string,

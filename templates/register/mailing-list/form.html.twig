@@ -27,20 +27,13 @@
             <div class="panel">
                 <div class="panel-body">
                     {{ form_start(form) }}
-                        {# The name is the mailing list's identity, both here and in Listmonk/Mailman, so an existing
+                        {# The name is the mailing list's identity, both here and in Listmonk, so an existing
                            list only shows it. #}
                         {{ form_row(form.name, null is same as(list) ? {} : {'attr': {'readonly': 'readonly'}}) }}
                         {{ form_row(form.nl_description) }}
                         {{ form_row(form.en_description) }}
                         {{ form_row(form.onForm) }}
                         {{ form_row(form.defaultSub) }}
-                        {# Mailman is being phased out: a list can still be shown and unbound, but a new binding
-                           is not offered. #}
-                        {% if form.mailmanList.vars.value is not empty %}
-                            {{ form_row(form.mailmanList) }}
-                        {% else %}
-                            {% do form.mailmanList.setRendered %}
-                        {% endif %}
                         {{ form_row(form.listmonkList) }}
                         {{ form_widget(form.submit, {'label': title, 'attr': {'class': 'btn-gewis-primary'}}) }}
                     {{ form_end(form) }}

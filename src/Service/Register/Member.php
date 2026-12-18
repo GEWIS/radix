@@ -221,7 +221,7 @@ class Member
         }
 
         foreach ($lists as $list) {
-            // Ignore the Mailman/Listmonk sync lock here: this information always needs to be persisted, and
+            // Ignore the Listmonk sync lock here: this information always needs to be persisted, and
             // the subscriptions are cascade-persisted through `$member`.
             $mailingListMember = new MailingListMemberModel();
             $mailingListMember->mailingList = $list;
@@ -802,7 +802,7 @@ class Member
     }
 
     /**
-     * Whether a Mailman/listmonk sync is running.
+     * Whether a Listmonk sync is running.
      *
      * While it is, the pending states on the subscriptions are being turned into real ones, and an edit made in
      * between would be lost, so the subscriptions of a member cannot be offered for editing.

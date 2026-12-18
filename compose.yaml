@@ -9,7 +9,7 @@
 # values these guards ask for from `.env.local`. Naming this file with `-f`, as Portainer does, suppresses that file.
 #
 # Everything the application reads is passed below, including what rarely changes: the mail display names, the pinned
-# Stripe and Mailman API versions, the watermark tag and the TU/e subnets are variables like the rest, because rarely
+# Stripe API version, the watermark tag and the TU/e subnets are variables like the rest, because rarely
 # is not never. Those carry a default here rather than a `${VAR:?...}` guard, since a deployment that says nothing
 # about them should still come up. `config/services.yaml` defaults them again, which is what a run outside this stack
 # falls back to (a test, or a container compiled for static analysis), so the two are kept in step.
@@ -37,7 +37,6 @@ x-app-environment: &app_environment
     # Names this container's log file under data/logs (see monolog.yaml). Each worker below states its own, so they
     # do not rotate one another's file; replicas of one worker do share theirs.
     LOG_NAME: "${LOG_NAME:-app}"
-    # The domain the mailing lists are created under on Mailman, which is what it reports when asked for a list.
 
     # The register, on PostgreSQL: the `register` connection. `role` is not a driver parameter:
     # App\Doctrine\Middleware\SetRoleDriver reads it from the parsed DSN and issues `SET ROLE` with it, so the
@@ -72,11 +71,7 @@ x-app-environment: &app_environment
     # fails loudly rather than signing with an empty key set.
     EXTERNAL_APP_JWKSET: "${EXTERNAL_APP_JWKSET:?EXTERNAL_APP_JWKSET must be set}"
 
-    # Mailing lists (App\Service\Database\MailmanService, App\Service\Database\ListmonkService).
-    MAILMAN_API_ENDPOINT: "${MAILMAN_API_ENDPOINT:?MAILMAN_API_ENDPOINT must be set}"
-    MAILMAN_API_VERSION: "${MAILMAN_API_VERSION:-3.1}"
-    MAILMAN_API_USERNAME: "${MAILMAN_API_USERNAME:?MAILMAN_API_USERNAME must be set}"
-    MAILMAN_API_PASSWORD: "${MAILMAN_API_PASSWORD:?MAILMAN_API_PASSWORD must be set}"
+    # Mailing lists (App\Service\Register\ListmonkService).
     LISTMONK_API_ENDPOINT: "${LISTMONK_API_ENDPOINT:?LISTMONK_API_ENDPOINT must be set}"
     LISTMONK_API_USERNAME: "${LISTMONK_API_USERNAME:?LISTMONK_API_USERNAME must be set}"
     LISTMONK_API_PASSWORD: "${LISTMONK_API_PASSWORD:?LISTMONK_API_PASSWORD must be set}"

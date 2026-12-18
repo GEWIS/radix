@@ -189,7 +189,7 @@ jobs:
             echo "Application is at: none (the base branch has no application migrations)"
           fi
 
-      # Seeds the databases only; `make seed` would also drive the sync-based Mailman and Listmonk services, which
+      # Seeds the databases only; `make seed` would also drive the sync-based Listmonk service, which
       # `--no-deps` deliberately never started. Each connection has its own loader and its own fixture group: the
       # bundle's takes one entity manager at a time, and the website's own drops the foreign key checks its purge
       # cannot resolve in order.

@@ -24,7 +24,7 @@ SYMFONY_TEST = $(DOCKER_COMP) exec -T -e APP_ENV=test app bin/console
                   test test-browser test-coverage test-prepare build builddev buildapp buildappdev \
                   buildpgadmin setuplocalenv up start stop logs bash exec composer \
                   sf cc migrate migrate-to migration-up \
-                  migration-down migration-diff preparemailman preparelistmonk stripewebhooksecret
+                  migration-down migration-diff preparelistmonk stripewebhooksecret
 LAST_COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo abcabcabc)
 HOST_UID        := $(shell id -u)
 HOST_GID        := $(shell id -g)
@@ -34,12 +34,7 @@ SHELL           := /bin/bash
 help: ## Outputs this help screen
 	@grep -E '(^[a-zA-Z0-9\./_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
 
-# The lists the fixtures seed. Both servers are given the same three, because the fixtures bind each list to the one
-# of its own name on either side; a list here that neither server has would leave a synchronisation that can never
-# succeed. Listmonk identifies a list by number rather than by name, so the ids are pinned to match the fixtures.
-SEEDED_LISTS := announcements activities vacancies
-
-seed: ## Reset the development databases: drop the schemas, migrate them back up, then load the fixtures and prepare Mailman and Listmonk (run after `make start`)
+seed: ## Reset the development databases: drop the schemas, migrate them back up, then load the fixtures and prepare Listmonk (run after `make start`)
 	@# Dropped rather than only purged, so migrations a branch of its own added leave nothing behind.
 	@$(SYMFONY) doctrine:schema:drop --force --full-database
 	@$(SYMFONY) doctrine:schema:drop --force --full-database --em=application
@@ -47,11 +42,6 @@ seed: ## Reset the development databases: drop the schemas, migrate them back up
 	@# One command for all of it: the register, then the replay into the projection, then the application fixtures
 	@# that depend on it. The projection is never seeded directly, so there is nothing to regenerate afterwards.
 	@$(SYMFONY) app:fixtures:load --no-interaction
-	@$(MAKE) preparemailman
-	@$(DOCKER_COMP) exec mailman-web bash -c '(python3 ./manage.py createsuperuser --no-input 2>/dev/null || true)'
-	@# Removed and made again rather than left alone: the fixtures put every membership back as still to be
-	@# carried across, and Mailman returns 409 for a subscription it already has, which ends the whole run.
-	@$(DOCKER_COMP) exec -u mailman mailman-core bash -c 'for l in $(SEEDED_LISTS); do mailman remove $$l@$$MAILMAN_DOMAIN; mailman create $$l@$$MAILMAN_DOMAIN; done 2>/dev/null; true'
 	@$(MAKE) preparelistmonk
 	@$(SYMFONY) database:mailinglist:fetch
 
@@ -217,10 +207,6 @@ migration-down: ## Execute a single migration downwards
 	@$(DOCKER_COMP) exec -T app sh -c '. ./scripts/migrate-version.sh && bin/console doctrine:migrations:execute --down $$migrations $$configuration'
 
 ## -- External services --------------------------------------------------------
-preparemailman:
-	@$(DOCKER_COMP) cp ./docker/mailman/settings_local.py mailman-web:/opt/mailman-web/settings_local.py
-	@$(DOCKER_COMP) restart mailman-web
-
 preparelistmonk:
 	@echo -n "Adding listmonk API user to database if not exists: "
 	@# Listmonk stores the API token's SHA-256 hex digest in `users.password`, never the token itself; the digest

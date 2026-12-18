@@ -41,11 +41,8 @@
                         {% for list in this.lists %}
                             <tr>
                                 <td>{{ list.name }}</td>
-                                {# A list synchronises with at most one external system, so at most one badge is set. #}
                                 <td>
-                                    {% if list.isOnMailman %}
-                                        <span class="badge badge-gewis-primary">Mailman</span>
-                                    {% elseif list.isOnListmonk %}
+                                    {% if list.isOnListmonk %}
                                         <span class="badge badge-secondary">Listmonk</span>
                                     {% else %}
                                         <span class="badge badge-secondary">{{ 'n/a'|trans }}</span>

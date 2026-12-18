@@ -5237,10 +5237,6 @@
         <source>Mailing lists - List subscribers of a mailing list, including their e-mail addresses</source>
         <target>Mailinglijsten - Abonnees van een mailinglijst tonen, inclusief hun e-mailadressen</target>
       </trans-unit>
-      <trans-unit id="LQoEY16" resname="Mailman Mailing List">
-        <source>Mailman Mailing List</source>
-        <target state="translated">Mailman-maillijst</target>
-      </trans-unit>
       <trans-unit id="BNMLKlt" resname="Maintenance">
         <source>Maintenance</source>
         <target state="translated">Onderhoud</target>
@@ -11936,10 +11932,6 @@
       <trans-unit id="Kh6tBOa" resname="mailing list subscriptions">
         <source>mailing list subscriptions</source>
         <target state="translated">mailinglijst-registraties</target>
-      </trans-unit>
-      <trans-unit id="EOcAucU" resname="mailman sync">
-        <source>mailman sync</source>
-        <target state="translated">mailman-synchronisatie</target>
       </trans-unit>
       <trans-unit id="ikTP6Vn" resname="manual">
         <source>manual</source>

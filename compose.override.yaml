@@ -138,8 +138,8 @@ services:
     # Matomo is only required in production.
     matomo:
         profiles: [ "production" ]
-    # The register. Listmonk and Mailman keep their own databases on the same server; they do not create one and
-    # `POSTGRES_DB` only covers the application's own, so they are made on first boot (see `init_postgres_databases`).
+    # The register. Listmonk keeps its own database on the same server; it does not create one and
+    # `POSTGRES_DB` only covers the application's own, so it is made on first boot (see `init_postgres_databases`).
     postgresql:
         image: postgres:${POSTGRES_VERSION:-17}-alpine
         restart: unless-stopped
@@ -186,61 +186,6 @@ services:
         ports:
             - target: 80
               published: 8080
-              protocol: tcp
-    # `DATABASE_TYPE` stays unset: the `postgres` value enables a wait (`psql -c '\l'` with a client 16)
-    # that fails on a server 17, where `pg_database.daticulocale` was renamed to `datlocale`.
-    mailman-core:
-        image: maxking/mailman-core:0.5
-        restart: unless-stopped
-        hostname: mailman-core
-        volumes:
-            - mailman_core:/opt/mailman/
-        depends_on:
-            postgresql:
-                condition: service_healthy
-        environment:
-            DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgresql/${POSTGRES_MAILMAN_DATABASE:-radixdev_mailman}"
-            DATABASE_CLASS: mailman.database.postgresql.PostgreSQLDatabase
-            HYPERKITTY_API_KEY: somerandomapikeythatiobviouslydidnotcreatemyself
-            MAILMAN_DOMAIN: "${SERVER_HOSTNAME}"
-            SMTP_HOST: mailer
-            SMTP_PORT: 25
-            SMTP_SECURE_MODE: smtp
-        networks:
-            - radix_network
-        ports:
-            - target: 8001
-              published: 8020
-              protocol: tcp
-    mailman-web:
-        image: maxking/mailman-web:0.5
-        restart: unless-stopped
-        hostname: mailman-web
-        depends_on:
-            postgresql:
-                condition: service_healthy
-        volumes:
-            - mailman_web:/opt/mailman-web-data/
-            - mailman_static:/opt/mailman-web-data/static/
-        environment:
-            DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgresql/${POSTGRES_MAILMAN_DATABASE:-radixdev_mailman}"
-            DJANGO_ALLOWED_HOSTS: 127.0.0.1,localhost,mailmanw
-            HYPERKITTY_API_KEY: somerandomapikeythatiobviouslydidnotcreatemyself
-            SECRET_KEY: anotherandomkeythatiobviouslydidnotcreatemyself
-            SERVE_FROM_DOMAIN: localhost
-            UWSGI_STATIC_MAP: /static=/opt/mailman-web-data/static
-            MAILMAN_ADMIN_USER: "${DEV_TOOLS_ADMIN_USERNAME:-admin}"
-            MAILMAN_ADMIN_EMAIL: "${DEV_TOOLS_ADMIN_USERNAME:-admin}@${SERVER_HOSTNAME}"
-            DJANGO_SUPERUSER_USERNAME: "${DEV_TOOLS_ADMIN_USERNAME:-admin}"
-            DJANGO_SUPERUSER_EMAIL: "${DEV_TOOLS_ADMIN_USERNAME:-admin}@${SERVER_HOSTNAME}"
-            DJANGO_SUPERUSER_PASSWORD: "${DEV_TOOLS_ADMIN_PASSWORD:-gewisdbgewis}"
-            SMTP_HOST: mailer
-            SMTP_PORT: 25
-        networks:
-            - radix_network
-        ports:
-            - target: 8000
-              published: 8021
               protocol: tcp
     listmonk:
         image: listmonk/listmonk:latest
@@ -311,7 +256,7 @@ services:
 ###< symfony/mailer ###
 
 configs:
-    # The databases Listmonk and Mailman keep beside the register, and the application database the website serves from.
+    # The database Listmonk keeps beside the register, and the application database the website serves from.
     # The register's own database is the one the image creates from `POSTGRES_DB`; the test database is made by
     # `make test-prepare`, which owns the schema in it.
     init_postgres_databases:
@@ -321,15 +266,10 @@ configs:
             psql -v ON_ERROR_STOP=1 --username "${POSTGRES_USER:-radix}" --dbname=postgres <<-PGSQL
                 CREATE DATABASE ${POSTGRES_LISTMONK_DATABASE:-radixdev_listmonk};
                 GRANT ALL PRIVILEGES ON DATABASE ${POSTGRES_LISTMONK_DATABASE:-radixdev_listmonk} TO ${POSTGRES_USER:-radix};
-                CREATE DATABASE ${POSTGRES_MAILMAN_DATABASE:-radixdev_mailman};
-                GRANT ALL PRIVILEGES ON DATABASE ${POSTGRES_MAILMAN_DATABASE:-radixdev_mailman} TO ${POSTGRES_USER:-radix};
                 CREATE DATABASE ${POSTGRESQL_APPLICATION_DATABASE:-radixdev_app};
                 GRANT ALL PRIVILEGES ON DATABASE ${POSTGRESQL_APPLICATION_DATABASE:-radixdev_app} TO ${POSTGRES_USER:-radix};
             PGSQL
 
 volumes:
     listmonk_uploads:
-    mailman_core:
-    mailman_static:
-    mailman_web:
     postgres_data:

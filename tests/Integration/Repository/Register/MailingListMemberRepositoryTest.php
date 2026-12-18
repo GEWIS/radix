@@ -227,7 +227,6 @@ final class MailingListMemberRepositoryTest extends DatabaseTestCase
         );
 
         foreach ($this->repository->findAllPendingLocalOnly() as $membership) {
-            self::assertNull($membership->mailingList->mailmanList);
             self::assertNull($membership->mailingList->listmonkList);
         }
     }
