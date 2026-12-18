@@ -3465,9 +3465,9 @@
         <source>English Description</source>
         <target state="translated">English Description</target>
       </trans-unit>
-      <trans-unit id="t.WZn.q" resname="Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.">
-        <source>Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.</source>
-        <target state="translated">Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.</target>
+      <trans-unit id="t.WZn.q" resname="Enter a 6-digit authenticator code or a 16-character lowercase-hex code.">
+        <source>Enter a 6-digit authenticator code or a 16-character lowercase-hex code.</source>
+        <target state="translated">Enter a 6-digit authenticator code or a 16-character lowercase-hex code.</target>
       </trans-unit>
       <trans-unit id="rel6pma" resname="Enter a valid discussion deadline.">
         <source>Enter a valid discussion deadline.</source>
