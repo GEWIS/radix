@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\User;
 
 use App\Entity\User\ApiPrincipal;
+use App\Entity\User\Enums\UserRoles;
 use App\Form\User\ApiPrincipalType;
 use App\Service\User\ApiPrincipalService;
 use App\Util\Pagination;
@@ -16,9 +17,20 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function Symfony\Component\Translation\t;
 
+/**
+ * Bearer tokens are credentials rather than a page about them, so reading the list requires an administrator as much
+ * as changing it does; the association's administrator is named next to the register's because a token is not the
+ * register. The guard is on the controller rather than in the firewall, so it applies wherever the page is mounted.
+ */
+#[IsGranted(
+    new Expression(
+        'is_granted("' . UserRoles::Admin->value . '") or is_granted("' . UserRoles::RegisterAdmin->value . '")',
+    ),
+)]
 #[Route(path: '/users/api-principals')]
 final class ApiPrincipalController extends AbstractController
 {
