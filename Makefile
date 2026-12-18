@@ -127,7 +127,7 @@ buildapp: buildappdev
 # USER_UID/USER_GID are passed so the container user owns the bind-mounted source on a host where the developer is
 # not uid 1000; without them the image's default 1000 cannot write var/ or the sources.
 buildappdev:
-	@$(DOCKER) build --build-arg GIT_COMMIT="$(LAST_COMMIT)" --build-arg USER_UID="$(HOST_UID)" --build-arg USER_GID="$(HOST_GID)" --target radix_app_development -t registry.gewis.nl/radix/app:development .
+	@$(DOCKER) build --build-arg GIT_COMMIT="$(LAST_COMMIT)" --build-arg USER_UID="$(HOST_UID)" --build-arg USER_GID="$(HOST_GID)" --target radix_app_development -t registry.gewis.nl/radix/app:local .
 
 buildpgadmin:
 	@$(DOCKER_COMP) build pgadmin
