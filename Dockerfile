@@ -1,11 +1,11 @@
 #syntax=docker/dockerfile:1
 ARG PHP_VERSION=8.5
-ARG FRANKENPHP_VERSION=1.14.1
+ARG FRANKENPHP_VERSION=1.14.2
 # The IP databases device recognition and security notices read, baked in so a first start never waits on their
 # host. They live outside /app/data because the volume mounts over it; the entrypoint seeds that volume from them
 # and app:user:update-ip-databases keeps it fresh. Pinned to a commit so the layer caches, as IPLocate rebuilds
 # daily. Keep this above the first `FROM`, or the stage below redeclares it empty and the URL 404s.
-ARG IPLOCATE_REVISION=f0283a17ca5af88e81c089da76d61500f5f9729d
+ARG IPLOCATE_REVISION=ad56716d0dcc4d2d3d2ec2e02b1e64a77853c81a
 
 FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION} AS frankenphp_upstream
 
