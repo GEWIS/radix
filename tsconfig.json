@@ -1,0 +1,24 @@
+// Only for `make typecheck`: SWC compiles assets/ (see .swcrc) and does not read this file. The options that change
+// the emitted code match .swcrc, so the check sees the same program the browser runs.
+{
+    "compilerOptions": {
+        "target": "es2022",
+        "lib": ["es2022", "dom"],
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "allowImportingTsExtensions": true,
+        "isolatedModules": true,
+        "strict": true,
+        "noEmit": true,
+        // Stimulus defines the target and value properties as getters on the prototype. With define semantics a
+        // declared class field becomes an own property set to undefined, which hides those getters.
+        "useDefineForClassFields": false,
+        // The vendored packages in assets/vendor/ carry no declarations; types/README.md documents where these come from.
+        "paths": {
+            "@hotwired/stimulus": ["./types/vendor/@hotwired/stimulus/index.d.ts"],
+            "@symfony/ux-live-component": ["./vendor/symfony/ux-live-component/assets/dist/live_controller.d.ts"]
+        }
+    },
+    "include": ["assets/**/*.ts", "types/**/*.d.ts"],
+    "exclude": ["assets/vendor"]
+}

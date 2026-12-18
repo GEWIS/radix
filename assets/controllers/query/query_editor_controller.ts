@@ -25,6 +25,7 @@ export default class extends Controller<HTMLElement> {
         indent: { type: Number, default: 4 },
     };
 
+    declare readonly indentValue: number;
     declare readonly editorTarget: HTMLTextAreaElement;
     declare readonly submitTarget: HTMLElement;
     declare readonly hasSubmitTarget: boolean;

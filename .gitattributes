@@ -7,3 +7,4 @@
 openapi.yaml linguist-documentation
 
 vendor/** linguist-vendored
+types/vendor/** linguist-vendored

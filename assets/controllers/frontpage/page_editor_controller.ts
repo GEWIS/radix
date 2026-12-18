@@ -15,7 +15,7 @@ import { flattenFloatingLabel } from '../../js/floating_label.ts';
  * the `page-editor:browse` event this dispatches), never dropped into the text.
  */
 /* stimulusFetch: 'lazy' */
-export default class extends Controller {
+export default class extends Controller<HTMLTextAreaElement> {
     static values = {
         browseLabel: { type: String, default: 'Images' },
         language: { type: String, default: 'en' },
@@ -61,7 +61,7 @@ export default class extends Controller {
     };
 
     private get textarea(): HTMLTextAreaElement {
-        return this.element as HTMLTextAreaElement;
+        return this.element;
     }
 
     /** The editor is rendered next to the textarea, so what the writer clicks is a sibling. */

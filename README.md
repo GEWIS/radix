@@ -141,6 +141,7 @@ While developing, you will mostly use these commands from the Makefile:
 - `make lint` / `make lint-fix` - Run PHP_CodeSniffer (or PHPCBF to autofix) against the project's coding standard.
 - `make lint-twig` - Validate the Twig templates.
 - `make phpstan` - Perform static analysis using PHPStan.
+- `make typecheck` - Type-check the TypeScript in `assets/` with `tsc`.
 - `make igor` - Run Igor to validate the codebase for FrankenPHP's worker mode.
 - `make cc` - Clear the cache and restart the worker.
 
@@ -181,7 +182,8 @@ The important folders:
 ├── src                     # The application itself, grouped by the role each class plays.
 ├── templates               # Twig templates.
 ├── tests                   # The test suite.
-└── translations            # The `.xlf` translation files.
+├── translations            # The `.xlf` translation files.
+└── types                   # Type declarations for the TypeScript type check.
 ```
 
 Within `src`, classes are grouped by what they do rather than by feature: `Controller`, `Service`, `Entity`,

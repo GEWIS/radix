@@ -11,7 +11,8 @@ import { Controller } from '@hotwired/stimulus';
  */
 export abstract class LookupController<T> extends Controller<HTMLElement> {
     static targets = ['input', 'results'];
-    static values = {
+    // Typed as in Controller, because subclasses declare other values, which Stimulus merges with these.
+    static values: typeof Controller.values = {
         url: String,
         minLength: { type: Number, default: 2 },
     };

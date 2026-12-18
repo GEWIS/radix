@@ -35,7 +35,7 @@ export default class extends Controller<HTMLElement> {
     private lastState: WidgetState = { tracked: false, dnt: false, available: false };
     private pending = false;
 
-    private readonly _onPageShow = (event: Event): void => {
+    private readonly _onPageShow = (event: PageTransitionEvent): void => {
         // A restore from the browser cache does not reconnect this controller, and the DNT setting or the opt-out
         // cookie can change while the tab is away; an open widget resyncs on restore.
         if (event.persisted && this.element.classList.contains('open')) {

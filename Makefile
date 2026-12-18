@@ -20,7 +20,7 @@ SYMFONY_TEST = $(DOCKER_COMP) exec -T -e APP_ENV=test app bin/console
 
 # Misc
 .DEFAULT_GOAL   = help
-.PHONY          : help seed translations igor openapi lint lint-fix lint-twig phpstan phpstan-pr \
+.PHONY          : help seed translations igor openapi lint lint-fix lint-twig phpstan phpstan-pr typecheck \
                   test test-browser test-coverage test-prepare build builddev buildapp buildappdev \
                   buildpgadmin setuplocalenv up start stop logs bash exec composer \
                   sf cc migrate migrate-to migration-up \
@@ -85,6 +85,10 @@ lint-twig: ## Validate Twig templates
 
 phpstan: ## Static analysis using PHPStan
 	@$(PHP) ./vendor/bin/phpstan analyse -c phpstan.dist.neon --memory-limit 1G
+
+# SWC compiles the TypeScript without checking it, so this is the only check of the types.
+typecheck: ## Type-check the TypeScript in assets/ with tsc (configured in tsconfig.json)
+	@$(PHP_CONT) tsc
 
 phpstan-pr: ## Regenerate the baseline against main, then analyse this branch against it
 	@git fetch --all
