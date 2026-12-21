@@ -1,0 +1,14 @@
+{% set variantClass = variant ? 'btn-' ~ (outline ? 'outline-' : '') ~ (variant == 'primary' ? 'gewis-primary' : variant) : '' %}
+{% set extraClass = attributes.render('class') %}
+{% set classes = ('btn' ~ (size ? ' btn-' ~ size : '') ~ (variantClass ? ' ' ~ variantClass : '') ~ (extraClass ? ' ' ~ extraClass : ''))|trim %}
+{% if href %}
+    <a href="{{ href }}" class="{{ classes }}" {{ attributes }}>
+{% else %}
+    <button type="{{ type }}" class="{{ classes }}" {{ attributes }}{{ disabled ? ' disabled' : '' }}>
+{% endif %}
+{% block content %}{% endblock %}
+{% if href %}
+    </a>
+{% else %}
+    </button>
+{% endif %}

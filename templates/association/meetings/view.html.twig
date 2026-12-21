@@ -41,11 +41,10 @@
         {% block header_title %}{{ ordinalNumber }} {{ meeting.type.label|trans }}{% endblock %}
         {% block header_actions %}
             {% if not isVirtual and (view.points is not empty or view.meetingLevelDocuments is not empty) %}
-                <a href="{{ path('meetings/documents_zip', {'type': meeting.type.urlToken, 'number': meeting.number}) }}" data-turbo="false"
-                   class="btn btn-outline-gewis-primary">
+                <twig:Application:Button variant="primary" outline href="{{ path('meetings/documents_zip', {'type': meeting.type.urlToken, 'number': meeting.number}) }}" data-turbo="false">
                     <span class="fas fa-file-zipper" aria-hidden="true"></span>
                     {{ 'Download all documents'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
             {% if minutesLatest %}
                 <a href="{{ path('meetings/minutes_download', {'version': minutesLatest.id}) }}" data-turbo="false"
@@ -116,11 +115,11 @@
                     </a>
                 {% endif %}
                 {% if versionCount > 1 %}
-                    <button type="button" class="btn btn-sm btn-outline-secondary collapsed"
+                    <twig:Application:Button variant="secondary" outline size="sm" class="collapsed"
                             data-bs-toggle="collapse" data-bs-target="#document-history-{{ document.id }}"
                             aria-expanded="false" aria-controls="document-history-{{ document.id }}">
                         {{ 'History'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 {% endif %}
                 <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
                    target="_blank" class="text-muted"
@@ -355,10 +354,10 @@
                         <div class="panel" data-controller="copy" data-copy-done-value="{{ 'Copied!'|trans }}">
                             <div class="panel-heading d-flex flex-wrap justify-content-between align-items-baseline gap-2">
                                 <h3>{{ 'All decisions of %meeting%'|trans({'%meeting%': abbr ~ ' ' ~ meeting.number}) }}</h3>
-                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                <twig:Application:Button variant="secondary" outline size="sm"
                                         data-action="copy#copy" data-copy-target="button">
                                     {{ 'Copy list'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             </div>
                             <div class="panel-body" data-copy-target="source">
                                 {% for entry in view.decisionEntries %}
