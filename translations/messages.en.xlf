@@ -8489,10 +8489,6 @@
         <source>Show</source>
         <target state="translated">Show</target>
       </trans-unit>
-      <trans-unit id="ePTa8qb" resname="Show all activities">
-        <source>Show all activities</source>
-        <target state="translated">Show all activities</target>
-      </trans-unit>
       <trans-unit id="n7OlzSR" resname="Show columns">
         <source>Show columns</source>
         <target>Show columns</target>

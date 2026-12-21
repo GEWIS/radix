@@ -8489,10 +8489,6 @@
         <source>Show</source>
         <target state="translated">Toon</target>
       </trans-unit>
-      <trans-unit id="ePTa8qb" resname="Show all activities">
-        <source>Show all activities</source>
-        <target state="translated">Alle activiteiten tonen</target>
-      </trans-unit>
       <trans-unit id="n7OlzSR" resname="Show columns">
         <source>Show columns</source>
         <target>Toon kolommen</target>

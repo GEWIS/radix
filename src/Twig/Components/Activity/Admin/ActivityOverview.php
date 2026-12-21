@@ -28,7 +28,7 @@ use function assert;
 /**
  * Admin activity overview, split into a "pending" table (drafts/submitted/in-review/rejected/closed) and an
  * "approved" table, both paginated. Each member sees the activities they created or that one of their bodies
- * organises; a board member can flip {@see self::$showAll} to see every activity.
+ * organises.
  *
  * @extends AbstractDoctrinePaginatedOverview<Activity>
  */
@@ -41,9 +41,6 @@ final class ActivityOverview extends AbstractDoctrinePaginatedOverview
 {
     /** The name the pending table pages under, which the template passes to the pagination partial as well. */
     public const string PENDING = 'pending';
-
-    #[LiveProp(writable: true)]
-    public bool $showAll = false;
 
     // The approved table can contain thousands of rows, so it is collapsed by default. Driven as a live prop (not a
     // client-side Bootstrap collapse) so the state survives the Ajax re-render that pagination triggers.
@@ -91,17 +88,6 @@ final class ActivityOverview extends AbstractDoctrinePaginatedOverview
     }
 
     /**
-     * @return list<mixed>
-     */
-    #[Override]
-    protected function filterKey(): array
-    {
-        return [
-            $this->showingAll(),
-        ];
-    }
-
-    /**
      * @return Paginator<Activity>
      */
     #[Override]
@@ -112,7 +98,6 @@ final class ActivityOverview extends AbstractDoctrinePaginatedOverview
         return $this->activityRepository->findApprovedForAdmin(
             $this->getMember(),
             $this->getBodyIds(),
-            $this->showingAll(),
             $page,
             $pageSize,
         );
@@ -131,16 +116,10 @@ final class ActivityOverview extends AbstractDoctrinePaginatedOverview
             ): Paginator => $this->activityRepository->findPendingForAdmin(
                 $this->getMember(),
                 $this->getBodyIds(),
-                $this->showingAll(),
                 $page,
                 $pageSize,
             ),
         ];
-    }
-
-    private function showingAll(): bool
-    {
-        return $this->showAll && $this->isBoard();
     }
 
     private function getMember(): Member

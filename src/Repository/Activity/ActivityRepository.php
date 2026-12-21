@@ -41,8 +41,8 @@ class ActivityRepository extends ServiceEntityRepository
 
     /**
      * Activities for the admin overview whose working revision is NOT yet approved (drafts, submitted, in-review,
-     * rejected, closed), most recently touched first, paginated. Scoped to the member unless $all (the board "show
-     * everything").
+     * rejected, closed), most recently touched first, paginated. Scoped to the member's own work and to the work of
+     * the bodies named by `$bodyIds`.
      *
      * @param int[] $bodyIds
      *
@@ -51,14 +51,12 @@ class ActivityRepository extends ServiceEntityRepository
     public function findPendingForAdmin(
         Member $member,
         array $bodyIds,
-        bool $all,
         int $page,
         int $pageSize,
     ): Paginator {
         $qb = $this->adminOverviewQuery(
             $member,
             $bodyIds,
-            $all,
         );
         $qb->andWhere('cr.status <> :approved')
             ->setParameter(
@@ -82,7 +80,8 @@ class ActivityRepository extends ServiceEntityRepository
     }
 
     /**
-     * Approved activities for the admin overview, newest start first, paginated. Scoped to the member unless $all.
+     * Approved activities for the admin overview, newest start first, paginated. Scoped to the member's own work and
+     * to the work of the bodies named by `$bodyIds`.
      *
      * @param int[] $bodyIds
      *
@@ -91,14 +90,12 @@ class ActivityRepository extends ServiceEntityRepository
     public function findApprovedForAdmin(
         Member $member,
         array $bodyIds,
-        bool $all,
         int $page,
         int $pageSize,
     ): Paginator {
         $qb = $this->adminOverviewQuery(
             $member,
             $bodyIds,
-            $all,
         );
         $qb->andWhere('cr.status = :approved')
             ->setParameter(
@@ -169,15 +166,14 @@ class ActivityRepository extends ServiceEntityRepository
 
     /**
      * Base query for the admin overview: fetch-join the working revision (and its name text, body, company and
-     * author) so the row columns hydrate in one query, and scope to the member's own + their bodies' activities (by the
-     * working revision's body) unless `$all`.
+     * author) so the row columns hydrate in one query, and scope to the member's own work and to the work of the
+     * bodies named by `$bodyIds` (by the working revision's body).
      *
      * @param int[] $bodyIds
      */
     private function adminOverviewQuery(
         Member $member,
         array $bodyIds,
-        bool $all,
     ): QueryBuilder {
         $qb = $this->createQueryBuilder('a')
             ->addSelect(
@@ -213,29 +209,27 @@ class ActivityRepository extends ServiceEntityRepository
                 'prev',
             );
 
-        if (!$all) {
-            $qb->setParameter(
-                'creatorLidnr',
-                $member->lidnr,
-            );
+        $qb->setParameter(
+            'creatorLidnr',
+            $member->lidnr,
+        );
 
-            if ([] === $bodyIds) {
-                $qb->andWhere(
-                    '(IDENTITY(a.creator) = :creatorLidnr OR IDENTITY(cr.author) = :creatorLidnr)',
+        if ([] === $bodyIds) {
+            $qb->andWhere(
+                '(IDENTITY(a.creator) = :creatorLidnr OR IDENTITY(cr.author) = :creatorLidnr)',
+            );
+        } else {
+            // Scope body visibility by the WORKING (current) revision's body, matching the voter
+            // (RevisionVoter): a body's members see (and may edit) the drafts assigned to their body.
+            $qb->andWhere(
+                '(IDENTITY(a.creator) = :creatorLidnr'
+                . ' OR IDENTITY(cr.author) = :creatorLidnr'
+                . ' OR IDENTITY(cr.body) IN (:bodyIds))',
+            )
+                ->setParameter(
+                    'bodyIds',
+                    $bodyIds,
                 );
-            } else {
-                // Scope body visibility by the WORKING (current) revision's body, matching the voter
-                // (RevisionVoter): a body's members see (and may edit) the drafts assigned to their body.
-                $qb->andWhere(
-                    '(IDENTITY(a.creator) = :creatorLidnr'
-                    . ' OR IDENTITY(cr.author) = :creatorLidnr'
-                    . ' OR IDENTITY(cr.body) IN (:bodyIds))',
-                )
-                    ->setParameter(
-                        'bodyIds',
-                        $bodyIds,
-                    );
-            }
         }
 
         return $qb;

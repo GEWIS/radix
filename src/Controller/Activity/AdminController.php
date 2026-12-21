@@ -76,7 +76,7 @@ class AdminController extends AbstractController
     )]
     public function index(): Response
     {
-        // The two tables (pending + approved), scoping and the board "show all" toggle are implemented in the
+        // The two tables (pending + approved) and their scoping are implemented in the
         // Activity:Admin:ActivityOverview live component embedded by this template.
         return $this->render('activity/admin/index.html.twig');
     }

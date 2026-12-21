@@ -54,45 +54,11 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         ));
     }
 
-    public function testFindPendingForAdminWithAllReturnsEveryNonApprovedActivity(): void
-    {
-        $pending = $this->repository()->findPendingForAdmin(
-            $this->member(8025),
-            [],
-            true,
-            1,
-            100,
-        );
-
-        // The "pending" list anchors on the working revision: exactly the activities whose head is not yet approved.
-        self::assertEqualsCanonicalizing(
-            $this->activityIds(false),
-            $this->ids($pending),
-        );
-    }
-
-    public function testFindApprovedForAdminWithAllReturnsOnlyApprovedActivities(): void
-    {
-        $approved = $this->repository()->findApprovedForAdmin(
-            $this->member(8025),
-            [],
-            true,
-            1,
-            100,
-        );
-
-        self::assertEqualsCanonicalizing(
-            $this->activityIds(true),
-            $this->ids($approved),
-        );
-    }
-
     public function testFindPendingForAdminScopedToAMemberShowsOnlyTheirOwnWork(): void
     {
         $pending = $this->repository()->findPendingForAdmin(
             $this->member(8013),
             [],
-            false,
             1,
             100,
         );
@@ -100,18 +66,57 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
 
         // Their own (in-review) activity is visible.
         self::assertContains(
-            $this->nonApprovedActivityIdByCreator(8013),
+            $this->activityIdByCreator(
+                8013,
+                false,
+            ),
             $ids,
         );
         // Another member's (rejected) activity is not.
         self::assertNotContains(
-            $this->nonApprovedActivityIdByCreator(8012),
+            $this->activityIdByCreator(
+                8012,
+                false,
+            ),
             $ids,
         );
         // Nothing approved slipped in.
         self::assertEmpty(array_diff(
             $ids,
             $this->activityIds(false),
+        ));
+    }
+
+    public function testFindApprovedForAdminScopedToAMemberShowsOnlyTheirOwnApprovedWork(): void
+    {
+        $approved = $this->repository()->findApprovedForAdmin(
+            $this->member(8013),
+            [],
+            1,
+            100,
+        );
+        $ids = $this->ids($approved);
+
+        // Their own approved activity is visible.
+        self::assertContains(
+            $this->activityIdByCreator(
+                8013,
+                true,
+            ),
+            $ids,
+        );
+        // Another member's approved activity is not.
+        self::assertNotContains(
+            $this->activityIdByCreator(
+                8012,
+                true,
+            ),
+            $ids,
+        );
+        // Nothing whose working revision is not approved slipped in.
+        self::assertEmpty(array_diff(
+            $ids,
+            $this->activityIds(true),
         ));
     }
 
@@ -124,7 +129,6 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         $pending = $this->repository()->findPendingForAdmin(
             $this->member(8005),
             [$getest],
-            false,
             1,
             100,
         );
@@ -143,14 +147,12 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         $viaGetest = $this->ids($this->repository()->findPendingForAdmin(
             $this->member(8005),
             [$getest],
-            false,
             1,
             100,
         ));
         $viaKeur = $this->ids($this->repository()->findPendingForAdmin(
             $this->member(8025),
             [$keur],
-            false,
             1,
             100,
         ));
@@ -178,7 +180,6 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         self::assertEmpty($this->ids($this->repository()->findPendingForAdmin(
             $this->member(8005),
             [],
-            false,
             1,
             100,
         )));
@@ -282,8 +283,10 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
         return (int) $body->id;
     }
 
-    private function nonApprovedActivityIdByCreator(int $lidnr): int
-    {
+    private function activityIdByCreator(
+        int $lidnr,
+        bool $approved,
+    ): int {
         $activity = $this->entityManager->createQueryBuilder()
             ->select('a')
             ->from(
@@ -295,7 +298,7 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
                 'cr',
             )
             ->where('IDENTITY(a.creator) = :lidnr')
-            ->andWhere('cr.status <> :approved')
+            ->andWhere($approved ? 'cr.status = :approved' : 'cr.status <> :approved')
             ->setParameter(
                 'lidnr',
                 $lidnr,
@@ -311,7 +314,8 @@ final class ActivityRepositoryAnchoringTest extends DatabaseTestCase
             Activity::class,
             $activity,
             sprintf(
-                'The seed is expected to contain a non-approved activity created by member %d.',
+                'The seed is expected to contain a %s activity created by member %d.',
+                $approved ? 'approved' : 'non-approved',
                 $lidnr,
             ),
         );
