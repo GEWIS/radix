@@ -126,7 +126,7 @@ class Member
     }
 
     /**
-     * Queue an e-mail to the (prospective) member and the secretary with an update on the (prospective) member's
+     * Queue an email to the (prospective) member and the secretary with an update on the (prospective) member's
      * registration.
      *
      * Only the membership number is passed; the record is read back and rendered by

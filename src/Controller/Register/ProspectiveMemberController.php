@@ -113,7 +113,7 @@ final class ProspectiveMemberController extends AbstractController
                 $flow->movePrevious(RegistrationData::STEP_PERSONAL);
                 $this->addFlash(
                     'error',
-                    $this->translator->trans('There already is a member with this e-mail address.'),
+                    $this->translator->trans('There already is a member with this email address.'),
                 );
 
                 return $this->redirectToRoute(
@@ -124,7 +124,7 @@ final class ProspectiveMemberController extends AbstractController
 
             $flow->reset();
 
-            // Stored, but without a checkout page; the e-mail that just went out can restart it.
+            // Stored, but without a checkout page; the email that just went out can restart it.
             if (RegistrationFailure::CheckoutUnavailable === $result) {
                 return $this->redirectToRoute(
                     'join_checkout_error',
@@ -170,7 +170,7 @@ final class ProspectiveMemberController extends AbstractController
     }
 
     /**
-     * Graduate renewal, stage one: the address the link in the renewal e-mail points at.
+     * Graduate renewal, stage one: the address the link in the renewal email points at.
      *
      * Served from the join host and open to anyone with the token: a user who follows the link is not signed in, and
      * the token is what identifies them. That is also why the token is not part of the address of the renewal form
@@ -182,7 +182,7 @@ final class ProspectiveMemberController extends AbstractController
      * than showing the renewal form.
      *
      * `join_renew_claim` is declared in config/routes.yaml, along with the two addresses this used to be served at,
-     * which redirect here because a renewal e-mail sent months ago links to one of them.
+     * which redirect here because a renewal email sent months ago links to one of them.
      */
     public function renewClaim(string $token): Response
     {
@@ -261,7 +261,7 @@ final class ProspectiveMemberController extends AbstractController
                 )
             ) {
                 $form->get('email')->addError(new FormError(
-                    $this->translator->trans('There already is a member with this e-mail address.'),
+                    $this->translator->trans('There already is a member with this email address.'),
                 ));
             } elseif ($form->isValid()) {
                 $this->memberService->renewMember(

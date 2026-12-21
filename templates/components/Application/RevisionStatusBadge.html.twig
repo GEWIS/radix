@@ -1,0 +1,4 @@
+<span class="badge {{ status.badgeClass }}">{{ status|trans }}</span>
+{% if live is not null %}
+    <span class="badge badge-success badge-outlined">{{ 'Live: #%number%'|trans({'%number%': live}) }}</span>
+{% endif %}

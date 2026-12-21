@@ -36,7 +36,8 @@
         </div>
         {% if hasFeedback %}
             <div class="col-md-3">
-                {% include 'partials/application/review-feedback.html.twig' with {'comments': comments} only %}
+                <twig:Application:ReviewFeedback
+                    :comments="comments" />
             </div>
         {% endif %}
     </div>
@@ -46,5 +47,5 @@
         'company': company.id,
         'uploadUrl': path('admin/career/content_images/upload'),
     } %}
-    {% include 'partials/application/confirm-modal.html.twig' %}
+    <twig:Application:ConfirmModal />
 {% endblock %}

@@ -22,10 +22,9 @@
                     {{ 'This body has no page yet.'|trans }}
                 {% else %}
                     {{ 'Revision #%number%'|trans({'%number%': revision.getRevisionNumber}) }}
-                    {% include 'partials/application/revision-status-badge.html.twig' with {
-                        'status': revision.status,
-                        'live': live ? live.getRevisionNumber : null,
-                    } only %}
+                    <twig:Application:RevisionStatusBadge
+                        :status="revision.status"
+                        :live="live ? live.getRevisionNumber : null" />
                 {% endif %}
             </p>
         {% endblock %}

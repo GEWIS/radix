@@ -1,6 +1,5 @@
 {% extends 'layout-sidebar.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Privacy'|trans }}{% endblock %}
 
@@ -117,13 +116,13 @@
     {% set purge_label %}
         <span class="fas fa-trash" aria-hidden="true"></span> {{ 'Remove all tags'|trans }}
     {% endset %}
-    {{ modals.confirm_modal(
-        'purge-tags-modal',
-        path('user_settings_purge_tags'),
-        csrf_token('purge_tags'),
-        'Remove all tags of me'|trans,
-        'This removes every photo tag of you across all albums, and clears your profile photo. This cannot be undone.'|trans,
-        purge_label,
-        'danger',
-    ) }}
+    <twig:Application:ConfirmPostModal
+        id="purge-tags-modal"
+        :action="path('user_settings_purge_tags')"
+        :token="csrf_token('purge_tags')"
+        :title="'Remove all tags of me'|trans"
+        :body="'This removes every photo tag of you across all albums, and clears your profile photo. This cannot be undone.'|trans"
+        :label="purge_label"
+        variant="danger"
+    />
 {% endblock %}

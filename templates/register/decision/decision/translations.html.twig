@@ -25,11 +25,9 @@
             {% if rows is empty %}
                 <div class="panel">
                     <div class="panel-body">
-                        {% include 'partials/application/empty-state.html.twig' with {
-                            icon: 'fa-language',
-                            title: 'Every free-text decision reads in both languages.'|trans,
-                            body: 'A decision recorded from now on is written in Dutch and English at once, so there is nothing left to catch up with.'|trans,
-                        } only %}
+                        <twig:Application:EmptyState icon="fa-language"
+                                                     :title="'Every free-text decision reads in both languages.'|trans"
+                                                     :body="'A decision recorded from now on is written in Dutch and English at once, so there is nothing left to catch up with.'|trans" />
                     </div>
                 </div>
             {% else %}

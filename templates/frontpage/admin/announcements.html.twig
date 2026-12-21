@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Announcements'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -72,15 +71,15 @@
                 </div>
 
                 {% for announcement in announcements %}
-                    {{ modals.confirm_modal(
-                        'delete-announcement-' ~ announcement.id,
-                        path('admin/announcement/delete', {id: announcement.id}),
-                        csrf_token('announcement_delete'),
-                        'Remove announcement'|trans,
-                        'Remove this announcement? If it is still active, its banner disappears for everyone.'|trans,
-                        'Remove'|trans,
-                        'danger',
-                    ) }}
+                    <twig:Application:ConfirmPostModal
+                        :id="'delete-announcement-' ~ announcement.id"
+                        :action="path('admin/announcement/delete', {id: announcement.id})"
+                        :token="csrf_token('announcement_delete')"
+                        :title="'Remove announcement'|trans"
+                        :body="'Remove this announcement? If it is still active, its banner disappears for everyone.'|trans"
+                        :label="'Remove'|trans"
+                        variant="danger"
+                    />
                 {% endfor %}
             {% endif %}
         </div>

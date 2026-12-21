@@ -23,10 +23,9 @@
                                         row: row,
                                     } only %}
                                     <td>
-                                        {% include 'partials/application/revision-status-badge.html.twig' with {
-                                            'status': row.status,
-                                            'live': row.liveRevisionNumber,
-                                        } only %}
+                                        <twig:Application:RevisionStatusBadge
+                                            :status="row.status"
+                                            :live="row.liveRevisionNumber" />
                                         {% if row.changesRequested %}
                                             <span class="badge badge-warning">
                                                 {{ 'Changes requested'|trans }}

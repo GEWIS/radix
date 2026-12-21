@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Photo of the Week'|trans|page_title }}{{ 'Photos'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -67,14 +66,14 @@
     </div>
 
     {% if weeklyPhoto is not null and not weeklyPhoto.hidden and canHide %}
-        {{ modals.confirm_modal(
-            'hide-weekly',
-            path('admin/photos/weekly_hide'),
-            csrf_token('photo_weekly_hide'),
-            'Hide photo of the week'|trans,
-            'Anonymous visitors will no longer see this photo on the front page. Logged-in members still see it.'|trans,
-            'Hide'|trans,
-            'danger',
-        ) }}
+        <twig:Application:ConfirmPostModal
+            id="hide-weekly"
+            :action="path('admin/photos/weekly_hide')"
+            :token="csrf_token('photo_weekly_hide')"
+            :title="'Hide photo of the week'|trans"
+            :body="'Anonymous visitors will no longer see this photo on the front page. Logged-in members still see it.'|trans"
+            :label="'Hide'|trans"
+            variant="danger"
+        />
     {% endif %}
 {% endblock %}

@@ -1,0 +1,14 @@
+<div {{ attributes.defaults({class: 'panel'}) }}>
+    <div class="panel-body">
+        <div class="row g-3 align-items-end">
+            <div class="{{ searchClass }}">
+                <label class="form-label" for="{{ id }}">{{ label|default('Search'|trans) }}</label>
+                <input type="search" class="form-control" id="{{ id }}"
+                       placeholder="{{ placeholder }}"
+                       data-model="{{ model }}"
+                       value="{{ value }}">
+            </div>
+            {{ fields }}
+        </div>
+    </div>
+</div>

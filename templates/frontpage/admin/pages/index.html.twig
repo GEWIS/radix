@@ -1,5 +1,4 @@
 {% extends 'layout-admin.html.twig' %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Pages'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -82,14 +81,14 @@
     </div>
 
     {% for customPage in pages %}
-        {{ modals.confirm_modal(
-            'modal-delete-page-' ~ customPage.id,
-            path('admin/frontpage/pages/delete', {'page': customPage.id}),
-            csrf_token('page_delete-' ~ customPage.id),
-            'Delete this page?'|trans,
-            'The page and everything on it disappear from the website. This cannot be undone.'|trans,
-            'Delete'|trans,
-            'danger',
-        ) }}
+        <twig:Application:ConfirmPostModal
+            :id="'modal-delete-page-' ~ customPage.id"
+            :action="path('admin/frontpage/pages/delete', {'page': customPage.id})"
+            :token="csrf_token('page_delete-' ~ customPage.id)"
+            :title="'Delete this page?'|trans"
+            :body="'The page and everything on it disappear from the website. This cannot be undone.'|trans"
+            :label="'Delete'|trans"
+            variant="danger"
+        />
     {% endfor %}
 {% endblock %}

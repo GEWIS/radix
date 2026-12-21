@@ -66,11 +66,10 @@
 
     <div class="panel">
         <div class="panel-body">
-            {% include 'partials/application/list-search.html.twig' with {
-                'search': search,
-                'id': 'attention-search',
-                'placeholder': 'Search by name'|trans,
-            } only %}
+            <twig:Application:ListSearch
+                :search="search"
+                id="attention-search"
+                :placeholder="'Search by name'|trans" />
 
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -121,11 +120,9 @@
                         {% else %}
                             <tr>
                                 <td colspan="6">
-                                    {% include 'partials/application/empty-state.html.twig' with {
-                                        icon: 'fa-user-check',
-                                        title: 'Nobody needs attention'|trans,
-                                        body: 'No membership expires soon and nothing is missing.'|trans,
-                                    } only %}
+                                    <twig:Application:EmptyState icon="fa-user-check"
+                                                                 :title="'Nobody needs attention'|trans"
+                                                                 :body="'No membership expires soon and nothing is missing.'|trans" />
                                 </td>
                             </tr>
                         {% endfor %}

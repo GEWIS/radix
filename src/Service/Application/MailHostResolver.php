@@ -19,7 +19,7 @@ use Psr\Log\LoggerInterface;
  * different outcome from a domain that does not exist.
  *
  * That last distinction is what this class acts on, by refusing. A check that lets addresses through whenever it
- * cannot perform the check would let the registration e-mail, which contains the payment link, reach someone whose
+ * cannot perform the check would let the registration email, which contains the payment link, reach someone whose
  * address does not work, who can pay and then have no way back into the flow. An outage is logged instead; a resolver
  * failure is the deployment's problem to notice, not something to infer from a wave of rejected registrations.
  *

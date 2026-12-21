@@ -15,7 +15,7 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 use function count;
 
 /**
- * One vacancy at a time on the company page, paged with panel-pager.
+ * One vacancy at a time on the company page, paged with Application:PanelPager.
  */
 #[AsLiveComponent(
     name: 'Career:Company:Vacancies',

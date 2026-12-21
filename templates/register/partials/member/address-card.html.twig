@@ -1,5 +1,4 @@
 {% import 'register/partials/member/labels.html.twig' as labels %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 <div class="mb-4">
     <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
@@ -38,15 +37,15 @@
     </table>
 </div>
 
-{{ modals.confirm_modal(
-    'modal-remove-address-' ~ member.lidnr ~ '-' ~ address.type.value,
-    path('member_address_remove', {lidnr: member.lidnr, type: address.type.value}),
-    csrf_token('member_address_remove-' ~ member.lidnr),
-    'Delete Address'|trans,
-    'This deletes the %type% of %name%.'|trans({
+<twig:Application:ConfirmPostModal
+    :id="'modal-remove-address-' ~ member.lidnr ~ '-' ~ address.type.value"
+    :action="path('member_address_remove', {lidnr: member.lidnr, type: address.type.value})"
+    :token="csrf_token('member_address_remove-' ~ member.lidnr)"
+    :title="'Delete Address'|trans"
+    :body="'This deletes the %type% of %name%.'|trans({
         '%type%': labels.address_type(address.type),
         '%name%': member.fullName,
-    }),
-    'Delete'|trans,
-    'outline-danger',
-) }}
+    })"
+    :label="'Delete'|trans"
+    variant="outline-danger"
+/>

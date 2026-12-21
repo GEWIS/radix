@@ -1,0 +1,10 @@
+{#
+    <twig:Application:ListSearch :search="search" id="authorizations-search" :placeholder="'Search by name'|trans" />
+#}
+<form method="get" class="d-flex gap-2 mb-3" role="search"
+      action="{{ app.request.pathInfo() }}">
+    <label class="visually-hidden" for="{{ id }}">{{ 'Search'|trans }}</label>
+    <input type="search" class="form-control" id="{{ id }}" name="search" value="{{ search }}"
+           placeholder="{{ placeholder }}">
+    <button type="submit" class="btn btn-outline-gewis-primary">{{ 'Search'|trans }}</button>
+</form>

@@ -1,6 +1,5 @@
 {% extends 'layout-register.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ member.fullName|page_title }}{{ parent() }}{% endblock %}
 
@@ -70,7 +69,7 @@
                                     <td>{{ member.studentNumber ?? 'Unknown'|trans }}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">{{ 'E-mail Address'|trans }}</th>
+                                    <th scope="row">{{ 'Email Address'|trans }}</th>
                                     <td><a href="mailto:{{ member.email }}">{{ member.email }}</a></td>
                                 </tr>
                                 <tr>
@@ -148,17 +147,17 @@
                     </div>
                 </div>
 
-                {{ modals.confirm_modal(
-                    'payment-link-resend',
-                    path('join_prospective_member_resend', {'id': member.lidnr}),
-                    csrf_token('prospective_member_resend-' ~ member.lidnr),
-                    'Send Payment Link Again'|trans,
-                    'Are you sure that you want to send %name% a new payment link? The link they were given before stops working.'|trans({
+                <twig:Application:ConfirmPostModal
+                    id="payment-link-resend"
+                    :action="path('join_prospective_member_resend', {'id': member.lidnr})"
+                    :token="csrf_token('prospective_member_resend-' ~ member.lidnr)"
+                    :title="'Send Payment Link Again'|trans"
+                    :body="'Are you sure that you want to send %name% a new payment link? The link they were given before stops working.'|trans({
                         '%name%': member.fullName,
-                    }),
-                    'Send Payment Link Again'|trans,
-                    'outline-secondary',
-                ) }}
+                    })"
+                    :label="'Send Payment Link Again'|trans"
+                    variant="outline-secondary"
+                />
             {% endif %}
 
             {% if canDelete %}
@@ -190,15 +189,15 @@
                         {{ 'Are you sure that you want to remove %name%?'|trans({'%name%': member.fullName}) }}
                     {% endif %}
                 {% endset %}
-                {{ modals.confirm_modal(
-                    'prospective-removal',
-                    path('join_prospective_member_delete', {'id': member.lidnr}),
-                    csrf_token('prospective_member_delete-' ~ member.lidnr),
-                    'Remove Prospective Member'|trans,
-                    removal_body,
-                    'Delete Prospective Member'|trans,
-                    'outline-danger',
-                ) }}
+                <twig:Application:ConfirmPostModal
+                    id="prospective-removal"
+                    :action="path('join_prospective_member_delete', {'id': member.lidnr})"
+                    :token="csrf_token('prospective_member_delete-' ~ member.lidnr)"
+                    :title="'Remove Prospective Member'|trans"
+                    :body="removal_body"
+                    :label="'Delete Prospective Member'|trans"
+                    variant="outline-danger"
+                />
             {% endif %}
         </div>
 

@@ -8,7 +8,7 @@ use Attribute;
 use Symfony\Component\Validator\Constraint;
 
 /**
- * Checks that no member and no other registration already uses this e-mail address.
+ * Checks that no member and no other registration already uses this email address.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
 class UnusedEmailAddress extends Constraint
@@ -17,7 +17,7 @@ class UnusedEmailAddress extends Constraint
 
     protected const array ERROR_NAMES = [self::ALREADY_USED_ERROR => 'ALREADY_USED_ERROR'];
 
-    public string $message = 'There already is a member with this e-mail address.';
+    public string $message = 'There already is a member with this email address.';
 
     /**
      * @param string[]|null        $groups

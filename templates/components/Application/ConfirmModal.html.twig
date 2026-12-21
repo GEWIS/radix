@@ -1,7 +1,16 @@
-{# Render once per page, outside any live component, so a component re-render after the confirmed action
-   can't orphan it. #}
+{#
+    Render once per page, outside any live component, so a re-render after the confirmed action cannot orphan it.
+
+    <twig:Application:ConfirmModal />
+
+    A trigger:
+
+    <button type="button" data-bs-toggle="modal" data-bs-target="#confirm-modal"
+            data-confirm-title="..." data-confirm-message="..." data-confirm-label="..."
+            data-confirm-live-action="..." data-confirm-live-args='{"listId": 12}'>...</button>
+#}
 <div class="modal fade" id="confirm-modal" data-controller="confirm-modal" tabindex="-1"
-     aria-labelledby="confirm-modal-label" aria-hidden="true">
+     aria-labelledby="confirm-modal-label" aria-hidden="true" {{ attributes }}>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">

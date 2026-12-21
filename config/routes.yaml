@@ -33,7 +33,7 @@ database_routes:
     exclude: '../src/Controller/Register/CheckoutController.php'
     type: attribute
     prefix: '/{_locale}/admin'
-    # A URL built outside a request (an e-mail sent from a console command or a message handler) has no locale in the
+    # A URL built outside a request (an email sent from a console command or a message handler) has no locale in the
     # router context to fill the segment with, and one language is better than a failure.
     defaults:
         _locale: '%kernel.default_locale%'
@@ -196,8 +196,8 @@ join_subscribe_legacy:
         route: join_index
     methods: [GET]
 
-# Where the link in the renewal e-mail points. The token is exchanged for a hash that is valid for one use, and the
-# form is served at the address below. That e-mail is written in English and says so in its address; a link sent
+# Where the link in the renewal email points. The token is exchanged for a hash that is valid for one use, and the
+# form is served at the address below. That email is written in English and says so in its address; a link sent
 # before the language moved into the path is handled below as well.
 join_renew_claim:
     path: '/{_locale}/renew/{token}'

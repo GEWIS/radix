@@ -27,11 +27,10 @@
     <div class="panel-body">
         {% for birthday in birthdays %}
             <div class="d-flex align-items-center gap-2 py-1">
-                {% include 'partials/application/image-or-monogram.html.twig' with {
-                    'path': null,
-                    'name': birthday.member.fullName,
-                    'baseClass': 'member-avatar',
-                } only %}
+                <twig:Application:ImageOrMonogram
+                    :path="null"
+                    :name="birthday.member.fullName"
+                    baseClass="member-avatar" />
                 <span>{{ birthday.member.fullName }}</span>
                 {% if birthday.age is not null %}
                     <span class="ms-auto text-muted small">

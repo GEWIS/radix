@@ -109,11 +109,9 @@
 {% else %}
     <div class="panel{{ flush|default(false) ? ' mt-0' : '' }}">
         <div class="panel-body">
-            {% include 'partials/application/empty-state.html.twig' with {
-                icon: 'fa-gavel',
-                title: 'This meeting has no decisions (yet).'|trans,
-                body: is_granted('ROLE_REGISTER_ADMIN') ? 'Add one below to start recording what was decided.'|trans : null,
-            } only %}
+            <twig:Application:EmptyState icon="fa-gavel"
+                                         :title="'This meeting has no decisions (yet).'|trans"
+                                         :body="is_granted('ROLE_REGISTER_ADMIN') ? 'Add one below to start recording what was decided.'|trans : null" />
         </div>
     </div>
 {% endfor %}

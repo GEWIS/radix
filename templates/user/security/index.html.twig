@@ -1,7 +1,5 @@
 {% extends 'layout-sidebar.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-{% import 'partials/application/confirm-target-modal.html.twig' as targetModals %}
 
 {% block page_title %}{{ 'Security'|trans }}{% endblock %}
 
@@ -238,56 +236,56 @@
 {% set regenerate_label %}
     <span class="fas fa-rotate" aria-hidden="true"></span> {{ 'Regenerate backup codes'|trans }}
 {% endset %}
-{{ modals.confirm_modal(
-    'modal-mfa-regenerate-backup-codes',
-    path(routePrefix ~ 'mfa_regenerate_backup_codes'),
-    csrf_token('mfa_regenerate_backup_codes'),
-    'Regenerate backup codes?'|trans,
-    'Regenerate backup codes? Any codes you previously saved will stop working.'|trans,
-    regenerate_label,
-    'outline-warning',
-) }}
+<twig:Application:ConfirmPostModal
+    id="modal-mfa-regenerate-backup-codes"
+    :action="path(routePrefix ~ 'mfa_regenerate_backup_codes')"
+    :token="csrf_token('mfa_regenerate_backup_codes')"
+    :title="'Regenerate backup codes?'|trans"
+    :body="'Regenerate backup codes? Any codes you previously saved will stop working.'|trans"
+    :label="regenerate_label"
+    variant="outline-warning"
+/>
 {% set disable_label %}
     <span class="fas fa-ban" aria-hidden="true"></span> {{ 'Disable MFA'|trans }}
 {% endset %}
-{{ modals.confirm_modal(
-    'modal-mfa-disable',
-    path(routePrefix ~ 'mfa_disable'),
-    csrf_token('mfa_disable'),
-    'Disable MFA?'|trans,
-    'Disable MFA on your account? Your existing TOTP secret and backup codes will be discarded.'|trans,
-    disable_label,
-    'outline-gewis-primary',
-) }}
+<twig:Application:ConfirmPostModal
+    id="modal-mfa-disable"
+    :action="path(routePrefix ~ 'mfa_disable')"
+    :token="csrf_token('mfa_disable')"
+    :title="'Disable MFA?'|trans"
+    :body="'Disable MFA on your account? Your existing TOTP secret and backup codes will be discarded.'|trans"
+    :label="disable_label"
+    variant="outline-gewis-primary"
+/>
 {% endif %}
 {% set terminate_one_body %}
     <p class="mb-2">{{ 'Are you sure you want to terminate the session on this device?'|trans }}</p>
     <p class="mb-0"><strong data-modal-form-target-target="name"></strong></p>
     <p class="text-muted small mb-0 mt-2">{{ 'That device will be signed out immediately.'|trans }}</p>
 {% endset %}
-{{ targetModals.confirm_modal(
-    'modal-terminate-one',
-    'Terminate session?'|trans,
-    terminate_one_body,
-    'Terminate'|trans,
-    'gewis-primary',
-) }}
-{{ modals.confirm_modal(
-    'modal-terminate-others',
-    path(routePrefix ~ 'session_terminate_others'),
-    csrf_token('session_guard_terminate_others'),
-    'Log out other devices?'|trans,
-    'All sessions except this one will be signed out immediately.'|trans,
-    'Log out other devices'|trans,
-    'outline-gewis-primary',
-) }}
-{{ modals.confirm_modal(
-    'modal-terminate-all',
-    path(routePrefix ~ 'session_terminate_all'),
-    csrf_token('session_guard_terminate_all'),
-    'Log out everywhere?'|trans,
-    'All sessions - including this one - will be terminated immediately. You will be redirected to the login page.'|trans,
-    'Log out everywhere'|trans,
-    'gewis-primary',
-) }}
+<twig:Application:ConfirmTargetModal
+    id="modal-terminate-one"
+    :title="'Terminate session?'|trans"
+    :body="terminate_one_body"
+    :label="'Terminate'|trans"
+    variant="gewis-primary"
+/>
+<twig:Application:ConfirmPostModal
+    id="modal-terminate-others"
+    :action="path(routePrefix ~ 'session_terminate_others')"
+    :token="csrf_token('session_guard_terminate_others')"
+    :title="'Log out other devices?'|trans"
+    :body="'All sessions except this one will be signed out immediately.'|trans"
+    :label="'Log out other devices'|trans"
+    variant="outline-gewis-primary"
+/>
+<twig:Application:ConfirmPostModal
+    id="modal-terminate-all"
+    :action="path(routePrefix ~ 'session_terminate_all')"
+    :token="csrf_token('session_guard_terminate_all')"
+    :title="'Log out everywhere?'|trans"
+    :body="'All sessions - including this one - will be terminated immediately. You will be redirected to the login page.'|trans"
+    :label="'Log out everywhere'|trans"
+    variant="gewis-primary"
+/>
 {% endblock %}

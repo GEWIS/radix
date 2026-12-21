@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Photos'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -53,15 +52,15 @@
                         </span>
                     {% endif %}
                 {% endset %}
-                {{ modals.confirm_modal(
-                    'delete-album-' ~ album.id,
-                    path('admin/photos/albums_delete', {album: album.id}),
-                    csrf_token('photo_album_delete-' ~ album.id),
-                    'Delete album'|trans,
-                    album_delete_body,
-                    'Delete album'|trans,
-                    'danger',
-                ) }}
+                <twig:Application:ConfirmPostModal
+                    :id="'delete-album-' ~ album.id"
+                    :action="path('admin/photos/albums_delete', {album: album.id})"
+                    :token="csrf_token('photo_album_delete-' ~ album.id)"
+                    :title="'Delete album'|trans"
+                    :body="album_delete_body"
+                    :label="'Delete album'|trans"
+                    variant="danger"
+                />
         {% endfor %}
     {% endif %}
 {% endblock %}

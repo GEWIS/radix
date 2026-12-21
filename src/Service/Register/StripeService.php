@@ -418,12 +418,12 @@ class StripeService
                     $paymentLink->used = false;
                 }
 
-                // Save changes before sending e-mail. This ensures we do not lose information if the e-mail fails.
+                // Save changes before sending email. This ensures we do not lose information if the email fails.
                 $this->checkoutSessionRepository->persist($storedCheckoutSession);
 
                 if (null !== $session->after_expiration) {
-                    // This event only happens once, 24 hours after the original Checkout Session, so the e-mail is
-                    // sent only when the first Checkout Session expires. Any restarts will not result in e-mails for
+                    // This event only happens once, 24 hours after the original Checkout Session, so the email is
+                    // sent only when the first Checkout Session expires. Any restarts will not result in emails for
                     // the prospective member.
                     $this->memberService->sendRegistrationUpdateEmail(
                         $storedCheckoutSession->prospectiveMember,
@@ -466,7 +466,7 @@ class StripeService
                     $paymentLink->used = false;
                 }
 
-                // Save changes before sending e-mail. This ensures we do not lose information if the e-mail fails.
+                // Save changes before sending email. This ensures we do not lose information if the email fails.
                 $this->checkoutSessionRepository->persist($storedCheckoutSession);
 
                 $this->memberService->sendRegistrationUpdateEmail(

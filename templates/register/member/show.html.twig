@@ -1,6 +1,5 @@
 {% extends 'layout-register.html.twig' %}
 {% import 'register/partials/member/labels.html.twig' as labels %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ member.fullName|page_title }}{{ parent() }}{% endblock %}
 
@@ -78,7 +77,7 @@
                                     <td>{{ member.studentNumber ?? 'Unknown'|trans }}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">{{ 'E-mail Address'|trans }}</th>
+                                    <th scope="row">{{ 'Email Address'|trans }}</th>
                                     <td>
                                         {% if null is not same as(member.email) %}
                                             <a href="mailto:{{ member.email }}">{{ member.email }}</a>
@@ -293,19 +292,19 @@
         </div>
     </div>
     {% if can_extend and is_granted('ROLE_REGISTER_ADMIN') %}
-        {{ modals.confirm_modal(
-            'modal-extend-membership-' ~ member.lidnr,
-            path('member_expiration_edit', {lidnr: member.lidnr}),
-            csrf_token('member_expiration_edit-' ~ member.lidnr),
-            'Extend Membership'|trans,
-            'This extends the membership of %name% to %to%. It currently runs to %from%.'|trans({
+        <twig:Application:ConfirmPostModal
+            :id="'modal-extend-membership-' ~ member.lidnr"
+            :action="path('member_expiration_edit', {lidnr: member.lidnr})"
+            :token="csrf_token('member_expiration_edit-' ~ member.lidnr)"
+            :title="'Extend Membership'|trans"
+            :body="'This extends the membership of %name% to %to%. It currently runs to %from%.'|trans({
                 '%name%': member.fullName,
                 '%to%': new_expiration|date('l j F Y'),
                 '%from%': member.expiration|date('l j F Y'),
-            }),
-            'Extend Membership'|trans,
-            'gewis-primary',
-        ) }}
+            })"
+            :label="'Extend Membership'|trans"
+            variant="gewis-primary"
+        />
     {% endif %}
 
     {% if is_granted('ROLE_REGISTER_ADMIN') %}
@@ -321,14 +320,14 @@
                 {{ 'Everything else about them can be deleted.'|trans }}
             {% endif %}
         {% endset %}
-        {{ modals.confirm_modal(
-            'modal-delete-member-' ~ member.lidnr,
-            path('member_delete', {lidnr: member.lidnr}),
-            csrf_token('member_delete-' ~ member.lidnr),
-            can_remove ? 'Delete Member'|trans : 'Delete Member Data'|trans,
-            removal_body,
-            'Delete Member'|trans,
-            'outline-danger',
-        ) }}
+        <twig:Application:ConfirmPostModal
+            :id="'modal-delete-member-' ~ member.lidnr"
+            :action="path('member_delete', {lidnr: member.lidnr})"
+            :token="csrf_token('member_delete-' ~ member.lidnr)"
+            :title="can_remove ? 'Delete Member'|trans : 'Delete Member Data'|trans"
+            :body="removal_body"
+            :label="'Delete Member'|trans"
+            variant="outline-danger"
+        />
     {% endif %}
 {% endblock %}

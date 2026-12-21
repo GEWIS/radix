@@ -217,7 +217,7 @@
         {% endif %}
 
         {% if is_granted('ROLE_USER') %}
-            {% include 'partials/application/confirm-modal.html.twig' %}
+            <twig:Application:ConfirmModal />
         {% endif %}
     {% endif %}
 {% endblock %}

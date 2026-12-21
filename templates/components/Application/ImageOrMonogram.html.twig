@@ -1,0 +1,8 @@
+{% if path is not empty %}
+    <img class="{{ baseClass }} {{ class }}"
+         loading="lazy"
+         alt="{{ alt }}"
+         src="{{ image_url(path, variant) }}">
+{% else %}
+    <span class="{{ baseClass }} {{ baseClass }}-monogram {{ class }}" aria-hidden="true">{{ name|slice(0, 1)|upper }}</span>
+{% endif %}

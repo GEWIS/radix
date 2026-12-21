@@ -46,7 +46,8 @@
         </div>
         {% if hasFeedback %}
             <div class="col-md-3">
-                {% include 'partials/application/review-feedback.html.twig' with {'comments': comments} only %}
+                <twig:Application:ReviewFeedback
+                    :comments="comments" />
             </div>
         {% endif %}
     </div>

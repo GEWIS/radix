@@ -25,11 +25,10 @@
 {% block contents %}
     <div class="panel">
         <div class="panel-body">
-            {% include 'partials/application/list-search.html.twig' with {
-                'search': search,
-                'id': 'api-principals-search',
-                'placeholder': 'Search by description or token'|trans,
-            } only %}
+            <twig:Application:ListSearch
+                :search="search"
+                id="api-principals-search"
+                :placeholder="'Search by description or token'|trans" />
 
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -98,11 +97,9 @@
                         {% else %}
                             <tr>
                                 <td colspan="6">
-                                    {% include 'partials/application/empty-state.html.twig' with {
-                                        icon: 'fa-key',
-                                        title: 'No API principals'|trans,
-                                        body: 'Nothing can read the database over the API yet.'|trans,
-                                    } only %}
+                                    <twig:Application:EmptyState icon="fa-key"
+                                                                 :title="'No API principals'|trans"
+                                                                 :body="'Nothing can read the database over the API yet.'|trans" />
                                 </td>
                             </tr>
                         {% endfor %}

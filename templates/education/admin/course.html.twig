@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% set documents = course.getDocuments %}
 
@@ -107,25 +106,25 @@
         </div>
     </div>
 
-    {{ modals.confirm_modal(
-        'modal-delete-course',
-        path('admin/education/courses/delete', {code: course.code}),
-        csrf_token('education_course_delete-' ~ course.code),
-        'Remove this course?'|trans,
-        '%code% and every document filed under it are removed, along with the files behind them. This cannot be undone.'|trans({'%code%': course.code}),
-        'Remove'|trans,
-        'danger',
-    ) }}
+    <twig:Application:ConfirmPostModal
+        id="modal-delete-course"
+        :action="path('admin/education/courses/delete', {code: course.code})"
+        :token="csrf_token('education_course_delete-' ~ course.code)"
+        :title="'Remove this course?'|trans"
+        :body="'%code% and every document filed under it are removed, along with the files behind them. This cannot be undone.'|trans({'%code%': course.code})"
+        :label="'Remove'|trans"
+        variant="danger"
+    />
 
     {% for document in documents %}
-        {{ modals.confirm_modal(
-            'modal-delete-document-' ~ document.id,
-            path('admin/education/documents/delete', {document: document.id}),
-            csrf_token('education_document_delete-' ~ document.id),
-            'Remove this document?'|trans,
-            'It disappears from %code% and the files behind it are removed. This cannot be undone.'|trans({'%code%': course.code}),
-            'Remove'|trans,
-            'danger',
-        ) }}
+        <twig:Application:ConfirmPostModal
+            :id="'modal-delete-document-' ~ document.id"
+            :action="path('admin/education/documents/delete', {document: document.id})"
+            :token="csrf_token('education_document_delete-' ~ document.id)"
+            :title="'Remove this document?'|trans"
+            :body="'It disappears from %code% and the files behind it are removed. This cannot be undone.'|trans({'%code%': course.code})"
+            :label="'Remove'|trans"
+            variant="danger"
+        />
     {% endfor %}
 {% endblock %}

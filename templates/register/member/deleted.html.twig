@@ -20,11 +20,9 @@
 {% block contents %}
     <div class="panel">
         <div class="panel-body">
-            {% include 'partials/application/empty-state.html.twig' with {
-                icon: 'fa-user-slash',
-                title: 'This member has been deleted'|trans,
-                body: 'Only their name is kept, so that the decisions mentioning them stay correct. There is nothing here to edit.'|trans,
-            } only %}
+            <twig:Application:EmptyState icon="fa-user-slash"
+                                         :title="'This member has been deleted'|trans"
+                                         :body="'Only their name is kept, so that the decisions mentioning them stay correct. There is nothing here to edit.'|trans" />
         </div>
     </div>
 {% endblock %}

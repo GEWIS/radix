@@ -83,7 +83,7 @@ class RegistrationUpdateEmailHandler
             $this->mailToSubscriptionName,
         );
 
-        // Always try to send the e-mail to the prospective member before sending to the secretary. The secretary can
+        // Always try to send the email to the prospective member before sending to the secretary. The secretary can
         // look in the database, the prospective member cannot.
         $this->emailService->send(
             new Address(

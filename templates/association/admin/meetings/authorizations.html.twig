@@ -89,11 +89,10 @@
 {% endblock %}
 
 {% block contents %}
-    {% include 'partials/application/list-search.html.twig' with {
-        'search': search,
-        'id': 'authorizations-search',
-        'placeholder': 'Search by name'|trans,
-    } only %}
+    <twig:Application:ListSearch
+        :search="search"
+        id="authorizations-search"
+        :placeholder="'Search by name'|trans" />
 
     <div class="panel">
         <div class="panel-heading">

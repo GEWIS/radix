@@ -23,11 +23,10 @@
 {% block contents %}
     <div class="panel">
         <div class="panel-body">
-            {% include 'partials/application/list-search.html.twig' with {
-                'search': search,
-                'id': 'external-apps-search',
-                'placeholder': 'Search by application'|trans,
-            } only %}
+            <twig:Application:ListSearch
+                :search="search"
+                id="external-apps-search"
+                :placeholder="'Search by application'|trans" />
 
             {% if apps is empty %}
                 <p class="text-muted mb-0">{{ 'No external applications are registered.'|trans }}</p>

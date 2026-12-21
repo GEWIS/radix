@@ -1321,8 +1321,8 @@
         <source>An error occurred while we were trying to prepare the checkout page. Please try again later.</source>
         <target state="translated">Er is een fout opgetreden terwijl we probeerden de afrekenpagina voor te bereiden. Probeer het later nog eens.</target>
       </trans-unit>
-      <trans-unit id="CpDMrCY" resname="An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an e-mail containing a link that allows you to restart the checkout process at a later time.">
-        <source>An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an e-mail containing a link that allows you to restart the checkout process at a later time.</source>
+      <trans-unit id="xsiI5rn" resname="An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an email containing a link that allows you to restart the checkout process at a later time.">
+        <source>An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an email containing a link that allows you to restart the checkout process at a later time.</source>
         <target state="translated">Er is een fout opgetreden terwijl we probeerden de afrekenpagina voor te bereiden. We hebben je registratie ontvangen en je een e-mail gestuurd met een link waarmee je het betalingsproces op een later tijdstip opnieuw kunt starten.</target>
       </trans-unit>
       <trans-unit id="z0YwYin" resname="An image of this page">
@@ -3221,10 +3221,6 @@
         <source>Dutch Description</source>
         <target state="translated">Nederlandse beschrijving</target>
       </trans-unit>
-      <trans-unit id="xqJDAX4" resname="E-mail Address">
-        <source>E-mail Address</source>
-        <target state="translated">E-mailadres</target>
-      </trans-unit>
       <trans-unit id="Q0nHBMn" resname="ES512">
         <source>ES512</source>
         <target>ES512</target>
@@ -3348,6 +3344,10 @@
       <trans-unit id="E7P6HyH" resname="Email %count% selected">
         <source>Email %count% selected</source>
         <target>E-mail %count% geselecteerden</target>
+      </trans-unit>
+      <trans-unit id="GNvlhgt" resname="Email Address">
+        <source>Email Address</source>
+        <target state="translated">E-mailadres</target>
       </trans-unit>
       <trans-unit id="3PkXx5O" resname="Email address">
         <source>Email address</source>
@@ -5233,9 +5233,9 @@
         <source>Mailing lists - List mailing lists</source>
         <target>Mailinglijsten - Mailinglijsten tonen</target>
       </trans-unit>
-      <trans-unit id="f_J8vEL" resname="Mailing lists - List subscribers of a mailing list, including their e-mail addresses">
-        <source>Mailing lists - List subscribers of a mailing list, including their e-mail addresses</source>
-        <target>Mailinglijsten - Abonnees van een mailinglijst tonen, inclusief hun e-mailadressen</target>
+      <trans-unit id="dT3UtoV" resname="Mailing lists - List subscribers of a mailing list, including their email addresses">
+        <source>Mailing lists - List subscribers of a mailing list, including their email addresses</source>
+        <target state="translated">Mailinglijsten - Abonnees van een mailinglijst tonen, inclusief hun e-mailadressen</target>
       </trans-unit>
       <trans-unit id="BNMLKlt" resname="Maintenance">
         <source>Maintenance</source>
@@ -5737,12 +5737,12 @@
         <source>Name this query</source>
         <target state="translated">Geef deze query een naam</target>
       </trans-unit>
-      <trans-unit id="PxSV8_e" resname="Name, e-mail address or student number">
-        <source>Name, e-mail address or student number</source>
+      <trans-unit id="XpFrF8q" resname="Name, email address or student number">
+        <source>Name, email address or student number</source>
         <target state="translated">Naam, e-mailadres of studentnummer</target>
       </trans-unit>
-      <trans-unit id="xMNaqqB" resname="Name, e-mail address, member number or student number">
-        <source>Name, e-mail address, member number or student number</source>
+      <trans-unit id="uIoqPed" resname="Name, email address, member number or student number">
+        <source>Name, email address, member number or student number</source>
         <target state="translated">Naam, e-mailadres, lidnummer of studentnummer</target>
       </trans-unit>
       <trans-unit id="SSAtsR6" resname="Navigation">
@@ -5981,13 +5981,13 @@
         <source>No documents were uploaded under this agenda point.</source>
         <target state="translated">Er zijn geen documenten geüpload onder dit agendapunt.</target>
       </trans-unit>
-      <trans-unit id="aOcQUCS" resname="No e-mail on record">
-        <source>No e-mail on record</source>
-        <target state="translated">Geen e-mailadres geregistreerd</target>
-      </trans-unit>
       <trans-unit id="W8tUipN" resname="No email address">
         <source>No email address</source>
         <target state="translated">Geen e-mailadres</target>
+      </trans-unit>
+      <trans-unit id="tZb2_ws" resname="No email on record">
+        <source>No email on record</source>
+        <target state="translated">Geen e-mailadres geregistreerd</target>
       </trans-unit>
       <trans-unit id="AxexkU1" resname="No end time; meetings run until closed.">
         <source>No end time; meetings run until closed.</source>
@@ -9113,8 +9113,8 @@
         <source>Thank you %name%!</source>
         <target state="translated">Bedankt, %name%!</target>
       </trans-unit>
-      <trans-unit id="ZsDl6p9" resname="Thank you %name%! We have sent you a confirmation by e-mail.">
-        <source>Thank you %name%! We have sent you a confirmation by e-mail.</source>
+      <trans-unit id="dZzFQhi" resname="Thank you %name%! We have sent you a confirmation by email.">
+        <source>Thank you %name%! We have sent you a confirmation by email.</source>
         <target state="translated">Bedankt %name%! We hebben je een bevestiging gestuurd per e-mail.</target>
       </trans-unit>
       <trans-unit id="3UcLqDl" resname="That action is not available for this revision.">
@@ -9781,8 +9781,8 @@
         <source>Theme</source>
         <target>Thema</target>
       </trans-unit>
-      <trans-unit id="pijhSvj" resname="There already is a member with this e-mail address.">
-        <source>There already is a member with this e-mail address.</source>
+      <trans-unit id="Wycb7se" resname="There already is a member with this email address.">
+        <source>There already is a member with this email address.</source>
         <target state="translated">Er is al een lid met dit e-mailadres.</target>
       </trans-unit>
       <trans-unit id="fTCEJeH" resname="There are currently no committees installed.">
@@ -10989,12 +10989,12 @@
         <source>Was</source>
         <target state="translated">Was</target>
       </trans-unit>
-      <trans-unit id="3B9A3Hz" resname="Was it not your intention to close the payment page? Then do not worry, &lt;a href=&quot;%url%&quot;&gt;click here&lt;/a&gt; to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.">
-        <source>Was it not your intention to close the payment page? Then do not worry, &lt;a href="%url%"&gt;click here&lt;/a&gt; to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</source>
+      <trans-unit id="4wv88I_" resname="Was it not your intention to close the payment page? Then do not worry, &lt;a href=&quot;%url%&quot;&gt;click here&lt;/a&gt; to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.">
+        <source>Was it not your intention to close the payment page? Then do not worry, &lt;a href="%url%"&gt;click here&lt;/a&gt; to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</source>
         <target state="translated"><![CDATA[Was het niet je bedoeling om de betaalpagina te sluiten? Geen zorgen, <a href="%url%">klik hier</a> om terug te gaan. Lukt het je nu niet om de betaling af te ronden? Ook geen zorgen, we hebben je een e-mail gestuurd met een link waarmee je opnieuw naar de betaalpagina kunt. Wil je toch geen lid worden van GEWIS? Laat het ons weten, dan verwijderen we je gegevens.]]></target>
       </trans-unit>
-      <trans-unit id="ZNXr.2Z" resname="Was it not your intention to close the payment page? Then do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.">
-        <source>Was it not your intention to close the payment page? Then do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</source>
+      <trans-unit id="dk_guT2" resname="Was it not your intention to close the payment page? Then do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.">
+        <source>Was it not your intention to close the payment page? Then do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</source>
         <target state="translated">Was het niet je bedoeling om de betaalpagina te sluiten? Geen zorgen, we hebben je een e-mail gestuurd met een link waarmee je opnieuw naar de betaalpagina kunt gaan. Wil je toch geen lid worden van GEWIS? Laat het ons weten en we verwijderen jouw gegevens.</target>
       </trans-unit>
       <trans-unit id="Sz1D.Uy" resname="Was question %number%.">
@@ -11009,8 +11009,8 @@
         <source>We found a pointer to &lt;code&gt;NULL&lt;/code&gt; instead of this page</source>
         <target state="translated"><![CDATA[We hebben een verwijzing naar <code>NULL</code> gevonden in plaats van deze pagina]]></target>
       </trans-unit>
-      <trans-unit id="ZHHQek2" resname="We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via e-mail when this happens.">
-        <source>We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via e-mail when this happens.</source>
+      <trans-unit id="00c4WBj" resname="We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via email when this happens.">
+        <source>We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via email when this happens.</source>
         <target state="translated">We hebben je aanmelding ontvangen, zodra je betaling is geverifieerd zal de secretaris je lidmaatschap goedkeuren. We laten je via e-mail weten wanneer dit is gebeurd.</target>
       </trans-unit>
       <trans-unit id="eXd3k.t" resname="We match you with a member who already passed the course.">

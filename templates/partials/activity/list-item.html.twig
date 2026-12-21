@@ -46,11 +46,10 @@
                 {% set description %}
                     {{ activity.description|localise_text|markdown(['p', 'br', 'strong', 'em', 'del', 'a', 'ul', 'ol', 'li']) }}
                 {% endset %}
-                {% include 'partials/application/clamped-text.html.twig' with {
-                    'content': description,
-                    'lines': 3,
-                    'class': 'mb-3',
-                } only %}
+                <twig:Application:ClampedText
+                    :content="description"
+                    :lines="3"
+                    class="mb-3" />
 
                 <div class="d-flex flex-wrap align-items-center gap-2 text-muted">
                     <span class="small"><span class="fas fa-location-dot"></span> {{ activity.location|localise_text }}</span>

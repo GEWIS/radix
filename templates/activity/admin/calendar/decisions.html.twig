@@ -1,5 +1,4 @@
 {% extends 'layout-admin.html.twig' %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Decisions'|trans|page_title }}{{ 'Option calendar'|trans|page_title }}{{ 'Activities'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -129,15 +128,15 @@
                 </div>
 
                 {% for proposal in waiting %}
-                    {{ modals.confirm_modal(
-                        'decline-' ~ proposal.id,
-                        path('admin/activities/calendar/decisions/decline', {'proposal': proposal.id}),
-                        csrf_token('activity_proposal_decline-' ~ proposal.id),
-                        'Turn this proposal down?'|trans,
-                        'Every day it asked for is freed for whoever is next in line. The body can propose again afterwards.'|trans,
-                        'Turn down'|trans,
-                        'danger',
-                    ) }}
+                    <twig:Application:ConfirmPostModal
+                        :id="'decline-' ~ proposal.id"
+                        :action="path('admin/activities/calendar/decisions/decline', {'proposal': proposal.id})"
+                        :token="csrf_token('activity_proposal_decline-' ~ proposal.id)"
+                        :title="'Turn this proposal down?'|trans"
+                        :body="'Every day it asked for is freed for whoever is next in line. The body can propose again afterwards.'|trans"
+                        :label="'Turn down'|trans"
+                        variant="danger"
+                    />
                 {% endfor %}
             {% endif %}
         </div>

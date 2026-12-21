@@ -1,9 +1,13 @@
-{# `content` is already rendered HTML from a trusted Markdown filter; this partial does not escape it. #}
-<div class="clamped-text {{ class|default('') }}" data-controller="description-toggle"
+{#
+    `content` is already rendered HTML from a trusted Markdown filter; this component does not escape it.
+
+    <twig:Application:ClampedText :content="description" :lines="3" class="mb-3" />
+#}
+<div class="clamped-text {{ class }}" data-controller="description-toggle"
      data-description-toggle-more-value="{{ 'Show more'|trans }}"
      data-description-toggle-less-value="{{ 'Show less'|trans }}">
     <div class="clamped-text__content" data-description-toggle-target="content"
-         style="--clamp-lines: {{ lines|default(3) }}">
+         style="--clamp-lines: {{ lines }}">
         {{ content|raw }}
     </div>
     <button type="button" class="btn btn-link btn-sm p-0 d-none"

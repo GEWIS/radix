@@ -1,5 +1,4 @@
 {% extends 'layout-admin.html.twig' %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Rounds'|trans|page_title }}{{ 'Option calendar'|trans|page_title }}{{ 'Activities'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -103,15 +102,15 @@
                 </div>
 
                 {% for period in periods|filter(period => period.proposals is empty) %}
-                    {{ modals.confirm_modal(
-                        'delete-period-' ~ period.id,
-                        path('admin/activities/calendar/periods/delete', {'period': period.id}),
-                        csrf_token('option_period_delete-' ~ period.id),
-                        'Remove this round?'|trans,
-                        'Nothing has been proposed in it, so nothing is lost. Any exception recorded for it goes too.'|trans,
-                        'Remove'|trans,
-                        'danger',
-                    ) }}
+                    <twig:Application:ConfirmPostModal
+                        :id="'delete-period-' ~ period.id"
+                        :action="path('admin/activities/calendar/periods/delete', {'period': period.id})"
+                        :token="csrf_token('option_period_delete-' ~ period.id)"
+                        :title="'Remove this round?'|trans"
+                        :body="'Nothing has been proposed in it, so nothing is lost. Any exception recorded for it goes too.'|trans"
+                        :label="'Remove'|trans"
+                        variant="danger"
+                    />
                 {% endfor %}
             {% endif %}
         </div>

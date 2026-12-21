@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Packages'|trans|page_title }}{{ company.name|page_title }}{{ parent() }}{% endblock %}
 
@@ -120,14 +119,14 @@
     </div>
 
     {% for package in company.packages %}
-        {{ modals.confirm_modal(
-            'modal-delete-package-' ~ package.id,
-            path('admin/career/packages/delete', {'package': package.id}),
-            csrf_token('company_package_delete-' ~ package.id),
-            'Remove this package?'|trans,
-            'Everything that hangs off this package goes with it, including any vacancies posted under it.'|trans,
-            'Remove'|trans,
-            'danger',
-        ) }}
+        <twig:Application:ConfirmPostModal
+            :id="'modal-delete-package-' ~ package.id"
+            :action="path('admin/career/packages/delete', {'package': package.id})"
+            :token="csrf_token('company_package_delete-' ~ package.id)"
+            :title="'Remove this package?'|trans"
+            :body="'Everything that hangs off this package goes with it, including any vacancies posted under it.'|trans"
+            :label="'Remove'|trans"
+            variant="danger"
+        />
     {% endfor %}
 {% endblock %}

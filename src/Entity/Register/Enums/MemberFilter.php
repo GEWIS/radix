@@ -22,7 +22,7 @@ enum MemberFilter: string
     /** Had a membership once; it has since lapsed. */
     case Expired = 'expired';
 
-    /** Complete enough to exist, not complete enough to reach: no e-mail, or ordinary without a student number. */
+    /** Complete enough to exist, not complete enough to reach: no email, or ordinary without a student number. */
     case MissingData = 'missing-data';
 
     /** Deleted, but kept so the decisions that mention them stay readable. */

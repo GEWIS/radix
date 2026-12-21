@@ -1,0 +1,36 @@
+{#
+    <twig:Application:ConfirmPostModal
+        id="modal-discard-draft"
+        :action="path('admin/career/approvals/company/discard', {revision: revision.id})"
+        :token="csrf_token('career_discard-' ~ revision.id)"
+        :title="'Discard draft?'|trans"
+        :body="'The changes in this draft will be lost and the live version restored.'|trans"
+        :label="'Discard draft'|trans"
+        variant="gewis-primary"
+    />
+
+    `title`, `body` and `label` may be captured `{% set %}` markup, which is not escaped again.
+#}
+<div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-label" aria-hidden="true" {{ attributes }}>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="{{ id }}-label">{{ title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+            </div>
+            <form method="post" action="{{ action }}">
+                <div class="modal-body">
+                    <p class="mb-0">{{ body }}</p>
+                </div>
+                <div class="modal-footer">
+                    <input type="hidden" name="_csrf_token" value="{{ token }}">
+                    {% for name, value in fields %}
+                        <input type="hidden" name="{{ name }}" value="{{ value }}">
+                    {% endfor %}
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                    <button type="submit" class="btn btn-{{ variant }}">{{ label }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

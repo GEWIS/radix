@@ -7,103 +7,79 @@
 {% endmacro %}
 
 {% import _self as flag %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 <div {{ attributes }}>
-    <div class="panel mb-3">
-        <div class="panel-body">
-            <label class="form-label" for="mailing-list-overview-search">{{ 'Search'|trans }}</label>
-            <input type="search" class="form-control" id="mailing-list-overview-search"
-                   placeholder="{{ 'Search by name or description'|trans }}"
-                   data-model="debounce(300)|search"
-                   value="{{ this.search }}">
-        </div>
-    </div>
+    <twig:Application:OverviewFilter id="mailing-list-overview-search"
+                                     :placeholder="'Search by name or description'|trans"
+                                     :value="this.search"
+                                     class="mb-3" />
 
-    <div class="panel">
-        <div class="panel-body">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ 'Name'|trans }}</th>
-                            <th scope="col">{{ 'Syncs with'|trans }}</th>
-                            <th scope="col">{{ 'Subscribers'|trans }}</th>
-                            <th scope="col">{{ 'Dutch Description'|trans }}</th>
-                            <th scope="col">{{ 'English Description'|trans }}</th>
-                            <th scope="col">{{ 'On Form'|trans }}</th>
-                            <th scope="col">{{ 'Auto-subscription'|trans }}</th>
-                            <th scope="col"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% set counts = this.getSubscriberCounts() %}
-                        {% for list in this.lists %}
-                            <tr>
-                                <td>{{ list.name }}</td>
-                                <td>
-                                    {% if list.isOnListmonk %}
-                                        <span class="badge badge-secondary">Listmonk</span>
-                                    {% else %}
-                                        <span class="badge badge-secondary">{{ 'n/a'|trans }}</span>
-                                    {% endif %}
-                                </td>
-                                <td>{{ counts[list.name] ?? 0 }}</td>
-                                <td>{{ list.nlDescription }}</td>
-                                <td>{{ list.enDescription }}</td>
-                                <td>{{ flag.yes_no(list.onForm) }}</td>
-                                <td>{{ flag.yes_no(list.defaultSub) }}</td>
-                                <td class="text-end text-nowrap">
-                                    <a href="{{ path('mailing_list_edit', {'name': list.name}) }}"
-                                       class="btn btn-sm btn-outline-gewis-primary">
-                                        {{ 'Edit'|trans }}
-                                    </a>
-                                    <button type="button" class="btn btn-sm btn-outline-danger"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modal-delete-mailing-list-{{ list.name }}">
-                                        {{ 'Delete'|trans }}
-                                    </button>
-                                </td>
-                            </tr>
-                        {% else %}
-                            <tr>
-                                <td colspan="8">
-                                    {% include 'partials/application/empty-state.html.twig' with {
-                                        icon: 'fa-envelope',
-                                        title: this.search is empty ? 'No mailing lists'|trans : 'No mailing lists match'|trans,
-                                        body: this.search is empty
-                                            ? 'Add one to offer it on the registration form.'|trans
-                                            : 'Try a different name or description.'|trans,
-                                    } only %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'Name'|trans }}</th>
+                    <th scope="col">{{ 'Syncs with'|trans }}</th>
+                    <th scope="col">{{ 'Subscribers'|trans }}</th>
+                    <th scope="col">{{ 'Dutch Description'|trans }}</th>
+                    <th scope="col">{{ 'English Description'|trans }}</th>
+                    <th scope="col">{{ 'On Form'|trans }}</th>
+                    <th scope="col">{{ 'Auto-subscription'|trans }}</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set counts = this.getSubscriberCounts() %}
+                {% for list in this.lists %}
+                    <tr>
+                        <td>{{ list.name }}</td>
+                        <td>
+                            {% if list.isOnListmonk %}
+                                <span class="badge badge-secondary">Listmonk</span>
+                            {% else %}
+                                <span class="badge badge-secondary">{{ 'n/a'|trans }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ counts[list.name] ?? 0 }}</td>
+                        <td>{{ list.nlDescription }}</td>
+                        <td>{{ list.enDescription }}</td>
+                        <td>{{ flag.yes_no(list.onForm) }}</td>
+                        <td>{{ flag.yes_no(list.defaultSub) }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ path('mailing_list_edit', {'name': list.name}) }}"
+                               class="btn btn-sm btn-outline-gewis-primary">
+                                {{ 'Edit'|trans }}
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modal-delete-mailing-list-{{ list.name }}">
+                                {{ 'Delete'|trans }}
+                            </button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
 
-        <div class="panel-body">
-            {% include 'partials/application/pagination.html.twig' with {
-                'page': this.page,
-                'totalPages': this.totalPages,
-                'totalCount': this.totalCount,
-                'pageSize': this.pageSize,
-            } only %}
-        </div>
-    </div>
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :table="table"
+                                    emptyIcon="fa-envelope"
+                                    :emptyTitle="this.search is empty ? 'No mailing lists'|trans : 'No mailing lists match'|trans"
+                                    :emptyBody="this.search is empty ? 'Add one to offer it on the registration form.'|trans : 'Try a different name or description.'|trans" />
 
     {% for list in this.lists %}
-        {{ modals.confirm_modal(
-            'modal-delete-mailing-list-' ~ list.name,
-            path('mailing_list_delete', {'name': list.name}),
-            csrf_token('mailing_list_delete-' ~ list.name),
-            'Delete Mailing List'|trans,
-            'This deletes the %name% mailing list and every subscription to it.'|trans({
+        <twig:Application:ConfirmPostModal
+            :id="'modal-delete-mailing-list-' ~ list.name"
+            :action="path('mailing_list_delete', {'name': list.name})"
+            :token="csrf_token('mailing_list_delete-' ~ list.name)"
+            :title="'Delete Mailing List'|trans"
+            :body="'This deletes the %name% mailing list and every subscription to it.'|trans({
                 '%name%': list.name,
-            }),
-            'Delete'|trans,
-            'outline-danger',
-        ) }}
+            })"
+            :label="'Delete'|trans"
+            variant="outline-danger"
+        />
     {% endfor %}
 </div>

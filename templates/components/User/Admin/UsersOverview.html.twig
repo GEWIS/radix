@@ -1,182 +1,167 @@
-{% import 'partials/application/confirm-target-modal.html.twig' as modals %}
-
 <div {{ attributes }}>
-    <div class="panel mb-3">
-        <div class="panel-body">
-            <div class="row g-3 align-items-end">
-                <div class="col-md-6">
-                    <label class="form-label" for="users-overview-search">{{ 'Search'|trans }}</label>
-                    <input type="search" class="form-control" id="users-overview-search"
-                           placeholder="{{ 'Search by name or membership number'|trans }}"
-                           data-model="debounce(300)|search"
-                           value="{{ this.search }}">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label" for="users-overview-type">{{ 'Membership type'|trans }}</label>
-                    <select class="form-select" id="users-overview-type" data-model="typeFilter">
-                        <option value="">{{ 'Any'|trans }}</option>
-                        {% for type in this.membershipTypes %}
-                            <option value="{{ type.value }}" {% if this.typeFilter == type.value %}selected{% endif %}>
-                                {{ type.getName|trans }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-3 d-flex flex-wrap gap-3 align-items-end">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="filter-hidden" data-model="hiddenOnly" {% if this.hiddenOnly %}checked{% endif %}>
-                        <label class="form-check-label" for="filter-hidden">{{ 'Hidden'|trans }}</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="filter-deleted" data-model="deletedOnly" {% if this.deletedOnly %}checked{% endif %}>
-                        <label class="form-check-label" for="filter-deleted">{{ 'Deleted'|trans }}</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="filter-expired" data-model="expiredOnly" {% if this.expiredOnly %}checked{% endif %}>
-                        <label class="form-check-label" for="filter-expired">{{ 'Expired'|trans }}</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="filter-activated" data-model="activatedOnly" {% if this.activatedOnly %}checked{% endif %}>
-                        <label class="form-check-label" for="filter-activated">{{ 'Activated'|trans }}</label>
-                    </div>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="filter-mfa" data-model="mfaOnly" {% if this.mfaOnly %}checked{% endif %}>
-                        <label class="form-check-label" for="filter-mfa">{{ 'MFA'|trans }}</label>
-                    </div>
-                </div>
+    {% set filterFields %}
+        <div class="col-md-3">
+            <label class="form-label" for="users-overview-type">{{ 'Membership type'|trans }}</label>
+            <select class="form-select" id="users-overview-type" data-model="typeFilter">
+                <option value="">{{ 'Any'|trans }}</option>
+                {% for type in this.membershipTypes %}
+                    <option value="{{ type.value }}" {% if this.typeFilter == type.value %}selected{% endif %}>
+                        {{ type.getName|trans }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex flex-wrap gap-3 align-items-end">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="filter-hidden" data-model="hiddenOnly" {% if this.hiddenOnly %}checked{% endif %}>
+                <label class="form-check-label" for="filter-hidden">{{ 'Hidden'|trans }}</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="filter-deleted" data-model="deletedOnly" {% if this.deletedOnly %}checked{% endif %}>
+                <label class="form-check-label" for="filter-deleted">{{ 'Deleted'|trans }}</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="filter-expired" data-model="expiredOnly" {% if this.expiredOnly %}checked{% endif %}>
+                <label class="form-check-label" for="filter-expired">{{ 'Expired'|trans }}</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="filter-activated" data-model="activatedOnly" {% if this.activatedOnly %}checked{% endif %}>
+                <label class="form-check-label" for="filter-activated">{{ 'Activated'|trans }}</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="filter-mfa" data-model="mfaOnly" {% if this.mfaOnly %}checked{% endif %}>
+                <label class="form-check-label" for="filter-mfa">{{ 'MFA'|trans }}</label>
             </div>
         </div>
-    </div>
+    {% endset %}
 
-    <div class="panel">
-        <div class="panel-body">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>
-                                {% include 'partials/application/sort-header.html.twig' with {
-                                    'label': '#',
-                                    'column': 'lidnr',
-                                    'currentSort': this.sort,
-                                    'currentDirection': this.direction,
-                                } only %}
-                            </th>
-                            <th>
-                                {% include 'partials/application/sort-header.html.twig' with {
-                                    'label': 'Name'|trans,
-                                    'column': 'name',
-                                    'currentSort': this.sort,
-                                    'currentDirection': this.direction,
-                                } only %}
-                            </th>
-                            <th>
-                                {% include 'partials/application/sort-header.html.twig' with {
-                                    'label': 'Membership type'|trans,
-                                    'column': 'type',
-                                    'currentSort': this.sort,
-                                    'currentDirection': this.direction,
-                                } only %}
-                            </th>
-                            <th>{{ 'Status'|trans }}</th>
-                            <th>{{ 'MFA'|trans }}</th>
-                            <th>{{ 'Roles'|trans }}</th>
-                            <th class="text-end">{{ 'Actions'|trans }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in this.members %}
-                            <tr>
-                                <td><code>{{ row.lidnr }}</code></td>
-                                <td>
-                                    {{ row.fullName }}
-                                    {% if not row.isActivated %}
-                                        <span class="badge badge-secondary ms-2">{{ 'Not activated'|trans }}</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {{ row.type.getName|trans }}
-                                    {% if row.membershipEndsOn %}
-                                        <div class="text-muted small">{{ 'Ends'|trans }} {{ row.membershipEndsOn|date('Y-m-d') }}</div>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <div class="d-flex flex-wrap gap-1">
-                                        {% if row.hidden %}<span class="badge badge-warning">{{ 'Hidden'|trans }}</span>{% endif %}
-                                        {% if row.deleted %}<span class="badge badge-danger">{{ 'Deleted'|trans }}</span>{% endif %}
-                                        {% if row.expired %}<span class="badge badge-secondary">{{ 'Expired'|trans }}</span>{% endif %}
-                                        {% if not row.hidden and not row.deleted and not row.expired %}
-                                            <span class="badge badge-success">{{ 'Active'|trans }}</span>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                                <td>
-                                    {% if row.mfaEnabled %}
-                                        <span class="badge badge-success"><span class="fas fa-shield-halved"></span> {{ 'Enabled'|trans }}</span>
-                                    {% elseif row.isActivated %}
-                                        <span class="badge badge-secondary">{{ 'Disabled'|trans }}</span>
-                                    {% else %}
-                                        <span class="text-muted small">-</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <div class="d-flex flex-wrap gap-1">
-                                        {% for badge in row.roleBadges %}
-                                            <span class="badge badge-info" title="{{ badge.expiresAt ? 'Expires %date%'|trans({'%date%': badge.expiresAt|date('Y-m-d')}) : '' }}">
-                                                {{ badge.label }}{% if badge.expiresAt %} <small>({{ badge.expiresAt|date('Y-m-d') }})</small>{% endif %}
-                                            </span>
-                                        {% else %}
-                                            <span class="text-muted small">-</span>
-                                        {% endfor %}
-                                    </div>
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-flex flex-wrap justify-content-end gap-1">
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <a href="{{ path('admin/users/sessions', {'lidnr': row.lidnr}) }}"
-                                               class="btn btn-outline-secondary {% if not row.isActivated %}disabled{% endif %}"
-                                               {% if not row.isActivated %}aria-disabled="true" tabindex="-1"{% endif %}>
-                                                <span class="fas fa-display"></span> {{ 'Sessions'|trans }}
-                                            </a>
-                                            <button type="button"
-                                                    class="btn btn-outline-warning"
-                                                    {% if not row.mfaEnabled %}disabled{% endif %}
-                                                    data-bs-toggle="modal" data-bs-target="#modal-admin-mfa-reset"
-                                                    data-action="{{ path('admin/users/mfa/reset', {'lidnr': row.lidnr}) }}"
-                                                    data-name="{{ row.fullName }}"
-                                                    data-csrf-token="{{ csrf_token('admin_mfa_reset-' ~ row.lidnr) }}">
-                                                <span class="fas fa-rotate-left"></span> {{ 'Reset MFA'|trans }}
-                                            </button>
-                                        </div>
-                                        {% if row.isActivated and not row.deleted and row.lidnr != app.user.userIdentifier %}
-                                            {{ impersonation_button(
-                                                'Impersonate'|trans,
-                                                row.lidnr,
-                                                path('frontpage/index'),
-                                                {class: 'btn btn-outline-gewis-primary btn-sm'},
-                                                {class: 'd-inline'},
-                                            ) }}
-                                        {% endif %}
-                                    </div>
-                                </td>
-                            </tr>
-                        {% else %}
-                            <tr>
-                                <td colspan="7" class="text-center text-muted py-4">{{ 'No members match the current filters.'|trans }}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+    <twig:Application:OverviewFilter id="users-overview-search"
+                                     :placeholder="'Search by name or membership number'|trans"
+                                     :value="this.search"
+                                     searchClass="col-md-6"
+                                     :fields="filterFields"
+                                     class="mb-3" />
 
-            {% include 'partials/application/pagination.html.twig' with {
-                'page': this.page,
-                'totalPages': this.totalPages,
-                'totalCount': this.totalCount,
-                'pageSize': this.pageSize,
-            } only %}
-        </div>
-    </div>
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>
+                        {% include 'partials/application/sort-header.html.twig' with {
+                            'label': '#',
+                            'column': 'lidnr',
+                            'currentSort': this.sort,
+                            'currentDirection': this.direction,
+                        } only %}
+                    </th>
+                    <th>
+                        {% include 'partials/application/sort-header.html.twig' with {
+                            'label': 'Name'|trans,
+                            'column': 'name',
+                            'currentSort': this.sort,
+                            'currentDirection': this.direction,
+                        } only %}
+                    </th>
+                    <th>
+                        {% include 'partials/application/sort-header.html.twig' with {
+                            'label': 'Membership type'|trans,
+                            'column': 'type',
+                            'currentSort': this.sort,
+                            'currentDirection': this.direction,
+                        } only %}
+                    </th>
+                    <th>{{ 'Status'|trans }}</th>
+                    <th>{{ 'MFA'|trans }}</th>
+                    <th>{{ 'Roles'|trans }}</th>
+                    <th class="text-end">{{ 'Actions'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in this.members %}
+                    <tr>
+                        <td><code>{{ row.lidnr }}</code></td>
+                        <td>
+                            {{ row.fullName }}
+                            {% if not row.isActivated %}
+                                <span class="badge badge-secondary ms-2">{{ 'Not activated'|trans }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ row.type.getName|trans }}
+                            {% if row.membershipEndsOn %}
+                                <div class="text-muted small">{{ 'Ends'|trans }} {{ row.membershipEndsOn|date('Y-m-d') }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% if row.hidden %}<span class="badge badge-warning">{{ 'Hidden'|trans }}</span>{% endif %}
+                                {% if row.deleted %}<span class="badge badge-danger">{{ 'Deleted'|trans }}</span>{% endif %}
+                                {% if row.expired %}<span class="badge badge-secondary">{{ 'Expired'|trans }}</span>{% endif %}
+                                {% if not row.hidden and not row.deleted and not row.expired %}
+                                    <span class="badge badge-success">{{ 'Active'|trans }}</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if row.mfaEnabled %}
+                                <span class="badge badge-success"><span class="fas fa-shield-halved"></span> {{ 'Enabled'|trans }}</span>
+                            {% elseif row.isActivated %}
+                                <span class="badge badge-secondary">{{ 'Disabled'|trans }}</span>
+                            {% else %}
+                                <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for badge in row.roleBadges %}
+                                    <span class="badge badge-info" title="{{ badge.expiresAt ? 'Expires %date%'|trans({'%date%': badge.expiresAt|date('Y-m-d')}) : '' }}">
+                                        {{ badge.label }}{% if badge.expiresAt %} <small>({{ badge.expiresAt|date('Y-m-d') }})</small>{% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted small">-</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex flex-wrap justify-content-end gap-1">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{{ path('admin/users/sessions', {'lidnr': row.lidnr}) }}"
+                                       class="btn btn-outline-secondary {% if not row.isActivated %}disabled{% endif %}"
+                                       {% if not row.isActivated %}aria-disabled="true" tabindex="-1"{% endif %}>
+                                        <span class="fas fa-display"></span> {{ 'Sessions'|trans }}
+                                    </a>
+                                    <button type="button"
+                                            class="btn btn-outline-warning"
+                                            {% if not row.mfaEnabled %}disabled{% endif %}
+                                            data-bs-toggle="modal" data-bs-target="#modal-admin-mfa-reset"
+                                            data-action="{{ path('admin/users/mfa/reset', {'lidnr': row.lidnr}) }}"
+                                            data-name="{{ row.fullName }}"
+                                            data-csrf-token="{{ csrf_token('admin_mfa_reset-' ~ row.lidnr) }}">
+                                        <span class="fas fa-rotate-left"></span> {{ 'Reset MFA'|trans }}
+                                    </button>
+                                </div>
+                                {% if row.isActivated and not row.deleted and row.lidnr != app.user.userIdentifier %}
+                                    {{ impersonation_button(
+                                        'Impersonate'|trans,
+                                        row.lidnr,
+                                        path('frontpage/index'),
+                                        {class: 'btn btn-outline-gewis-primary btn-sm'},
+                                        {class: 'd-inline'},
+                                    ) }}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
+
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :table="table"
+                                    emptyIcon="fa-users"
+                                    :emptyTitle="'No members match the current filters.'|trans" />
 
     {% set mfa_reset_body %}
         <p>
@@ -190,11 +175,11 @@
     {% set mfa_reset_label %}
         <span class="fas fa-rotate-left" aria-hidden="true"></span> {{ 'Reset MFA'|trans }}
     {% endset %}
-    {{ modals.confirm_modal(
-        'modal-admin-mfa-reset',
-        'Reset MFA?'|trans,
-        mfa_reset_body,
-        mfa_reset_label,
-        'warning',
-    ) }}
+    <twig:Application:ConfirmTargetModal
+        id="modal-admin-mfa-reset"
+        :title="'Reset MFA?'|trans"
+        :body="mfa_reset_body"
+        :label="mfa_reset_label"
+        variant="warning"
+    />
 </div>

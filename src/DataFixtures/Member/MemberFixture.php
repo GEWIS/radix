@@ -230,7 +230,7 @@ class MemberFixture extends Fixture implements FixtureGroupInterface
             $nextJul1 = $nextJul1->modify('+1 year');
         }
 
-        // A1: hidden and missing an e-mail address; must disappear once the finders filter hidden members.
+        // A1: hidden and missing an email address; must disappear once the finders filter hidden members.
         $this->makeAttentionMember(
             $manager,
             'H.',

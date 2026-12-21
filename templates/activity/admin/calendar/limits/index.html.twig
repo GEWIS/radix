@@ -1,5 +1,4 @@
 {% extends 'layout-admin.html.twig' %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Standing exceptions'|trans|page_title }}{{ 'Option calendar'|trans|page_title }}{{ 'Activities'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -72,15 +71,15 @@
                 </div>
 
                 {% for limit in limits %}
-                    {{ modals.confirm_modal(
-                        'delete-limit-' ~ limit.id,
-                        path('admin/activities/calendar/limits/delete', {'limit': limit.id}),
-                        csrf_token('proposal_limit_delete-' ~ limit.id),
-                        'Remove this exception?'|trans,
-                        'The body goes back to the number every body gets.'|trans,
-                        'Remove'|trans,
-                        'danger',
-                    ) }}
+                    <twig:Application:ConfirmPostModal
+                        :id="'delete-limit-' ~ limit.id"
+                        :action="path('admin/activities/calendar/limits/delete', {'limit': limit.id})"
+                        :token="csrf_token('proposal_limit_delete-' ~ limit.id)"
+                        :title="'Remove this exception?'|trans"
+                        :body="'The body goes back to the number every body gets.'|trans"
+                        :label="'Remove'|trans"
+                        variant="danger"
+                    />
                 {% endfor %}
             {% endif %}
 

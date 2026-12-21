@@ -1,6 +1,5 @@
 {% extends 'layout.html.twig' %}
 
-{% import 'partials/application/confirm-target-modal.html.twig' as modals %}
 
 {% set abbr = meeting.type.getName|trans %}
 {% set latest = document.latestVersion %}
@@ -98,11 +97,11 @@
             <input type="text" class="form-control" id="remove-comment-reason-text" name="reasonText">
         </div>
     {% endset %}
-    {{ modals.confirm_modal(
-        'remove-comment-modal',
-        'Remove comment'|trans,
-        remove_comment_body,
-        'Remove'|trans,
-        'danger',
-    ) }}
+    <twig:Application:ConfirmTargetModal
+        id="remove-comment-modal"
+        :title="'Remove comment'|trans"
+        :body="remove_comment_body"
+        :label="'Remove'|trans"
+        variant="danger"
+    />
 {% endblock %}

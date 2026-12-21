@@ -4,7 +4,7 @@
             <div>
                 <label class="form-label" for="prospective-overview-search">{{ 'Search'|trans }}</label>
                 <input type="search" class="form-control" id="prospective-overview-search"
-                       placeholder="{{ 'Name, e-mail address or student number'|trans }}"
+                       placeholder="{{ 'Name, email address or student number'|trans }}"
                        data-model="debounce(300)|search"
                        value="{{ this.search }}">
             </div>
@@ -27,69 +27,56 @@
         </div>
     </div>
 
-    <div class="panel">
-        <div class="panel-body">
-            {% if this.totalCount == 0 %}
-                {% include 'partials/application/empty-state.html.twig' with {
-                    icon: 'fa-user-plus',
-                    title: 'Nothing here'|trans,
-                    body: 'No registrations are in this state.'|trans,
-                } only %}
-            {% else %}
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ 'Name'|trans }}</th>
-                                <th scope="col">{{ 'E-mail Address'|trans }}</th>
-                                <th scope="col">{{ 'Registered'|trans }}</th>
-                                <th scope="col">{{ 'Checkout Status'|trans }}</th>
-                                <th scope="col" class="text-end">{{ 'Action'|trans }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for prospective in this.prospectiveMembers %}
-                                {% set state = prospective.lastCheckoutSessionState %}
-                                <tr>
-                                    <td>
-                                        <a href="{{ path('join_prospective_member_show', {id: prospective.lidnr}) }}"
-                                           class="fw-semibold text-body text-decoration-none">
-                                            {{ prospective.fullName }}
-                                        </a>
-                                        <div class="small text-secondary">
-                                            {# `getName()` spelled out: `study.name` resolves to the enum case name. #}
-                                            {{ prospective.study.getName|trans }}
-                                        </div>
-                                    </td>
-                                    <td><a href="mailto:{{ prospective.email }}">{{ prospective.email }}</a></td>
-                                    <td>{{ prospective.changedOn|format_date(pattern: 'd MMM y') }}</td>
-                                    <td>
-                                        {% if state is null %}
-                                            <span class="badge badge-danger">{{ 'No Checkout Sessions on record.'|trans }}</span>
-                                        {% else %}
-                                            {% include 'register/partials/join/checkout-badge.html.twig' with {state: state} only %}
-                                        {% endif %}
-                                    </td>
-                                    <td class="text-end">
-                                        <a class="btn btn-sm {{ prospective.isPaymentSettled ? 'btn-gewis-primary' : 'btn-outline-gewis-primary' }}"
-                                           href="{{ path('join_prospective_member_show', {id: prospective.lidnr}) }}">
-                                            {{ prospective.isPaymentSettled ? 'Review'|trans : 'Open'|trans }}
-                                        </a>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'Name'|trans }}</th>
+                    <th scope="col">{{ 'Email Address'|trans }}</th>
+                    <th scope="col">{{ 'Registered'|trans }}</th>
+                    <th scope="col">{{ 'Checkout Status'|trans }}</th>
+                    <th scope="col" class="text-end">{{ 'Action'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prospective in this.prospectiveMembers %}
+                    {% set state = prospective.lastCheckoutSessionState %}
+                    <tr>
+                        <td>
+                            <a href="{{ path('join_prospective_member_show', {id: prospective.lidnr}) }}"
+                               class="fw-semibold text-body text-decoration-none">
+                                {{ prospective.fullName }}
+                            </a>
+                            <div class="small text-secondary">
+                                {# `getName()` spelled out: `study.name` resolves to the enum case name. #}
+                                {{ prospective.study.getName|trans }}
+                            </div>
+                        </td>
+                        <td><a href="mailto:{{ prospective.email }}">{{ prospective.email }}</a></td>
+                        <td>{{ prospective.changedOn|format_date(pattern: 'd MMM y') }}</td>
+                        <td>
+                            {% if state is null %}
+                                <span class="badge badge-danger">{{ 'No Checkout Sessions on record.'|trans }}</span>
+                            {% else %}
+                                {% include 'register/partials/join/checkout-badge.html.twig' with {state: state} only %}
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm {{ prospective.isPaymentSettled ? 'btn-gewis-primary' : 'btn-outline-gewis-primary' }}"
+                               href="{{ path('join_prospective_member_show', {id: prospective.lidnr}) }}">
+                                {{ prospective.isPaymentSettled ? 'Review'|trans : 'Open'|trans }}
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
 
-                {% include 'partials/application/pagination.html.twig' with {
-                    page: this.page,
-                    pageSize: this.pageSize,
-                    pageSizes: this.pageSizes,
-                    totalPages: this.totalPages,
-                    totalCount: this.totalCount,
-                } only %}
-            {% endif %}
-        </div>
-    </div>
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :table="table"
+                                    emptyIcon="fa-user-plus"
+                                    :emptyTitle="'Nothing here'|trans"
+                                    :emptyBody="'No registrations are in this state.'|trans" />
 </div>

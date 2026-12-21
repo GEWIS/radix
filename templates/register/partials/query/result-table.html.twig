@@ -23,10 +23,8 @@
     </div>
 {% else %}
     <div class="panel-body">
-        {% include 'partials/application/empty-state.html.twig' with {
-            icon: 'fa-table',
-            title: 'No rows'|trans,
-            body: 'The query ran and matched nothing.'|trans,
-        } only %}
+        <twig:Application:EmptyState icon="fa-table"
+                                     :title="'No rows'|trans"
+                                     :body="'The query ran and matched nothing.'|trans" />
     </div>
 {% endif %}

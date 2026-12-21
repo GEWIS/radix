@@ -144,7 +144,7 @@ class MemberService
             // A membership only reaches here when the address it was entered with equals the member's own, and a
             // membership always has one, so the member has one too.
             if (null === $email) {
-                throw new LogicException('mailing list membership without an e-mail address');
+                throw new LogicException('mailing list membership without an email address');
             }
 
             $projectionMailingListMember = new ProjectionMailingListMember();

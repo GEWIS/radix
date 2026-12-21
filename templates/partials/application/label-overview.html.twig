@@ -16,7 +16,6 @@
     `labels` is a list of {label, usage}. The routes and token ids are written out by the domain, so a rename is
     found by grepping for the name rather than for the half of it that is put together here.
 #}
-{% import 'partials/application/confirm-target-modal.html.twig' as modals %}
 
 <div class="row">
     <div class="col-md-8">
@@ -83,10 +82,8 @@
                             {% else %}
                                 <tr>
                                     <td colspan="3">
-                                        {% include 'partials/application/empty-state.html.twig' with {
-                                            icon: 'fa-tags',
-                                            title: 'There are no labels yet.'|trans,
-                                        } only %}
+                                        <twig:Application:EmptyState icon="fa-tags"
+                                                                     :title="'There are no labels yet.'|trans" />
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -118,10 +115,10 @@
     <p class="mb-2">{{ 'This label is not in use. Removing it cannot be undone.'|trans }}</p>
     <p class="mb-0"><strong data-modal-form-target-target="name"></strong></p>
 {% endset %}
-{{ modals.confirm_modal(
-    'modal-delete-label',
-    'Remove this label?'|trans,
-    delete_body,
-    'Remove'|trans,
-    'danger',
-) }}
+<twig:Application:ConfirmTargetModal
+    id="modal-delete-label"
+    :title="'Remove this label?'|trans"
+    :body="delete_body"
+    :label="'Remove'|trans"
+    variant="danger"
+/>

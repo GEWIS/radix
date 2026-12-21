@@ -1,7 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-{% import 'partials/application/confirm-target-modal.html.twig' as targetModals %}
 
 {% block page_title %}{{ 'Sessions'|trans|page_title }}{{ subjectLabel|page_title }}{{ parent() }}{% endblock %}
 
@@ -119,21 +117,21 @@
     <p class="mb-0"><strong data-modal-form-target-target="name"></strong></p>
     <p class="text-muted small mb-0 mt-2">{{ 'That device will be signed out immediately.'|trans }}</p>
 {% endset %}
-{{ targetModals.confirm_modal(
-    'modal-admin-terminate-one',
-    'Terminate session?'|trans,
-    terminate_one_body,
-    'Terminate'|trans,
-    'gewis-primary',
-) }}
+<twig:Application:ConfirmTargetModal
+    id="modal-admin-terminate-one"
+    :title="'Terminate session?'|trans"
+    :body="terminate_one_body"
+    :label="'Terminate'|trans"
+    variant="gewis-primary"
+/>
 
-{{ modals.confirm_modal(
-    'modal-admin-terminate-all',
-    path(terminateAllRoute, routeParams),
-    csrf_token('admin_session_terminate_all'),
-    'Terminate all sessions?'|trans,
-    'Every active session for this user will be terminated immediately.'|trans,
-    'Terminate all'|trans,
-    'gewis-primary',
-) }}
+<twig:Application:ConfirmPostModal
+    id="modal-admin-terminate-all"
+    :action="path(terminateAllRoute, routeParams)"
+    :token="csrf_token('admin_session_terminate_all')"
+    :title="'Terminate all sessions?'|trans"
+    :body="'Every active session for this user will be terminated immediately.'|trans"
+    :label="'Terminate all'|trans"
+    variant="gewis-primary"
+/>
 {% endblock %}

@@ -27,7 +27,6 @@
 
     The page is responsible for emitting `diff_styles()` into its stylesheets block once.
 #}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 {% import 'partials/application/review-outline.html.twig' as outlinemacro %}
 
 <div class="row mb-3">
@@ -43,10 +42,9 @@
                 {% else %}
                     {{ 'Revision #%number%'|trans({'%number%': revision.revisionNumber}) }}
                 {% endif %}
-                {% include 'partials/application/revision-status-badge.html.twig' with {
-                    'status': revision.status,
-                    'live': revision.liveCounterpart ? revision.liveCounterpart.revisionNumber : null,
-                } only %}
+                <twig:Application:RevisionStatusBadge
+                    :status="revision.status"
+                    :live="revision.liveCounterpart ? revision.liveCounterpart.revisionNumber : null" />
                 <br>
                 <span class="small d-inline-flex flex-wrap align-items-center gap-1">
                     {% if baseline.choices is empty %}
@@ -126,13 +124,13 @@
 </div>
 
 {% if canDiscard %}
-    {{ modals.confirm_modal(
-        'modal-discard-draft',
-        discardAction,
-        discardToken,
-        'Discard draft?'|trans,
-        discardBody,
-        'Discard draft'|trans,
-        'gewis-primary',
-    ) }}
+    <twig:Application:ConfirmPostModal
+        id="modal-discard-draft"
+        :action="discardAction"
+        :token="discardToken"
+        :title="'Discard draft?'|trans"
+        :body="discardBody"
+        :label="'Discard draft'|trans"
+        variant="gewis-primary"
+    />
 {% endif %}

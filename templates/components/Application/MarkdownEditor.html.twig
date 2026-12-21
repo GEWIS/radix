@@ -1,0 +1,10 @@
+{# `data-live-ignore`: the editor replaces the textarea with markup of its own, which the re-render morph would
+   otherwise remove. #}
+<div data-live-ignore>
+    <textarea class="form-control" id="{{ id }}" rows="{{ rows }}"
+              data-model="{{ model }}"
+              data-controller="markdown-editor"
+              data-markdown-editor-toolbar-value="{{ toolbar }}"
+              data-markdown-editor-language-value="{{ app.request.locale }}"
+              data-action="{{ postedEvent }}@window->markdown-editor#clear"></textarea>
+</div>
