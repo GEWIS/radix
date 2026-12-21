@@ -8,8 +8,8 @@
 
         <div class="flex-grow-1 overflow-hidden">
             <span class="d-block fw-semibold">
-                {{ summary ? type.label|trans : document.examType.label|trans }}
-                &middot; {{ document.date|date('j F Y') }}
+                {{ summary ? type.label|trans : document.examType.label|trans }},
+                {{ document.date|date('j F Y') }}
             </span>
             <span class="d-block small text-body-secondary">
                 {% if summary %}

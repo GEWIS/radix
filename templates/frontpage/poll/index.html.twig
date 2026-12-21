@@ -36,8 +36,7 @@
                         <span class="fas fa-circle" aria-hidden="true"></span> {{ 'Voting now'|trans }}
                     </span>
                     <span class="poll-hero__meta small">
-                        {{ 'Closes on %date%'|trans({'%date%': running.expiryDate|format_date(pattern: 'd MMMM yyyy', locale: app.request.locale)}) }}
-                        &middot;
+                        {{ 'Closes on %date%'|trans({'%date%': running.expiryDate|format_date(pattern: 'd MMMM yyyy', locale: app.request.locale)}) }},
                         {{ '%count% vote|%count% votes'|trans({'%count%': running.totalVotesCount}) }}
                     </span>
                 </div>

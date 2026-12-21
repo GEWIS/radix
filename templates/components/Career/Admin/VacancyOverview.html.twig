@@ -63,9 +63,7 @@
                         <td>
                             <span class="fw-semibold d-block">{{ current.name|localise_text }}</span>
                             <span class="text-muted small">
-                                <code>{{ vacancy.slugName }}</code>
-                                {% if not this.pinnedToACompany %}
-                                    &middot;
+                                <code>{{ vacancy.slugName }}</code>{% if not this.pinnedToACompany %},
                                     <a href="{{ path('admin/career/companies/view', {'company': vacancy.company.id}) }}">
                                         {{ vacancy.company.name }}
                                     </a>

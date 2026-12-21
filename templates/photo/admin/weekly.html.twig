@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-
 {% block page_title %}{{ 'Photo of the Week'|trans|page_title }}{{ 'Photos'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -43,7 +42,7 @@
                     </div>
                     <div class="panel-body">
                         <p class="mb-2">
-                            {{ 'Week of'|trans }} {{ weeklyPhoto.week|date('Y-m-d') }} &middot;
+                            {{ 'Week of'|trans }} {{ weeklyPhoto.week|date('Y-m-d') }},
                             {{ weeklyPhoto.photo.album.name }}
                         </p>
                         {% if weeklyPhoto.hidden %}

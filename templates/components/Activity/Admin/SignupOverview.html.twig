@@ -18,7 +18,7 @@
                     <span class="d-flex flex-column">
                         <span class="h5 mb-0">{{ 'Take attendance'|trans }}</span>
                         <small class="text-muted">
-                            {{ list.name }} &middot;
+                            {{ list.name }},
                             {{ 'Present: %count%'|trans({'%count%': list.presentCount}) }} / {{ list.limitedCapacity ? list.admittedCount : list.subscriberCount }}
                         </small>
                     </span>
@@ -40,7 +40,7 @@
                                 <span class="text-start">
                                     <span class="fw-semibold fs-5">{{ row.fullName }}</span>
                                     <small class="d-block text-muted">
-                                        {{ row.membershipTypeLabel }}{% if row.external %} &middot; {{ 'Non-member'|trans }}{% endif %}
+                                        {{ row.membershipTypeLabel }}{% if row.external %}, {{ 'Non-member'|trans }}{% endif %}
                                     </small>
                                 </span>
                                 <span class="fs-2 ms-2">
@@ -262,7 +262,7 @@
                             <span class="stat-label">{{ 'Admission'|trans }}</span>
                             <span class="fw-semibold">
                                 {{ list.allocationMethod|trans }}
-                                {%- if list.drawLocked %} &middot; {{ 'drawn'|trans }}{% elseif isManual %} &middot; {{ 'by hand'|trans }}{% endif -%}
+                                {%- if list.drawLocked %}, {{ 'drawn'|trans }}{% elseif isManual %}, {{ 'by hand'|trans }}{% endif -%}
                             </span>
                             <span class="text-muted">
                                 {% if list.frozen %}
@@ -778,7 +778,7 @@
                                             <td>
                                                 {% for other in row.otherLists %}
                                                     <span class="badge {{ other.waiting ? 'badge-warning' : 'badge-info' }}">
-                                                        {{ other.name }}{% if other.waiting %} &middot; {{ 'waiting'|trans }}{% endif %}
+                                                        {{ other.name }}{% if other.waiting %}, {{ 'waiting'|trans }}{% endif %}
                                                     </span>
                                                 {% else %}
                                                     <span class="badge badge-tag">{{ 'This list only'|trans }}</span>
