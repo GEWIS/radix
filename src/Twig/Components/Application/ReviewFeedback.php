@@ -16,8 +16,6 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 )]
 final class ReviewFeedback
 {
-    /**
-     * @var list<object>
-     */
+    /** @var list<object> */
     public array $comments;
 }
