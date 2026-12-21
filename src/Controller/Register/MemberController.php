@@ -15,31 +15,19 @@ use App\Form\Register\MemberEditType;
 use App\Form\Register\MemberListsType;
 use App\Form\SubmitButtons;
 use App\Service\Register\Member as MemberService;
-use App\Util\Pagination;
 use App\ViewModel\Register\MemberProfile;
 use App\ViewModel\Register\MemberSearchResult;
-use Normalizer;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use function array_filter;
 use function array_map;
-use function array_slice;
-use function count;
-use function is_string;
 use function json_encode;
-use function mb_stripos;
-use function mb_strtolower;
-use function min;
-use function preg_replace;
 use function Symfony\Component\Translation\t;
-use function trim;
 
 /**
  * Members: the overview and the searches behind it, the record of one member, and everything that acts on that record
@@ -50,11 +38,6 @@ use function trim;
 final class MemberController extends AbstractMemberController
 {
     use RendersRejectedSubmissionTrait;
-
-    /**
-     * How far ahead an expiring membership is worth acting on.
-     */
-    private const int EXPIRES_WITHIN_DAYS = 30;
 
     public function __construct(
         MemberService $memberService,
@@ -103,80 +86,23 @@ final class MemberController extends AbstractMemberController
 
     /**
      * The members whose membership is about to run out or whose record is incomplete, and what to do about each.
+     *
+     * The list, its search, its paging and its shortcuts are the overview component's; this page supplies only the
+     * page header, including the number of days the subtitle names.
      */
     #[Route(
         path: '/attention-needed',
         name: 'member_attention_index',
         methods: ['GET'],
     )]
-    public function attention(
-        #[MapQueryParameter]
-        string $search = '',
-        #[MapQueryParameter]
-        int $page = 1,
-        #[MapQueryParameter]
-        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
-    ): Response {
-        $data = $this->memberService->getMembersRequiringAttention(self::EXPIRES_WITHIN_DAYS);
-
-        $search = trim($search);
-        if ('' !== $search) {
-            $needle = self::foldName($search);
-            $data['rows'] = array_filter(
-                $data['rows'],
-                static fn (array $row): bool => false !== mb_stripos(
-                    self::foldName($row['member']->getFullName()),
-                    $needle,
-                ),
-            );
-        }
-
-        $pageSize = Pagination::pageSize($pageSize);
-        $total = count($data['rows']);
-        $totalPages = Pagination::totalPages(
-            $total,
-            $pageSize,
-        );
-        $page = min(
-            Pagination::page($page),
-            $totalPages,
-        );
-
-        $data['rows'] = array_slice(
-            $data['rows'],
-            ($page - 1) * $pageSize,
-            $pageSize,
-        );
-
+    public function attention(): Response
+    {
         return $this->render(
             'register/member/attention-needed.html.twig',
-            $data + [
-                'search' => $search,
-                'currentPage' => $page,
-                'totalPages' => $totalPages,
-                'totalCount' => $total,
-                'pageSize' => $pageSize,
+            [
+                'days' => MemberService::EXPIRES_WITHIN_DAYS,
             ],
         );
-    }
-
-    /**
-     * Lowercase without diacritics, so that a search without accents finds a name with them, as the register's
-     * SQL-side unaccent searches do.
-     */
-    private static function foldName(
-        string $value,
-    ): string {
-        $folded = preg_replace(
-            '/\p{Mn}+/',
-            '',
-            Normalizer::normalize(
-                $value,
-                Normalizer::FORM_D,
-            ) ?? $value,
-        );
-
-        return mb_strtolower(is_string($folded) ? $folded : $value);
     }
 
     /**

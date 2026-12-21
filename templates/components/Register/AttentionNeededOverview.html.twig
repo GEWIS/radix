@@ -1,0 +1,96 @@
+{% macro shortcut(member_ids, membership_type, label) %}
+    {% if member_ids is empty %}
+        <span class="btn btn-gewis-primary disabled" aria-disabled="true">{{ label }}</span>
+    {% else %}
+        <twig:Application:Button variant="primary" href="{{ path('member_bulk_renewal_index', {
+               memberIds: member_ids|join(' '),
+               membershipType: membership_type,
+           }) }}">
+            {{ label }}
+        </twig:Application:Button>
+    {% endif %}
+{% endmacro %}
+{% import _self as bulk %}
+
+<div {{ attributes }}>
+    <div class="panel">
+        <div class="panel-heading"><h3>{{ 'Renew in bulk'|trans }}</h3></div>
+        <div class="panel-body">
+            <p class="text-secondary">
+                {{ 'Each shortcut opens the bulk renewal form with these members already filled in. Renew the members who are still studying <strong>first</strong>.'|trans|raw }}
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {{ bulk.shortcut(
+                    this.bulkRenewalShortcuts.expiring_active,
+                    'external',
+                    'Renew expiring active members'|trans,
+                ) }}
+                {{ bulk.shortcut(
+                    this.bulkRenewalShortcuts.expiring_non_active,
+                    'graduate',
+                    'Convert expiring non-active members to graduate'|trans,
+                ) }}
+            </div>
+        </div>
+    </div>
+
+    <twig:Application:OverviewFilter id="attention-search"
+                                     :placeholder="'Search by name'|trans"
+                                     :value="this.search" />
+
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'Membership number'|trans }}</th>
+                    <th scope="col">{{ 'Name'|trans }}</th>
+                    <th scope="col">{{ 'Expiration'|trans }}</th>
+                    <th scope="col">{{ 'Reason(s)'|trans }}</th>
+                    <th scope="col">{{ 'Typical action'|trans }}</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in this.rows %}
+                    {% set member_url = path('member_show', {lidnr: row.member.lidnr}) %}
+                    {% for reason in row.reasons %}
+                        <tr>
+                            {% if loop.first %}
+                                <td rowspan="{{ row.reasons|length }}">
+                                    <a href="{{ member_url }}">{{ row.member.lidnr }}</a>
+                                </td>
+                                <td rowspan="{{ row.reasons|length }}">
+                                    <a href="{{ member_url }}">{{ row.member.fullName }}</a>
+                                </td>
+                                <td rowspan="{{ row.reasons|length }}">
+                                    {{ row.member.expiration|date('Y-m-d') }}
+                                </td>
+                            {% endif %}
+                            <td>{{ reason|trans }}</td>
+                            <td>{{ reason.recommendedAction|trans }}</td>
+                            <td class="text-nowrap">
+                                {% if reason.renewRecommended %}
+                                    <twig:Application:Button variant="primary" size="sm" href="{{ path('member_membership_edit', {lidnr: row.member.lidnr}) }}" target="_blank" rel="noopener">
+                                        {{ 'Renew/Type'|trans }}
+                                    </twig:Application:Button>
+                                {% endif %}
+                                {% if reason.editRecommended %}
+                                    <twig:Application:Button variant="primary" size="sm" href="{{ path('member_edit', {lidnr: row.member.lidnr}) }}" target="_blank" rel="noopener">
+                                        {{ 'Edit'|trans }}
+                                    </twig:Application:Button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
+
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :table="table"
+                                    emptyIcon="fa-user-check"
+                                    :emptyTitle="'Nobody needs attention'|trans"
+                                    :emptyBody="'No membership expires soon and nothing is missing.'|trans" />
+</div>
