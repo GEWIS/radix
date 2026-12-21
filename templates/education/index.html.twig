@@ -27,7 +27,7 @@
                                    aria-label="{{ 'Search courses'|trans }}"
                                    placeholder="{{ 'Course code or course name, try 2IL50'|trans }}">
                         </div>
-                        <button type="submit" class="btn btn-gewis-primary">{{ 'Search courses'|trans }}</button>
+                        <twig:Application:Button variant="primary" type="submit">{{ 'Search courses'|trans }}</twig:Application:Button>
                     </form>
                     {% if topCourses is not empty %}
                         <div class="d-flex flex-wrap align-items-center gap-2">

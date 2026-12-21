@@ -12,14 +12,14 @@
         {% block header_title %}{{ 'Members'|trans }}{% endblock %}
         {% block header_actions %}
             {% if is_granted('ROLE_REGISTER_ADMIN') %}
-                <a class="btn btn-outline-gewis-primary" href="{{ path('member_bulk_renewal_index') }}">
+                <twig:Application:Button variant="primary" outline href="{{ path('member_bulk_renewal_index') }}">
                     <span class="fas fa-rotate" aria-hidden="true"></span>
                     {{ 'Bulk renew memberships'|trans }}
-                </a>
-                <a class="btn btn-gewis-primary" href="{{ path('join_index') }}">
+                </twig:Application:Button>
+                <twig:Application:Button variant="primary" href="{{ path('join_index') }}">
                     <span class="fas fa-plus" aria-hidden="true"></span>
                     {{ 'Register member'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
         {% block header_tabs_label %}{{ 'Member views'|trans }}{% endblock %}

@@ -21,9 +21,8 @@
                 <p class="mb-0" data-confirm-modal-target="message"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
-                <button type="button" class="btn btn-gewis-primary" data-bs-dismiss="modal"
-                        data-confirm-modal-target="confirm">{{ 'Confirm'|trans }}</button>
+                <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+                <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-confirm-modal-target="confirm">{{ 'Confirm'|trans }}</twig:Application:Button>
             </div>
         </div>
     </div>

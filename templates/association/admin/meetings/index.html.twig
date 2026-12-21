@@ -11,15 +11,15 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Meetings'|trans }}{% endblock %}
         {% block header_actions %}
-            <a class="btn btn-outline-secondary" href="{{ path('decision_export_index') }}">
+            <twig:Application:Button variant="secondary" outline href="{{ path('decision_export_index') }}">
                 <span class="fas fa-file-arrow-down" aria-hidden="true"></span>
                 {{ 'Export a decision list'|trans }}
-            </a>
+            </twig:Application:Button>
             {% if is_granted('ROLE_REGISTER_ADMIN') %}
-                <a class="btn btn-gewis-primary" href="{{ path('decision_meeting_create') }}">
+                <twig:Application:Button variant="primary" href="{{ path('decision_meeting_create') }}">
                     <span class="fas fa-plus" aria-hidden="true"></span>
-                    {{ 'Add New Meeting'|trans }}
-                </a>
+                    {{ 'Add new meeting'|trans }}
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
         {% block header_tabs_label %}{{ 'Meeting types'|trans }}{% endblock %}

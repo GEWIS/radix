@@ -36,12 +36,12 @@
             </p>
         {% endblock %}
         {% block header_actions %}
-            <a href="{{ path('admin/activities/index') }}" class="btn btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline href="{{ path('admin/activities/index') }}">
                 <span class="fas fa-arrow-left"></span> {{ 'Back to overview'|trans }}
-            </a>
-            <a href="{{ path('admin/activities/edit', {'activity': activity.id}) }}" class="btn btn-outline-secondary">
+            </twig:Application:Button>
+            <twig:Application:Button variant="secondary" outline href="{{ path('admin/activities/edit', {'activity': activity.id}) }}">
                 <span class="fas fa-pen"></span> {{ 'Edit activity'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

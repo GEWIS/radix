@@ -49,10 +49,9 @@
                         {% if weeklyPhoto.hidden %}
                             <span class="badge badge-secondary">{{ 'Hidden from anonymous visitors'|trans }}</span>
                         {% elseif canHide %}
-                            <button type="button" class="btn btn-outline-secondary text-danger"
-                                    data-bs-toggle="modal" data-bs-target="#hide-weekly">
+                            <twig:Application:Button variant="secondary" outline class="text-danger" data-bs-toggle="modal" data-bs-target="#hide-weekly">
                                 <span class="fa-solid fa-eye-slash"></span> {{ 'Hide from anonymous visitors'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         {% else %}
                             <p class="text-muted small mb-0">
                                 <span class="fa-solid fa-circle-info me-1"></span>

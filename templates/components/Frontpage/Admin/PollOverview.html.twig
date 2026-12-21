@@ -1,4 +1,3 @@
-
 {# Read once: every mention re-runs the query's warm-up, and the modals below iterate the same rows again. #}
 {% set polls = this.polls %}
 
@@ -33,11 +32,9 @@
                         </td>
                         <td class="text-end">
                             {% if poll.isActive %}
-                                <button type="button" class="btn btn-sm btn-outline-gewis-primary"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modal-close-poll-{{ poll.id }}">
+                                <twig:Application:Button variant="primary" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-close-poll-{{ poll.id }}">
                                     {{ 'Close now'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             {% endif %}
                         </td>
                     </tr>
@@ -62,7 +59,7 @@
                 :title="'Close this poll now?'|trans"
                 :body="'The poll stops taking answers today. The question and the answers it was given stay in the archive.'|trans"
                 :label="'Close now'|trans"
-                variant="gewis-primary"
+                variant="primary"
             />
         {% endif %}
     {% endfor %}

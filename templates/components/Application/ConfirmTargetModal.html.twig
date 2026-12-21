@@ -19,7 +19,7 @@
                 <div class="modal-body">{{ body }}</div>
                 <div class="modal-footer">
                     <input type="hidden" name="_csrf_token" value="" data-modal-form-target-target="csrfToken">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                    <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
                     <button type="submit" class="btn btn-{{ variant }}">{{ label }}</button>
                 </div>
             </form>

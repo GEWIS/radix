@@ -44,11 +44,9 @@
                         <twig:Application:MarkdownEditor id="poll-comment-content" :postedEvent="'poll-comment:posted'" />
                     </div>
                 </div>
-                <button type="button" class="btn btn-gewis-primary"
-                        data-action="live#action" data-live-action-param="post"
-                        data-loading="addClass(comment-btn-busy)|action(post)">
+                <twig:Application:Button variant="primary" data-action="live#action" data-live-action-param="post" data-loading="addClass(comment-btn-busy)|action(post)">
                     {{ 'Post comment'|trans }}
-                </button>
+                </twig:Application:Button>
             </div>
         {% else %}
             <div class="panel-footer">

@@ -92,20 +92,17 @@
                         </td>
                         <td class="text-end text-nowrap">
                             {% if current.status.editableByAuthor %}
-                                <a href="{{ path('admin/career/vacancies/edit', {'vacancy': vacancy.id}) }}"
-                                   class="btn btn-sm btn-outline-gewis-primary">{{ 'Edit'|trans }}</a>
-                                <a href="{{ path('admin/career/approvals/vacancy', {'revision': current.id}) }}"
-                                   class="btn btn-sm btn-outline-success">{{ 'Submit for review'|trans }}</a>
+                                <twig:Application:Button variant="primary" outline size="sm" href="{{ path('admin/career/vacancies/edit', {'vacancy': vacancy.id}) }}">{{ 'Edit'|trans }}</twig:Application:Button>
+                                <twig:Application:Button variant="success" outline size="sm" href="{{ path('admin/career/approvals/vacancy', {'revision': current.id}) }}">{{ 'Submit for review'|trans }}</twig:Application:Button>
                             {% elseif current.status.revisable %}
                                 <form method="post" action="{{ path('admin/career/vacancies/revise', {'vacancy': vacancy.id}) }}">
                                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('vacancy_revise-' ~ vacancy.id) }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-gewis-primary">
+                                    <twig:Application:Button variant="primary" outline size="sm" type="submit">
                                         {{ 'Revise'|trans }}
-                                    </button>
+                                    </twig:Application:Button>
                                 </form>
                             {% else %}
-                                <a href="{{ path('admin/career/approvals/vacancy', {'revision': current.id}) }}"
-                                   class="btn btn-sm btn-gewis-primary">{{ 'Review'|trans }}</a>
+                                <twig:Application:Button variant="primary" size="sm" href="{{ path('admin/career/approvals/vacancy', {'revision': current.id}) }}">{{ 'Review'|trans }}</twig:Application:Button>
                             {% endif %}
                         </td>
                     </tr>

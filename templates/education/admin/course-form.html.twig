@@ -29,8 +29,7 @@
                         {{ form_row(form.similarCoursesTo) }}
                         <div class="d-flex gap-2">
                             {{ form_widget(form.submit, {'attr': {'class': 'btn btn-gewis-primary'}}) }}
-                            <a href="{{ path('admin/education/index') }}"
-                               class="btn btn-outline-secondary">{{ 'Cancel'|trans }}</a>
+                            <twig:Application:Button variant="secondary" outline href="{{ path('admin/education/index') }}">{{ 'Cancel'|trans }}</twig:Application:Button>
                         </div>
                     {{ form_end(form) }}
                 </div>

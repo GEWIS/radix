@@ -1,7 +1,4 @@
-<button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
-        data-action="live#action"
-        data-live-action-param="toggleSort"
-        data-live-column-param="{{ column }}">
+<twig:Application:Button variant="link" size="sm" class="p-0 text-decoration-none" data-action="live#action" data-live-action-param="toggleSort" data-live-column-param="{{ column }}">
     <strong>{{ label }}</strong>
     {% if currentSort == column %}
         {% if currentDirection == 'asc' %}
@@ -12,4 +9,4 @@
     {% else %}
         <span class="fas fa-sort text-muted"></span>
     {% endif %}
-</button>
+</twig:Application:Button>

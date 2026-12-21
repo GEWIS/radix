@@ -21,21 +21,18 @@
         {% block header_title %}{{ company.name }}{% endblock %}
         {% block header_actions %}
             {% if company.liveRevision is not null and not company.hidden %}
-                <a href="{{ path('career/company', {'slug': company.slugName}) }}"
-                   class="btn btn-outline-gewis-primary" target="_blank">
+                <twig:Application:Button variant="primary" outline href="{{ path('career/company', {'slug': company.slugName}) }}" target="_blank">
                     <span class="fas fa-arrow-up-right-from-square" aria-hidden="true"></span>
                     {{ 'View public page'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
             {% if current is not null and current.status.editableByAuthor %}
-                <a href="{{ path('admin/career/companies/edit', {'company': company.id}) }}"
-                   class="btn btn-gewis-primary">{{ 'Edit draft'|trans }}</a>
-                <a href="{{ path('admin/career/approvals/company', {'revision': current.id}) }}"
-                   class="btn btn-outline-success">{{ 'Submit for review'|trans }}</a>
+                <twig:Application:Button variant="primary" href="{{ path('admin/career/companies/edit', {'company': company.id}) }}">{{ 'Edit draft'|trans }}</twig:Application:Button>
+                <twig:Application:Button variant="success" outline href="{{ path('admin/career/approvals/company', {'revision': current.id}) }}">{{ 'Submit for review'|trans }}</twig:Application:Button>
             {% elseif current is not null and current.status.revisable %}
                 <form method="post" action="{{ path('admin/career/companies/revise', {'company': company.id}) }}">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('company_revise-' ~ company.id) }}">
-                    <button type="submit" class="btn btn-gewis-primary">{{ 'Revise'|trans }}</button>
+                    <twig:Application:Button variant="primary" type="submit">{{ 'Revise'|trans }}</twig:Application:Button>
                 </form>
             {% endif %}
         {% endblock %}

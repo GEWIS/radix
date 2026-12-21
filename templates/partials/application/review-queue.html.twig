@@ -37,8 +37,7 @@
                                         :live="row.liveRevisionNumber" />
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ path(row.reviewRoute, {'revision': row.revisionId}) }}"
-                                       class="btn btn-sm btn-outline-gewis-primary">{{ 'Review'|trans }}</a>
+                                    <twig:Application:Button variant="primary" outline size="sm" href="{{ path(row.reviewRoute, {'revision': row.revisionId}) }}">{{ 'Review'|trans }}</twig:Application:Button>
                                 </td>
                             </tr>
                         {% endfor %}

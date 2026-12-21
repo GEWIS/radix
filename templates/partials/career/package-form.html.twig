@@ -54,8 +54,8 @@
     {% endif %}
 
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-gewis-primary">{{ 'Save'|trans }}</button>
-        <a href="{{ cancelUrl }}" class="btn btn-secondary">{{ 'Cancel'|trans }}</a>
+        <twig:Application:Button variant="primary" type="submit">{{ 'Save'|trans }}</twig:Application:Button>
+        <twig:Application:Button variant="secondary" href="{{ cancelUrl }}">{{ 'Cancel'|trans }}</twig:Application:Button>
     </div>
 </div>
 {{ form_end(form) }}

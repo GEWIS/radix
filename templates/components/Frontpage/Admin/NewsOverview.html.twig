@@ -1,4 +1,3 @@
-
 <div {{ attributes }}>
     {% set table %}
         <table class="table table-hover align-middle mb-0">
@@ -29,13 +28,10 @@
                         </td>
                         <td class="text-muted small">{{ item.date|format_date(pattern: 'd MMM yyyy', locale: app.request.locale) }}</td>
                         <td class="text-end">
-                            <a href="{{ path('admin/frontpage/news/edit', {'item': item.id}) }}"
-                               class="btn btn-sm btn-outline-gewis-primary">{{ 'Edit'|trans }}</a>
-                            <button type="button" class="btn btn-sm btn-outline-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modal-delete-news-{{ item.id }}">
+                            <twig:Application:Button variant="primary" outline size="sm" href="{{ path('admin/frontpage/news/edit', {'item': item.id}) }}">{{ 'Edit'|trans }}</twig:Application:Button>
+                            <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-delete-news-{{ item.id }}">
                                 {{ 'Delete'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         </td>
                     </tr>
                 {% endfor %}

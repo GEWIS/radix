@@ -43,11 +43,9 @@
                             / {{ company.numberOfPackages }}
                         </td>
                         <td class="text-end">
-                            <a href="{{ path('admin/career/companies/view', {'company': company.id}) }}"
-                               class="btn btn-sm btn-outline-secondary">{{ 'View'|trans }}</a>
+                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/career/companies/view', {'company': company.id}) }}">{{ 'View'|trans }}</twig:Application:Button>
                             {% if company.currentRevision is not null and company.currentRevision.status.editableByAuthor %}
-                                <a href="{{ path('admin/career/approvals/company', {'revision': company.currentRevision.id}) }}"
-                                   class="btn btn-sm btn-outline-success">{{ 'Submit for review'|trans }}</a>
+                                <twig:Application:Button variant="success" outline size="sm" href="{{ path('admin/career/approvals/company', {'revision': company.currentRevision.id}) }}">{{ 'Submit for review'|trans }}</twig:Application:Button>
                             {% endif %}
                         </td>
                     </tr>

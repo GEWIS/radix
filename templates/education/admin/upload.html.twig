@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-
 {% block page_title %}{{ 'Upload documents'|trans|page_title }}{{ 'Education'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -73,10 +72,8 @@
                         </div>
                     </div>
                     <div class="panel-footer d-flex gap-2">
-                        <button type="submit" class="btn btn-sm btn-gewis-primary">{{ 'Publish'|trans }}</button>
-                        <button type="button" class="btn btn-sm btn-outline-danger"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modal-discard-{{ document.id }}">{{ 'Discard'|trans }}</button>
+                        <twig:Application:Button variant="primary" size="sm" type="submit">{{ 'Publish'|trans }}</twig:Application:Button>
+                        <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-discard-{{ document.id }}">{{ 'Discard'|trans }}</twig:Application:Button>
                     </div>
                 {{ form_end(form) }}
             </div>

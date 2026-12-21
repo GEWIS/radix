@@ -23,11 +23,10 @@
         {% block header_title %}{{ company.name }}{% endblock %}
         {% block header_actions %}
             {% if company.liveRevision is not null and not company.hidden %}
-                <a href="{{ path('career/company', {'slug': company.slugName}) }}"
-                   class="btn btn-outline-gewis-primary" target="_blank">
+                <twig:Application:Button variant="primary" outline href="{{ path('career/company', {'slug': company.slugName}) }}" target="_blank">
                     <span class="fas fa-arrow-up-right-from-square" aria-hidden="true"></span>
                     {{ 'View public page'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
         {% block header_tabs_label %}{{ 'Company sections'|trans }}{% endblock %}

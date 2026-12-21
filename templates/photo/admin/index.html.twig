@@ -20,9 +20,9 @@
                     all_years: false,
                 } only %}
             {% endif %}
-            <a href="{{ path('admin/photos/albums_create') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('admin/photos/albums_create') }}">
                 <span class="fas fa-plus"></span> {{ 'Create album'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

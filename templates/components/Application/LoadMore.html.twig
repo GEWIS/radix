@@ -1,13 +1,8 @@
-{#
-    <twig:Application:LoadMore :hasMore="this.hasMore" />
-#}
 {% if hasMore %}
     <div data-controller="infinite-scroll" class="text-center py-3">
-        <button type="button" class="btn btn-outline-secondary"
-                data-action="live#action" data-live-action-param="loadMore"
-                data-infinite-scroll-target="button">
+        <twig:Application:Button variant="secondary" outline data-action="live#action" data-live-action-param="loadMore" data-infinite-scroll-target="button">
             {{ 'Load more'|trans }}
-        </button>
+        </twig:Application:Button>
         <div data-infinite-scroll-target="sentinel" aria-hidden="true"></div>
     </div>
 {% endif %}

@@ -9,10 +9,9 @@
     <div class="registration-review-row">
         <dt>{{ label }}</dt>
         <dd>{% if value is empty %}<span class="registration-review-empty">{{ 'Not filled in'|trans }}</span>{% else %}{{ value }}{% endif %}</dd>
-        <button type="submit" class="btn btn-sm btn-link registration-review-edit" formnovalidate
-                name="{{ form.previous.vars.full_name }}" value="{{ step }}">
+        <twig:Application:Button variant="link" size="sm" type="submit" class="registration-review-edit" formnovalidate name="{{ form.previous.vars.full_name }}" value="{{ step }}">
             {{ 'Edit'|trans }}<span class="visually-hidden"> {{ label }}</span>
-        </button>
+        </twig:Application:Button>
     </div>
 {% endmacro %}
 

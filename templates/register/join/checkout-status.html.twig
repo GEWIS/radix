@@ -39,8 +39,8 @@
     {% endif %}
 
     <div class="d-flex justify-content-end">
-        <a class="btn btn-gewis-primary" href="{{ path('join_index') }}">
+        <twig:Application:Button variant="primary" href="{{ path('join_index') }}">
             {{ 'Return to registration form'|trans }}
-        </a>
+        </twig:Application:Button>
     </div>
 {% endblock %}

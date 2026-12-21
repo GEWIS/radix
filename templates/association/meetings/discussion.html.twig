@@ -50,17 +50,15 @@
         {% block header_title %}{{ document.name }}{% endblock %}
         {% block header_actions %}
             {% if latest %}
-                <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
-                   class="btn btn-outline-gewis-primary">
+                <twig:Application:Button variant="primary" outline href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false">
                     <span class="fas fa-file-pdf" aria-hidden="true"></span>
                     {{ 'Download document'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
-            <a href="{{ path('meetings/view', {'type': meeting.type.urlToken, 'number': meeting.number}) }}"
-               class="btn btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline href="{{ path('meetings/view', {'type': meeting.type.urlToken, 'number': meeting.number}) }}">
                 <span class="fas fa-arrow-left" aria-hidden="true"></span>
                 {{ 'Back to the meeting'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

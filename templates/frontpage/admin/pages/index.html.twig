@@ -11,9 +11,9 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Pages'|trans }}{% endblock %}
         {% block header_actions %}
-            <a href="{{ path('admin/frontpage/pages/create') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('admin/frontpage/pages/create') }}">
                 <span class="fas fa-plus"></span> {{ 'New page'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -61,13 +61,10 @@
                                             <td class="text-muted small">{{ customPage.requiredRole.label|trans }}</td>
                                             <td class="text-muted small">{{ relative_time(customPage.updatedAt) }}</td>
                                             <td class="text-end">
-                                                <a href="{{ path('admin/frontpage/pages/edit', {'page': customPage.id}) }}"
-                                                   class="btn btn-sm btn-outline-gewis-primary">{{ 'Edit'|trans }}</a>
-                                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#modal-delete-page-{{ customPage.id }}">
+                                                <twig:Application:Button variant="primary" outline size="sm" href="{{ path('admin/frontpage/pages/edit', {'page': customPage.id}) }}">{{ 'Edit'|trans }}</twig:Application:Button>
+                                                <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-delete-page-{{ customPage.id }}">
                                                     {{ 'Delete'|trans }}
-                                                </button>
+                                                </twig:Application:Button>
                                             </td>
                                         </tr>
                                     {% endfor %}

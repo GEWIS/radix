@@ -140,10 +140,9 @@
                                 {{ 'Sends the applicant a new link to pay the membership fee. Any link they were given before stops working.'|trans }}
                             </span>
                         </span>
-                        <button type="button" class="btn btn-outline-secondary"
-                                data-bs-toggle="modal" data-bs-target="#payment-link-resend">
-                            {{ 'Send Payment Link Again'|trans }}
-                        </button>
+                        <twig:Application:Button variant="secondary" outline data-bs-toggle="modal" data-bs-target="#payment-link-resend">
+                            {{ 'Send payment link again'|trans }}
+                        </twig:Application:Button>
                     </div>
                 </div>
 
@@ -151,11 +150,11 @@
                     id="payment-link-resend"
                     :action="path('join_prospective_member_resend', {'id': member.lidnr})"
                     :token="csrf_token('prospective_member_resend-' ~ member.lidnr)"
-                    :title="'Send Payment Link Again'|trans"
+                    :title="'Send payment link again'|trans"
                     :body="'Are you sure that you want to send %name% a new payment link? The link they were given before stops working.'|trans({
                         '%name%': member.fullName,
                     })"
-                    :label="'Send Payment Link Again'|trans"
+                    :label="'Send payment link again'|trans"
                     variant="outline-secondary"
                 />
             {% endif %}
@@ -173,10 +172,9 @@
                                 {% endif %}
                             </span>
                         </span>
-                        <button type="button" class="btn btn-outline-danger"
-                                data-bs-toggle="modal" data-bs-target="#prospective-removal">
+                        <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#prospective-removal">
                             {{ 'Delete Prospective Member'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     </div>
                 </div>
 

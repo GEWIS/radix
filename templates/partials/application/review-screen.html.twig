@@ -87,10 +87,9 @@
             <div class="panel review-next">
                 <div class="panel-body d-flex flex-wrap align-items-center gap-2">
                     <span class="text-body-secondary small">{{ 'There is more this revision changed further on.'|trans }}</span>
-                    <a class="btn btn-sm btn-gewis-primary ms-auto"
-                       href="{{ outlinemacro.section_url(nextChange) }}">
+                    <twig:Application:Button variant="primary" size="sm" href="{{ outlinemacro.section_url(nextChange) }}" class="ms-auto">
                         {{ 'Next change'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 </div>
             </div>
         {% endif %}
@@ -107,10 +106,9 @@
             } only %}
             {% block review_actions %}{% endblock %}
             {% if canDiscard %}
-                <button type="button" class="btn btn-sm btn-outline-gewis-primary w-100 mt-2"
-                        data-bs-toggle="modal" data-bs-target="#modal-discard-draft">
+                <twig:Application:Button variant="primary" outline size="sm" class="w-100 mt-2" data-bs-toggle="modal" data-bs-target="#modal-discard-draft">
                     {{ 'Discard draft'|trans }}
-                </button>
+                </twig:Application:Button>
             {% endif %}
         </div>
 
@@ -131,6 +129,6 @@
         :title="'Discard draft?'|trans"
         :body="discardBody"
         :label="'Discard draft'|trans"
-        variant="gewis-primary"
+        variant="primary"
     />
 {% endif %}

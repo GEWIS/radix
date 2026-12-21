@@ -48,33 +48,28 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="d-inline-flex gap-1">
-                                            <a href="{{ path(editRoute, {'label': label.id}) }}"
-                                               class="btn btn-sm btn-outline-secondary">{{ 'Edit'|trans }}</a>
+                                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path(editRoute, {'label': label.id}) }}">{{ 'Edit'|trans }}</twig:Application:Button>
                                             {% if label.retired %}
                                                 <form method="post" action="{{ path(restoreRoute, {'label': label.id}) }}">
                                                     <input type="hidden" name="_csrf_token"
                                                            value="{{ csrf_token(restoreToken ~ label.id) }}">
-                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                    <twig:Application:Button variant="secondary" outline size="sm" type="submit">
                                                         {{ 'Restore'|trans }}
-                                                    </button>
+                                                    </twig:Application:Button>
                                                 </form>
                                             {% elseif row.usage > 0 %}
                                                 <form method="post" action="{{ path(retireRoute, {'label': label.id}) }}">
                                                     <input type="hidden" name="_csrf_token"
                                                            value="{{ csrf_token(retireToken ~ label.id) }}">
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <twig:Application:Button variant="danger" outline size="sm" type="submit">
                                                         {{ 'Retire'|trans }}
-                                                    </button>
+                                                    </twig:Application:Button>
                                                 </form>
                                             {% endif %}
                                             {% if row.usage == 0 %}
-                                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                                        data-bs-toggle="modal" data-bs-target="#modal-delete-label"
-                                                        data-action="{{ path(deleteRoute, {'label': label.id}) }}"
-                                                        data-csrf-token="{{ csrf_token(deleteToken ~ label.id) }}"
-                                                        data-name="{{ label.name|localise_text }}">
+                                                <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-delete-label" data-action="{{ path(deleteRoute, {'label': label.id}) }}" data-csrf-token="{{ csrf_token(deleteToken ~ label.id) }}" data-name="{{ label.name|localise_text }}">
                                                     {{ 'Remove'|trans }}
-                                                </button>
+                                                </twig:Application:Button>
                                             {% endif %}
                                         </div>
                                     </td>
@@ -103,7 +98,7 @@
                 {{ form_start(form, {'method': 'POST'}) }}
                     {{ form_row(form.name) }}
                     <div class="d-grid">
-                        <button type="submit" class="btn btn-gewis-primary">{{ 'Add label'|trans }}</button>
+                        <twig:Application:Button variant="primary" type="submit">{{ 'Add label'|trans }}</twig:Application:Button>
                     </div>
                 {{ form_end(form) }}
             </div>

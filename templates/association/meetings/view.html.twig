@@ -47,12 +47,10 @@
                 </twig:Application:Button>
             {% endif %}
             {% if minutesLatest %}
-                <a href="{{ path('meetings/minutes_download', {'version': minutesLatest.id}) }}" data-turbo="false"
-                   class="btn btn-outline-gewis-primary"
-                   title="{{ minutesLatest.versionLabel }}{% if minutesLatest.uploadedAt %}, {{ minutesLatest.uploadedAt|format_date('medium') }}{% endif %}">
+                <twig:Application:Button variant="primary" outline href="{{ path('meetings/minutes_download', {'version': minutesLatest.id}) }}" data-turbo="false" title="{{ minutesLatest.versionLabel }}{% if minutesLatest.uploadedAt %}, {{ minutesLatest.uploadedAt|format_date('medium') }}{% endif %}">
                     <span class="fas fa-file-pdf" aria-hidden="true"></span>
                     {{ 'Download minutes'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
         {% block header_stats %}
@@ -192,19 +190,16 @@
                     {% if view.points is not empty or view.meetingLevelDocuments is not empty %}
                         <div class="d-flex gap-2 meeting-filter-buttons {% if showDecisionsFirst %}d-none{% endif %}">
                             <div class="btn-group btn-group-sm" role="group">
-                                <button type="button" class="btn btn-outline-secondary active"
-                                        data-revision-filter-target="all" data-action="revision-filter#showAll">
+                                <twig:Application:Button variant="secondary" outline class="active" data-revision-filter-target="all" data-action="revision-filter#showAll">
                                     {{ 'All documents'|trans }}
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary"
-                                        data-revision-filter-target="revised" data-action="revision-filter#showRevised">
+                                </twig:Application:Button>
+                                <twig:Application:Button variant="secondary" outline data-revision-filter-target="revised" data-action="revision-filter#showRevised">
                                     {{ 'Revised only'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             </div>
-                            <button type="button" class="btn btn-sm btn-outline-secondary"
-                                    data-revision-filter-target="focus" data-action="revision-filter#toggleFocus">
+                            <twig:Application:Button variant="secondary" outline size="sm" data-revision-filter-target="focus" data-action="revision-filter#toggleFocus">
                                 {{ 'Focus view'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         </div>
                     {% endif %}
                 </div>

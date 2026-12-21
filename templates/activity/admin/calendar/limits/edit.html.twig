@@ -28,10 +28,10 @@
                     {{ form_row(form.body) }}
                     {{ form_row(form.maxProposals) }}
                     <div class="mt-3 d-flex justify-content-end gap-2">
-                        <a href="{{ path('admin/activities/calendar/limits/index') }}" class="btn btn-link">
+                        <twig:Application:Button variant="link" href="{{ path('admin/activities/calendar/limits/index') }}">
                             {{ 'Cancel'|trans }}
-                        </a>
-                        <button type="submit" class="btn btn-gewis-primary">{{ 'Save'|trans }}</button>
+                        </twig:Application:Button>
+                        <twig:Application:Button variant="primary" type="submit">{{ 'Save'|trans }}</twig:Application:Button>
                     </div>
                     {{ form_end(form) }}
                 </div>

@@ -12,8 +12,8 @@
                 {{ form_start(form, {'method': 'POST'}) }}
                     {{ form_row(form.name) }}
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-gewis-primary">{{ 'Save'|trans }}</button>
-                        <a href="{{ path(cancelRoute) }}" class="btn btn-secondary">{{ 'Cancel'|trans }}</a>
+                        <twig:Application:Button variant="primary" type="submit">{{ 'Save'|trans }}</twig:Application:Button>
+                        <twig:Application:Button variant="secondary" href="{{ path(cancelRoute) }}">{{ 'Cancel'|trans }}</twig:Application:Button>
                     </div>
                 {{ form_end(form) }}
             </div>

@@ -2,7 +2,7 @@
 
 {% set decision_label = meeting.type.value ~ ' ' ~ meeting.number ~ '.' ~ point ~ '.' ~ decision %}
 
-{% block page_title %}{{ 'Add Decision'|trans }} {{ decision_label|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ 'Add decision'|trans }} {{ decision_label|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
     <li class="breadcrumb-item"><a href="{{ path('admin/meetings/index') }}">{{ 'Meetings'|trans }}</a></li>
@@ -18,7 +18,7 @@
     {% embed 'partials/application/page-header.html.twig' %}
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}
-            {{ error|default(false) ? 'Decision Already Exists'|trans : 'Add Decision'|trans ~ ' ' ~ decision_label }}
+            {{ error|default(false) ? 'Decision already exists'|trans : 'Add decision'|trans ~ ' ' ~ decision_label }}
         {% endblock %}
         {% block header_subtitle %}
             {% if not error|default(false) %}
@@ -35,16 +35,15 @@
         <div class="panel">
             <div class="panel-body">
                 <twig:Application:EmptyState icon="fa-gavel"
-                                             :title="'Decision Already Exists'|trans"
+                                             :title="'Decision already exists'|trans"
                                              :body="'Pick a decision number that is still free for this point.'|trans" />
                 <div class="text-center">
-                    <a class="btn btn-gewis-primary"
-                       href="{{ path('admin/meetings/view', {type: meeting.type.value, number: meeting.number}) }}">
+                    <twig:Application:Button variant="primary" href="{{ path('admin/meetings/view', {type: meeting.type.value, number: meeting.number}) }}">
                         {{ 'Back to %type% %number%'|trans({
                             '%type%': meeting.type.value,
                             '%number%': meeting.number,
                         }) }}
-                    </a>
+                    </twig:Application:Button>
                 </div>
             </div>
         </div>

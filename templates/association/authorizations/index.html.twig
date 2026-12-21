@@ -1,6 +1,5 @@
 {% extends 'layout.html.twig' %}
 
-
 {% block page_title %}{{ 'Authorizations'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block breadcrumbs %}
@@ -56,11 +55,10 @@
                             <p>
                                 {{ 'You have authorized %name% to vote on your behalf during this GMM.'|trans({'%name%': authorization.recipient.fullName}) }}
                             </p>
-                            <button type="button" class="btn btn-outline-danger"
-                                    data-bs-toggle="modal" data-bs-target="#revoke-authorization-modal">
+                            <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#revoke-authorization-modal">
                                 <span class="fas fa-user-minus" aria-hidden="true"></span>
                                 {{ 'Revoke authorization'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         {% else %}
                             <div data-controller="member-search"
                                  data-member-search-mode-value="select"
@@ -78,9 +76,9 @@
                                         {{ form_errors(form.recipient) }}
                                     </div>
                                     {{ form_row(form.agreement) }}
-                                    <button type="submit" class="btn btn-gewis-primary">
+                                    <twig:Application:Button variant="primary" type="submit">
                                         {{ 'Authorize'|trans }}
-                                    </button>
+                                    </twig:Application:Button>
                                 {{ form_end(form) }}
                             </div>
                         {% endif %}
@@ -104,7 +102,7 @@
                 '%name%': authorization.recipient.fullName,
             })"
             :label="revoke_label"
-            variant="outline-danger"
+            variant="danger" outline
             :fields="{'meeting': meeting.number}"
         />
     {% endif %}

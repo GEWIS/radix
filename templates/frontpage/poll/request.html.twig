@@ -39,9 +39,9 @@
                             <span class="flag-icon flag-icon-en"></span> {{ 'English'|trans }}
                         </div>
                         <div class="col-auto invisible" aria-hidden="true">
-                            <button type="button" class="btn btn-outline-gewis-primary">
+                            <twig:Application:Button variant="primary" outline>
                                 <span class="fas fa-trash"></span>
-                            </button>
+                            </twig:Application:Button>
                         </div>
                     </div>
 
@@ -53,9 +53,9 @@
                             {{ form_row(form.question.valueEN, {'label': form.question.vars.label}) }}
                         </div>
                         <div class="col-auto invisible" aria-hidden="true">
-                            <button type="button" class="btn btn-outline-gewis-primary">
+                            <twig:Application:Button variant="primary" outline>
                                 <span class="fas fa-trash"></span>
-                            </button>
+                            </twig:Application:Button>
                         </div>
                     </div>
 
@@ -64,7 +64,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-gewis-primary">{{ 'Send to the board'|trans }}</button>
+            <twig:Application:Button variant="primary" type="submit">{{ 'Send to the board'|trans }}</twig:Application:Button>
             {{ form_end(form) }}
         </div>
         <div class="col-lg-3">

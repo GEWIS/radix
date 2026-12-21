@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-
 {% set documents = course.getDocuments %}
 
 {% block page_title %}{{ course.code|page_title }}{{ 'Education'|trans|page_title }}{{ parent() }}{% endblock %}
@@ -26,16 +25,15 @@
             </p>
         {% endblock %}
         {% block header_actions %}
-            <a href="{{ path('education/course', {code: course.code}) }}" class="btn btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline href="{{ path('education/course', {code: course.code}) }}">
                 <span class="fas fa-arrow-up-right-from-square" aria-hidden="true"></span> {{ 'View on the site'|trans }}
-            </a>
-            <a href="{{ path('admin/education/courses/edit', {code: course.code}) }}" class="btn btn-outline-secondary">
+            </twig:Application:Button>
+            <twig:Application:Button variant="secondary" outline href="{{ path('admin/education/courses/edit', {code: course.code}) }}">
                 {{ 'Edit course'|trans }}
-            </a>
-            <button type="button" class="btn btn-outline-danger"
-                    data-bs-toggle="modal" data-bs-target="#modal-delete-course">
+            </twig:Application:Button>
+            <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#modal-delete-course">
                 {{ 'Remove course'|trans }}
-            </button>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -84,13 +82,11 @@
                                           action="{{ path('admin/education/documents/reprocess', {document: document.id}) }}">
                                         <input type="hidden" name="_csrf_token"
                                                value="{{ csrf_token('education_document_reprocess-' ~ document.id) }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Process again'|trans }}</button>
+                                        <twig:Application:Button variant="secondary" outline size="sm" type="submit">{{ 'Process again'|trans }}</twig:Application:Button>
                                     </form>
-                                    <button type="button" class="btn btn-sm btn-outline-danger"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modal-delete-document-{{ document.id }}">
+                                    <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-delete-document-{{ document.id }}">
                                         {{ 'Remove'|trans }}
-                                    </button>
+                                    </twig:Application:Button>
                                 </td>
                             </tr>
                         {% else %}

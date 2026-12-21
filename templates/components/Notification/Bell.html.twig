@@ -16,17 +16,13 @@
             {% if this.unreadCount > 0 or this.entries is not empty %}
                 <div class="d-flex align-items-center gap-1">
                     {% if this.unreadCount > 0 %}
-                        <button type="button" class="btn btn-link btn-sm p-0 text-muted lh-1"
-                                title="{{ 'Mark all as read'|trans }}" aria-label="{{ 'Mark all as read'|trans }}"
-                                data-action="live#action" data-live-action-param="markAllRead">
+                        <twig:Application:Button variant="link" size="sm" class="p-0 text-muted lh-1" title="{{ 'Mark all as read'|trans }}" aria-label="{{ 'Mark all as read'|trans }}" data-action="live#action" data-live-action-param="markAllRead">
                             <span class="fas fa-circle-check" aria-hidden="true"></span>
-                        </button>
+                        </twig:Application:Button>
                     {% endif %}
-                    <button type="button" class="btn btn-link btn-sm p-0 text-muted lh-1"
-                            title="{{ 'Clear all'|trans }}" aria-label="{{ 'Clear all'|trans }}"
-                            data-action="live#action" data-live-action-param="dismissAll">
+                    <twig:Application:Button variant="link" size="sm" class="p-0 text-muted lh-1" title="{{ 'Clear all'|trans }}" aria-label="{{ 'Clear all'|trans }}" data-action="live#action" data-live-action-param="dismissAll">
                         <span class="fas fa-trash-can" aria-hidden="true"></span>
-                    </button>
+                    </twig:Application:Button>
                 </div>
             {% endif %}
         </div>
@@ -71,19 +67,13 @@
                     <span class="notification-actions d-flex flex-column align-items-center gap-1 pe-2 py-2">
                         {% if entry.unread > 0 %}
                             <span class="notification-dot" aria-hidden="true"></span>
-                            <button type="button" class="btn btn-link btn-sm p-0 text-muted lh-1"
-                                    title="{{ 'Mark as read'|trans }}" aria-label="{{ 'Mark as read'|trans }}"
-                                    data-action="live#action" data-live-action-param="markRead"
-                                    data-live-notifications-param="{{ entry.ids|join(',') }}">
+                            <twig:Application:Button variant="link" size="sm" class="p-0 text-muted lh-1" title="{{ 'Mark as read'|trans }}" aria-label="{{ 'Mark as read'|trans }}" data-action="live#action" data-live-action-param="markRead" data-live-notifications-param="{{ entry.ids|join(',') }}">
                                 <span class="fas fa-circle-check" aria-hidden="true"></span>
-                            </button>
+                            </twig:Application:Button>
                         {% endif %}
-                        <button type="button" class="btn btn-link btn-sm p-0 text-muted lh-1"
-                                title="{{ 'Remove'|trans }}" aria-label="{{ 'Remove'|trans }}"
-                                data-action="live#action" data-live-action-param="dismiss"
-                                data-live-notifications-param="{{ entry.ids|join(',') }}">
+                        <twig:Application:Button variant="link" size="sm" class="p-0 text-muted lh-1" title="{{ 'Remove'|trans }}" aria-label="{{ 'Remove'|trans }}" data-action="live#action" data-live-action-param="dismiss" data-live-notifications-param="{{ entry.ids|join(',') }}">
                             <span class="fas fa-xmark" aria-hidden="true"></span>
-                        </button>
+                        </twig:Application:Button>
                     </span>
                 </div>
             {% endfor %}

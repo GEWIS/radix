@@ -36,12 +36,11 @@
             </div>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ path('admin/activities/calendar/proposal', {'proposal': option.proposal.id}) }}"
-               class="btn btn-sm btn-outline-secondary">{{ 'Open'|trans }}</a>
+            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/activities/calendar/proposal', {'proposal': option.proposal.id}) }}">{{ 'Open'|trans }}</twig:Application:Button>
             <form method="post" class="mb-0"
                   action="{{ path('admin/activities/calendar/decisions/option_approve', {'option': option.id}) }}">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('activity_date_option_approve-' ~ option.id) }}">
-                <button type="submit" class="btn btn-sm btn-gewis-primary">{{ 'Give them this day'|trans }}</button>
+                <twig:Application:Button variant="primary" size="sm" type="submit">{{ 'Give them this day'|trans }}</twig:Application:Button>
             </form>
         </div>
     </div>
@@ -108,18 +107,17 @@
                                             <form method="post" class="d-inline mb-0"
                                                   action="{{ path('admin/activities/calendar/decisions/option_approve', {'option': option.id}) }}">
                                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('activity_date_option_approve-' ~ option.id) }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-gewis-primary">
+                                                <twig:Application:Button variant="primary" outline size="sm" type="submit">
                                                     {% include 'partials/activity/option-moment.html.twig' %}
                                                     <small>{{ option.timeOfDay|trans }}</small>
-                                                </button>
+                                                </twig:Application:Button>
                                             </form>
                                         {% endfor %}
                                     </td>
                                     <td class="text-end">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary text-danger"
-                                                data-bs-toggle="modal" data-bs-target="#decline-{{ proposal.id }}">
+                                        <twig:Application:Button variant="secondary" outline size="sm" class="text-danger" data-bs-toggle="modal" data-bs-target="#decline-{{ proposal.id }}">
                                             {{ 'Turn down'|trans }}
-                                        </button>
+                                        </twig:Application:Button>
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -180,17 +178,17 @@
                                               action="{{ path('admin/activities/calendar/decisions/clearance', {'proposal': proposal.id}) }}">
                                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('activity_proposal_clearance-' ~ proposal.id) }}">
                                             <input type="hidden" name="clearance" value="approved">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            <twig:Application:Button variant="secondary" outline size="sm" type="submit">
                                                 {{ 'Budget approved'|trans }}
-                                            </button>
+                                            </twig:Application:Button>
                                         </form>
                                         <form method="post" class="d-inline mb-0"
                                               action="{{ path('admin/activities/calendar/decisions/clearance', {'proposal': proposal.id}) }}">
                                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('activity_proposal_clearance-' ~ proposal.id) }}">
                                             <input type="hidden" name="clearance" value="not-required">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            <twig:Application:Button variant="secondary" outline size="sm" type="submit">
                                                 {{ 'No budget needed'|trans }}
-                                            </button>
+                                            </twig:Application:Button>
                                         </form>
                                     </td>
                                 </tr>

@@ -30,9 +30,9 @@
                     <p class="text-body-secondary mb-3">
                         {{ 'This course is listed but empty. If you kept your notes, sending them in takes a minute and saves the next cohort a weekend.'|trans }}
                     </p>
-                    <a href="mailto:{{ education_email }}" class="btn btn-sm btn-gewis-primary">
+                    <twig:Application:Button variant="primary" size="sm" href="mailto:{{ education_email }}">
                         <span class="fas fa-upload" aria-hidden="true"></span> {{ 'Be the first to upload'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 </div>
             {% else %}
                 {% for group in [

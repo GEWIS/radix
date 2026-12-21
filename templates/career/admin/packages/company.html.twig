@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-
 {% block page_title %}{{ 'Packages'|trans|page_title }}{{ company.name|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -22,18 +21,16 @@
         {% block header_title %}{{ company.name }}{% endblock %}
         {% block header_actions %}
             {% if company.liveRevision is not null and not company.hidden %}
-                <a href="{{ path('career/company', {'slug': company.slugName}) }}"
-                   class="btn btn-outline-gewis-primary" target="_blank">
+                <twig:Application:Button variant="primary" outline href="{{ path('career/company', {'slug': company.slugName}) }}" target="_blank">
                     <span class="fas fa-arrow-up-right-from-square" aria-hidden="true"></span>
                     {{ 'View public page'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
             <div class="btn-group" role="group" aria-label="{{ 'Add a package'|trans }}">
-                {% for type in enum('App\\Entity\\Career\\Enums\\CompanyPackageTypes').cases() %}
-                    <a href="{{ path('admin/career/packages/create', {'company': company.id, 'type': type.value}) }}"
-                       class="btn btn-gewis-primary">
-                        <span class="fas fa-plus" aria-hidden="true"></span> {{ type.label|trans }}
-                    </a>
+                {% for packageType in enum('App\\Entity\\Career\\Enums\\CompanyPackageTypes').cases() %}
+                    <twig:Application:Button variant="primary" href="{{ path('admin/career/packages/create', {'company': company.id, 'type': packageType.value}) }}">
+                        <span class="fas fa-plus" aria-hidden="true"></span> {{ packageType.label|trans }}
+                    </twig:Application:Button>
                 {% endfor %}
             </div>
         {% endblock %}
@@ -90,18 +87,14 @@
                                 <td class="text-end">
                                     <div class="btn-group btn-group-sm" role="group">
                                         {% if package.type == constant('App\\Entity\\Career\\Enums\\CompanyPackageTypes::Job') %}
-                                            <a href="{{ path('admin/career/companies/vacancies', {'company': company.id}) }}"
-                                               class="btn btn-outline-secondary">{{ 'Vacancies'|trans }}</a>
+                                            <twig:Application:Button variant="secondary" outline href="{{ path('admin/career/companies/vacancies', {'company': company.id}) }}">{{ 'Vacancies'|trans }}</twig:Application:Button>
                                         {% elseif package.type == constant('App\\Entity\\Career\\Enums\\CompanyPackageTypes::Banner') %}
-                                            <a href="{{ path('admin/career/packages/banner', {'package': package.id}) }}"
-                                               class="btn btn-outline-secondary">{{ 'Banner'|trans }}</a>
+                                            <twig:Application:Button variant="secondary" outline href="{{ path('admin/career/packages/banner', {'package': package.id}) }}">{{ 'Banner'|trans }}</twig:Application:Button>
                                         {% endif %}
-                                        <a href="{{ path('admin/career/packages/edit', {'package': package.id}) }}"
-                                           class="btn btn-outline-secondary">{{ 'Edit'|trans }}</a>
-                                        <button type="button" class="btn btn-outline-danger"
-                                                data-bs-toggle="modal" data-bs-target="#modal-delete-package-{{ package.id }}">
+                                        <twig:Application:Button variant="secondary" outline href="{{ path('admin/career/packages/edit', {'package': package.id}) }}">{{ 'Edit'|trans }}</twig:Application:Button>
+                                        <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#modal-delete-package-{{ package.id }}">
                                             {{ 'Remove'|trans }}
-                                        </button>
+                                        </twig:Application:Button>
                                     </div>
                                 </td>
                             </tr>

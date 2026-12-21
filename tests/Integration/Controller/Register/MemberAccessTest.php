@@ -80,11 +80,11 @@ final class MemberAccessTest extends DatabaseTestCase
         );
 
         self::assertStringNotContainsString(
-            'Change Data',
+            'Change data',
             $contents,
         );
         self::assertStringNotContainsString(
-            'Delete Member',
+            'Delete member',
             $contents,
         );
     }
@@ -97,11 +97,11 @@ final class MemberAccessTest extends DatabaseTestCase
         );
 
         self::assertStringContainsString(
-            'Change Data',
+            'Change data',
             $contents,
         );
         self::assertStringContainsString(
-            'Delete Member',
+            'Delete member',
             $contents,
         );
     }

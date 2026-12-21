@@ -22,23 +22,20 @@
         {% endblock %}
         {% block header_actions %}
             {% if is_granted('ROLE_BOARD') %}
-                <a href="{{ path('admin/activities/calendar/decisions/index') }}"
-                   class="btn btn-outline-secondary">
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/activities/calendar/decisions/index') }}">
                     <span class="fas fa-gavel"></span> {{ 'Decisions'|trans }}
-                </a>
-                <a href="{{ path('admin/activities/calendar/periods/index') }}"
-                   class="btn btn-outline-secondary">
+                </twig:Application:Button>
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/activities/calendar/periods/index') }}">
                     <span class="fas fa-calendar-week"></span> {{ 'Rounds'|trans }}
-                </a>
-                <a href="{{ path('admin/activities/calendar/limits/index') }}"
-                   class="btn btn-outline-secondary">
+                </twig:Application:Button>
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/activities/calendar/limits/index') }}">
                     <span class="fas fa-scale-balanced"></span> {{ 'Exceptions'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
             {% if openPeriods is not empty %}
-                <a href="{{ path('admin/activities/calendar/propose') }}" class="btn btn-gewis-primary">
+                <twig:Application:Button variant="primary" href="{{ path('admin/activities/calendar/propose') }}">
                     <span class="fas fa-plus"></span> {{ 'Claim a day'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
     {% endembed %}

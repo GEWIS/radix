@@ -46,15 +46,12 @@
                         <td>{{ flag.yes_no(list.onForm) }}</td>
                         <td>{{ flag.yes_no(list.defaultSub) }}</td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ path('mailing_list_edit', {'name': list.name}) }}"
-                               class="btn btn-sm btn-outline-gewis-primary">
+                            <twig:Application:Button variant="primary" outline size="sm" href="{{ path('mailing_list_edit', {'name': list.name}) }}">
                                 {{ 'Edit'|trans }}
-                            </a>
-                            <button type="button" class="btn btn-sm btn-outline-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modal-delete-mailing-list-{{ list.name }}">
+                            </twig:Application:Button>
+                            <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-delete-mailing-list-{{ list.name }}">
                                 {{ 'Delete'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         </td>
                     </tr>
                 {% endfor %}
@@ -74,12 +71,12 @@
             :id="'modal-delete-mailing-list-' ~ list.name"
             :action="path('mailing_list_delete', {'name': list.name})"
             :token="csrf_token('mailing_list_delete-' ~ list.name)"
-            :title="'Delete Mailing List'|trans"
+            :title="'Delete mailing list'|trans"
             :body="'This deletes the %name% mailing list and every subscription to it.'|trans({
                 '%name%': list.name,
             })"
             :label="'Delete'|trans"
-            variant="outline-danger"
+            variant="danger" outline
         />
     {% endfor %}
 </div>

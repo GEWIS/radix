@@ -26,13 +26,13 @@
                 </h1>
                 <p class="mb-3">{{ 'Everything happening around the association: news, activities and photos.'|trans }}</p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ path('activity/index') }}" class="btn btn-gewis-primary">
+                    <twig:Application:Button variant="primary" href="{{ path('activity/index') }}">
                         <span class="far fa-calendar"></span> {{ 'Upcoming activities'|trans }}
-                    </a>
+                    </twig:Application:Button>
                     {% if null === app.user %}
-                        <a href="{{ path('join_index') }}" class="btn btn-outline-light">
+                        <twig:Application:Button variant="light" outline href="{{ path('join_index') }}">
                             <span class="fas fa-door-open"></span> {{ 'Become a member'|trans }}
-                        </a>
+                        </twig:Application:Button>
                     {% endif %}
                 </div>
             </div>
@@ -86,9 +86,9 @@
                 {% endfor %}
 
                 <div class="d-flex justify-content-center">
-                    <a href="{{ path('news/index') }}" class="btn btn-outline-secondary">
+                    <twig:Application:Button variant="secondary" outline href="{{ path('news/index') }}">
                         {{ 'Older posts'|trans }} <span class="fas fa-arrow-down"></span>
-                    </a>
+                    </twig:Application:Button>
                 </div>
             {% endif %}
         </main>

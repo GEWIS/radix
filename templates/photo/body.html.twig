@@ -12,13 +12,13 @@
 {% block contents %}
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
         <h2 class="mb-0">{{ body.name }}</h2>
-        <a class="btn btn-outline-secondary btn-sm" href="{{ path('association/body', {
+        <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('association/body', {
             'type': body.type.value,
             'abbr': body.abbr,
             'founded': body.foundationDate|date('Y-m-d'),
         }) }}">
             <span class="fa-solid fa-arrow-left me-1"></span>{{ 'Back to the body'|trans }}
-        </a>
+        </twig:Application:Button>
     </div>
 
     {% import 'partials/photo/gallery.html.twig' as gallery %}

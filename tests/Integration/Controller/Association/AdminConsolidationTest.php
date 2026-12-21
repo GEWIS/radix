@@ -122,7 +122,7 @@ final class AdminConsolidationTest extends DatabaseTestCase
             $content,
         );
         self::assertStringNotContainsString(
-            'Delete Decision',
+            'Delete decision',
             $content,
         );
     }

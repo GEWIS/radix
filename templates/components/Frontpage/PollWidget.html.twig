@@ -97,12 +97,9 @@
             {% elseif this.canAnswer %}
                 <div class="d-grid gap-2">
                     {% for option in poll.options %}
-                        <button type="button" class="btn btn-sm btn-outline-gewis-primary text-start"
-                                data-action="live#action"
-                                data-live-action-param="vote"
-                                data-live-option-param="{{ option.id }}">
+                        <twig:Application:Button variant="primary" outline size="sm" class="text-start" data-action="live#action" data-live-action-param="vote" data-live-option-param="{{ option.id }}">
                             {{ option.text|localise_text }}
-                        </button>
+                        </twig:Application:Button>
                     {% endfor %}
                 </div>
             {% else %}

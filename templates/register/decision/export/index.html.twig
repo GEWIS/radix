@@ -22,11 +22,10 @@
             <div class="panel-heading d-flex align-items-center gap-2">
                 <h3>{{ 'Decision list'|trans }}</h3>
                 <span class="ms-auto" data-controller="copy" data-copy-text-value="{{ latex }}">
-                    <button type="button" class="btn btn-sm btn-outline-gewis-primary"
-                            data-action="copy#copy" data-copy-copied-label="{{ 'Copied'|trans }}">
+                    <twig:Application:Button variant="primary" outline size="sm" data-action="copy#copy" data-copy-copied-label="{{ 'Copied'|trans }}">
                         <span class="fas fa-copy" aria-hidden="true"></span>
                         <span data-copy-target="label">{{ 'Copy'|trans }}</span>
-                    </button>
+                    </twig:Application:Button>
                 </span>
             </div>
             <div class="panel-body">

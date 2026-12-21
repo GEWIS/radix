@@ -14,9 +14,9 @@
                     </span>
                 </span>
             </span>
-            <a href="{{ path('admin/career/approvals/index') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('admin/career/approvals/index') }}">
                 {{ 'Open the review queue'|trans }}
-            </a>
+            </twig:Application:Button>
         </div>
     </div>
 {% endif %}

@@ -20,9 +20,9 @@
                     <h3 class="mb-1">{{ 'Add external subscriber'|trans }}</h3>
                     <p class="text-muted mb-0">{{ signupList.name|localise_text }}</p>
                 </div>
-                <a href="{{ path('admin/activities/signups', {'activity': activity.id}) }}" class="btn btn-outline-secondary">
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/activities/signups', {'activity': activity.id}) }}">
                     <span class="fas fa-arrow-left"></span> {{ 'Back'|trans }}
-                </a>
+                </twig:Application:Button>
             </div>
 
             <div class="panel">
@@ -43,9 +43,9 @@
                             {{ 'The subscriber is added immediately, without email verification.'|trans }}
                         </p>
 
-                        <button type="submit" class="btn btn-gewis-primary">
+                        <twig:Application:Button variant="primary" type="submit">
                             <span class="fas fa-user-plus"></span> {{ 'Add subscriber'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     {{ form_end(form) }}
                 </div>
             </div>

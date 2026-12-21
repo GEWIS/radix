@@ -9,10 +9,9 @@
                 'label': 'Lid'|trans,
             } only %}
         </div>
-        <button type="button" class="btn btn-sm btn-outline-gewis-primary"
-                data-action="form-collection#remove" aria-label="{{ remove_label }}">
+        <twig:Application:Button variant="primary" outline size="sm" data-action="form-collection#remove" aria-label="{{ remove_label }}">
             <span class="fas fa-trash" aria-hidden="true"></span>
-        </button>
+        </twig:Application:Button>
     </div>
 {% endmacro %}
 
@@ -33,10 +32,9 @@
             {% endfor %}
         </div>
         {% if allow_add %}
-            <button type="button" class="btn btn-sm btn-outline-secondary mt-2"
-                    data-form-collection-target="add" data-action="form-collection#add">
+            <twig:Application:Button variant="secondary" outline size="sm" class="mt-2" data-form-collection-target="add" data-action="form-collection#add">
                 <span class="fas fa-plus" aria-hidden="true"></span> {{ add_label }}
-            </button>
+            </twig:Application:Button>
         {% endif %}
     </div>
 {% endblock %}

@@ -17,8 +17,8 @@
         <p class="text-muted">
             {{ item.content|localise_text|markdown_excerpt(260) }}
         </p>
-        <a href="{{ path('news/view', {'item': item.id}) }}" class="btn btn-sm btn-gewis-primary">
+        <twig:Application:Button variant="primary" size="sm" href="{{ path('news/view', {'item': item.id}) }}">
             {{ 'Read post'|trans }} <span class="fas fa-arrow-right"></span>
-        </a>
+        </twig:Application:Button>
     </div>
 </article>

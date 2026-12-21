@@ -13,9 +13,9 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'External applications'|trans }}{% endblock %}
         {% block header_actions %}
-            <a href="{{ path('admin/users/apps/create') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('admin/users/apps/create') }}">
                 <span class="fas fa-plus"></span> {{ 'Create external application'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -59,10 +59,9 @@
                                         {% endif %}
                                     </td>
                                     <td class="text-end">
-                                        <a href="{{ path('admin/users/apps/edit', {externalApp: app.id}) }}"
-                                           class="btn btn-sm btn-outline-secondary">
+                                        <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/users/apps/edit', {externalApp: app.id}) }}">
                                             <span class="fas fa-pen"></span> {{ 'Edit'|trans }}
-                                        </a>
+                                        </twig:Application:Button>
                                     </td>
                                 </tr>
                             {% endfor %}

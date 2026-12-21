@@ -27,7 +27,7 @@
                     {% for name, value in fields %}
                         <input type="hidden" name="{{ name }}" value="{{ value }}">
                     {% endfor %}
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+                    <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
                     <button type="submit" class="btn btn-{{ variant }}">{{ label }}</button>
                 </div>
             </form>

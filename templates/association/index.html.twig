@@ -16,19 +16,19 @@
         {% block header_actions %}
             <div class="d-flex flex-column gap-2">
                 {% if is_granted('ROLE_MEMBER') %}
-                    <a href="{{ path('members/find') }}" class="btn btn-sm btn-outline-gewis-primary text-start">
+                    <twig:Application:Button variant="primary" outline size="sm" href="{{ path('members/find') }}" class="text-start">
                         <span class="fas fa-user-group" aria-hidden="true"></span>
                         {{ 'Find a member'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 {% endif %}
-                <a href="{{ path('meetings/search') }}" class="btn btn-sm btn-outline-gewis-primary text-start">
+                <twig:Application:Button variant="primary" outline size="sm" href="{{ path('meetings/search') }}" class="text-start">
                     <span class="fas fa-gavel" aria-hidden="true"></span>
                     {{ 'Search meeting decisions'|trans }}
-                </a>
-                <a href="{{ path('members/me') }}" class="btn btn-sm btn-outline-gewis-primary text-start">
+                </twig:Application:Button>
+                <twig:Application:Button variant="primary" outline size="sm" href="{{ path('members/me') }}" class="text-start">
                     <span class="fas fa-user" aria-hidden="true"></span>
                     {{ 'My profile'|trans }}
-                </a>
+                </twig:Application:Button>
             </div>
         {% endblock %}
     {% endembed %}

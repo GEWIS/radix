@@ -33,12 +33,11 @@
                             {% endif %}
                         </td>
                         <td class="text-end">
-                            <a href="{{ url }}" class="btn btn-sm btn-outline-gewis-primary">
+                            <twig:Application:Button variant="primary" outline size="sm" href="{{ url }}">
                                 {{ row.status is null ? 'Start a page'|trans : 'Open'|trans }}
-                            </a>
+                            </twig:Application:Button>
                             {% if row.status is not null and row.status.editableByAuthor %}
-                                <a href="{{ path('admin/bodies/approvals/review', {'revision': row.currentRevisionId}) }}"
-                                   class="btn btn-sm btn-outline-success">{{ 'Submit for review'|trans }}</a>
+                                <twig:Application:Button variant="success" outline size="sm" href="{{ path('admin/bodies/approvals/review', {'revision': row.currentRevisionId}) }}">{{ 'Submit for review'|trans }}</twig:Application:Button>
                             {% endif %}
                         </td>
                     </tr>

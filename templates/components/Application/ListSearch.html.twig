@@ -6,5 +6,5 @@
     <label class="visually-hidden" for="{{ id }}">{{ 'Search'|trans }}</label>
     <input type="search" class="form-control" id="{{ id }}" name="search" value="{{ search }}"
            placeholder="{{ placeholder }}">
-    <button type="submit" class="btn btn-outline-gewis-primary">{{ 'Search'|trans }}</button>
+    <twig:Application:Button variant="primary" outline type="submit">{{ 'Search'|trans }}</twig:Application:Button>
 </form>

@@ -14,8 +14,7 @@
             <span class="fas fa-chevron-left"></span>
         </a>
         <div class="btn-group">
-            <button type="button" class="btn btn-outline-secondary dropdown-toggle"
-                    data-bs-toggle="dropdown" aria-expanded="false">
+            <twig:Application:Button variant="secondary" outline class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                 {# Year 0 is the "undated" bucket (albums without a start date), so it is labelled
                    instead of "0 - 1". #}
                 {% if year is null %}
@@ -23,7 +22,7 @@
                 {% else %}
                     {{ year > 0 ? (year ~ ' - ' ~ (year + 1)) : 'Undated'|trans }}
                 {% endif %}
-            </button>
+            </twig:Application:Button>
             <ul class="dropdown-menu">
                 {% if upcoming %}
                     <li>

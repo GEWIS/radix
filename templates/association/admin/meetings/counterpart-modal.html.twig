@@ -40,9 +40,8 @@
                 </p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
-                <button type="button" class="btn btn-gewis-primary" data-bs-dismiss="modal"
-                        data-counterpart-modal-target="confirm">{{ 'Link counterpart'|trans }}</button>
+                <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+                <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-counterpart-modal-target="confirm">{{ 'Link counterpart'|trans }}</twig:Application:Button>
             </div>
         </div>
     </div>

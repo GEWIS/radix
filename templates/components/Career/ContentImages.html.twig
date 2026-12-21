@@ -31,26 +31,16 @@
 
                         <div class="btn-group btn-group-sm mt-auto" role="group">
                             {% if image.ready %}
-                                <button type="button" class="btn btn-outline-gewis-primary"
-                                        data-action="content-images#insert"
-                                        data-content-images-url-param="{{ image_url(image.path, 'w1280') }}"
-                                        title="{{ 'Place in the text'|trans }}"
-                                        aria-label="{{ 'Place in the text'|trans }}">
+                                <twig:Application:Button variant="primary" outline data-action="content-images#insert" data-content-images-url-param="{{ image_url(image.path, 'w1280') }}" title="{{ 'Place in the text'|trans }}" aria-label="{{ 'Place in the text'|trans }}">
                                     <span class="fas fa-arrow-turn-up" aria-hidden="true"></span>
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary"
-                                        data-controller="copy" data-copy-text-value="{{ image_url(image.path, 'w1280') }}"
-                                        data-action="copy#copy"
-                                        title="{{ 'Copy the address'|trans }}"
-                                        aria-label="{{ 'Copy the address'|trans }}">
+                                </twig:Application:Button>
+                                <twig:Application:Button variant="secondary" outline data-controller="copy" data-copy-text-value="{{ image_url(image.path, 'w1280') }}" data-action="copy#copy" title="{{ 'Copy the address'|trans }}" aria-label="{{ 'Copy the address'|trans }}">
                                     <span class="far fa-copy" aria-hidden="true"></span>
-                                </button>
+                                </twig:Application:Button>
                             {% else %}
-                                <button type="button" class="btn btn-outline-secondary" disabled
-                                        title="{{ 'This image cannot be placed in the description until it is ready'|trans }}"
-                                        aria-label="{{ 'This image cannot be placed in the description until it is ready'|trans }}">
+                                <twig:Application:Button variant="secondary" outline disabled title="{{ 'This image cannot be placed in the description until it is ready'|trans }}" aria-label="{{ 'This image cannot be placed in the description until it is ready'|trans }}">
                                     <span class="fas fa-hourglass-half" aria-hidden="true"></span>
-                                </button>
+                                </twig:Application:Button>
                             {% endif %}
 
                             <button type="button" class="btn btn-outline-danger"

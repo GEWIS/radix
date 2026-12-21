@@ -28,9 +28,9 @@
         {% endif %}
         <p class="text-muted">{{ 'Try again once they are finished.'|trans }}</p>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ backUrl }}" class="btn btn-secondary">{{ backLabel }}</a>
+            <twig:Application:Button variant="secondary" href="{{ backUrl }}">{{ backLabel }}</twig:Application:Button>
             {% if takeOverUrl is defined and takeOverUrl is not null and is_granted('ROLE_BOARD') %}
-                <a href="{{ takeOverUrl }}" class="btn btn-outline-gewis-primary">{{ 'Take over editing'|trans }}</a>
+                <twig:Application:Button variant="primary" outline href="{{ takeOverUrl }}">{{ 'Take over editing'|trans }}</twig:Application:Button>
             {% endif %}
         </div>
     </div>

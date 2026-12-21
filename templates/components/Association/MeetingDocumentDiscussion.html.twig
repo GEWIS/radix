@@ -60,11 +60,9 @@
                             {{ 'It is attached to %version%.'|trans({'%version%': this.document.latestVersion.versionLabel}) }}
                         {% endif %}
                     </div>
-                    <button type="button" class="btn btn-gewis-primary mt-2"
-                            data-action="live#action" data-live-action-param="post"
-                            data-loading="addClass(comment-btn-busy)|action(post)">
+                    <twig:Application:Button variant="primary" class="mt-2" data-action="live#action" data-live-action-param="post" data-loading="addClass(comment-btn-busy)|action(post)">
                         {{ 'Post comment'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 </div>
             {% else %}
                 <div class="panel-footer">
@@ -86,14 +84,10 @@
                 <div class="panel-heading d-flex flex-wrap justify-content-between align-items-baseline gap-2">
                     <h3>{{ discussion.document.meeting.type.getName|trans }} {{ discussion.document.meeting.number }}</h3>
                     <span class="small text-muted">{{ discussion.document.meeting.date|format_date('full') }}</span>
-                    <button type="button" class="btn btn-link btn-sm p-0 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#previous-discussion-{{ discussion.document.id }}"
-                            aria-expanded="false"
-                            aria-controls="previous-discussion-{{ discussion.document.id }}">
+                    <twig:Application:Button variant="link" size="sm" class="p-0 collapsed" data-bs-toggle="collapse" data-bs-target="#previous-discussion-{{ discussion.document.id }}" aria-expanded="false" aria-controls="previous-discussion-{{ discussion.document.id }}">
                         <span class="panel-collapse-chevron fas fa-chevron-down" aria-hidden="true"></span>
                         {{ '%count% comment|%count% comments'|trans({'%count%': discussion.commentCount}) }}
-                    </button>
+                    </twig:Application:Button>
                 </div>
                 <div class="collapse" id="previous-discussion-{{ discussion.document.id }}">
                     <div class="panel-body">

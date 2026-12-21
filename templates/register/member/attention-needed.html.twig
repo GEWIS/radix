@@ -19,9 +19,9 @@
             </p>
         {% endblock %}
         {% block header_actions %}
-            <a class="btn btn-outline-gewis-primary" href="{{ path('member_bulk_renewal_index') }}">
+            <twig:Application:Button variant="primary" outline href="{{ path('member_bulk_renewal_index') }}">
                 {{ 'Bulk renewal'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -30,13 +30,12 @@
     {% if member_ids is empty %}
         <span class="btn btn-gewis-primary disabled" aria-disabled="true">{{ label }}</span>
     {% else %}
-        <a class="btn btn-gewis-primary"
-           href="{{ path('member_bulk_renewal_index', {
+        <twig:Application:Button variant="primary" href="{{ path('member_bulk_renewal_index', {
                memberIds: member_ids|join(' '),
                membershipType: membership_type,
            }) }}">
             {{ label }}
-        </a>
+        </twig:Application:Button>
     {% endif %}
 {% endmacro %}
 
@@ -103,16 +102,14 @@
                                     <td>{{ reason.recommendedAction|trans }}</td>
                                     <td class="text-nowrap">
                                         {% if reason.renewRecommended %}
-                                            <a class="btn btn-sm btn-gewis-primary" target="_blank" rel="noopener"
-                                               href="{{ path('member_membership_edit', {lidnr: row.member.lidnr}) }}">
+                                            <twig:Application:Button variant="primary" size="sm" href="{{ path('member_membership_edit', {lidnr: row.member.lidnr}) }}" target="_blank" rel="noopener">
                                                 {{ 'Renew/Type'|trans }}
-                                            </a>
+                                            </twig:Application:Button>
                                         {% endif %}
                                         {% if reason.editRecommended %}
-                                            <a class="btn btn-sm btn-gewis-primary" target="_blank" rel="noopener"
-                                               href="{{ path('member_edit', {lidnr: row.member.lidnr}) }}">
+                                            <twig:Application:Button variant="primary" size="sm" href="{{ path('member_edit', {lidnr: row.member.lidnr}) }}" target="_blank" rel="noopener">
                                                 {{ 'Edit'|trans }}
-                                            </a>
+                                            </twig:Application:Button>
                                         {% endif %}
                                     </td>
                                 </tr>

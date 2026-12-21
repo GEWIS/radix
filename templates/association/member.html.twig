@@ -236,9 +236,9 @@
                             <p class="text-muted">
                                 {{ 'Manage your logins and see which external applications have accessed your account.'|trans }}
                             </p>
-                            <a class="btn btn-outline-secondary" href="{{ path('user_security_index') }}">
+                            <twig:Application:Button variant="secondary" outline href="{{ path('user_security_index') }}">
                                 {{ 'Go to security'|trans }} <span class="fas fa-arrow-right ms-1"></span>
-                            </a>
+                            </twig:Application:Button>
                         </div>
                     </div>
                 {% endif %}

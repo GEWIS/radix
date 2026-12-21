@@ -43,10 +43,9 @@
         'body': body,
     } only %}
         {% block review_header_actions %}
-            <a href="{{ path('admin/bodies/view', {'body': body.id}) }}"
-               class="btn btn-sm btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/bodies/view', {'body': body.id}) }}">
                 <span class="fas fa-sitemap" aria-hidden="true"></span> {{ 'Go to the body'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

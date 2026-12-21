@@ -1,12 +1,3 @@
-{#
-    One comment and its replies.
-
-    <twig:Application:CommentThread :comment="comment" :discussion="this" :options="thread_options" />
-
-    The table of the thread belongs to the live component around it, and the controls bind to its actions; the
-    options table names the comment properties and the id prefixes of the domain. See CommentThread.php for the
-    keys.
-#}
 {% import _self as self %}
 {% set moderated = options.moderated|default(false) %}
 {% set moderation = options.moderation|default(null) %}
@@ -59,10 +50,9 @@
 
     {% if showRestore or showWithdraw or showRemove or showLock %}
         <div class="dropdown">
-            <button type="button" class="btn btn-link btn-sm text-muted p-0" data-bs-toggle="dropdown"
-                    aria-expanded="false" aria-label="{{ 'Comment actions'|trans }}">
+            <twig:Application:Button variant="link" size="sm" class="text-muted p-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ 'Comment actions'|trans }}">
                 <span class="fas fa-ellipsis-vertical" aria-hidden="true"></span>
-            </button>
+            </twig:Application:Button>
             <ul class="dropdown-menu">
                 {% if showRestore %}
                     <li>
@@ -189,12 +179,9 @@
         {% endif %}
 
         {% if writable and discussion.replyTo != comment.id %}
-            <button type="button" class="btn btn-link btn-sm px-0"
-                    data-action="live#action"
-                    data-live-action-param="startReply"
-                    data-live-comment-param="{{ comment.id }}">
+            <twig:Application:Button variant="link" size="sm" class="px-0" data-action="live#action" data-live-action-param="startReply" data-live-comment-param="{{ comment.id }}">
                 {{ 'Reply'|trans }}
-            </button>
+            </twig:Application:Button>
         {% endif %}
 
         {% if writable and discussion.replyTo == comment.id %}
@@ -206,18 +193,12 @@
                     model="norender|replyContent"
                     :postedEvent="options.postedEvent" />
                 <div class="d-flex flex-wrap gap-2 mt-2">
-                    <button type="button" class="btn btn-sm btn-gewis-primary"
-                            data-action="live#action"
-                            data-live-action-param="reply"
-                            data-live-comment-param="{{ comment.id }}"
-                            data-loading="addClass(comment-btn-busy)|action(reply)">
+                    <twig:Application:Button variant="primary" size="sm" data-action="live#action" data-live-action-param="reply" data-live-comment-param="{{ comment.id }}" data-loading="addClass(comment-btn-busy)|action(reply)">
                         {{ 'Post reply'|trans }}
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary"
-                            data-action="live#action"
-                            data-live-action-param="cancelReply">
+                    </twig:Application:Button>
+                    <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="cancelReply">
                         {{ 'Cancel'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 </div>
             </div>
         {% endif %}

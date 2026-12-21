@@ -4,15 +4,12 @@
     <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
         <h3 class="h5 mb-0">{{ labels.address_type(address.type) }}</h3>
         {% if is_granted('ROLE_REGISTER_ADMIN') %}
-            <a href="{{ path('member_address_edit', {lidnr: member.lidnr, type: address.type.value}) }}"
-               class="btn btn-sm btn-gewis-primary">
+            <twig:Application:Button variant="primary" size="sm" href="{{ path('member_address_edit', {lidnr: member.lidnr, type: address.type.value}) }}">
                 {{ 'Change'|trans }}
-            </a>
-            <button type="button" class="btn btn-sm btn-outline-danger"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modal-remove-address-{{ member.lidnr }}-{{ address.type.value }}">
+            </twig:Application:Button>
+            <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-remove-address-{{ member.lidnr }}-{{ address.type.value }}">
                 {{ 'Delete'|trans }}
-            </button>
+            </twig:Application:Button>
         {% endif %}
     </div>
     <table class="table table-bordered mb-0">
@@ -41,11 +38,11 @@
     :id="'modal-remove-address-' ~ member.lidnr ~ '-' ~ address.type.value"
     :action="path('member_address_remove', {lidnr: member.lidnr, type: address.type.value})"
     :token="csrf_token('member_address_remove-' ~ member.lidnr)"
-    :title="'Delete Address'|trans"
+    :title="'Delete address'|trans"
     :body="'This deletes the %type% of %name%.'|trans({
         '%type%': labels.address_type(address.type),
         '%name%': member.fullName,
     })"
     :label="'Delete'|trans"
-    variant="outline-danger"
+    variant="danger" outline
 />

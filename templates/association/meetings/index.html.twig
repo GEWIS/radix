@@ -16,10 +16,10 @@
             </p>
         {% endblock %}
         {% block header_actions %}
-            <a href="{{ path('meetings/search') }}" class="btn btn-outline-gewis-primary">
+            <twig:Application:Button variant="primary" outline href="{{ path('meetings/search') }}">
                 <span class="fas fa-magnifying-glass" aria-hidden="true"></span>
                 {{ 'Search decisions'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

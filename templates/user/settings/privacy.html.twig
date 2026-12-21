@@ -1,6 +1,5 @@
 {% extends 'layout-sidebar.html.twig' %}
 
-
 {% block page_title %}{{ 'Privacy'|trans }}{% endblock %}
 
 {% block sidebar_label %}{{ app.user.member.getFullName }}{% endblock %}
@@ -28,9 +27,9 @@
                     {{ form_row(form.photoVisibility) }}
                     {{ form_row(form.hideYearOfBirth) }}
                     {{ form_row(form.hideBirthdayOnFrontpage) }}
-                    <button type="submit" class="btn btn-gewis-primary mt-2">
+                    <twig:Application:Button variant="primary" type="submit" class="mt-2">
                         <span class="fas fa-save"></span> {{ 'Save settings'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 </div>
             </div>
             {{ form_end(form) }}
@@ -49,16 +48,15 @@
                     </p>
                     {% if hasDataExport %}
                         {% if sudoActive %}
-                            <a class="btn btn-outline-gewis-primary" href="{{ path('user_settings_data_export_download') }}" data-turbo="false">
+                            <twig:Application:Button variant="primary" outline href="{{ path('user_settings_data_export_download') }}" data-turbo="false">
                                 <span class="fas fa-download"></span> {{ 'Download my latest export'|trans }}
-                            </a>
+                            </twig:Application:Button>
                         {% else %}
                             {# Downloading the export needs sudo; re-authenticate first and return
                                straight to the download. #}
-                            <a class="btn btn-outline-gewis-primary"
-                               href="{{ path('user_sudo_confirm', {'next': path('user_settings_data_export_download')}) }}">
+                            <twig:Application:Button variant="primary" outline href="{{ path('user_sudo_confirm', {'next': path('user_settings_data_export_download')}) }}">
                                 <span class="fas fa-download"></span> {{ 'Download my latest export'|trans }}
-                            </a>
+                            </twig:Application:Button>
                         {% endif %}
                     {% elseif dataExportPending %}
                         <p class="mb-0">
@@ -68,16 +66,15 @@
                     {% elseif sudoActive %}
                         <form method="POST" action="{{ path('user_settings_data_export_request') }}">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('data_export') }}">
-                            <button type="submit" class="btn btn-outline-gewis-primary">
+                            <twig:Application:Button variant="primary" outline type="submit">
                                 <span class="fas fa-file-export"></span> {{ 'Request my data export'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         </form>
                     {% else %}
                         {# Requesting the export needs sudo; re-authenticate first and return here. #}
-                        <a class="btn btn-outline-gewis-primary"
-                           href="{{ path('user_sudo_confirm', {'next': path('user_settings_privacy')}) }}">
+                        <twig:Application:Button variant="primary" outline href="{{ path('user_sudo_confirm', {'next': path('user_settings_privacy')}) }}">
                             <span class="fas fa-file-export"></span> {{ 'Request my data export'|trans }}
-                        </a>
+                        </twig:Application:Button>
                     {% endif %}
                 </div>
             </div>
@@ -97,16 +94,14 @@
                         {{ 'Opting out above stops new tags. To also remove tags of you that already exist, use the button below.'|trans }}
                     </p>
                     {% if sudoActive %}
-                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal"
-                                data-bs-target="#purge-tags-modal">
+                        <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#purge-tags-modal">
                             <span class="fas fa-trash"></span> {{ 'Remove all tags of me'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     {% else %}
                         {# Removing tags needs sudo; re-authenticate first and return here to confirm. #}
-                        <a class="btn btn-outline-danger"
-                           href="{{ path('user_sudo_confirm', {'next': path('user_settings_privacy')}) }}">
+                        <twig:Application:Button variant="danger" outline href="{{ path('user_sudo_confirm', {'next': path('user_settings_privacy')}) }}">
                             <span class="fas fa-trash"></span> {{ 'Remove all tags of me'|trans }}
-                        </a>
+                        </twig:Application:Button>
                     {% endif %}
                 </div>
             </div>

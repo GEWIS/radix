@@ -20,9 +20,9 @@
                 </span>
                 <span class="attention-body">{{ notification.message|trans }}</span>
             </span>
-            <a class="btn btn-sm btn-outline-gewis-primary" href="{{ path(notification.route) }}">
+            <twig:Application:Button variant="primary" outline size="sm" href="{{ path(notification.route) }}">
                 {{ notification.action|trans }}
-            </a>
+            </twig:Application:Button>
         </div>
     {% else %}
         <div class="panel-body">

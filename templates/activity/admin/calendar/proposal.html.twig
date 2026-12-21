@@ -108,16 +108,14 @@
                 <div class="panel">
                     <div class="panel-body d-grid gap-2">
                         {% if is_granted('PROPOSAL_EDIT', proposal) %}
-                            <a href="{{ path('admin/activities/calendar/proposal_edit', {'proposal': proposal.id}) }}"
-                               class="btn btn-outline-secondary">
+                            <twig:Application:Button variant="secondary" outline href="{{ path('admin/activities/calendar/proposal_edit', {'proposal': proposal.id}) }}">
                                 <span class="fas fa-pen"></span> {{ 'Change it'|trans }}
-                            </a>
+                            </twig:Application:Button>
                         {% endif %}
                         {% if canWithdraw %}
-                            <button type="button" class="btn btn-outline-secondary text-danger"
-                                    data-bs-toggle="modal" data-bs-target="#withdraw-proposal">
+                            <twig:Application:Button variant="secondary" outline class="text-danger" data-bs-toggle="modal" data-bs-target="#withdraw-proposal">
                                 <span class="fas fa-rotate-left"></span> {{ 'Withdraw'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         {% endif %}
                     </div>
                 </div>

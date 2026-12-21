@@ -24,9 +24,9 @@
             </p>
         {% endblock %}
         {% block header_actions %}
-            <a href="{{ path('admin/activities/calendar/periods/create') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('admin/activities/calendar/periods/create') }}">
                 <span class="fas fa-plus"></span> {{ 'Open a round'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -79,20 +79,16 @@
                                     </td>
                                     <td>{{ period.proposals|length }}</td>
                                     <td class="text-end">
-                                        <a href="{{ path('admin/activities/calendar/periods/limits', {'period': period.id}) }}"
-                                           class="btn btn-sm btn-outline-secondary">
+                                        <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/activities/calendar/periods/limits', {'period': period.id}) }}">
                                             <span class="fas fa-scale-balanced"></span> {{ 'Exceptions'|trans }}
-                                        </a>
-                                        <a href="{{ path('admin/activities/calendar/periods/edit', {'period': period.id}) }}"
-                                           class="btn btn-sm btn-outline-secondary">
+                                        </twig:Application:Button>
+                                        <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/activities/calendar/periods/edit', {'period': period.id}) }}">
                                             <span class="fas fa-pen"></span> {{ 'Edit'|trans }}
-                                        </a>
+                                        </twig:Application:Button>
                                         {% if period.proposals is empty %}
-                                            <button type="button" class="btn btn-sm btn-outline-secondary text-danger"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#delete-period-{{ period.id }}">
+                                            <twig:Application:Button variant="secondary" outline size="sm" class="text-danger" data-bs-toggle="modal" data-bs-target="#delete-period-{{ period.id }}">
                                                 <span class="fas fa-trash"></span> {{ 'Remove'|trans }}
-                                            </button>
+                                            </twig:Application:Button>
                                         {% endif %}
                                     </td>
                                 </tr>

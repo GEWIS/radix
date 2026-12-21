@@ -42,13 +42,10 @@
                             {{ counts and counts.lastAddedAt ? counts.lastAddedAt|date('j M Y') : 'Never'|trans }}
                         </td>
                         <td class="text-end">
-                            <a href="{{ path('admin/education/courses/documents', {code: course.code}) }}"
-                               class="btn btn-sm btn-outline-secondary">{{ 'Manage'|trans }}</a>
-                            <a href="{{ path('education/course', {code: course.code}) }}"
-                               class="btn btn-sm btn-outline-secondary"
-                               title="{{ 'View on the site'|trans }}">
+                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/education/courses/documents', {code: course.code}) }}">{{ 'Manage'|trans }}</twig:Application:Button>
+                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('education/course', {code: course.code}) }}" title="{{ 'View on the site'|trans }}">
                                 <span class="fas fa-arrow-up-right-from-square" aria-hidden="true"></span>
-                            </a>
+                            </twig:Application:Button>
                         </td>
                     </tr>
                 {% endfor %}

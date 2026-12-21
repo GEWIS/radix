@@ -11,9 +11,9 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Activities'|trans }}{% endblock %}
         {% block header_actions %}
-            <a href="{{ path('admin/activities/create') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('admin/activities/create') }}">
                 <span class="fas fa-plus"></span> {{ 'Create activity'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

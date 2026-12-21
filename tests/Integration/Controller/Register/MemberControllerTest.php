@@ -232,7 +232,7 @@ final class MemberControllerTest extends DatabaseTestCase
             $response->getStatusCode(),
         );
         self::assertStringContainsString(
-            'Change Data',
+            'Change data',
             (string) $response->getContent(),
         );
     }

@@ -16,14 +16,14 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ abbr }} {{ meeting.number }}, {{ meeting.type.label|trans }}{% endblock %}
         {% block header_actions %}
-            <a href="{{ path('decision_export_index') }}" class="btn btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline href="{{ path('decision_export_index') }}">
                 <span class="fas fa-file-arrow-down" aria-hidden="true"></span>
                 {{ 'Export a decision list'|trans }}
-            </a>
-            <a href="{{ path('meetings/view', {'type': type.urlToken, 'number': number}) }}" class="btn btn-outline-secondary">
+            </twig:Application:Button>
+            <twig:Application:Button variant="secondary" outline href="{{ path('meetings/view', {'type': type.urlToken, 'number': number}) }}">
                 <span class="fas fa-eye" aria-hidden="true"></span>
                 {{ 'View as member'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

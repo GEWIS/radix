@@ -30,10 +30,10 @@
             </em></p>
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
-            <button type="submit" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+            <twig:Application:Button variant="primary" type="submit">
                 <span class="fas fa-user-plus"></span> {{ 'Sign up'|trans }}
-            </button>
+            </twig:Application:Button>
         </div>
     {{ form_end(form) }}
 </div>

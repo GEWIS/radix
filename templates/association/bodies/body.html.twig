@@ -73,14 +73,13 @@
         {% block header_actions %}
             {% if is_granted('ROLE_USER') %}
                 {% if information is not null and information.email is not null %}
-                    <a href="mailto:{{ information.email }}" class="btn btn-outline-gewis-primary">
+                    <twig:Application:Button variant="primary" outline href="mailto:{{ information.email }}">
                         <span class="fas fa-envelope" aria-hidden="true"></span> {{ 'Email us'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 {% endif %}
-                <a href="{{ path('photo/album', {'type': 'body', 'album': body.id}) }}"
-                   class="btn btn-outline-gewis-primary">
+                <twig:Application:Button variant="primary" outline href="{{ path('photo/album', {'type': 'body', 'album': body.id}) }}">
                     <span class="fas fa-images" aria-hidden="true"></span> {{ 'Photos'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
     {% endembed %}
@@ -143,7 +142,7 @@
                         <span class="flex-grow-1">
                             {{ 'Member names are only visible to signed-in GEWIS members.'|trans }}
                         </span>
-                        <a href="{{ path('user_login') }}" class="btn btn-gewis-primary">{{ 'Sign in'|trans }}</a>
+                        <twig:Application:Button variant="primary" href="{{ path('user_login') }}">{{ 'Sign in'|trans }}</twig:Application:Button>
                     </div>
                 </div>
             {% endif %}

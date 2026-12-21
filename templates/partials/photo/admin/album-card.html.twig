@@ -36,18 +36,15 @@
                 {% endif %}
             </p>
             <div class="btn-group btn-group-sm mt-auto" role="group">
-                <a href="{{ path('admin/photos/album', { album: album.id }) }}"
-                   class="btn btn-outline-gewis-primary">
+                <twig:Application:Button variant="primary" outline href="{{ path('admin/photos/album', { album: album.id }) }}">
                     <span class="fa-solid fa-images"></span> {{ 'Manage'|trans }}
-                </a>
-                <a href="{{ path('admin/photos/albums_edit', { album: album.id }) }}"
-                   class="btn btn-outline-secondary">
+                </twig:Application:Button>
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/photos/albums_edit', { album: album.id }) }}">
                     <span class="fa-solid fa-pencil"></span> {{ 'Edit'|trans }}
-                </a>
-                <button type="button" class="btn btn-outline-secondary text-danger"
-                        data-bs-toggle="modal" data-bs-target="#delete-album-{{ album.id }}">
+                </twig:Application:Button>
+                <twig:Application:Button variant="secondary" outline class="text-danger" data-bs-toggle="modal" data-bs-target="#delete-album-{{ album.id }}">
                     <span class="fa-solid fa-trash"></span>
-                </button>
+                </twig:Application:Button>
             </div>
         </div>
     </div>

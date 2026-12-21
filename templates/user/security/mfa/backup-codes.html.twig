@@ -29,15 +29,13 @@
                 </div>
 
                 <div class="d-flex flex-wrap justify-content-between gap-2 border-top pt-3">
-                    <button type="button" class="btn btn-outline-secondary"
-                            data-controller="print"
-                            data-action="click->print#trigger">
+                    <twig:Application:Button variant="secondary" outline data-controller="print" data-action="click->print#trigger">
                         <span class="fas fa-print"></span> {{ 'Print'|trans }}
-                    </button>
+                    </twig:Application:Button>
 
-                    <a href="{{ path(routePrefix ~ 'security_index') }}" class="btn btn-gewis-primary">
+                    <twig:Application:Button variant="primary" href="{{ path(routePrefix ~ 'security_index') }}">
                         {{ 'I saved them'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 </div>
             </div>
         </div>

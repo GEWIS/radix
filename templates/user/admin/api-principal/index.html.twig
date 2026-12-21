@@ -14,10 +14,10 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'API principals'|trans }}{% endblock %}
         {% block header_actions %}
-            <a href="{{ path('user_api_principal_create') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('user_api_principal_create') }}">
                 <span class="fas fa-plus" aria-hidden="true"></span>
                 {{ 'Create new API principal'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -77,18 +77,17 @@
                                 </td>
                                 <td>
                                     <div class="d-flex gap-2 justify-content-end">
-                                        <a class="btn btn-sm btn-outline-gewis-primary"
-                                           href="{{ path('user_api_principal_edit', {'id': principal.id}) }}">
+                                        <twig:Application:Button variant="primary" outline size="sm" href="{{ path('user_api_principal_edit', {'id': principal.id}) }}">
                                             {{ 'Edit'|trans }}
-                                        </a>
+                                        </twig:Application:Button>
                                         {% if not principal.revoked %}
                                             <form method="post"
                                                   action="{{ path('user_api_principal_revoke', {'id': principal.id}) }}">
                                                 <input type="hidden" name="_csrf_token"
                                                        value="{{ csrf_token('api_principal_revoke-' ~ principal.id) }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <twig:Application:Button variant="danger" outline size="sm" type="submit">
                                                     {{ 'Revoke'|trans }}
-                                                </button>
+                                                </twig:Application:Button>
                                             </form>
                                         {% endif %}
                                     </div>

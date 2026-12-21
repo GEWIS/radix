@@ -8,9 +8,9 @@
         {% block header_title %}{{ 'Administration'|trans }}{% endblock %}
         {% block header_actions %}
             {% if register is defined %}
-                <a href="{{ path('query_index') }}" class="btn btn-outline-secondary">
+                <twig:Application:Button variant="secondary" outline href="{{ path('query_index') }}">
                     <span class="fas fa-terminal" aria-hidden="true"></span> {{ 'Run a query'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
             {% if is_granted('ROLE_REGISTER_ADMIN') %}
                 <a href="{{ path('decision_meeting_create') }}"
@@ -19,12 +19,12 @@
                 </a>
             {% endif %}
             {% if showsAdministration %}
-                <a href="{{ path('admin/maintenance') }}" class="btn btn-outline-secondary">
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/maintenance') }}">
                     <span class="fas fa-screwdriver-wrench"></span> {{ 'Maintenance'|trans }}
-                </a>
-                <a href="{{ path('admin/announcement') }}" class="btn btn-gewis-primary">
+                </twig:Application:Button>
+                <twig:Application:Button variant="primary" href="{{ path('admin/announcement') }}">
                     <span class="fas fa-bullhorn"></span> {{ 'Announcements'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
         {% block header_tabs_label %}{{ 'Review queues'|trans }}{% endblock %}
@@ -101,8 +101,7 @@
                                                 </span>
                                             </td>
                                             <td class="text-end">
-                                                <a href="{{ path(row.reviewRoute, {'revision': row.revisionId}) }}"
-                                                   class="btn btn-sm btn-outline-gewis-primary">{{ 'Review'|trans }}</a>
+                                                <twig:Application:Button variant="primary" outline size="sm" href="{{ path(row.reviewRoute, {'revision': row.revisionId}) }}">{{ 'Review'|trans }}</twig:Application:Button>
                                             </td>
                                         </tr>
                                     {% endfor %}
