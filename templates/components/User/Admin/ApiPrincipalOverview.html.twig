@@ -1,0 +1,81 @@
+<div {{ attributes }}>
+    <twig:Application:OverviewFilter id="api-principals-search"
+                                     :placeholder="'Search by description or token'|trans"
+                                     :value="this.search"
+                                     class="mb-3" />
+
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">{{ 'Description'|trans }}</th>
+                    <th scope="col">{{ 'Permissions'|trans }}</th>
+                    <th scope="col">{{ 'Status'|trans }}</th>
+                    <th scope="col">{{ 'Last used'|trans }}</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for principal in this.rows %}
+                    <tr>
+                        <td class="font-monospace">{{ principal.id }}</td>
+                        <td>{{ principal.description }}</td>
+                        <td>
+                            <ul class="list-unstyled mb-0">
+                                {% for permission in principal.permissions %}
+                                    <li>{{ permission|trans }}</li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                        <td>
+                            {% if principal.revoked %}
+                                <span class="badge text-bg-danger">{{ 'Revoked'|trans }}</span>
+                            {% elseif principal.expired %}
+                                <span class="badge text-bg-warning">{{ 'Expired'|trans }}</span>
+                            {% else %}
+                                <span class="badge text-bg-success">{{ 'Active'|trans }}</span>
+                            {% endif %}
+                            {% if principal.expiresAt is not null and not principal.revoked %}
+                                <div class="small text-body-secondary">
+                                    {{ 'Until %date%'|trans({'%date%': principal.expiresAt|date('Y-m-d')}) }}
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if principal.lastUsedAt is null %}
+                                <span class="text-body-secondary">{{ 'Never'|trans }}</span>
+                            {% else %}
+                                {{ principal.lastUsedAt|date('Y-m-d') }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2 justify-content-end">
+                                <twig:Application:Button variant="primary" outline size="sm" href="{{ path('user_api_principal_edit', {'id': principal.id}) }}">
+                                    {{ 'Edit'|trans }}
+                                </twig:Application:Button>
+                                {% if not principal.revoked %}
+                                    <form method="post"
+                                          action="{{ path('user_api_principal_revoke', {'id': principal.id}) }}">
+                                        <input type="hidden" name="_csrf_token"
+                                               value="{{ csrf_token('api_principal_revoke-' ~ principal.id) }}">
+                                        <twig:Application:Button variant="danger" outline size="sm" type="submit">
+                                            {{ 'Revoke'|trans }}
+                                        </twig:Application:Button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
+
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :table="table"
+                                    emptyIcon="fa-key"
+                                    :emptyTitle="'No API principals'|trans"
+                                    :emptyBody="'Nothing can read the database over the API yet.'|trans" />
+</div>

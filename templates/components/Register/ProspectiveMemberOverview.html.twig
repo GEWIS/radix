@@ -58,7 +58,7 @@
                             {% if state is null %}
                                 <span class="badge badge-danger">{{ 'No Checkout Sessions on record.'|trans }}</span>
                             {% else %}
-                                {% include 'register/partials/join/checkout-badge.html.twig' with {state: state} only %}
+                                <twig:Register:CheckoutBadge :state="state" />
                             {% endif %}
                         </td>
                         <td class="text-end">

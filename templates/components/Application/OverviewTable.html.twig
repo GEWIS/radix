@@ -1,19 +1,9 @@
-{#
-    {% set table %}
-        <table class="table table-hover align-middle mb-0">...</table>
-    {% endset %}
-
-    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
-                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
-                                    :table="table"
-                                    emptyIcon="fa-user-group"
-                                    :emptyTitle="'No members match'|trans" />
-
-    The table is captured with `{% set %}` first: a component's blocks render in the component's own context and
-    cannot read the surrounding live component's properties. Multi-word props are written camelCase, because a
-    hyphenated name arrives as a hyphenated key and matches no property.
-#}
 <div {{ attributes.defaults({class: 'panel'}) }}>
+    {% if heading != '' %}
+        <div class="panel-heading">
+            {{ heading }}
+        </div>
+    {% endif %}
     <div class="panel-body">
         {% if totalCount == 0 %}
             <twig:Application:EmptyState icon="{{ emptyIcon }}" :title="emptyTitle" :body="emptyBody" />

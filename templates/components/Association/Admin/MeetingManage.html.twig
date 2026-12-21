@@ -15,7 +15,7 @@
                 <span class="sortable-handle fas fa-grip-vertical text-muted" draggable="true"
                       data-action="dragstart->live-sortable#dragStart dragend->live-sortable#dragEnd"
                       aria-hidden="true"></span>
-                <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                <twig:Association:DocumentIcon extension="pdf" style="fas" />
                 <div class="flex-grow-1" style="min-width: 12rem;">
                     <label class="visually-hidden" for="document-name-{{ document.id }}">{{ 'Document name'|trans }}</label>
                     <input type="text" class="form-control form-control-sm fw-semibold" id="document-name-{{ document.id }}"
@@ -141,12 +141,10 @@
             </div>
             {% endif %}
             {% if versionCount > 1 %}
-                {% include 'partials/decision/version-history.html.twig' with {
-                    'versions': document.versions,
-                    'route': 'meetings/document_download',
-                    'collapseId': 'admin-document-history-' ~ document.id,
-                    'showUploader': true,
-                } only %}
+                <twig:Association:VersionHistory :versions="document.versions"
+                                                 route="meetings/document_download"
+                                                 :collapseId="'admin-document-history-' ~ document.id"
+                                                 :showUploader="true" />
             {% endif %}
         </div>
     {% endmacro %}
@@ -488,7 +486,7 @@
                             <p class="text-muted small mb-2">{{ 'The minutes of this meeting. Uploading them marks the meeting complete for members, even if no decisions were taken.'|trans }}</p>
                             {% if minutesLatest %}
                                 <div class="border rounded p-2 d-flex align-items-center gap-2 flex-wrap">
-                                    <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                                    <twig:Association:DocumentIcon extension="pdf" style="fas" />
                                     <div class="flex-grow-1">
                                         <span class="fw-semibold d-block">{{ 'Minutes %meeting%'|trans({'%meeting%': meeting.type.getName|trans ~ ' ' ~ meeting.number}) }}</span>
                                         <span class="small text-muted">
@@ -535,12 +533,10 @@
                                     </twig:Application:Button>
                                 </div>
                                 {% if view.minutes.versions|length > 1 %}
-                                    {% include 'partials/decision/version-history.html.twig' with {
-                                        'versions': view.minutes.versions,
-                                        'route': 'meetings/minutes_download',
-                                        'collapseId': 'admin-minutes-history',
-                                        'showUploader': true,
-                                    } only %}
+                                    <twig:Association:VersionHistory :versions="view.minutes.versions"
+                                                                     route="meetings/minutes_download"
+                                                                     collapseId="admin-minutes-history"
+                                                                     :showUploader="true" />
                                 {% endif %}
                             {% else %}
                                 {{ _self.upload_dropzone(this, path('admin/meetings/minutes_upload', {'type': this.type.value, 'number': this.number}), {}, false, 'minutes-upload') }}

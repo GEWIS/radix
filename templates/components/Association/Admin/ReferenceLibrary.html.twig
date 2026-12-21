@@ -4,7 +4,7 @@
             {{ 'The association-wide library. Each meeting selects which of these apply and pins the exact version its members see; updating a document here never changes an existing selection.'|trans }}
         </p>
         {% if this.savedAt %}
-            <span class="small text-muted">{{ 'All changes saved'|trans }} &middot; {{ this.savedAt }}</span>
+            <span class="small text-muted">{{ 'All changes saved'|trans }}, {{ this.savedAt }}</span>
         {% endif %}
     </div>
 
@@ -22,7 +22,7 @@
                     {% set versionCount = document.versions|length %}
                     <div class="border rounded p-2 bg-body">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                            <twig:Association:DocumentIcon extension="pdf" style="fas" />
                             <div class="flex-grow-1" style="min-width: 12rem;">
                                 <label class="visually-hidden" for="reference-name-{{ document.id }}">{{ 'Document name'|trans }}</label>
                                 <input type="text" class="form-control form-control-sm fw-semibold" id="reference-name-{{ document.id }}"
@@ -31,8 +31,8 @@
                                 <span class="small text-muted">
                                     {% if latest %}
                                         {{ 'Latest'|trans }} {{ latest.versionLabel }}
-                                        {%- if latest.uploadedAt %} &middot; {{ latest.uploadedAt|format_date('medium') }}{% endif %}
-                                        {%- if latest.uploadedBy %} &middot; {{ latest.uploadedBy.member.fullName }}{% endif %}
+                                        {%- if latest.uploadedAt %}, {{ latest.uploadedAt|format_date('medium') }}{% endif %}
+                                        {%- if latest.uploadedBy %}, {{ latest.uploadedBy.member.fullName }}{% endif %}
                                     {% endif %}
                                 </span>
                             </div>
@@ -92,12 +92,10 @@
                             </div>
                         </div>
                         {% if versionCount > 1 %}
-                            {% include 'partials/decision/version-history.html.twig' with {
-                                'versions': document.versions,
-                                'route': 'meetings/reference_download',
-                                'collapseId': 'reference-history-' ~ document.id,
-                                'showUploader': true,
-                            } only %}
+                            <twig:Association:VersionHistory :versions="document.versions"
+                                                             route="meetings/reference_download"
+                                                             :collapseId="'reference-history-' ~ document.id"
+                                                             :showUploader="true" />
                         {% endif %}
                     </div>
                 {% else %}

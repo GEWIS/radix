@@ -1,0 +1,71 @@
+<div {{ attributes }}>
+    <twig:Application:OverviewFilter id="authorizations-search"
+                                     :placeholder="'Search by name'|trans"
+                                     :value="this.search" />
+
+    {% set validTable %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>{{ 'Authorizer'|trans }}</th>
+                    <th>{{ 'Recipient'|trans }}</th>
+                    <th>{{ 'Created'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for authorization in this.rows %}
+                    <tr>
+                        <td>{{ authorization.authorizer.fullName }}</td>
+                        <td>{{ authorization.recipient.fullName }}</td>
+                        <td>{{ authorization.createdAt|format_datetime('medium', 'short') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
+
+    {% set revokedTable %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>{{ 'Authorizer'|trans }}</th>
+                    <th>{{ 'Recipient'|trans }}</th>
+                    <th>{{ 'Created'|trans }}</th>
+                    <th>{{ 'Revoked'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for authorization in this.getRows('revoked') %}
+                    <tr>
+                        <td>{{ authorization.authorizer.fullName }}</td>
+                        <td>{{ authorization.recipient.fullName }}</td>
+                        <td>{{ authorization.createdAt|format_datetime('medium', 'short') }}</td>
+                        <td>{{ authorization.revokedAt|format_datetime('medium', 'short') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
+
+    {% set validHeading %}
+        <h3>{{ 'Valid'|trans }} ({{ this.totalCount }})</h3>
+    {% endset %}
+
+    <twig:Application:OverviewTable :heading="validHeading"
+                                    :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :table="validTable"
+                                    :emptyTitle="'None'|trans" />
+
+    {% set revokedHeading %}
+        <h3>{{ 'Revoked'|trans }} ({{ this.getTotalCount('revoked') }})</h3>
+    {% endset %}
+
+    <twig:Application:OverviewTable :heading="revokedHeading"
+                                    :page="this.getPageOf('revoked')" :pageSize="this.pageSize"
+                                    :totalPages="this.getTotalPages('revoked')"
+                                    :totalCount="this.getTotalCount('revoked')"
+                                    :table="revokedTable"
+                                    tableName="revoked"
+                                    :emptyTitle="'None'|trans" />
+</div>

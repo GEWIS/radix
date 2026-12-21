@@ -8,13 +8,11 @@ use App\Entity\User\ApiPrincipal;
 use App\Entity\User\Enums\UserRoles;
 use App\Form\User\ApiPrincipalType;
 use App\Service\User\ApiPrincipalService;
-use App\Util\Pagination;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -43,32 +41,9 @@ final class ApiPrincipalController extends AbstractController
         name: 'user_api_principal_index',
         methods: ['GET'],
     )]
-    public function index(
-        #[MapQueryParameter]
-        string $search = '',
-        #[MapQueryParameter]
-        int $page = 1,
-        #[MapQueryParameter]
-        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
-    ): Response {
-        $pageSize = Pagination::pageSize($pageSize);
-        $result = $this->apiPrincipalService->paginate(
-            $page,
-            $pageSize,
-            $search,
-        );
-
-        return $this->render(
-            'user/admin/api-principal/index.html.twig',
-            [
-                'principals' => $result['items'],
-                'search' => $search,
-                'currentPage' => $result['page'],
-                'totalPages' => $result['totalPages'],
-                'totalCount' => $result['total'],
-                'pageSize' => $pageSize,
-            ],
-        );
+    public function index(): Response
+    {
+        return $this->render('user/admin/api-principal/index.html.twig');
     }
 
     #[Route(

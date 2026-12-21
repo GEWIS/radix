@@ -1,6 +1,5 @@
 {% extends 'layout.html.twig' %}
 
-
 {% set abbr = meeting.type.getName|trans %}
 {% set latest = document.latestVersion %}
 
@@ -51,7 +50,7 @@
         {% block header_actions %}
             {% if latest %}
                 <twig:Application:Button variant="primary" outline href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false">
-                    <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                    <twig:Association:DocumentIcon extension="pdf" style="fas" />
                     {{ 'Download document'|trans }}
                 </twig:Application:Button>
             {% endif %}

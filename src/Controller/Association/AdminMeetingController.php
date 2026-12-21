@@ -10,16 +10,12 @@ use App\Entity\Association\Meeting;
 use App\Entity\Association\MeetingDocument;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\User\Enums\UserRoles;
-use App\Repository\Association\AuthorizationRepository;
 use App\Repository\Association\MeetingPointRepository;
 use App\Repository\Association\MeetingRepository;
 use App\Service\Application\FileStorageException;
 use App\Service\Association\MeetingDocumentService;
 use App\Service\Association\MeetingMinutesService;
 use App\Service\Association\VersionLabelSuggester;
-use App\Util\Pagination;
-use App\ViewModel\Association\MeetingOverviewRow;
-use App\ViewModel\Association\MeetingStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -31,10 +27,7 @@ use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-use function array_map;
-use function ceil;
 use function in_array;
-use function max;
 use function mb_strlen;
 use function trim;
 
@@ -73,7 +66,6 @@ class AdminMeetingController extends AbstractController
 
     public function __construct(
         private readonly MeetingRepository $meetingRepository,
-        private readonly AuthorizationRepository $authorizationRepository,
         private readonly MeetingPointRepository $meetingPointRepository,
         private readonly MeetingDocumentService $meetingDocumentService,
         private readonly MeetingMinutesService $meetingMinutesService,
@@ -90,26 +82,7 @@ class AdminMeetingController extends AbstractController
     public function index(
         #[MapQueryParameter]
         ?string $type = null,
-        #[MapQueryParameter]
-        int $page = 1,
-        #[MapQueryParameter]
-        int $pageSize = 10,
     ): Response {
-        if (
-            !in_array(
-                $pageSize,
-                [
-                    10,
-                    25,
-                    50,
-                    100,
-                ],
-                true,
-            )
-        ) {
-            $pageSize = 10;
-        }
-
         $typeFilter = null === $type
             ? null
             : MeetingTypes::tryFrom($type);
@@ -125,51 +98,18 @@ class AdminMeetingController extends AbstractController
             $typeFilter = null;
         }
 
-        $page = max(
-            1,
-            $page,
-        );
-        $result = $this->meetingRepository->paginateForOverview(
-            $typeFilter,
-            null,
-            $page,
-            $pageSize,
-            excludeVirtual: true,
-        );
-
-        $rows = array_map(
-            static fn (array $item): MeetingOverviewRow => new MeetingOverviewRow(
-                $item[0],
-                $item[1],
-                $item[2] > 0,
-                MeetingStatus::derive(
-                    $item[0]->date,
-                    $item[1] > 0,
-                    $item[2] > 0,
-                ),
-            ),
-            $result['items'],
-        );
-
         return $this->render(
             'association/admin/meetings/index.html.twig',
             [
-                'rows' => $rows,
                 'type' => $typeFilter?->value,
-                'currentPage' => $page,
-                'pageSize' => $pageSize,
-                'totalPages' => max(
-                    1,
-                    (int) ceil($result['total'] / $pageSize),
-                ),
-                'totalCount' => $result['total'],
                 'types' => self::MANAGEABLE_TYPES,
             ],
         );
     }
 
     /**
-     * The valid and revoked GMM authorizations, defaulting to the newest GMM.
+     * The valid and revoked GMM authorizations, defaulting to the newest GMM. The two tables are paged through by
+     * the {@see \App\Twig\Components\Association\AuthorizationOverview} live component.
      */
     #[Route(
         path: '/authorizations/{number}',
@@ -178,57 +118,19 @@ class AdminMeetingController extends AbstractController
         defaults: ['number' => null],
     )]
     #[IsGranted(UserRoles::Board->value)]
-    public function authorizations(
-        ?int $number = null,
-        #[MapQueryParameter]
-        string $search = '',
-        #[MapQueryParameter]
-        int $validPage = 1,
-        #[MapQueryParameter]
-        int $revokedPage = 1,
-        #[MapQueryParameter]
-        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
-    ): Response {
+    public function authorizations(?int $number = null): Response
+    {
         $meetings = $this->meetingRepository->findByType(MeetingTypes::ALV);
 
         if ([] === $meetings) {
             throw $this->createNotFoundException();
         }
 
-        $number ??= $meetings[0]->number;
-
-        $pageSize = Pagination::pageSize($pageSize);
-
-        $valid = $this->authorizationRepository->findPageByType(
-            $number,
-            false,
-            $search,
-            $validPage,
-            $pageSize,
-        );
-        $revoked = $this->authorizationRepository->findPageByType(
-            $number,
-            true,
-            $search,
-            $revokedPage,
-            $pageSize,
-        );
-
         return $this->render(
             'association/admin/meetings/authorizations.html.twig',
             [
                 'meetings' => $meetings,
-                'number' => $number,
-                'search' => $search,
-                'pageSize' => $pageSize,
-                'valid' => $valid['items'],
-                'validPage' => $valid['page'],
-                'validTotalPages' => $valid['totalPages'],
-                'validTotal' => $valid['total'],
-                'revoked' => $revoked['items'],
-                'revokedPage' => $revoked['page'],
-                'revokedTotalPages' => $revoked['totalPages'],
-                'revokedTotal' => $revoked['total'],
+                'number' => $number ?? $meetings[0]->number,
             ],
         );
     }

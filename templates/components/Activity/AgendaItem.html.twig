@@ -1,6 +1,3 @@
-{#
-    {% include 'partials/activity/agenda-item.html.twig' with {'activity': activity} only %}
-#}
 {% set dateBadge = activity_date_badge(activity.beginTime, activity.endTime) %}
 <a class="link-row link-row-media" href="{{ path('activity/view', {'activity': activity.id}) }}">
     {# aria-hidden: the date range below already announces the full date to assistive tech. #}
@@ -12,9 +9,9 @@
     <span class="link-row-body">
         <span class="fw-semibold d-block">{{ activity.name|localise_text }}</span>
         <span class="small text-body-secondary">
-            {{ activity_date_range(activity.beginTime, activity.endTime) }}
-            {% set location = activity.location|localise_text %}
-            {% if location is not empty %}&middot; {{ location }}{% endif %}
+            {{ activity_date_range(activity.beginTime, activity.endTime) -}}
+            {%- set location = activity.location|localise_text -%}
+            {%- if location is not empty %}, {{ location }}{% endif -%}
         </span>
     </span>
 </a>

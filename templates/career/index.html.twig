@@ -223,18 +223,13 @@
             {% endif %}
 
             {% if events is not empty %}
-                <div class="panel {{ featuredPackage is null ? 'mt-0' : '' }}">
-                    <div class="panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <h3>{{ 'Career events'|trans }}</h3>
-                        <a href="{{ path('activity/index', {category: 'career'}) }}"
-                           class="small fw-semibold">{{ 'All'|trans }}</a>
-                    </div>
-                    <div class="panel-body">
-                        {% for event in events %}
-                            {% include 'partials/activity/agenda-item.html.twig' with {'activity': event} only %}
-                        {% endfor %}
-                    </div>
-                </div>
+                <twig:Activity:AgendaPanel
+                    :heading="'Career events'|trans"
+                    :activities="events"
+                    :allUrl="path('activity/index', {category: 'career'})"
+                    :allLabel="'All'|trans"
+                    :panelClass="featuredPackage is null ? ' mt-0' : ''"
+                />
             {% endif %}
 
             <div class="panel">

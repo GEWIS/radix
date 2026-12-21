@@ -13,7 +13,8 @@ use Twig\Markup;
  * computed; the component renders them, it does not page.
  *
  * `table` is captured `{% set %}` markup: a component's blocks render in the component's own context and cannot
- * read the surrounding live component's properties. The component owns the `table-responsive` wrapper.
+ * read the surrounding live component's properties. The component owns the `table-responsive` wrapper. Multi-word
+ * props are written camelCase, because a hyphenated name arrives as a hyphenated key and matches no property.
  */
 #[AsTwigComponent(
     name: 'Application:OverviewTable',
@@ -28,6 +29,9 @@ final class OverviewTable
     public int $totalPages;
 
     public int $totalCount;
+
+    /** The panel heading, captured `{% set %}` markup like `table`; empty renders the panel without one. */
+    public Markup|string $heading = '';
 
     public Markup|string $table = '';
 

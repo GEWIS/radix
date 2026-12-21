@@ -24,7 +24,7 @@
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
         <div>
             <h2 class="mb-0">{{ album.name }}</h2>
-            {% include 'partials/photo/album-dates.html.twig' with { 'album': album } only %}
+            <twig:Photo:AlbumDates :startDateTime="album.startDateTime" :endDateTime="album.endDateTime" />
         </div>
         <div class="d-flex flex-wrap gap-2">
             {% if album.parent %}
@@ -44,12 +44,12 @@
     {% if children is not empty %}
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xxl-6 g-3 mb-4">
             {% for child in children %}
-                {% include 'partials/photo/album-card.html.twig' with {
-                    'album': child,
-                    'subAlbumCount': cardCounts.subAlbums[child.id] ?? 0,
-                    'photoCount': cardCounts.photos[child.id] ?? 0,
-                    'badge': badges[child.id] ?? null,
-                } only %}
+                <twig:Photo:AlbumCard
+                    :album="child"
+                    :subAlbumCount="cardCounts.subAlbums[child.id] ?? 0"
+                    :photoCount="cardCounts.photos[child.id] ?? 0"
+                    :badge="badges[child.id] ?? null"
+                />
             {% endfor %}
         </div>
     {% endif %}

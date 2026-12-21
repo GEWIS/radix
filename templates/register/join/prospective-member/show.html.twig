@@ -1,6 +1,5 @@
 {% extends 'layout-register.html.twig' %}
 
-
 {% block page_title %}{{ member.fullName|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -18,7 +17,7 @@
             {% if state is null %}
                 <span class="badge badge-danger">{{ 'No Checkout Sessions on record.'|trans }}</span>
             {% else %}
-                {% include 'register/partials/join/checkout-badge.html.twig' with {state: state} only %}
+                <twig:Register:CheckoutBadge :state="state" />
             {% endif %}
         {% endblock %}
         {% block header_title %}{{ member.fullName }}{% endblock %}
@@ -155,7 +154,7 @@
                         '%name%': member.fullName,
                     })"
                     :label="'Send payment link again'|trans"
-                    variant="outline-secondary"
+                    variant="secondary" outline
                 />
             {% endif %}
 
@@ -173,7 +172,7 @@
                             </span>
                         </span>
                         <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#prospective-removal">
-                            {{ 'Delete Prospective Member'|trans }}
+                            {{ 'Delete prospective member'|trans }}
                         </twig:Application:Button>
                     </div>
                 </div>
@@ -191,10 +190,10 @@
                     id="prospective-removal"
                     :action="path('join_prospective_member_delete', {'id': member.lidnr})"
                     :token="csrf_token('prospective_member_delete-' ~ member.lidnr)"
-                    :title="'Remove Prospective Member'|trans"
+                    :title="'Remove prospective member'|trans"
                     :body="removal_body"
-                    :label="'Delete Prospective Member'|trans"
-                    variant="outline-danger"
+                    :label="'Delete prospective member'|trans"
+                    variant="danger" outline
                 />
             {% endif %}
         </div>
@@ -220,9 +219,7 @@
                                         <tr>
                                             <td>{{ checkoutSession.created|format_datetime(pattern: 'd MMM y, HH:mm') }}</td>
                                             <td>
-                                                {% include 'register/partials/join/checkout-badge.html.twig' with {
-                                                    state: checkoutSession.state,
-                                                } only %}
+                                                <twig:Register:CheckoutBadge :state="checkoutSession.state" />
                                             </td>
                                         </tr>
                                     {% endfor %}

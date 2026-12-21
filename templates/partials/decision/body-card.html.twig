@@ -51,10 +51,7 @@
                         <span class="visually-hidden">{{ 'Website'|trans }}</span>
                     </a>
                 {% endif %}
-                {% include 'partials/application/social-links.html.twig' with {
-                    'links': information.getSocialLinks,
-                    'inline': true,
-                } only %}
+                <twig:Application:SocialLinks :links="information.getSocialLinks" :inline="true" />
             </div>
         {% endif %}
     </div>

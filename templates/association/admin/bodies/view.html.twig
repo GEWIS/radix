@@ -114,9 +114,7 @@
                                 {% if revision.getSocialLinks|length > 0 %}
                                     <dt class="col-sm-3">{{ 'Social media'|trans }}</dt>
                                     <dd class="col-sm-9">
-                                        {% include 'partials/application/social-links.html.twig' with {
-                                            'links': revision.getSocialLinks,
-                                        } only %}
+                                        <twig:Application:SocialLinks :links="revision.getSocialLinks" />
                                     </dd>
                                 {% endif %}
                             </dl>

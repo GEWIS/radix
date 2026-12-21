@@ -34,7 +34,7 @@ class AuthorizationRepository extends ServiceEntityRepository
      * controls need; an empty search means every authorization of that meeting, and a page past the end falls back
      * to the last one that exists.
      *
-     * @return array{items: Authorization[], total: int, page: int, totalPages: int}
+     * @return array{items: list<Authorization>, total: int, page: int, totalPages: int}
      */
     public function findPageByType(
         int $meetingNumber,

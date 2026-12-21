@@ -1,0 +1,11 @@
+<p {{ attributes.defaults({class: 'small text-muted'}) }}>
+    {% set subAlbums = subAlbumCount ?? (publishedOnly ? album.publishedAlbumCount : album.albumCount) %}
+    {% if subAlbums > 0 %}
+        <span class="fa-solid fa-folder-open me-1"></span>{{ subAlbums }}
+        {{ subAlbums == 1 ? 'sub-album'|trans : 'sub-albums'|trans }}
+    {% else %}
+        {% set photos = photoCount ?? album.getPhotoCount(false) %}
+        <span class="fa-solid fa-image me-1"></span>{{ photos }}
+        {{ photos == 1 ? 'photo'|trans : 'photos'|trans }}
+    {% endif %}
+</p>

@@ -1,6 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-
 {% block page_title %}{{ 'Photos'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -13,12 +12,7 @@
         {% block header_title %}{{ 'Photo albums'|trans }}{% endblock %}
         {% block header_actions %}
             {% if years is not empty %}
-                {% include 'partials/year-switcher.html.twig' with {
-                    route: 'admin/photos/index',
-                    year: year,
-                    years: years,
-                    all_years: false,
-                } only %}
+                <twig:Application:YearSwitcher :years="years" :year="year" route="admin/photos/index" :allYears="false" />
             {% endif %}
             <twig:Application:Button variant="primary" href="{{ path('admin/photos/albums_create') }}">
                 <span class="fas fa-plus"></span> {{ 'Create album'|trans }}
@@ -33,11 +27,11 @@
     {% else %}
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xxl-6 g-3 mb-4">
             {% for album in albums %}
-                {% include 'partials/photo/admin/album-card.html.twig' with {
-                    'album': album,
-                    'subAlbumCount': cardCounts.subAlbums[album.id] ?? 0,
-                    'photoCount': cardCounts.photos[album.id] ?? 0,
-                } only %}
+                <twig:Photo:AlbumCardAdmin
+                    :album="album"
+                    :subAlbumCount="cardCounts.subAlbums[album.id] ?? 0"
+                    :photoCount="cardCounts.photos[album.id] ?? 0"
+                />
             {% endfor %}
         </div>
 

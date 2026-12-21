@@ -19,10 +19,7 @@
 {% block contents %}
     <div class="row">
         <div class="col-md-12">
-            {% include 'partials/application/review-queue.html.twig' with {
-                'heading': 'Polls'|trans,
-                'rows': rows,
-            } only %}
+            <twig:Application:ReviewQueue :heading="'Polls'|trans" :rows="rows" />
         </div>
     </div>
 {% endblock %}

@@ -1,10 +1,5 @@
-{#
-    {% include 'partials/application/social-links.html.twig' with {'links': company.getSocialLinks} only %}
-
-    Pass `inline` to get just the icons, for a card footer where there is no room to spell them out.
-#}
 {% if links|length > 0 %}
-    {% if inline|default(false) %}
+    {% if inline %}
         <span class="social-links social-links-inline">
             {% for link in links %}
                 <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer"

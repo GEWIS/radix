@@ -14,11 +14,7 @@
         <div class="d-flex flex-wrap align-items-center gap-2">
             {% include 'partials/filter-toggle.html.twig' with { target: 'news-filters' } only %}
 
-            {% include 'partials/year-switcher.html.twig' with {
-                route: 'news/index',
-                year: year,
-                years: years,
-            } only %}
+            <twig:Application:YearSwitcher :years="years" :year="year" route="news/index" />
         </div>
     </div>
 

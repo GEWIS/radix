@@ -22,19 +22,8 @@
                 {% endif %}
                 {{ album.name }}
             </h6>
-            {% include 'partials/photo/album-dates.html.twig' with { 'album': album } only %}
-            <p class="small text-muted mb-2">
-                {# subAlbumCount/photoCount are batched by the overview; fall back to the lazy counts elsewhere. #}
-                {% set subAlbums = subAlbumCount ?? album.albumCount %}
-                {% if subAlbums > 0 %}
-                    <span class="fa-solid fa-folder-open me-1"></span>{{ subAlbums }}
-                    {{ subAlbums == 1 ? 'sub-album'|trans : 'sub-albums'|trans }}
-                {% else %}
-                    {% set photos = photoCount ?? album.getPhotoCount(false) %}
-                    <span class="fa-solid fa-image me-1"></span>{{ photos }}
-                    {{ photos == 1 ? 'photo'|trans : 'photos'|trans }}
-                {% endif %}
-            </p>
+            <twig:Photo:AlbumDates :startDateTime="album.startDateTime" :endDateTime="album.endDateTime" />
+            <twig:Photo:AlbumCounts :album="album" :subAlbumCount="subAlbumCount" :photoCount="photoCount" class="mb-2" />
             <div class="btn-group btn-group-sm mt-auto" role="group">
                 <twig:Application:Button variant="primary" outline href="{{ path('admin/photos/album', { album: album.id }) }}">
                     <span class="fa-solid fa-images"></span> {{ 'Manage'|trans }}

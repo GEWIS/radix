@@ -42,13 +42,13 @@
         {% block header_actions %}
             {% if not isVirtual and (view.points is not empty or view.meetingLevelDocuments is not empty) %}
                 <twig:Application:Button variant="primary" outline href="{{ path('meetings/documents_zip', {'type': meeting.type.urlToken, 'number': meeting.number}) }}" data-turbo="false">
-                    <span class="fas fa-file-zipper" aria-hidden="true"></span>
+                    <twig:Association:DocumentIcon extension="zip" style="fas" />
                     {{ 'Download all documents'|trans }}
                 </twig:Application:Button>
             {% endif %}
             {% if minutesLatest %}
                 <twig:Application:Button variant="primary" outline href="{{ path('meetings/minutes_download', {'version': minutesLatest.id}) }}" data-turbo="false" title="{{ minutesLatest.versionLabel }}{% if minutesLatest.uploadedAt %}, {{ minutesLatest.uploadedAt|format_date('medium') }}{% endif %}">
-                    <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                    <twig:Association:DocumentIcon extension="pdf" style="fas" />
                     {{ 'Download minutes'|trans }}
                 </twig:Application:Button>
             {% endif %}
@@ -79,7 +79,7 @@
     {% if latest %}
         <div class="panel panel-surface my-0" data-version-count="{{ versionCount }}">
             <div class="panel-body d-flex align-items-center gap-3">
-                <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                <twig:Association:DocumentIcon extension="pdf" style="fas" />
                 <div class="flex-grow-1 min-w-0">
                     <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
                        target="_blank" class="fw-semibold d-block text-body">{{ document.name }}</a>
@@ -126,11 +126,9 @@
                 </a>
             </div>
             {% if versionCount > 1 %}
-                {% include 'partials/decision/version-history.html.twig' with {
-                    'versions': document.versions,
-                    'route': 'meetings/document_download',
-                    'collapseId': 'document-history-' ~ document.id,
-                } only %}
+                <twig:Association:VersionHistory :versions="document.versions"
+                                                 route="meetings/document_download"
+                                                 :collapseId="'document-history-' ~ document.id" />
             {% endif %}
         </div>
     {% endif %}
@@ -402,7 +400,7 @@
                             {% if effective %}
                                 <a href="{{ path('meetings/reference_download', {'version': effective.id}) }}" data-turbo="false"
                                    class="list-group-item-condensed">
-                                    <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                                    <twig:Association:DocumentIcon extension="pdf" style="fas" />
                                     <span class="flex-grow-1">
                                         <span class="fw-semibold d-block">{{ selection.referenceDocument.name }}</span>
                                         <span class="small text-muted">{{ effective.versionLabel }}{% if effective.uploadedAt %}, {{ effective.uploadedAt|format_date('medium') }}{% endif %}</span>

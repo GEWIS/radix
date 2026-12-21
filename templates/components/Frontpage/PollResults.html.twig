@@ -1,14 +1,3 @@
-{#
-    Pass `poll`, and optionally:
-    - `chosen`: the option this reader gave (or null), to mark their own answer
-    - `limit`: show only this many answers, most answered first (the archive cards)
-    - `compact`: the tighter row without vote counts or the closing total line
-
-    The totals come from the options themselves, so answers that have since been anonymised still count.
-#}
-{% set chosen = chosen|default(null) %}
-{% set limit = limit|default(null) %}
-{% set compact = compact|default(false) %}
 {% set total = poll.totalVotesCount %}
 {% set leading = poll.leadingOption %}
 {% set options = limit is null

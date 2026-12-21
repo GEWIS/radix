@@ -12,14 +12,8 @@
 
             {% include 'partials/search-toggle.html.twig' with { route: 'activity/search' } only %}
 
-            {% include 'partials/year-switcher.html.twig' with {
-                route: 'activity/archive',
-                upcoming_route: 'activity/index',
-                upcoming: true,
-                year: year,
-                years: years,
-                all_years: false,
-            } only %}
+            <twig:Application:YearSwitcher :years="years" :year="year" route="activity/archive"
+                                           :upcoming="true" upcomingRoute="activity/index" :allYears="false" />
         </div>
     </div>
 

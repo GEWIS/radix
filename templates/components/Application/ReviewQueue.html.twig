@@ -1,12 +1,4 @@
-{#
-    {% include 'partials/application/review-queue.html.twig' with {
-        'heading': 'Vacancies'|trans,
-        'rows': rows,
-    } only %}
-
-    `rows` is a list of ReviewQueueRow.
-#}
-<div class="panel">
+<div {{ attributes.defaults({class: 'panel'}) }}>
     <div class="panel-heading">
         <h3>{{ heading }}</h3>
     </div>

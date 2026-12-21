@@ -26,7 +26,7 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ album.name }}{% endblock %}
         {% block header_subtitle %}
-            {% include 'partials/photo/album-dates.html.twig' with { 'album': album } only %}
+            <twig:Photo:AlbumDates :startDateTime="album.startDateTime" :endDateTime="album.endDateTime" />
             {% set activity = album.linkedActivity %}
             {% if activity is not null %}
                 <p class="page-header-meta mb-0">
@@ -58,7 +58,7 @@
         <h5 class="text-muted mb-3">{{ 'Sub-albums'|trans }}</h5>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xxl-6 g-3 mb-4">
             {% for child in album.children %}
-                {% include 'partials/photo/admin/album-card.html.twig' with { 'album': child } only %}
+                <twig:Photo:AlbumCardAdmin :album="child" />
             {% endfor %}
         </div>
     {% endif %}

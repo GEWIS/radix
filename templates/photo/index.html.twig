@@ -12,12 +12,7 @@
 
                 {% include 'partials/search-toggle.html.twig' with { route: 'photo/search' } only %}
 
-                {% include 'partials/year-switcher.html.twig' with {
-                    route: 'photo/index',
-                    year: year,
-                    years: years,
-                    all_years: false,
-                } only %}
+                <twig:Application:YearSwitcher :years="years" :year="year" route="photo/index" :allYears="false" />
             </div>
         {% endif %}
     </div>

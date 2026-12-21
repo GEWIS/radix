@@ -27,12 +27,12 @@
             </div>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3 mb-4">
                 {% for album in albums %}
-                    {% include 'partials/photo/album-card.html.twig' with {
-                        'album': album,
-                        'subAlbumCount': cardCounts.subAlbums[album.id] ?? 0,
-                        'photoCount': cardCounts.photos[album.id] ?? 0,
-                        'badge': badges[album.id] ?? null,
-                    } only %}
+                    <twig:Photo:AlbumCard
+                        :album="album"
+                        :subAlbumCount="cardCounts.subAlbums[album.id] ?? 0"
+                        :photoCount="cardCounts.photos[album.id] ?? 0"
+                        :badge="badges[album.id] ?? null"
+                    />
                 {% endfor %}
             </div>
         {% endfor %}

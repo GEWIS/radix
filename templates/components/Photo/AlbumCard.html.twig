@@ -17,7 +17,7 @@
             </div>
             <div class="panel-body">
                 <h6 class="mb-1 text-body">
-                    {% if badge is defined and badge is not null %}
+                    {% if badge is not null %}
                         {% if badge.value == 'new' %}
                             <span class="badge badge-gewis-primary align-middle me-1">{{ 'New'|trans }}</span>
                         {% else %}
@@ -26,19 +26,9 @@
                     {% endif %}
                     {{ album.name }}
                 </h6>
-                {% include 'partials/photo/album-dates.html.twig' with { 'album': album } only %}
-                <p class="small text-muted mb-0">
-                    {# subAlbumCount/photoCount are batched by the overview; fall back to the lazy counts elsewhere. #}
-                    {% set subAlbums = subAlbumCount ?? album.publishedAlbumCount %}
-                    {% if subAlbums > 0 %}
-                        <span class="fa-solid fa-folder-open me-1"></span>{{ subAlbums }}
-                        {{ subAlbums == 1 ? 'sub-album'|trans : 'sub-albums'|trans }}
-                    {% else %}
-                        {% set photos = photoCount ?? album.getPhotoCount(false) %}
-                        <span class="fa-solid fa-image me-1"></span>{{ photos }}
-                        {{ photos == 1 ? 'photo'|trans : 'photos'|trans }}
-                    {% endif %}
-                </p>
+                <twig:Photo:AlbumDates :startDateTime="album.startDateTime" :endDateTime="album.endDateTime" />
+                <twig:Photo:AlbumCounts :album="album" :subAlbumCount="subAlbumCount" :photoCount="photoCount"
+                                        publishedOnly class="mb-0" />
             </div>
         </div>
     </a>

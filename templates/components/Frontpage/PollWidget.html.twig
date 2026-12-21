@@ -103,7 +103,7 @@
                     {% endfor %}
                 </div>
             {% else %}
-                {% include 'partials/frontpage/poll-results.html.twig' with {'poll': poll, 'chosen': chosen} only %}
+                <twig:Frontpage:PollResults :poll="poll" :chosen="chosen" />
 
                 {% if poll.isActive and not is_granted('ROLE_USER') %}
                     <p class="text-muted small mt-2 mb-0">{{ 'Sign in to answer this poll.'|trans }}</p>
