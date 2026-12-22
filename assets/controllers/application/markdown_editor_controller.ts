@@ -29,7 +29,7 @@ import { flattenFloatingLabel } from '../../js/floating_label.ts';
  * stored value is preserved.
  */
 /* stimulusFetch: 'lazy' */
-export default class extends Controller {
+export default class extends Controller<HTMLTextAreaElement> {
     static values = {
         toolbar: { type: String, default: 'full' },
         language: { type: String, default: 'en' },
@@ -126,7 +126,7 @@ export default class extends Controller {
     }
 
     private get textarea(): HTMLTextAreaElement {
-        return this.element as HTMLTextAreaElement;
+        return this.element;
     }
 
     private async createEditor(): Promise<void> {

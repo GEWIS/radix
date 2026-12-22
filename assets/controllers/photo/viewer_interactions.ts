@@ -1,3 +1,6 @@
+import type PhotoSwipeLightbox from 'photoswipe/lightbox';
+import type { PhotoSwipeKeydownEvent } from 'photoswipe/lightbox';
+
 interface MemberTag {
     id: number;
     lidnr: number;
@@ -145,7 +148,7 @@ export class ViewerInteractions {
     private placingPoint: { x: number; y: number } | null = null;
 
     constructor(
-        private readonly lightbox: any,
+        private readonly lightbox: PhotoSwipeLightbox,
         private readonly config: ViewerConfig,
     ) {
         this.lightbox.on('uiRegister', (): void => this.registerElements());
@@ -156,7 +159,7 @@ export class ViewerInteractions {
         });
         // PhotoSwipe handles 'z' and every arrow, and ignores a keydown prevented inside this hook, so the tag panel
         // can intercept the ones it needs.
-        this.lightbox.on('keydown', (event: any): void => {
+        this.lightbox.on('keydown', (event: PhotoSwipeKeydownEvent): void => {
             const key = event.originalEvent.key;
 
             if (this.placing) {
@@ -194,7 +197,7 @@ export class ViewerInteractions {
                 return;
             }
 
-            const original = event.originalEvent as KeyboardEvent;
+            const original = event.originalEvent;
             if (original.ctrlKey || original.altKey || original.metaKey || original.shiftKey) {
                 return;
             }
@@ -264,10 +267,15 @@ export class ViewerInteractions {
     }
 
     private registerElements(): void {
-        const ui = this.lightbox.pswp.ui;
+        const pswp = this.lightbox.pswp;
+        if (undefined === pswp) {
+            return;
+        }
+
+        const ui = pswp.ui;
 
         // Reposition the point markers whenever the image moves (zoom/pan) or the window resizes.
-        this.lightbox.pswp.on('zoomPanUpdate', (): void => this.positionMarkers());
+        pswp.on('zoomPanUpdate', (): void => this.positionMarkers());
         window.addEventListener('resize', this.onViewerResize);
 
         ui.registerElement({

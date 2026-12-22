@@ -1,15 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
 
-declare global {
-    interface Window {
-        bootstrap: {
-            Toast: {
-                getOrCreateInstance(element: Element): { show(): void };
-            };
-        };
-    }
-}
-
 /**
  * Shows the flashes the server rendered into the toast container.
  *

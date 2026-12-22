@@ -9,6 +9,8 @@ framework:
             # partial that nothing loads.
             - '*/assets/styles/_*.scss'
             - '*/assets/styles/**/_*.scss'
+            # Only the type check reads the declarations; mapping them would publish them.
+            - '*/assets/types/**'
         missing_import_mode: strict
 
 sensiolabs_typescript:
