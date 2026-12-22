@@ -88,6 +88,7 @@ phpstan: ## Static analysis using PHPStan
 
 # SWC compiles the TypeScript without checking it, so this is the only check of the types.
 typecheck: ## Type-check the TypeScript in assets/ with tsc (configured in tsconfig.json)
+	@$(PHP_CONT) types/fetch.sh
 	@$(PHP_CONT) tsc
 
 phpstan-pr: ## Regenerate the baseline against main, then analyse this branch against it

@@ -43,6 +43,11 @@ config/reference.php
 config/schema.json
 ###< app/local ###
 
+###> app/typecheck ###
+# Downloaded by types/fetch.sh.
+/types/vendor/
+###< app/typecheck ###
+
 ###> app/storage ###
 # Stored uploads and the regenerable image-variant cache (the flysystem storage root); see config/packages/flysystem.yaml.
 /data/

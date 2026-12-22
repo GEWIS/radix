@@ -1,6 +1,8 @@
 name: TypeScript Type Check
 
-# Only run this action on pull requests (creation, synchronisation, and reopening).
+# Only run this action on pull requests (creation, synchronisation, and reopening). The `changes` job selects the paths
+# instead of an `on.pull_request.paths` filter: a workflow that does not run never reports its check, which blocks the
+# pull request when the check is required. A job skipped through `if:` does report, and counts as passed.
 on: [pull_request]
 
 # Cancel running jobs that have become stale through updates to the ref (e.g., pushes to a pull request).
@@ -11,9 +13,45 @@ concurrency:
 permissions: {}
 
 jobs:
+    changes:
+        name: Detect TypeScript changes
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        outputs:
+            relevant: ${{ steps.filter.outputs.relevant }}
+
+        steps:
+            -   name: Checkout
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+                with:
+                    # The merge commit does not exist for a pull request with conflicts.
+                    ref: ${{ github.event.pull_request.head.sha }}
+                    # The diff below needs the merge base, but only trees and no blobs.
+                    fetch-depth: 0
+                    filter: blob:none
+                    persist-credentials: false
+
+            # Besides the TypeScript itself: the declarations and their versions (types/, importmap.php, composer.lock),
+            # the tsc version (Dockerfile), and the configuration of the check.
+            -   name: Check whether anything the type check reads changed
+                id: filter
+                env:
+                    BASE_SHA: ${{ github.event.pull_request.base.sha }}
+                    HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+                run: |
+                    if git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" \
+                        | grep -Eq '^(assets/.*\.ts|types/.*|tsconfig\.json|importmap\.php|composer\.lock|Dockerfile|\.github/workflows/type-check\.yml)$'; then
+                        echo "relevant=true" >> "$GITHUB_OUTPUT"
+                    else
+                        echo "relevant=false" >> "$GITHUB_OUTPUT"
+                    fi
+
     tsc:
         name: tsc
         runs-on: ubuntu-latest
+        needs: changes
+        if: needs.changes.outputs.relevant == 'true'
         permissions:
             contents: read
 
@@ -45,6 +83,9 @@ jobs:
                     curl -L --fail --no-progress-meter "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-${version}.tgz" \
                         | tar -xz -C "$RUNNER_TEMP/typescript" --strip-components=2 package/lib
                     echo "$RUNNER_TEMP/typescript" >> "$GITHUB_PATH"
+
+            -   name: Download the Stimulus declarations
+                run: types/fetch.sh
 
             -   name: Run tsc
                 run: tsc --pretty false

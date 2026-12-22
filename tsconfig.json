@@ -20,5 +20,6 @@
         }
     },
     "include": ["assets/**/*.ts", "types/**/*.d.ts"],
-    "exclude": ["assets/vendor"]
+    // types/vendor/ is still read through `paths`; the package's own test declarations in it are not.
+    "exclude": ["assets/vendor", "types/vendor"]
 }
