@@ -1,11 +1,11 @@
 {# Render once per page, outside any live component, so a re-render after the confirmed action cannot orphan it. #}
 <twig:Application:Modal id="confirm-modal" data-controller="confirm-modal">
-    {% block title %}<span data-confirm-modal-target="title"></span>{% endblock %}
-    {% block body %}
+    <twig:block name="title"><span data-confirm-modal-target="title"></span></twig:block>
+    <twig:block name="body">
         <p class="mb-0" data-confirm-modal-target="message"></p>
-    {% endblock %}
-    {% block footer %}
+    </twig:block>
+    <twig:block name="footer">
         <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
         <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-confirm-modal-target="confirm">{{ 'Confirm'|trans }}</twig:Application:Button>
-    {% endblock %}
+    </twig:block>
 </twig:Application:Modal>

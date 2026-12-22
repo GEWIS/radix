@@ -7,10 +7,12 @@ namespace App\Twig\Components\Application;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 /**
- * The Bootstrap modal shell: the backdrop, the dialog sizing and the header with its close button. The body and
- * footer are blocks; a modal that wraps them in a `<form>` overrides the `content` block, which replaces both while
- * the header stays. `centered` and `scrollable` add the matching `modal-dialog` class, and Stimulus attributes
- * pass through to the root element.
+ * The Bootstrap modal shell: the backdrop, the dialog sizing and the header with its close button. Pass `title`,
+ * `body` and `footer` through named slots (`<twig:block name="...">`) rather than explicit `{% block %}` overrides:
+ * the component pre-lexer keeps an explicit block body as raw source, so component tags inside it do not compile.
+ * A modal that wraps the body and footer in a `<form>` overrides the `content` slot, which replaces both while the
+ * header stays. `centered` and `scrollable` add the matching `modal-dialog` class, and Stimulus attributes pass
+ * through to the root element.
  */
 #[AsTwigComponent(
     name: 'Application:Modal',

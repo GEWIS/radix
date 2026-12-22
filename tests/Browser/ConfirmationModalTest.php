@@ -39,6 +39,17 @@ final class ConfirmationModalTest extends BrowserTestCase
             $client->getCrawler()->filter('#modal-delete-member-8030 form')->attr('action'),
         );
 
+        // The footer carries the action button as a real element: the modal passes its form to the Modal
+        // component through a named slot, so the component tag in it compiles instead of rendering as text.
+        self::assertCount(
+            2,
+            $client->getCrawler()->filter('#modal-delete-member-8030 .modal-footer button'),
+        );
+        self::assertSame(
+            'Delete member',
+            $client->getCrawler()->filter('#modal-delete-member-8030 .modal-footer button[type="submit"]')->text(),
+        );
+
         $client->getCrawler()->filter('#modal-delete-member-8030 [data-bs-dismiss="modal"]')->click();
         $client->waitForInvisibility('#modal-delete-member-8030.show');
     }

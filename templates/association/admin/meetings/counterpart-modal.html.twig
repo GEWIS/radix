@@ -3,7 +3,7 @@
 <twig:Application:Modal id="counterpart-modal" :title="'Link a virtual counterpart'|trans" centered scrollable
         data-controller="counterpart-modal decision-counterpart"
         data-decision-counterpart-url-value="{{ path('decision_decision_search') }}">
-    {% block body %}
+    <twig:block name="body">
         <p class="text-muted small">
             {{ 'A virtual meeting puts on the record what this meeting decided. Naming that decision keeps the two from being read as two, and hides it from the decision search in favour of this one.'|trans }}
         </p>
@@ -31,9 +31,9 @@
             <strong data-decision-counterpart-target="previewNumber"></strong>:
             <span data-decision-counterpart-target="previewContent"></span>
         </p>
-    {% endblock %}
-    {% block footer %}
+    </twig:block>
+    <twig:block name="footer">
         <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
         <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-counterpart-modal-target="confirm">{{ 'Link counterpart'|trans }}</twig:Application:Button>
-    {% endblock %}
+    </twig:block>
 </twig:Application:Modal>

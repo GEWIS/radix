@@ -98,21 +98,21 @@
                         </div>
 
                         <twig:Application:Modal id="{{ externalModalId }}" centered scrollable>
-                            {% block title %}
+                            <twig:block name="title">
                                 {{ "Sign up for '%name%'"|trans({'%name%': list.name}) }}
-                            {% endblock %}
-                            {% block body %}
+                            </twig:block>
+                            <twig:block name="content">
                                 <twig:Activity:ExternalSignupForm :signupList="list.listId" />
-                            {% endblock %}
+                            </twig:block>
                         </twig:Application:Modal>
 
                         {# No captcha: this creates no data (only remails a pending sign-up) and always reports
                            the same neutral result, so it never reveals whether an address is signed up. #}
                         <twig:Application:Modal id="{{ resendModalId }}" centered scrollable
                                                     :title="'Resend confirmation email'|trans">
-                            {% block body %}
+                            <twig:block name="content">
                                 <twig:Activity:ExternalSignupResendForm :signupList="list.listId" />
-                            {% endblock %}
+                            </twig:block>
                         </twig:Application:Modal>
                     {% endif %}
                 {% endif %}

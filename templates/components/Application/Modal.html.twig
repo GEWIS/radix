@@ -9,7 +9,10 @@
                 <div class="modal-body">
                     {% block body %}{% endblock %}
                 </div>
-                {% block footer %}{% endblock %}
+                {% set footerContent %}{% block footer %}{% endblock %}{% endset %}
+                {% if footerContent|trim is not empty %}
+                    <div class="modal-footer">{{ footerContent }}</div>
+                {% endif %}
             {% endblock %}
         </div>
     </div>
