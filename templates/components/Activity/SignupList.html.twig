@@ -42,14 +42,14 @@
         <twig:Application:Modal id="{{ signupModalId }}" centered scrollable
                 data-controller="modal-close" data-modal-close-list-id-value="{{ listId }}"
                 data-action="signup:success@window->modal-close#hide">
-            {% block title %}
+            <twig:block name="title">
                 {% if view.viewerHasSignup %}
                     {{ 'Edit your sign-up'|trans }}
                 {% else %}
                     {{ "Sign up for '%name%'"|trans({'%name%': view.name}) }}
                 {% endif %}
-            {% endblock %}
-            {% block content %}
+            </twig:block>
+            <twig:block name="content">
                 {{ form_start(form, {
                     attr: form.vars.attr|merge({
                         'data-action': 'live#action:prevent',
@@ -87,7 +87,7 @@
                         </twig:Application:Button>
                     </div>
                 {{ form_end(form) }}
-            {% endblock %}
+            </twig:block>
         </twig:Application:Modal>
     {% elseif view.viewerHasSignup %}
         <p class="text-success mb-3">

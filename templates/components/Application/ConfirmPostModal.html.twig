@@ -1,5 +1,5 @@
 <twig:Application:Modal :id="id" :title="title" centered scrollable>
-    {% block content %}
+    <twig:block name="content">
         <form method="post" action="{{ action }}">
             <div class="modal-body">
                 <p class="mb-0">{{ body }}</p>
@@ -13,5 +13,5 @@
                 <twig:Application:Button variant="{{ variant }}" :outline="outline" type="submit">{{ label }}</twig:Application:Button>
             </div>
         </form>
-    {% endblock %}
+    </twig:block>
 </twig:Application:Modal>

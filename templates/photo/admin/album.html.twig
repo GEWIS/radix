@@ -182,18 +182,18 @@
     {# Kept at page level so the modal is not inside the hidden selection toolbar; it posts the selection
        form through the button's form + formaction. #}
     <twig:Application:Modal id="delete-photos" :title="'Delete photos'|trans" scrollable>
-        {% block body %}
+        <twig:block name="body">
             <p class="mb-0">
                 {{ 'Are you sure you want to delete the selected photos? This cannot be undone.'|trans }}
             </p>
-        {% endblock %}
-        {% block footer %}
+        </twig:block>
+        <twig:block name="footer">
             <twig:Application:Button variant="link" data-bs-dismiss="modal">
                 {{ 'Cancel'|trans }}
             </twig:Application:Button>
             <twig:Application:Button variant="danger" type="submit" form="photo-admin-form" formaction="{{ path('admin/photos/photos_delete', { album: album.id }) }}">
                 {{ 'Delete photos'|trans }}
             </twig:Application:Button>
-        {% endblock %}
+        </twig:block>
     </twig:Application:Modal>
 {% endblock %}

@@ -144,6 +144,38 @@ final class SignupOverviewTest extends BrowserTestCase
         );
     }
 
+    /**
+     * The page-level confirm modal carries its footer buttons as real elements. The modal template passes its
+     * content to the Modal component through a named slot, so the component tags in it compile instead of rendering
+     * as text. The modal is hidden until a trigger opens it, so this asserts the buttons exist rather than reading
+     * their text.
+     */
+    public function testTheConfirmModalCarriesRealFooterButtons(): void
+    {
+        $client = static::createPantherClient();
+        $this->signIn(
+            $client,
+            '8010',
+        );
+        $client->request(
+            'GET',
+            self::SIGNUPS,
+        );
+
+        $client->waitFor('#confirm-modal .modal-footer');
+
+        self::assertCount(
+            2,
+            $client->getCrawler()->filter('#confirm-modal .modal-footer button'),
+        );
+        self::assertCount(
+            1,
+            $client->getCrawler()->filter(
+                '#confirm-modal .modal-footer button[data-confirm-modal-target="confirm"]',
+            ),
+        );
+    }
+
     private function checkedCount(Client $client): int
     {
         return intval($client->executeScript(
