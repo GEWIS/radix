@@ -6,10 +6,16 @@ PHPUnit runs inside the `app` container against isolated copies of both database
 
 ```
 make test-prepare      # (re)build both schemas from the mapping and load the seed; once, and after schema/fixture changes
-make test              # the ordinary suite; excludes Browser/
-make test-browser      # the Panther e2e suite; re-seeds when the run ends
+make test              # the ordinary suite in parallel; excludes Browser/
+make test-browser      # the Panther e2e suite in parallel; re-seeds when the run ends
 make test-coverage     # the ordinary suite's coverage of src/, as CI measures it
 ```
+
+`make test`, `make test-browser` and `make test-coverage` run ParaTest with one worker per CPU (capped at 8 for the
+ordinary suite and 4 for the browser suite). Each worker gets its own clone of the prepared `_test` databases and its
+own cache directory; `scripts/test-databases.php` creates the clones, and `make test-prepare` invalidates them.
+`TEST_PROCESSES` and `BROWSER_PROCESSES` override the worker count. Because every worker gets the seed, tests must still
+be independent of each other, as they already are under the rollback-per-test transaction.
 
 Run a single test through the container, e.g. `make exec cmd="bin/phpunit --filter SomeTest"` or a path. For the browser suite always use the make target, never a bare `bin/phpunit`.
 
@@ -36,4 +42,4 @@ The total is measured over the whole of `src/` from the ordinary suite's Clover 
 
 - CI records the summary on `main` and, on a pull request, annotates the files whose coverage fell and prints the comparison in the step summary. A drop does not fail the build; `tests/Coverage/check.php --fail-on-drop` enables that once the normal movement is known. A missing baseline (the first run, or an artifact past 30 days) is reported and skipped.
 - Line coverage is not a standard by itself: a test that asserts nothing raises it. The suite above, and the browser test required for user-facing behaviour, remain the standard.
-- Reproduce CI's number with `make test-coverage`. Both use PCOV, so the per-file HTML report is `php -d memory_limit=-1 bin/phpunit --coverage-html ./coverage` inside the container.
+- Reproduce CI's number with `make test-coverage`. Both use PCOV, which is off by default in development; the per-file HTML report is `php -d memory_limit=-1 -d pcov.enabled=1 bin/phpunit --coverage-html ./coverage` inside the container.

@@ -13,3 +13,12 @@ mercure:
                     iss: '%env(MERCURE_JWT_ISSUER)%'
                     sub: 'radix'
                     client_id: 'radix'
+
+# Browsers drop a `__Secure-` cookie over plain HTTP, and the test hub is served over http://localhost. The bundle
+# only picks the prefix-less name by itself in debug mode; the CI unit tests run without debug to keep Doctrine from
+# collecting a backtrace for every query.
+when@test:
+    mercure:
+        hubs:
+            default:
+                cookie_name: mercure_access_token

@@ -56,10 +56,17 @@ jobs:
 
             -   name: Prepare the test environment
                 uses: $/.github/actions/test-environment
+                with:
+                    coverage: none
+
+            -   name: Prepare the parallel test databases
+                env:
+                    APP_ENV: test
+                run: php scripts/test-databases.php 4
 
             # Nothing has to be installed or started for this: the runner image ships Chrome and ChromeDriver, and
             # Panther starts a web server of its own.
             -   name: Run the browser tests
                 env:
                     APP_ENV: test
-                run: bin/phpunit --testsuite "Browser Test Suite"
+                run: php -d opcache.enable_cli=1 vendor/bin/paratest --processes=4 --testsuite "Browser Test Suite"

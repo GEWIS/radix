@@ -35,6 +35,12 @@ jobs:
                 with:
                     env-file: .env.test
 
+            -   name: Cache Composer dependencies
+                uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+                with:
+                    path: vendor
+                    key: vendor-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+
             -   name: Install dependencies with Composer
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 

@@ -66,6 +66,12 @@ jobs:
             -   name: Prepare the test environment
                 uses: $/.github/actions/test-environment
 
+            -   name: Prepare the parallel test databases
+                env:
+                    APP_ENV: test
+                    APP_DEBUG: '0'
+                run: php scripts/test-databases.php 4
+
             # The default branch records the baseline a pull request is compared against. A missing artifact is not a
             # failure: the first run has nothing to compare against, and a fork cannot read one.
             -   name: Restore the coverage baseline
@@ -86,9 +92,12 @@ jobs:
             -   name: Run PHPUnit
                 env:
                     APP_ENV: test
+                    APP_DEBUG: '0'
                 run: |
                     mkdir -p var/coverage
-                    bin/phpunit --coverage-clover var/coverage/clover.xml
+                    php -d pcov.enabled=1 -d memory_limit=-1 -d opcache.enable_cli=1 vendor/bin/paratest \
+                      --processes=4 --coverage-clover var/coverage/clover.xml \
+                      --passthru-php="'-d' 'pcov.enabled=1' '-d' 'memory_limit=-1' '-d' 'opcache.enable_cli=1'"
 
             -   name: Summarise the coverage
                 env:

@@ -44,6 +44,29 @@ abstract class BrowserTestCase extends PantherTestCase
     private ?WebDriverDimension $viewportBefore = null;
 
     /**
+     * ParaTest starts several workers in one container, and every worker needs its own web server and Chromedriver.
+     * The token ParaTest assigns picks ports that do not overlap the defaults (9080 and 9515).
+     *
+     * @param array<mixed, mixed> $options
+     * @param array<mixed, mixed> $kernelOptions
+     * @param array<mixed, mixed> $managerOptions
+     */
+    #[Override]
+    protected static function createPantherClient(
+        array $options = [],
+        array $kernelOptions = [],
+        array $managerOptions = [],
+    ): Client {
+        $token = (int) ($_SERVER['TEST_TOKEN'] ?? 0);
+
+        return parent::createPantherClient(
+            $options + ['port' => 9080 + $token],
+            $kernelOptions,
+            $managerOptions + ['port' => 9515 + $token],
+        );
+    }
+
+    /**
      * Chromium writes its profile into `XDG_CONFIG_HOME` and `XDG_DATA_HOME`. The application image points both at
      * Caddy's directories, which are owned by root while the container runs as `nonroot`, and Chromium then exits
      * before the first page with no usable diagnostic. `make test-browser` points both at a writable directory; this

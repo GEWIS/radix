@@ -497,12 +497,14 @@ final class MemberRepositoryTest extends DatabaseTestCase
     {
         $member = $this->build->member();
 
+        // The search also matches substrings of seeded student numbers and email addresses, so a small page can
+        // leave out this member when its generated number shares digits with them.
         $page = iterator_to_array(
             $this->repository->paginateForOverview(
                 (string) $member->lidnr,
                 MemberFilter::Everyone,
                 1,
-                10,
+                10000,
             ),
             false,
         );

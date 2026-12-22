@@ -8,6 +8,12 @@ description: Install the system dependencies, PHP, the application dependencies,
 # The postgresql and valkey service containers stay in the calling workflows: a composite action cannot declare
 # services. Everything else here is identical for both, so a new PHP extension or migration set is added once.
 
+inputs:
+    coverage:
+        description: The coverage driver to install (pcov for the unit tests, none where coverage is not collected).
+        required: false
+        default: pcov
+
 runs:
     using: composite
     steps:
@@ -24,18 +30,32 @@ runs:
             uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
             with:
                 php-version: '8.5'
-                extensions: 'curl, ffi, gd, intl, opcache, pcntl, pdo_pgsql, redis, sockets, zip'
+                extensions: 'curl, ffi, gd, intl, opcache, pcntl, pdo_pgsql, posix, redis, sockets, zip'
                 # PCOV rather than Xdebug: line coverage is enough and PCOV is faster. Without a directory, PCOV
-                # measures everything the entry point can reach, so it is restricted to `src`. It is installed for
-                # both workflows; the browser one simply never asks PHPUnit for coverage.
-                coverage: pcov
+                # measures everything the entry point can reach, so it is restricted to `src`. The browser workflow
+                # passes `none`: it never asks PHPUnit for coverage, and instrumenting would only slow it down.
+                coverage: ${{ inputs.coverage }}
+                # setup-php enables a JIT that is incompatible with PCOV, which replaces zend_execute_ex(). Loading
+                # both makes PHP warn and disable the JIT on every invocation, so the JIT is disabled explicitly
+                # when PCOV is installed.
+                #
                 # The image sets date.timezone to Europe/Amsterdam and PHPUnit sets the same. The console commands
                 # below would write the fixtures in UTC, which the tests then read as Europe/Amsterdam.
-                ini-values: 'memory_limit=-1, pcov.directory=${{ github.workspace }}/src, date.timezone=Europe/Amsterdam'
+                ini-values: >-
+                    memory_limit=-1, opcache.enable_cli=1,
+                    ${{ inputs.coverage != 'none' && 'opcache.jit=disable,' || '' }}
+                    pcov.directory=${{ github.workspace }}/src, date.timezone=Europe/Amsterdam
 
         -   name: Setup problem matchers for PHPUnit
             shell: bash
             run: echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+
+        -   name: Cache Composer dependencies
+            id: vendor-cache
+            uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+            with:
+                path: vendor
+                key: vendor-${{ runner.os }}-${{ hashFiles('composer.lock') }}
 
         -   name: Install dependencies with Composer
             uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
@@ -63,6 +83,7 @@ runs:
             shell: bash
             env:
                 APP_ENV: test
+                APP_DEBUG: '0'
             # Run the migrations rather than doctrine:schema:create so the test databases are built the same way as
             # development and production. This ensures extensions like unaccent are created and that any
             # migration-specific behaviour is tested. The --no-interaction flag prevents prompts.
@@ -74,6 +95,7 @@ runs:
             shell: bash
             env:
                 APP_ENV: test
+                APP_DEBUG: '0'
             run: |
                 bin/console app:fixtures:load --no-interaction
                 bin/console app:decision:generate

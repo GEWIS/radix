@@ -29,6 +29,9 @@ LAST_COMMIT     := $(shell git rev-parse --short HEAD 2>/dev/null || echo abcabc
 HOST_UID        := $(shell id -u)
 HOST_GID        := $(shell id -g)
 SHELL           := /bin/bash
+# Each worker gets its own cloned test databases and cache directory; see scripts/test-databases.php.
+TEST_PROCESSES    ?= $(shell n=$$(nproc 2>/dev/null || echo 4); if [ "$$n" -gt 8 ]; then n=8; fi; echo "$$n")
+BROWSER_PROCESSES ?= 4
 
 ## -- radix --------------------------------------------------------------------
 help: ## Outputs this help screen
@@ -90,16 +93,18 @@ phpstan-pr: ## Regenerate the baseline against main, then analyse this branch ag
 	@git checkout -
 	@$(PHP) ./vendor/bin/phpstan analyse -c phpstan.dist.neon --memory-limit 1G --no-progress
 
-test: ## Start tests with phpunit, pass the parameter "c=" to add options to phpunit, example: make test c="--stop-on-failure" (browser tests: make test-browser)
+test: ## Run tests in parallel with ParaTest, pass the parameter "c=" to add options to phpunit, example: make test c="--stop-on-failure" (browser tests: make test-browser)
 	@$(eval c ?=)
-	@$(DOCKER_COMP) exec -T -e APP_ENV=test app bin/phpunit $(c)
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d opcache.enable_cli=1 -d pcov.enabled=0 scripts/test-databases.php $(TEST_PROCESSES)
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d opcache.enable_cli=1 -d pcov.enabled=0 vendor/bin/paratest --processes=$(TEST_PROCESSES) $(c)
 
 # The server the browser drives uses a connection of its own, outside the transaction every other test is rolled
 # back with, so signing in leaves security events behind that the rest of the suite counts. The seed is put back when
 # the run ends, passed or failed, because otherwise `make test` fails afterwards on rows it cannot account for.
 test-browser: ## Run the browser tests, which drive Chromium against a server of their own (excluded from `make test`, reseeds afterwards)
 	@$(eval c ?=)
-	@$(DOCKER_COMP) exec -T -e APP_ENV=test -e XDG_CONFIG_HOME=/tmp/radix-browser/config -e XDG_DATA_HOME=/tmp/radix-browser/data app bin/phpunit --testsuite "Browser Test Suite" $(c); \
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d opcache.enable_cli=1 -d pcov.enabled=0 scripts/test-databases.php $(BROWSER_PROCESSES)
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test -e XDG_CONFIG_HOME=/tmp/radix-browser/config -e XDG_DATA_HOME=/tmp/radix-browser/data app php -d opcache.enable_cli=1 -d pcov.enabled=0 vendor/bin/paratest --processes=$(BROWSER_PROCESSES) --testsuite "Browser Test Suite" $(c); \
 		status=$$?; \
 		$(MAKE) --no-print-directory test-prepare; \
 		exit $$status
@@ -107,7 +112,10 @@ test-browser: ## Run the browser tests, which drive Chromium against a server of
 # Only the ordinary suite is measured; browser coverage is not part of the number. Covering all of src needs more than
 # the container's 512M default, so the memory limit is raised rather than letting PHPUnit abort.
 test-coverage: ## Print the coverage of src/, which is the number CI compares against the default branch
-	@$(DOCKER_COMP) exec -T -e APP_ENV=test app sh -c 'mkdir -p var/coverage && php -d memory_limit=-1 bin/phpunit --coverage-clover var/coverage/clover.xml && php tests/Coverage/summary.php'
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test app mkdir -p var/coverage
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d opcache.enable_cli=1 -d pcov.enabled=0 scripts/test-databases.php $(TEST_PROCESSES)
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d memory_limit=-1 -d opcache.enable_cli=1 -d pcov.enabled=1 vendor/bin/paratest --processes=$(TEST_PROCESSES) --coverage-clover var/coverage/clover.xml --passthru-php="'-d' 'pcov.enabled=1' '-d' 'memory_limit=-1' '-d' 'opcache.enable_cli=1'"
+	@$(DOCKER_COMP) exec -T -e APP_ENV=test app php -d memory_limit=-1 tests/Coverage/summary.php
 
 # The schemas are built from the mapping metadata rather than by the migrations: what the tests run against is what
 # the entities say, and the migrations are checked separately by the migration workflow. The projection is filled by
@@ -121,6 +129,9 @@ test-prepare: ## Prepare the isolated test databases: (re)build both schemas and
 	@$(SYMFONY_TEST) doctrine:migrations:migrate --no-interaction $(APPLICATION_MIGRATIONS)
 	@$(SYMFONY_TEST) app:fixtures:load --no-interaction
 	@$(SYMFONY_TEST) app:decision:generate --no-interaction
+	@# The clones and the filesystem cache pools hold state derived from the previous seed; both are rebuilt on the
+	@# next `make test`.
+	@rm -rf var/cache/test/pools var/cache/test/*/pools var/cache/test/parallel-databases
 
 ## -- Docker -------------------------------------------------------------------
 builddev: buildappdev ## Builds the development Docker images

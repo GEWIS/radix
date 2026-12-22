@@ -9,9 +9,36 @@ use Override;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 
+use function getenv;
+
 class Kernel extends BaseKernel
 {
     use MicroKernelTrait;
+
+    /**
+     * Each parallel worker gets its own cache directory. The filesystem cache pools hold the second-level cache and
+     * rate limiter entries, which must not be shared between workers whose database transactions roll back
+     * independently.
+     */
+    #[Override]
+    public function getCacheDir(): string
+    {
+        $cacheDir = parent::getCacheDir();
+
+        if ('test' !== $this->getEnvironment()) {
+            return $cacheDir;
+        }
+
+        $token = $_SERVER['TEST_TOKEN'] ?? $_ENV['TEST_TOKEN'] ?? getenv('TEST_TOKEN');
+        if (
+            false === $token
+            || '' === $token
+        ) {
+            return $cacheDir;
+        }
+
+        return $cacheDir . '/' . $token;
+    }
 
     #[Override]
     public function boot(): void
