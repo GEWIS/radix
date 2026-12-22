@@ -213,7 +213,7 @@
                                     <span class="fas fa-envelope"></span> {{ 'Email the waiting list'|trans }}
                                 </twig:Application:Button>
                             {% elseif list.limitedCapacity and isBoard %}
-                                <button type="button" class="btn btn-sm btn-outline-gewis-primary" {{ drawReady ? '' : 'disabled' }}
+                                <twig:Application:Button variant="primary" outline size="sm" :disabled="not drawReady"
                                         data-bs-toggle="modal" data-bs-target="#confirm-modal"
                                         data-confirm-title="{{ 'Run the draw?'|trans }}"
                                         data-confirm-message="{{ 'Run the draw now? This admits people up to capacity and it cannot be undone.'|trans }}"
@@ -222,7 +222,7 @@
                                         data-confirm-live-args='{"listId": {{ list.listId }}}'>
                                     <span class="fas {{ isFcfs ? 'fa-list-ol' : 'fa-dice' }}"></span>
                                     {{ isFcfs ? 'First-come-first-served'|trans : 'Random draw'|trans }}
-                                </button>
+                                </twig:Application:Button>
                                 {% if isFcfs %}
                                     <twig:Application:Button variant="primary" outline size="sm" data-action="live#action" data-live-action-param="openComposer" data-live-scope-param="expected-admitted">
                                         <span class="fas fa-envelope"></span> {{ 'Email the expected admittees'|trans }}
@@ -546,16 +546,17 @@
                             <twig:Application:Button variant="secondary" outline data-action="live#action" data-live-action-param="sendTest">
                                 {{ 'Send a test to me'|trans }}
                             </twig:Application:Button>
-                            <button type="button" class="btn btn-gewis-primary" {{ recipients is empty ? 'disabled' }}
+                            {% set sendLiveArgs = people ? '{}' : '{"listId": ' ~ list.listId ~ '}' %}
+                            <twig:Application:Button variant="primary" :disabled="recipients is empty"
                                     data-bs-toggle="modal" data-bs-target="#confirm-modal"
                                     data-confirm-title="{{ 'Send this email?'|trans }}"
                                     data-confirm-message="{{ 'The selected recipients will receive this email immediately. This cannot be undone.'|trans }}"
                                     data-confirm-label="{{ 'Send'|trans }}"
                                     data-confirm-live-action="{{ people ? 'sendToPeople' : 'sendEmail' }}"
-                                    data-confirm-live-args='{{ people ? '{}' : '{"listId": ' ~ list.listId ~ '}' }}'>
+                                    data-confirm-live-args='{{ sendLiveArgs }}'>
                                 <span class="fas fa-paper-plane"></span>
                                 {{ recipients is empty ? 'Send'|trans : 'Send to %count%'|trans({'%count%': recipients|length}) }}
-                            </button>
+                            </twig:Application:Button>
                         </span>
                     </div>
                 </div>

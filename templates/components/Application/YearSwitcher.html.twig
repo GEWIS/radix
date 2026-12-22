@@ -6,10 +6,10 @@
     {% set older_url = older_years is not empty ? path(route, query|merge({year: max(older_years)})) : null %}
 
     <div class="btn-group">
-        <a class="btn btn-outline-secondary {{ older_url is null ? 'disabled' }}"
-           href="{{ older_url ?? '#' }}" aria-label="{{ 'Older'|trans }}">
+        <twig:Application:Button variant="secondary" outline class="{{ older_url is null ? 'disabled' : '' }}"
+          href="{{ older_url ?? '#' }}" aria-label="{{ 'Older'|trans }}">
             <span class="fas fa-chevron-left"></span>
-        </a>
+        </twig:Application:Button>
         <div class="btn-group">
             <twig:Application:Button variant="secondary" outline class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                 {# Year 0 is the "undated" bucket (items without a start date), so it is labelled
@@ -46,9 +46,9 @@
                 {% endfor %}
             </ul>
         </div>
-        <a class="btn btn-outline-secondary {{ newer_url is null ? 'disabled' }}"
-           href="{{ newer_url ?? '#' }}" aria-label="{{ 'Newer'|trans }}">
+        <twig:Application:Button variant="secondary" outline class="{{ newer_url is null ? 'disabled' : '' }}"
+          href="{{ newer_url ?? '#' }}" aria-label="{{ 'Newer'|trans }}">
             <span class="fas fa-chevron-right"></span>
-        </a>
+        </twig:Application:Button>
     </div>
 {% endif %}

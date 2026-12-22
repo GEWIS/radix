@@ -22,11 +22,11 @@
             {% set older = selectedIndex is not null and selectedIndex < meetings|length - 1 ? meetings[selectedIndex + 1] : null %}
 
             <div class="btn-group">
-                <a class="btn btn-outline-secondary {{ older is null ? 'disabled' }}"
+                <twig:Application:Button variant="secondary" outline class="{{ older is null ? 'disabled' : '' }}"
                    href="{{ older ? path('admin/meetings/authorizations', {'number': older.number}) : '#' }}"
                    aria-label="{{ 'Older'|trans }}">
                     <span class="fas fa-chevron-left"></span>
-                </a>
+                </twig:Application:Button>
                 <div class="btn-group">
                     <twig:Application:Button variant="secondary" outline class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                         {{ meetings|first.type.getName|trans }} {{ number }}
@@ -42,11 +42,11 @@
                         {% endfor %}
                     </ul>
                 </div>
-                <a class="btn btn-outline-secondary {{ newer is null ? 'disabled' }}"
+                <twig:Application:Button variant="secondary" outline class="{{ newer is null ? 'disabled' : '' }}"
                    href="{{ newer ? path('admin/meetings/authorizations', {'number': newer.number}) : '#' }}"
                    aria-label="{{ 'Newer'|trans }}">
                     <span class="fas fa-chevron-right"></span>
-                </a>
+                </twig:Application:Button>
             </div>
         {% endblock %}
     {% endembed %}

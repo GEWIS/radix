@@ -80,22 +80,21 @@
                                 <div class="d-none small text-danger mt-1" data-document-upload-target="error"></div>
                             </div>
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-danger"
+                        {# A document whose series has comments is only marked removed, so the message
+                           follows the series count, not this appearance's own. #}
+                        {% set confirmMessage = seriesCommentCount > 0
+                            ? 'This removes "%name%" from this meeting. Its discussion is kept.'|trans({'%name%': document.name})
+                            : 'This removes "%name%" with all its versions.'|trans({'%name%': document.name}) %}
+                        <twig:Application:Button variant="danger" outline size="sm"
                                 data-bs-toggle="modal" data-bs-target="#confirm-modal"
                                 data-confirm-title="{{ 'Remove document?'|trans }}"
-                                {# A document whose series has comments is only marked removed, so the message
-                                   follows the series count, not this appearance's own. #}
-                                {% if seriesCommentCount > 0 %}
-                                    data-confirm-message="{{ 'This removes "%name%" from this meeting. Its discussion is kept.'|trans({'%name%': document.name}) }}"
-                                {% else %}
-                                    data-confirm-message="{{ 'This removes "%name%" with all its versions.'|trans({'%name%': document.name}) }}"
-                                {% endif %}
+                                data-confirm-message="{{ confirmMessage }}"
                                 data-confirm-label="{{ 'Remove'|trans }}"
                                 data-confirm-live-action="deleteDocument"
                                 data-confirm-live-args='{"id": {{ document.id }}}'
                                 aria-label="{{ 'Remove'|trans }}">
                             <span class="far fa-trash-can" aria-hidden="true"></span>
-                        </button>
+                        </twig:Application:Button>
                     {% endif %}
                 </div>
             </div>

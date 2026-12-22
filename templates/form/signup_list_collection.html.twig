@@ -143,10 +143,10 @@
             {% endfor %}
         </div>
         {% if form.vars.allow_add and not form.vars.disabled %}
-            <button type="button" class="btn btn-sm btn-outline-secondary{{ 'field' != kind ? ' mt-2' }}"
+            <twig:Application:Button variant="secondary" outline size="sm" class="{{ 'field' != kind ? 'mt-2' : '' }}"
                     data-action="form-collection#add">
                 <span class="fas fa-plus"></span> {{ add_label }}
-            </button>
+            </twig:Application:Button>
         {% endif %}
     </div>
 {% endmacro %}

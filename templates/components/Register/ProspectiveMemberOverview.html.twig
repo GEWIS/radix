@@ -62,10 +62,10 @@
                             {% endif %}
                         </td>
                         <td class="text-end">
-                            <a class="btn btn-sm {{ prospective.isPaymentSettled ? 'btn-gewis-primary' : 'btn-outline-gewis-primary' }}"
+                            <twig:Application:Button variant="primary" size="sm" :outline="not prospective.isPaymentSettled"
                                href="{{ path('join_prospective_member_show', {id: prospective.lidnr}) }}">
                                 {{ prospective.isPaymentSettled ? 'Review'|trans : 'Open'|trans }}
-                            </a>
+                            </twig:Application:Button>
                         </td>
                     </tr>
                 {% endfor %}
