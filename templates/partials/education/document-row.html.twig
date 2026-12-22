@@ -8,8 +8,8 @@
 
         <div class="flex-grow-1 overflow-hidden">
             <span class="d-block fw-semibold">
-                {{ summary ? type.label|trans : document.examType.label|trans }}
-                &middot; {{ document.date|date('j F Y') }}
+                {{ summary ? type.label|trans : document.examType.label|trans }},
+                {{ document.date|date('j F Y') }}
             </span>
             <span class="d-block small text-body-secondary">
                 {% if summary %}
@@ -38,14 +38,14 @@
             {% elseif downloadable %}
                 <form method="post" action="{{ path('education/document_request', {document: document.id}) }}">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('download-course-document') }}">
-                    <button type="submit" class="btn btn-sm btn-gewis-primary">
+                    <twig:Application:Button variant="primary" size="sm" type="submit">
                         <span class="fas fa-download" aria-hidden="true"></span> {{ 'Download'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 </form>
             {% else %}
-                <a href="{{ path('user_login') }}" class="btn btn-sm btn-outline-secondary">
+                <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('user_login') }}">
                     <span class="fas fa-lock" aria-hidden="true"></span> {{ 'Log in to open'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         </div>
     </div>

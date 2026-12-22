@@ -27,7 +27,7 @@
                                    aria-label="{{ 'Search courses'|trans }}"
                                    placeholder="{{ 'Course code or course name, try 2IL50'|trans }}">
                         </div>
-                        <button type="submit" class="btn btn-gewis-primary">{{ 'Search courses'|trans }}</button>
+                        <twig:Application:Button variant="primary" type="submit">{{ 'Search courses'|trans }}</twig:Application:Button>
                     </form>
                     {% if topCourses is not empty %}
                         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -84,7 +84,7 @@
                                 <h5 class="mb-0">
                                     <a class="stretched-link"
                                        href="{{ path('education/course', {code: document.course.code}) }}">
-                                        {{ document.course.code }} &middot; {{ document.course.name }}
+                                        {{ document.course.code }}, {{ document.course.name }}
                                     </a>
                                 </h5>
                                 <span class="d-block small text-body-secondary">

@@ -1,0 +1,22 @@
+{% if links|length > 0 %}
+    {% if inline %}
+        <span class="social-links social-links-inline">
+            {% for link in links %}
+                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer"
+                   title="{{ link.getPlatform.name }}">
+                    <span class="{{ link.getPlatform.icon }}" aria-hidden="true"></span>
+                    <span class="visually-hidden">{{ link.getPlatform.name }}</span>
+                </a>
+            {% endfor %}
+        </span>
+    {% else %}
+        <ul class="social-links list-unstyled mb-0">
+            {% for link in links %}
+                <li>
+                    <span class="{{ link.getPlatform.icon }} social-links-icon" aria-hidden="true"></span>
+                    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.getDisplayHandle }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endif %}

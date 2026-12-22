@@ -1,7 +1,5 @@
 {% extends 'layout.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-
 {% block page_title %}{{ 'Authorizations'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block breadcrumbs %}
@@ -57,11 +55,10 @@
                             <p>
                                 {{ 'You have authorized %name% to vote on your behalf during this GMM.'|trans({'%name%': authorization.recipient.fullName}) }}
                             </p>
-                            <button type="button" class="btn btn-outline-danger"
-                                    data-bs-toggle="modal" data-bs-target="#revoke-authorization-modal">
+                            <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#revoke-authorization-modal">
                                 <span class="fas fa-user-minus" aria-hidden="true"></span>
                                 {{ 'Revoke authorization'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         {% else %}
                             <div data-controller="member-search"
                                  data-member-search-mode-value="select"
@@ -79,9 +76,9 @@
                                         {{ form_errors(form.recipient) }}
                                     </div>
                                     {{ form_row(form.agreement) }}
-                                    <button type="submit" class="btn btn-gewis-primary">
+                                    <twig:Application:Button variant="primary" type="submit">
                                         {{ 'Authorize'|trans }}
-                                    </button>
+                                    </twig:Application:Button>
                                 {{ form_end(form) }}
                             </div>
                         {% endif %}
@@ -96,17 +93,17 @@
             <span class="fas fa-user-minus" aria-hidden="true"></span>
             {{ 'Revoke authorization'|trans }}
         {% endset %}
-        {{ modals.confirm_modal(
-            'revoke-authorization-modal',
-            path('members/authorizations/revoke'),
-            csrf_token('authorization_revoke'),
-            'Revoke authorization?'|trans,
-            '%name% will no longer be allowed to vote on your behalf and will be notified by email.'|trans({
+        <twig:Application:ConfirmPostModal
+            id="revoke-authorization-modal"
+            :action="path('members/authorizations/revoke')"
+            :token="csrf_token('authorization_revoke')"
+            :title="'Revoke authorization?'|trans"
+            :body="'%name% will no longer be allowed to vote on your behalf and will be notified by email.'|trans({
                 '%name%': authorization.recipient.fullName,
-            }),
-            revoke_label,
-            'outline-danger',
-            {'meeting': meeting.number},
-        ) }}
+            })"
+            :label="revoke_label"
+            variant="danger" outline
+            :fields="{'meeting': meeting.number}"
+        />
     {% endif %}
 {% endblock %}

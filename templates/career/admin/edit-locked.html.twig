@@ -12,13 +12,11 @@
 {% block contents %}
     <div class="row">
         <div class="col-md-8">
-            {% include 'partials/application/edit-lock-notice.html.twig' with {
-                'lock': lock,
-                'subject': 'this company'|trans,
-                'backUrl': path('admin/career/companies/view', {'company': company.id}),
-                'backLabel': 'Back to the company'|trans,
-                'takeOverUrl': path('admin/career/companies/edit', {'company': company.id, 'take': 1}),
-            } only %}
+            <twig:Application:EditLockNotice :lock="lock"
+                                             :subject="'this company'|trans"
+                                             :backUrl="path('admin/career/companies/view', {'company': company.id})"
+                                             :backLabel="'Back to the company'|trans"
+                                             :takeOverUrl="path('admin/career/companies/edit', {'company': company.id, 'take': 1})" />
         </div>
     </div>
 {% endblock %}

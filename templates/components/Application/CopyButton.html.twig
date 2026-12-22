@@ -1,0 +1,19 @@
+{% if label is empty %}
+    <twig:Application:Button variant="{{ variant }}" :outline="outline" size="{{ size }}"
+            data-controller="copy" data-copy-text-value="{{ text }}" data-action="copy#copy"
+            title="{{ title }}" aria-label="{{ title }}">
+        {% if icon is not empty %}
+            <span class="{{ icon }}" aria-hidden="true"></span>
+        {% endif %}
+    </twig:Application:Button>
+{% else %}
+    <span data-controller="copy" data-copy-text-value="{{ text }}" {{ attributes }}>
+        <twig:Application:Button variant="{{ variant }}" :outline="outline" size="{{ size }}"
+                data-action="copy#copy" data-copy-copied-label="{{ copiedLabel }}">
+            {% if icon is not empty %}
+                <span class="{{ icon }}" aria-hidden="true"></span>
+            {% endif %}
+            <span data-copy-target="label">{{ label }}</span>
+        </twig:Application:Button>
+    </span>
+{% endif %}

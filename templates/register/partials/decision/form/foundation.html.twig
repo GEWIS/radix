@@ -52,10 +52,9 @@
             {% endfor %}
         </div>
         {{ form_errors(form.members) }}
-        <button type="button" class="btn btn-outline-gewis-primary" data-action="form-collection#add"
-                data-form-collection-target="add">
-            {{ 'Add Member'|trans }}
-        </button>
+        <twig:Application:Button variant="primary" outline data-action="form-collection#add" data-form-collection-target="add">
+            {{ 'Add member'|trans }}
+        </twig:Application:Button>
     </div>
 
     <div class="decision-form-actions">

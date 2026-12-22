@@ -34,10 +34,9 @@
                         <p class="text-body-secondary">
                             {{ 'It should start on its own. If it does not, use the button below.'|trans }}
                         </p>
-                        <a class="btn btn-gewis-primary" href="#" data-turbo="false"
-                           data-education--download-poll-target="link">
+                        <twig:Application:Button variant="primary" href="#" data-turbo="false" data-education--download-poll-target="link">
                             <span class="fas fa-download" aria-hidden="true"></span> {{ 'Download'|trans }}
-                        </a>
+                        </twig:Application:Button>
                     </div>
 
                     <div class="d-none" data-education--download-poll-target="failed">
@@ -46,8 +45,7 @@
                         <p class="text-body-secondary">
                             {{ 'Something went wrong while watermarking this document. Try again, and let the education officer know if it keeps happening.'|trans }}
                         </p>
-                        <a class="btn btn-outline-secondary"
-                           href="{{ path('education/course', {code: course.code}) }}">{{ 'Back to %code%'|trans({'%code%': course.code}) }}</a>
+                        <twig:Application:Button variant="secondary" outline href="{{ path('education/course', {code: course.code}) }}">{{ 'Back to %code%'|trans({'%code%': course.code}) }}</twig:Application:Button>
                     </div>
                 </div>
             </div>

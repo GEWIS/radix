@@ -23,85 +23,72 @@
                     <span class="fas fa-circle-check"></span> {{ 'You are signed up.'|trans }}
                 </span>
                 {% if view.fieldNames is not empty %}
-                    <button type="button" class="btn btn-sm btn-outline-gewis-primary"
-                            data-bs-toggle="modal" data-bs-target="#{{ signupModalId }}">
+                    <twig:Application:Button variant="primary" outline size="sm" data-bs-toggle="modal" data-bs-target="#{{ signupModalId }}">
                         <span class="fas fa-pen"></span> {{ 'Edit sign-up'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 {% endif %}
-                <button type="button" class="btn btn-sm btn-outline-danger"
-                        data-bs-toggle="modal" data-bs-target="#confirm-modal"
-                        data-confirm-title="{{ 'Unsubscribe?'|trans }}"
-                        data-confirm-message="{{ 'Are you sure you want to unsubscribe from this sign-up list?'|trans }}"
-                        data-confirm-label="{{ 'Unsubscribe'|trans }}"
-                        data-confirm-live-action="withdraw">
+                <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#confirm-modal" data-confirm-title="{{ 'Unsubscribe?'|trans }}" data-confirm-message="{{ 'Are you sure you want to unsubscribe from this sign-up list?'|trans }}" data-confirm-label="{{ 'Unsubscribe'|trans }}" data-confirm-live-action="withdraw">
                     <span class="fas fa-user-minus"></span> {{ 'Unsubscribe'|trans }}
-                </button>
+                </twig:Application:Button>
             {% else %}
-                <button type="button" class="btn btn-sm btn-gewis-primary"
-                        data-bs-toggle="modal" data-bs-target="#{{ signupModalId }}">
+                <twig:Application:Button variant="primary" size="sm" data-bs-toggle="modal" data-bs-target="#{{ signupModalId }}">
                     <span class="fas fa-user-plus"></span> {{ 'Sign up'|trans }}
-                </button>
+                </twig:Application:Button>
             {% endif %}
         </div>
 
         {# The id keeps idiomorph from replacing the modal, so modal-close stays connected and can hide it on the
            scoped signup:success event after a re-render. #}
-        <div class="modal fade" id="{{ signupModalId }}" tabindex="-1" aria-hidden="true"
-             data-controller="modal-close" data-modal-close-list-id-value="{{ listId }}"
-             data-action="signup:success@window->modal-close#hide">
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            {% if view.viewerHasSignup %}
-                                {{ 'Edit your sign-up'|trans }}
-                            {% else %}
-                                {{ "Sign up for '%name%'"|trans({'%name%': view.name}) }}
-                            {% endif %}
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                aria-label="{{ 'Close'|trans }}"></button>
-                    </div>
-                    {{ form_start(form, {
-                        attr: form.vars.attr|merge({
-                            'data-action': 'live#action:prevent',
-                            'data-live-action-param': 'submit',
-                            'class': (form.vars.attr.class ?? '') ~ ' d-contents',
-                        }),
-                    }) }}
-                        <div class="modal-body">
-                            {{ form_errors(form) }}
+        <twig:Application:Modal id="{{ signupModalId }}" centered scrollable
+                data-controller="modal-close" data-modal-close-list-id-value="{{ listId }}"
+                data-action="signup:success@window->modal-close#hide">
+            {% block title %}
+                {% if view.viewerHasSignup %}
+                    {{ 'Edit your sign-up'|trans }}
+                {% else %}
+                    {{ "Sign up for '%name%'"|trans({'%name%': view.name}) }}
+                {% endif %}
+            {% endblock %}
+            {% block content %}
+                {{ form_start(form, {
+                    attr: form.vars.attr|merge({
+                        'data-action': 'live#action:prevent',
+                        'data-live-action-param': 'submit',
+                        'class': (form.vars.attr.class ?? '') ~ ' d-contents',
+                    }),
+                }) }}
+                    <div class="modal-body">
+                        {{ form_errors(form) }}
 
-                            {% include 'partials/activity/signup-fields.html.twig' with { form: form } only %}
+                        {% include 'partials/activity/signup-fields.html.twig' with { form: form } only %}
 
-                            {% if form.agree is defined %}
-                                {{ form_row(form.agree) }}
-                            {% endif %}
+                        {% if form.agree is defined %}
+                            {{ form_row(form.agree) }}
+                        {% endif %}
 
-                            {% if this.hasSensitiveField %}
-                                <p class="text-muted small mt-3 mb-0"><em>
-                                    {{ '¹ Fields marked with this symbol are only shared with the board and the organiser of the activity.'|trans }}
-                                </em></p>
-                            {% endif %}
-
+                        {% if this.hasSensitiveField %}
                             <p class="text-muted small mt-3 mb-0"><em>
-                                {{ 'Your sign-up will be visible to other members and graduates.'|trans }}
+                                {{ '¹ Fields marked with this symbol are only shared with the board and the organiser of the activity.'|trans }}
                             </em></p>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
-                            <button type="submit" class="btn btn-gewis-primary">
-                                {% if this.isEditing %}
-                                    {{ 'Save changes'|trans }}
-                                {% else %}
-                                    {{ 'Confirm sign-up'|trans }}
-                                {% endif %}
-                            </button>
-                        </div>
-                    {{ form_end(form) }}
-                </div>
-            </div>
-        </div>
+                        {% endif %}
+
+                        <p class="text-muted small mt-3 mb-0"><em>
+                            {{ 'Your sign-up will be visible to other members and graduates.'|trans }}
+                        </em></p>
+                    </div>
+                    <div class="modal-footer">
+                        <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+                        <twig:Application:Button variant="primary" type="submit">
+                            {% if this.isEditing %}
+                                {{ 'Save changes'|trans }}
+                            {% else %}
+                                {{ 'Confirm sign-up'|trans }}
+                            {% endif %}
+                        </twig:Application:Button>
+                    </div>
+                {{ form_end(form) }}
+            {% endblock %}
+        </twig:Application:Modal>
     {% elseif view.viewerHasSignup %}
         <p class="text-success mb-3">
             <span class="fas fa-circle-check"></span> {{ 'You are signed up.'|trans }}

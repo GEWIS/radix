@@ -50,12 +50,12 @@
                     {% endif %}
 
                     <div class="d-flex flex-wrap gap-2 justify-content-between border-top pt-3">
-                        <a href="{{ logoutPath }}" class="btn btn-outline-secondary">
+                        <twig:Application:Button variant="secondary" outline href="{{ logoutPath }}">
                             {{ 'Cancel and sign out'|trans }}
-                        </a>
-                        <button type="submit" class="btn btn-gewis-primary">
+                        </twig:Application:Button>
+                        <twig:Application:Button variant="primary" type="submit">
                             <span class="fas fa-shield-halved"></span> {{ 'Verify'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     </div>
                 </form>
             </div>

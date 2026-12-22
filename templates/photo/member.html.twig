@@ -32,20 +32,17 @@
                         <form method="post" id="member-photo-form" data-gallery-target="selectionForm"
                               class="d-flex gap-2 mb-0">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('photo_hidden') }}">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary"
-                                    formaction="{{ path('photo/hidden_hide') }}">
+                            <twig:Application:Button variant="secondary" outline size="sm" type="submit" formaction="{{ path('photo/hidden_hide') }}">
                                 <span class="fa-solid fa-eye-slash"></span> {{ 'Hide selected'|trans }}
-                            </button>
-                            <button type="submit" class="btn btn-sm btn-outline-secondary"
-                                    formaction="{{ path('photo/hidden_unhide') }}">
+                            </twig:Application:Button>
+                            <twig:Application:Button variant="secondary" outline size="sm" type="submit" formaction="{{ path('photo/hidden_unhide') }}">
                                 <span class="fa-solid fa-eye"></span> {{ 'Unhide selected'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         </form>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" aria-pressed="false"
-                            data-gallery-target="selectToggle" data-action="gallery#toggleSelect">
+                    <twig:Application:Button variant="secondary" outline size="sm" aria-pressed="false" data-gallery-target="selectToggle" data-action="gallery#toggleSelect">
                         <span class="fa-solid fa-check-double"></span> {{ 'Select'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 </div>
             {% endif %}
         </div>

@@ -18,9 +18,10 @@ use function array_map;
 use function str_contains;
 
 /**
- * The only overview with two paginated tables, which is what the paging of a named table is for. The seed has forty
- * approved activities and five that are not, so the approved table has four pages at the smallest size and the
- * pending table has one.
+ * The only overview with two paginated tables, which is what the paging of a named table is for. Visibility is
+ * scoped to the authenticated member and their bodies, and the seed gives the test member thirty approved
+ * activities and one that is not, so the approved table has three pages at the smallest size and the pending table
+ * has one.
  */
 final class ActivityOverviewTest extends DatabaseTestCase
 {
@@ -69,7 +70,7 @@ final class ActivityOverviewTest extends DatabaseTestCase
     }
 
     /**
-     * The seed has enough approved activities for four pages, so the controls that render are the approved
+     * The seed has enough approved activities for three pages, so the controls that render are the approved
      * table's: the shared action, with no table named.
      */
     public function testTheApprovedTablePagesThroughTheSharedAction(): void
@@ -144,10 +145,7 @@ final class ActivityOverviewTest extends DatabaseTestCase
 
     private function overview(): ActivityOverview
     {
-        $overview = self::getContainer()->get(ActivityOverview::class);
-        $overview->showAll = true;
-
-        return $overview;
+        return self::getContainer()->get(ActivityOverview::class);
     }
 
     /**
@@ -166,7 +164,6 @@ final class ActivityOverviewTest extends DatabaseTestCase
             ->createTemplate('{{ component(\'Activity:Admin:ActivityOverview\', props) }}')
             ->render([
                 'props' => [
-                    'showAll' => true,
                     'expanded' => true,
                 ],
             ]);

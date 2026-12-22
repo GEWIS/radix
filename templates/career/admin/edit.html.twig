@@ -22,21 +22,21 @@
     <div class="row">
         <div class="{{ hasFeedback ? 'col-md-9' : 'col-md-12' }}">
             <h3 class="mb-3">{{ 'Edit %company%'|trans({'%company%': company.name}) }}</h3>
-            <div data-controller="edit-lock"
-                 data-edit-lock-ping-url-value="{{ path('admin/career/companies/edit_ping', {'company': company.id}) }}"
-                 data-edit-lock-release-url-value="{{ path('admin/career/companies/edit_release', {'company': company.id}) }}"
-                 data-edit-lock-csrf-token-value="{{ csrf_token('career_company_edit_lock-' ~ company.id) }}"
-                 data-edit-lock-lost-message-value="{{ 'You no longer hold the edit lock; it was taken over or expired. Reload the page to continue editing.'|trans }}">
+            <twig:Application:EditLock
+                    :pingUrl="path('admin/career/companies/edit_ping', {'company': company.id})"
+                    :releaseUrl="path('admin/career/companies/edit_release', {'company': company.id})"
+                    :csrfToken="csrf_token('career_company_edit_lock-' ~ company.id)">
                 {% include 'partials/career/company-form.html.twig' with {
                     'form': form,
                     'revision': company.currentRevision,
                     'cancelUrl': path('admin/career/companies/view', {'company': company.id}),
                 } only %}
-            </div>
+            </twig:Application:EditLock>
         </div>
         {% if hasFeedback %}
             <div class="col-md-3">
-                {% include 'partials/application/review-feedback.html.twig' with {'comments': comments} only %}
+                <twig:Application:ReviewFeedback
+                    :comments="comments" />
             </div>
         {% endif %}
     </div>
@@ -46,5 +46,5 @@
         'company': company.id,
         'uploadUrl': path('admin/career/content_images/upload'),
     } %}
-    {% include 'partials/application/confirm-modal.html.twig' %}
+    <twig:Application:ConfirmModal />
 {% endblock %}

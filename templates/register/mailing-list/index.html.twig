@@ -20,10 +20,10 @@
             </p>
         {% endblock %}
         {% block header_actions %}
-            <a href="{{ path('mailing_list_create') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('mailing_list_create') }}">
                 <span class="fas fa-plus" aria-hidden="true"></span>
-                {{ 'Add Mailing List'|trans }}
-            </a>
+                {{ 'Add mailing list'|trans }}
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

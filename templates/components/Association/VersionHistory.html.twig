@@ -1,0 +1,26 @@
+{% set older = versions|slice(0, versions|length - 1)|reverse %}
+<div class="collapse" id="{{ collapseId }}"{{ attributes }}>
+    <div class="border-top mt-2 pt-1">
+        {% for version in older %}
+            <div class="d-flex align-items-center gap-3 py-1 small">
+                <span class="fw-semibold">{{ version.versionLabel }}</span>
+                <span class="{% if not showUploader %}flex-grow-1 {% endif %}text-muted">
+                    {% if version.uploadedAt %}
+                        {{ version.uploadedAt|format_date('medium') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </span>
+                {% if showUploader %}
+                    <span class="flex-grow-1 text-muted">
+                        {{ version.uploadedBy ? version.uploadedBy.member.fullName : '' }}
+                    </span>
+                {% endif %}
+                <a href="{{ path(route, {'version': version.id}) }}" data-turbo="false"
+                   target="_blank" class="text-muted" aria-label="{{ 'Download'|trans }}">
+                    <span class="fas fa-download" aria-hidden="true"></span>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</div>

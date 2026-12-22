@@ -18,14 +18,13 @@
                     <span class="d-flex flex-column">
                         <span class="h5 mb-0">{{ 'Take attendance'|trans }}</span>
                         <small class="text-muted">
-                            {{ list.name }} &middot;
+                            {{ list.name }},
                             {{ 'Present: %count%'|trans({'%count%': list.presentCount}) }} / {{ list.limitedCapacity ? list.admittedCount : list.subscriberCount }}
                         </small>
                     </span>
-                    <button type="button" class="btn btn-gewis-primary btn-lg"
-                            data-action="live#action" data-live-action-param="exitAttendance">
+                    <twig:Application:Button variant="primary" size="lg" data-action="live#action" data-live-action-param="exitAttendance">
                         <span class="fas fa-check"></span> {{ 'Done'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 </div>
                 <div class="panel-body">
                     <input type="search" class="form-control form-control-lg mb-3"
@@ -41,7 +40,7 @@
                                 <span class="text-start">
                                     <span class="fw-semibold fs-5">{{ row.fullName }}</span>
                                     <small class="d-block text-muted">
-                                        {{ row.membershipTypeLabel }}{% if row.external %} &middot; {{ 'Non-member'|trans }}{% endif %}
+                                        {{ row.membershipTypeLabel }}{% if row.external %}, {{ 'Non-member'|trans }}{% endif %}
                                     </small>
                                 </span>
                                 <span class="fs-2 ms-2">
@@ -202,25 +201,19 @@
                         {% endif %}
                         <span class="ms-auto d-flex flex-wrap gap-2">
                             {% if canMark %}
-                                <button type="button" class="btn btn-sm btn-success"
-                                        data-action="live#action" data-live-action-param="enterAttendance"
-                                        data-live-list-id-param="{{ list.listId }}">
+                                <twig:Application:Button variant="success" size="sm" data-action="live#action" data-live-action-param="enterAttendance" data-live-list-id-param="{{ list.listId }}">
                                     <span class="fas fa-clipboard-check"></span> {{ 'Take attendance'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             {% endif %}
                             {% if list.limitedCapacity and settled %}
-                                <button type="button" class="btn btn-sm btn-outline-gewis-primary"
-                                        data-action="live#action" data-live-action-param="openComposer"
-                                        data-live-scope-param="admitted">
+                                <twig:Application:Button variant="primary" outline size="sm" data-action="live#action" data-live-action-param="openComposer" data-live-scope-param="admitted">
                                     <span class="fas fa-envelope"></span> {{ 'Email admittees'|trans }}
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary"
-                                        data-action="live#action" data-live-action-param="openComposer"
-                                        data-live-scope-param="waitlisted">
+                                </twig:Application:Button>
+                                <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="openComposer" data-live-scope-param="waitlisted">
                                     <span class="fas fa-envelope"></span> {{ 'Email the waiting list'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             {% elseif list.limitedCapacity and isBoard %}
-                                <button type="button" class="btn btn-sm btn-outline-gewis-primary" {{ drawReady ? '' : 'disabled' }}
+                                <twig:Application:Button variant="primary" outline size="sm" :disabled="not drawReady"
                                         data-bs-toggle="modal" data-bs-target="#confirm-modal"
                                         data-confirm-title="{{ 'Run the draw?'|trans }}"
                                         data-confirm-message="{{ 'Run the draw now? This admits people up to capacity and it cannot be undone.'|trans }}"
@@ -229,25 +222,20 @@
                                         data-confirm-live-args='{"listId": {{ list.listId }}}'>
                                     <span class="fas {{ isFcfs ? 'fa-list-ol' : 'fa-dice' }}"></span>
                                     {{ isFcfs ? 'First-come-first-served'|trans : 'Random draw'|trans }}
-                                </button>
+                                </twig:Application:Button>
                                 {% if isFcfs %}
-                                    <button type="button" class="btn btn-sm btn-outline-gewis-primary"
-                                            data-action="live#action" data-live-action-param="openComposer"
-                                            data-live-scope-param="expected-admitted">
+                                    <twig:Application:Button variant="primary" outline size="sm" data-action="live#action" data-live-action-param="openComposer" data-live-scope-param="expected-admitted">
                                         <span class="fas fa-envelope"></span> {{ 'Email the expected admittees'|trans }}
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary"
-                                            data-action="live#action" data-live-action-param="openComposer"
-                                            data-live-scope-param="expected-waitlisted">
+                                    </twig:Application:Button>
+                                    <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="openComposer" data-live-scope-param="expected-waitlisted">
                                         <span class="fas fa-envelope"></span> {{ 'Email the expected waiting list'|trans }}
-                                    </button>
+                                    </twig:Application:Button>
                                 {% endif %}
                             {% endif %}
                             {% if list.isOpen and not list.frozen %}
-                                <a class="btn btn-sm btn-outline-success"
-                                   href="{{ path('admin/activities/add_external_signup', {'activity': this.activity.id, 'signupList': list.listId}) }}">
+                                <twig:Application:Button variant="success" outline size="sm" href="{{ path('admin/activities/add_external_signup', {'activity': this.activity.id, 'signupList': list.listId}) }}">
                                     <span class="fas fa-user-plus"></span> {{ 'Add external subscriber'|trans }}
-                                </a>
+                                </twig:Application:Button>
                             {% endif %}
                         </span>
                     </div>
@@ -274,7 +262,7 @@
                             <span class="stat-label">{{ 'Admission'|trans }}</span>
                             <span class="fw-semibold">
                                 {{ list.allocationMethod|trans }}
-                                {%- if list.drawLocked %} &middot; {{ 'drawn'|trans }}{% elseif isManual %} &middot; {{ 'by hand'|trans }}{% endif -%}
+                                {%- if list.drawLocked %}, {{ 'drawn'|trans }}{% elseif isManual %}, {{ 'by hand'|trans }}{% endif -%}
                             </span>
                             <span class="text-muted">
                                 {% if list.frozen %}
@@ -389,10 +377,9 @@
                 {# data-bs-auto-close="outside" plus ExternalMutationTracker keep this dropdown open across the
                    re-render a toggle triggers. #}
                 <div class="dropdown">
-                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                    <twig:Application:Button variant="secondary" outline size="sm" class="dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                         <span class="fas fa-table-columns"></span> {{ 'Columns'|trans }}
-                    </button>
+                    </twig:Application:Button>
                     <ul class="dropdown-menu dropdown-menu-end p-2">
                         <li><h6 class="dropdown-header">{{ 'Show columns'|trans }}</h6></li>
                         {% set optional = people ? {'generation': 'Generation'|trans} : {'otherLists': 'Other lists this person is in'|trans, 'generation': 'Generation'|trans, 'signedUpAt': 'Signed up at'|trans} %}
@@ -423,16 +410,13 @@
 
             {% set selectedCount = people ? this.peopleView.selectedCount : (list ? list.selectedCount : 0) %}
             <div class="panel-body border-bottom d-flex flex-wrap align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-secondary"
-                        data-action="live#action" data-live-action-param="selectShown">
+                <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="selectShown">
                     {{ 'Select all shown'|trans }}
-                </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary"
-                        data-action="live#action" data-live-action-param="clearAll">
+                </twig:Application:Button>
+                <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="clearAll">
                     {{ 'Clear'|trans }}
-                </button>
-                <button type="button" class="btn btn-sm btn-gewis-primary"
-                        data-action="live#action" data-live-action-param="openComposer">
+                </twig:Application:Button>
+                <twig:Application:Button variant="primary" size="sm" data-action="live#action" data-live-action-param="openComposer">
                     <span class="fas fa-envelope"></span>
                     {% if selectedCount > 0 %}
                         {{ 'Email %count% selected'|trans({'%count%': selectedCount}) }}
@@ -441,7 +425,7 @@
                     {% else %}
                         {{ 'Email sign-ups'|trans }}
                     {% endif %}
-                </button>
+                </twig:Application:Button>
                 <span class="ms-auto small text-muted">
                     {{ selectedCount > 0 ? '%count% selected'|trans({'%count%': selectedCount}) : 'Nothing selected'|trans }}
                 </span>
@@ -455,10 +439,9 @@
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <span class="h6 mb-0">{{ 'New message'|trans }}</span>
                         <span class="badge badge-info">{{ '%count% recipient|%count% recipients'|trans({'%count%': recipients|length}) }}</span>
-                        <button type="button" class="btn btn-sm btn-link ms-auto text-muted"
-                                data-action="live#action" data-live-action-param="closeComposer">
+                        <twig:Application:Button variant="link" size="sm" class="ms-auto text-muted" data-action="live#action" data-live-action-param="closeComposer">
                             {{ 'Discard'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     </div>
 
                     <div class="d-flex flex-column gap-2">
@@ -533,12 +516,9 @@
                                                 {% else %}
                                                     {% set title = 'Writes %placeholder%, which is replaced with the same value for everybody.'|trans({'%placeholder%': written}) %}
                                                 {% endif %}
-                                                <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                        title="{{ title }}"
-                                                        data-action="announcement-placeholder#insert"
-                                                        data-announcement-placeholder-token-param="{{ written }}">
+                                                <twig:Application:Button variant="secondary" outline size="sm" title="{{ title }}" data-action="announcement-placeholder#insert" data-announcement-placeholder-token-param="{{ written }}">
                                                     {{ stands_for }}
-                                                </button>
+                                                </twig:Application:Button>
                                             {% endfor %}
                                         </div>
                                     {% endif %}
@@ -560,24 +540,23 @@
                             {% endif %}
                         </span>
                         <span class="ms-auto d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-outline-secondary"
-                                    data-action="live#action" data-live-action-param="closeComposer">
+                            <twig:Application:Button variant="secondary" outline data-action="live#action" data-live-action-param="closeComposer">
                                 {{ 'Cancel'|trans }}
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary"
-                                    data-action="live#action" data-live-action-param="sendTest">
+                            </twig:Application:Button>
+                            <twig:Application:Button variant="secondary" outline data-action="live#action" data-live-action-param="sendTest">
                                 {{ 'Send a test to me'|trans }}
-                            </button>
-                            <button type="button" class="btn btn-gewis-primary" {{ recipients is empty ? 'disabled' }}
+                            </twig:Application:Button>
+                            {% set sendLiveArgs = people ? '{}' : '{"listId": ' ~ list.listId ~ '}' %}
+                            <twig:Application:Button variant="primary" :disabled="recipients is empty"
                                     data-bs-toggle="modal" data-bs-target="#confirm-modal"
                                     data-confirm-title="{{ 'Send this email?'|trans }}"
                                     data-confirm-message="{{ 'The selected recipients will receive this email immediately. This cannot be undone.'|trans }}"
                                     data-confirm-label="{{ 'Send'|trans }}"
                                     data-confirm-live-action="{{ people ? 'sendToPeople' : 'sendEmail' }}"
-                                    data-confirm-live-args='{{ people ? '{}' : '{"listId": ' ~ list.listId ~ '}' }}'>
+                                    data-confirm-live-args='{{ sendLiveArgs }}'>
                                 <span class="fas fa-paper-plane"></span>
                                 {{ recipients is empty ? 'Send'|trans : 'Send to %count%'|trans({'%count%': recipients|length}) }}
-                            </button>
+                            </twig:Application:Button>
                         </span>
                     </div>
                 </div>
@@ -800,7 +779,7 @@
                                             <td>
                                                 {% for other in row.otherLists %}
                                                     <span class="badge {{ other.waiting ? 'badge-warning' : 'badge-info' }}">
-                                                        {{ other.name }}{% if other.waiting %} &middot; {{ 'waiting'|trans }}{% endif %}
+                                                        {{ other.name }}{% if other.waiting %}, {{ 'waiting'|trans }}{% endif %}
                                                     </span>
                                                 {% else %}
                                                     <span class="badge badge-tag">{{ 'This list only'|trans }}</span>

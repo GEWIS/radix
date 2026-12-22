@@ -34,26 +34,19 @@
                         {# The shared confirmation is rendered outside this component so the re-render that
                            follows cannot leave a backdrop behind. #}
                         {% if is_granted('ROLE_REGISTER_ADMIN') %}
-                            <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline text-reset"
-                                    data-bs-toggle="modal" data-bs-target="#confirm-modal"
-                                    data-confirm-title="{{ 'Unlink this counterpart?'|trans }}"
-                                    data-confirm-message="{{ 'Both decisions stay on the record, and %type% %number%.%point%.%decision% appears in the decision search again.'|trans({
+                            <twig:Application:Button variant="link" size="sm" class="p-0 ms-1 align-baseline text-reset" data-bs-toggle="modal" data-bs-target="#confirm-modal" data-confirm-title="{{ 'Unlink this counterpart?'|trans }}" data-confirm-message="{{ 'Both decisions stay on the record, and %type% %number%.%point%.%decision% appears in the decision search again.'|trans({
                                         '%type%': virtual.meetingType,
                                         '%number%': virtual.meetingNumber,
                                         '%point%': virtual.point,
                                         '%decision%': virtual.number,
-                                    }) }}"
-                                    data-confirm-label="{{ 'Unlink'|trans }}"
-                                    data-confirm-live-action="unlinkVirtualCounterpart"
-                                    data-confirm-live-args="{{ {
+                                    }) }}" data-confirm-label="{{ 'Unlink'|trans }}" data-confirm-live-action="unlinkVirtualCounterpart" data-confirm-live-args="{{ {
                                         'virtualType': virtual.meetingType,
                                         'virtualMeeting': virtual.meetingNumber,
                                         'virtualPoint': virtual.point,
                                         'virtualDecision': virtual.number,
-                                    }|json_encode }}"
-                                    aria-label="{{ 'Unlink'|trans }}">
+                                    }|json_encode }}" aria-label="{{ 'Unlink'|trans }}">
                                 <span class="fas fa-xmark" aria-hidden="true"></span>
-                            </button>
+                            </twig:Application:Button>
                         {% endif %}
                     </span>
                 {% endfor %}
@@ -67,38 +60,26 @@
                         }) }}
                     </span>
                 {% endif %}
-                <span class="ms-auto d-flex flex-wrap gap-2" data-controller="copy"
-                      data-copy-text-value="{{ decision.copyContent }}">
-                    <button type="button" class="btn btn-sm btn-outline-gewis-primary"
-                            data-action="copy#copy"
-                            data-copy-copied-label="{{ 'Copied'|trans }}">
-                        <span class="fas fa-copy" aria-hidden="true"></span>
-                        <span data-copy-target="label">{{ 'Copy Decision'|trans }}</span>
-                    </button>
+                <span class="ms-auto d-flex flex-wrap gap-2">
+                    <twig:Application:CopyButton :text="decision.copyContent"
+                            :label="'Copy decision'|trans" icon="fas fa-copy" :copied-label="'Copied'|trans"
+                            variant="primary" outline size="sm" />
                     {# Linked here rather than while either is entered: neither has to be on the record before the
                        other, and the virtual one often is not. #}
                     {% if is_granted('ROLE_REGISTER_ADMIN') and registerMeeting.type != enum('App\\Entity\\Register\\Enums\\MeetingTypes').VIRT %}
-                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                data-bs-toggle="modal" data-bs-target="#counterpart-modal"
-                                data-point="{{ decision.point }}" data-number="{{ decision.number }}">
+                        <twig:Application:Button variant="secondary" outline size="sm" data-bs-toggle="modal" data-bs-target="#counterpart-modal" data-point="{{ decision.point }}" data-number="{{ decision.number }}">
                             <span class="fas fa-link" aria-hidden="true"></span>
                             {{ 'Link virtual counterpart'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     {% endif %}
                     {# The shared confirmation is rendered outside this component so the re-render that follows cannot
                        leave a backdrop behind. #}
                     {% if is_granted('ROLE_REGISTER_ADMIN') %}
-                        <button type="button" class="btn btn-sm btn-outline-danger"
-                                data-bs-toggle="modal" data-bs-target="#confirm-modal"
-                                data-confirm-title="{{ 'Delete this decision?'|trans }}"
-                                data-confirm-message="{{ 'This deletes decision %decision% and everything it recorded.'|trans({
+                        <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#confirm-modal" data-confirm-title="{{ 'Delete this decision?'|trans }}" data-confirm-message="{{ 'This deletes decision %decision% and everything it recorded.'|trans({
                                     '%decision%': meeting_label ~ '.' ~ decision.point ~ '.' ~ decision.number,
-                                }) }}"
-                                data-confirm-label="{{ 'Delete'|trans }}"
-                                data-confirm-live-action="deleteDecision"
-                                data-confirm-live-args="{{ {'point': decision.point, 'number': decision.number}|json_encode }}">
-                            {{ 'Delete Decision'|trans }}
-                        </button>
+                                }) }}" data-confirm-label="{{ 'Delete'|trans }}" data-confirm-live-action="deleteDecision" data-confirm-live-args="{{ {'point': decision.point, 'number': decision.number}|json_encode }}">
+                            {{ 'Delete decision'|trans }}
+                        </twig:Application:Button>
                     {% endif %}
                 </span>
             </div>
@@ -109,11 +90,9 @@
 {% else %}
     <div class="panel{{ flush|default(false) ? ' mt-0' : '' }}">
         <div class="panel-body">
-            {% include 'partials/application/empty-state.html.twig' with {
-                icon: 'fa-gavel',
-                title: 'This meeting has no decisions (yet).'|trans,
-                body: is_granted('ROLE_REGISTER_ADMIN') ? 'Add one below to start recording what was decided.'|trans : null,
-            } only %}
+            <twig:Application:EmptyState icon="fa-gavel"
+                                         :title="'This meeting has no decisions (yet).'|trans"
+                                         :body="is_granted('ROLE_REGISTER_ADMIN') ? 'Add one below to start recording what was decided.'|trans : null" />
         </div>
     </div>
 {% endfor %}
@@ -153,7 +132,7 @@
                            data-decision-number-target="number">
                 </div>
                 <div class="col-12">
-                    <button type="submit" class="btn btn-gewis-primary">{{ 'Add Decision'|trans }}</button>
+                    <twig:Application:Button variant="primary" type="submit">{{ 'Add decision'|trans }}</twig:Application:Button>
                 </div>
             </form>
         </div>

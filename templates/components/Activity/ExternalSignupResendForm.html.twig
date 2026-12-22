@@ -18,10 +18,10 @@
             {{ form_row(form.security) }}
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
-            <button type="submit" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+            <twig:Application:Button variant="primary" type="submit">
                 {{ 'Resend confirmation email'|trans }}
-            </button>
+            </twig:Application:Button>
         </div>
     {{ form_end(form) }}
 </div>

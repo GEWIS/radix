@@ -1,75 +1,56 @@
 <div {{ attributes }}>
-    <div class="panel">
-        <div class="panel-body">
-            <label class="form-label" for="member-overview-search">{{ 'Search'|trans }}</label>
-            <input type="search" class="form-control" id="member-overview-search"
-                   placeholder="{{ 'Name, e-mail address, member number or student number'|trans }}"
-                   data-model="debounce(300)|search"
-                   value="{{ this.search }}">
-        </div>
-    </div>
+    <twig:Application:OverviewFilter id="member-overview-search"
+                                     :placeholder="'Name, email address, member number or student number'|trans"
+                                     :value="this.search" />
 
-    <div class="panel">
-        <div class="panel-body">
-            {% if this.totalCount == 0 %}
-                {% include 'partials/application/empty-state.html.twig' with {
-                    icon: 'fa-user-group',
-                    title: 'No members match'|trans,
-                    body: 'Try a different filter, or clear the search.'|trans,
-                } only %}
-            {% else %}
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">{{ 'Name'|trans }}</th>
-                                <th scope="col">{{ 'E-mail Address'|trans }}</th>
-                                <th scope="col">{{ 'Generation'|trans }}</th>
-                                <th scope="col">{{ 'Expiration'|trans }}</th>
-                                <th scope="col" class="text-end">{{ 'Status'|trans }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for member in this.members %}
-                                {% set membership = member.currentOrLastMembership %}
-                                <tr{{ member.deleted ? ' class="table-danger"' : '' }}>
-                                    <td class="font-monospace">{{ member.lidnr }}</td>
-                                    <td>
-                                        <a href="{{ path('member_show', {lidnr: member.lidnr}) }}"
-                                           class="fw-semibold text-body text-decoration-none">{{ member.fullName }}</a>
-                                        {% if membership is not null %}
-                                            <div class="small text-secondary">
-                                                {{ membership.type.getName|trans }}
-                                            </div>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        {% if member.email is empty %}
-                                            <span class="text-secondary">{{ 'No e-mail on record'|trans }}</span>
-                                        {% else %}
-                                            <a href="mailto:{{ member.email }}">{{ member.email }}</a>
-                                        {% endif %}
-                                    </td>
-                                    <td class="font-monospace">{{ member.generation }}</td>
-                                    <td>{{ member.expiration|format_date(pattern: 'd MMM y') }}</td>
-                                    <td class="text-end">
-                                        {% include 'register/partials/member/status-badge.html.twig' with {member: member} only %}
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+    {% set table %}
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">{{ 'Name'|trans }}</th>
+                    <th scope="col">{{ 'Email Address'|trans }}</th>
+                    <th scope="col">{{ 'Generation'|trans }}</th>
+                    <th scope="col">{{ 'Expiration'|trans }}</th>
+                    <th scope="col" class="text-end">{{ 'Status'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in this.members %}
+                    {% set membership = member.currentOrLastMembership %}
+                    <tr{{ member.deleted ? ' class="table-danger"' : '' }}>
+                        <td class="font-monospace">{{ member.lidnr }}</td>
+                        <td>
+                            <a href="{{ path('member_show', {lidnr: member.lidnr}) }}"
+                               class="fw-semibold text-body text-decoration-none">{{ member.fullName }}</a>
+                            {% if membership is not null %}
+                                <div class="small text-secondary">
+                                    {{ membership.type.getName|trans }}
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if member.email is empty %}
+                                <span class="text-secondary">{{ 'No email on record'|trans }}</span>
+                            {% else %}
+                                <a href="mailto:{{ member.email }}">{{ member.email }}</a>
+                            {% endif %}
+                        </td>
+                        <td class="font-monospace">{{ member.generation }}</td>
+                        <td>{{ member.expiration|format_date(pattern: 'd MMM y') }}</td>
+                        <td class="text-end">
+                            {% include 'register/partials/member/status-badge.html.twig' with {member: member} only %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endset %}
 
-                {% include 'partials/application/pagination.html.twig' with {
-                    page: this.page,
-                    pageSize: this.pageSize,
-                    pageSizes: this.pageSizes,
-                    totalPages: this.totalPages,
-                    totalCount: this.totalCount,
-                } only %}
-            {% endif %}
-        </div>
-    </div>
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :table="table"
+                                    emptyIcon="fa-user-group"
+                                    :emptyTitle="'No members match'|trans"
+                                    :emptyBody="'Try a different filter, or clear the search.'|trans" />
 </div>

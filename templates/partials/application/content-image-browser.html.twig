@@ -34,11 +34,10 @@
                         <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
                                class="d-none" data-{{ controller }}-target="input"
                                data-action="{{ controller }}#picked">
-                        <button type="button" class="btn btn-link text-decoration-none text-muted p-0"
-                                data-action="{{ controller }}#browse">
+                        <twig:Application:Button variant="link" class="text-decoration-none text-muted p-0" data-action="{{ controller }}#browse">
                             <span class="fas fa-arrow-up-from-bracket" aria-hidden="true"></span>
                             {{ uploadLabel }}
-                        </button>
+                        </twig:Application:Button>
                         <div class="d-none small text-danger mt-1" data-{{ controller }}-target="error">
                             {{ 'That image could not be uploaded.'|trans }}
                         </div>

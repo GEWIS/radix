@@ -1,5 +1,4 @@
 {% extends 'layout-admin.html.twig' %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ proposal.name|page_title }}{{ 'Option calendar'|trans|page_title }}{{ 'Activities'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -109,16 +108,14 @@
                 <div class="panel">
                     <div class="panel-body d-grid gap-2">
                         {% if is_granted('PROPOSAL_EDIT', proposal) %}
-                            <a href="{{ path('admin/activities/calendar/proposal_edit', {'proposal': proposal.id}) }}"
-                               class="btn btn-outline-secondary">
+                            <twig:Application:Button variant="secondary" outline href="{{ path('admin/activities/calendar/proposal_edit', {'proposal': proposal.id}) }}">
                                 <span class="fas fa-pen"></span> {{ 'Change it'|trans }}
-                            </a>
+                            </twig:Application:Button>
                         {% endif %}
                         {% if canWithdraw %}
-                            <button type="button" class="btn btn-outline-secondary text-danger"
-                                    data-bs-toggle="modal" data-bs-target="#withdraw-proposal">
+                            <twig:Application:Button variant="secondary" outline class="text-danger" data-bs-toggle="modal" data-bs-target="#withdraw-proposal">
                                 <span class="fas fa-rotate-left"></span> {{ 'Withdraw'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         {% endif %}
                     </div>
                 </div>
@@ -127,14 +124,14 @@
     </div>
 
     {% if canWithdraw %}
-        {{ modals.confirm_modal(
-            'withdraw-proposal',
-            path('admin/activities/calendar/proposal_withdraw', {'proposal': proposal.id}),
-            csrf_token('activity_proposal_withdraw-' ~ proposal.id),
-            'Withdraw this proposal?'|trans,
-            'Every day it asked for is freed for whoever is next in line. You can propose it again while the round is open.'|trans,
-            'Withdraw'|trans,
-            'danger',
-        ) }}
+        <twig:Application:ConfirmPostModal
+            id="withdraw-proposal"
+            :action="path('admin/activities/calendar/proposal_withdraw', {'proposal': proposal.id})"
+            :token="csrf_token('activity_proposal_withdraw-' ~ proposal.id)"
+            :title="'Withdraw this proposal?'|trans"
+            :body="'Every day it asked for is freed for whoever is next in line. You can propose it again while the round is open.'|trans"
+            :label="'Withdraw'|trans"
+            variant="danger"
+        />
     {% endif %}
 {% endblock %}

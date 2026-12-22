@@ -1,7 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/form-flow.html.twig' as flow %}
-
 {% block page_title %}{{ 'Edit'|trans|page_title }}{{ body.abbr|page_title }}{{ 'Bodies'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block stylesheets %}
@@ -34,11 +32,12 @@
 
     <div class="row">
         <div class="col-md-12">
-            <div data-controller="edit-lock"
-                 data-edit-lock-ping-url-value="{{ path('admin/bodies/edit_ping', {'body': body.id}) }}"
-                 data-edit-lock-release-url-value="{{ path('admin/bodies/edit_release', {'body': body.id}) }}"
-                 data-edit-lock-csrf-token-value="{{ csrf_token('body_edit_lock') }}"
-                 data-edit-lock-lost-message-value="{{ 'You no longer hold the edit lock; it was taken over or expired. Reload the page to continue editing.'|trans }}">
+            <twig:Application:EditLock
+                    :pingUrl="path('admin/bodies/edit_ping', {'body': body.id})"
+                    :releaseUrl="path('admin/bodies/edit_release', {'body': body.id})"
+                    :csrfToken="csrf_token('body_edit_lock')">
+                {# A component's content compiles on its own, so the macro import has to sit inside it, not in the page. #}
+                {% import 'partials/application/form-flow.html.twig' as flow %}
                 {{ form_start(form) }}
                 {{ form_errors(form) }}
 
@@ -184,7 +183,7 @@
 
                 {{ flow.navigation(form, path('admin/bodies/view', {'body': body.id})) }}
                 {{ form_end(form) }}
-            </div>
+            </twig:Application:EditLock>
         </div>
     </div>
 {% endblock %}

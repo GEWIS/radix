@@ -23,15 +23,12 @@
 {% endblock %}
 
 {% block contents %}
-    {% include 'partials/application/label-overview.html.twig' with {
-        'labels': labels,
-        'form': form,
-        'editRoute': 'admin/career/vacancies/labels/edit',
-        'retireRoute': 'admin/career/vacancies/labels/retire',
-        'restoreRoute': 'admin/career/vacancies/labels/restore',
-        'deleteRoute': 'admin/career/vacancies/labels/delete',
-        'retireToken': 'vacancy_label_retire-',
-        'restoreToken': 'vacancy_label_restore-',
-        'deleteToken': 'vacancy_label_delete-',
-    } only %}
+    <twig:Application:LabelOverview :labels="labels" :form="form"
+                                    editRoute="admin/career/vacancies/labels/edit"
+                                    retireRoute="admin/career/vacancies/labels/retire"
+                                    restoreRoute="admin/career/vacancies/labels/restore"
+                                    deleteRoute="admin/career/vacancies/labels/delete"
+                                    retireToken="vacancy_label_retire-"
+                                    restoreToken="vacancy_label_restore-"
+                                    deleteToken="vacancy_label_delete-" />
 {% endblock %}

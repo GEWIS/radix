@@ -54,6 +54,9 @@ use function uasort;
 
 class Member
 {
+    /** How far ahead an expiring membership is worth acting on. */
+    public const int EXPIRES_WITHIN_DAYS = 30;
+
     public function __construct(
         private readonly TranslatorInterface $translator,
         private readonly MailingListRepository $mailingListRepository,
@@ -126,7 +129,7 @@ class Member
     }
 
     /**
-     * Queue an e-mail to the (prospective) member and the secretary with an update on the (prospective) member's
+     * Queue an email to the (prospective) member and the secretary with an update on the (prospective) member's
      * registration.
      *
      * Only the membership number is passed; the record is read back and rendered by
@@ -1175,7 +1178,7 @@ class Member
      *     },
      * }
      */
-    public function getMembersRequiringAttention(int $days = 30): array
+    public function getMembersRequiringAttention(int $days = self::EXPIRES_WITHIN_DAYS): array
     {
         $members = [];
         $reasons = [];

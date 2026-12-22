@@ -12,9 +12,7 @@
         <p class="fst-italic" data-infimum-target="quote">{{ 'Loading an infimum...'|trans }}</p>
     </div>
     <div class="panel-footer d-flex gap-2">
-        <a href="https://supremum.gewis.nl/infimum/submit" class="btn btn-sm btn-outline-secondary flex-fill"
-           target="_blank" rel="noopener">{{ 'Submit'|trans }}</a>
-        <a href="https://supremum.gewis.nl/infimum" class="btn btn-sm btn-outline-secondary flex-fill"
-           target="_blank" rel="noopener">{{ 'Search'|trans }}</a>
+        <twig:Application:Button variant="secondary" outline size="sm" href="https://supremum.gewis.nl/infimum/submit" class="flex-fill" target="_blank" rel="noopener">{{ 'Submit'|trans }}</twig:Application:Button>
+        <twig:Application:Button variant="secondary" outline size="sm" href="https://supremum.gewis.nl/infimum" class="flex-fill" target="_blank" rel="noopener">{{ 'Search'|trans }}</twig:Application:Button>
     </div>
 </div>

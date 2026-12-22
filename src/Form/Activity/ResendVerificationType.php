@@ -18,7 +18,7 @@ use function Symfony\Component\Translation\t;
 
 /**
  * The "resend confirmation email" form for an external sign-up: an email address plus an Altcha captcha. The action
- * only ever re-mails an address that already has a pending sign-up and is rate-limited, but the captcha keeps it from
+ * only ever re-emails an address that already has a pending sign-up and is rate-limited, but the captcha keeps it from
  * being scripted to spam that inbox. Array-backed (no `data_class`), like {@see SignupType}.
  *
  * @extends AbstractType<array<string, mixed>>

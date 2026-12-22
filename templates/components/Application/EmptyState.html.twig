@@ -1,0 +1,7 @@
+<div {{ attributes.defaults({class: 'empty-state'}) }}>
+    <span class="empty-state-icon fas {{ icon }}" aria-hidden="true"></span>
+    <p class="empty-state-title">{{ title }}</p>
+    {% if body is not empty %}
+        <p class="empty-state-body">{{ body }}</p>
+    {% endif %}
+</div>

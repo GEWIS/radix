@@ -3,11 +3,10 @@
 
     Pass `alt` where the logo is the only thing naming the company.
 #}
-{% include 'partials/application/image-or-monogram.html.twig' with {
-    'path': logo,
-    'name': name,
-    'alt': alt|default(''),
-    'variant': 'w320',
-    'baseClass': 'career-logo',
-    'class': class|default(''),
-} only %}
+<twig:Application:ImageOrMonogram
+    :path="logo"
+    :name="name"
+    :alt="alt|default('')"
+    variant="w320"
+    baseClass="career-logo"
+    :class="class|default('')" />

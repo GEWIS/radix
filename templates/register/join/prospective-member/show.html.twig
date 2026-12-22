@@ -1,7 +1,5 @@
 {% extends 'layout-register.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-
 {% block page_title %}{{ member.fullName|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -19,7 +17,7 @@
             {% if state is null %}
                 <span class="badge badge-danger">{{ 'No Checkout Sessions on record.'|trans }}</span>
             {% else %}
-                {% include 'register/partials/join/checkout-badge.html.twig' with {state: state} only %}
+                <twig:Register:CheckoutBadge :state="state" />
             {% endif %}
         {% endblock %}
         {% block header_title %}{{ member.fullName }}{% endblock %}
@@ -70,7 +68,7 @@
                                     <td>{{ member.studentNumber ?? 'Unknown'|trans }}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">{{ 'E-mail Address'|trans }}</th>
+                                    <th scope="row">{{ 'Email Address'|trans }}</th>
                                     <td><a href="mailto:{{ member.email }}">{{ member.email }}</a></td>
                                 </tr>
                                 <tr>
@@ -141,24 +139,23 @@
                                 {{ 'Sends the applicant a new link to pay the membership fee. Any link they were given before stops working.'|trans }}
                             </span>
                         </span>
-                        <button type="button" class="btn btn-outline-secondary"
-                                data-bs-toggle="modal" data-bs-target="#payment-link-resend">
-                            {{ 'Send Payment Link Again'|trans }}
-                        </button>
+                        <twig:Application:Button variant="secondary" outline data-bs-toggle="modal" data-bs-target="#payment-link-resend">
+                            {{ 'Send payment link again'|trans }}
+                        </twig:Application:Button>
                     </div>
                 </div>
 
-                {{ modals.confirm_modal(
-                    'payment-link-resend',
-                    path('join_prospective_member_resend', {'id': member.lidnr}),
-                    csrf_token('prospective_member_resend-' ~ member.lidnr),
-                    'Send Payment Link Again'|trans,
-                    'Are you sure that you want to send %name% a new payment link? The link they were given before stops working.'|trans({
+                <twig:Application:ConfirmPostModal
+                    id="payment-link-resend"
+                    :action="path('join_prospective_member_resend', {'id': member.lidnr})"
+                    :token="csrf_token('prospective_member_resend-' ~ member.lidnr)"
+                    :title="'Send payment link again'|trans"
+                    :body="'Are you sure that you want to send %name% a new payment link? The link they were given before stops working.'|trans({
                         '%name%': member.fullName,
-                    }),
-                    'Send Payment Link Again'|trans,
-                    'outline-secondary',
-                ) }}
+                    })"
+                    :label="'Send payment link again'|trans"
+                    variant="secondary" outline
+                />
             {% endif %}
 
             {% if canDelete %}
@@ -174,10 +171,9 @@
                                 {% endif %}
                             </span>
                         </span>
-                        <button type="button" class="btn btn-outline-danger"
-                                data-bs-toggle="modal" data-bs-target="#prospective-removal">
-                            {{ 'Delete Prospective Member'|trans }}
-                        </button>
+                        <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#prospective-removal">
+                            {{ 'Delete prospective member'|trans }}
+                        </twig:Application:Button>
                     </div>
                 </div>
 
@@ -190,15 +186,15 @@
                         {{ 'Are you sure that you want to remove %name%?'|trans({'%name%': member.fullName}) }}
                     {% endif %}
                 {% endset %}
-                {{ modals.confirm_modal(
-                    'prospective-removal',
-                    path('join_prospective_member_delete', {'id': member.lidnr}),
-                    csrf_token('prospective_member_delete-' ~ member.lidnr),
-                    'Remove Prospective Member'|trans,
-                    removal_body,
-                    'Delete Prospective Member'|trans,
-                    'outline-danger',
-                ) }}
+                <twig:Application:ConfirmPostModal
+                    id="prospective-removal"
+                    :action="path('join_prospective_member_delete', {'id': member.lidnr})"
+                    :token="csrf_token('prospective_member_delete-' ~ member.lidnr)"
+                    :title="'Remove prospective member'|trans"
+                    :body="removal_body"
+                    :label="'Delete prospective member'|trans"
+                    variant="danger" outline
+                />
             {% endif %}
         </div>
 
@@ -223,9 +219,7 @@
                                         <tr>
                                             <td>{{ checkoutSession.created|format_datetime(pattern: 'd MMM y, HH:mm') }}</td>
                                             <td>
-                                                {% include 'register/partials/join/checkout-badge.html.twig' with {
-                                                    state: checkoutSession.state,
-                                                } only %}
+                                                <twig:Register:CheckoutBadge :state="checkoutSession.state" />
                                             </td>
                                         </tr>
                                     {% endfor %}

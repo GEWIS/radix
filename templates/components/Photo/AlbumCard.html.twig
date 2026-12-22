@@ -1,0 +1,35 @@
+<div class="col">
+    <a href="{{ path('photo/album', { type: 'album', album: album.id }) }}" class="text-decoration-none">
+        <div class="panel h-100 my-0">
+            <div class="ratio ratio-16x9 bg-body-secondary rounded-top overflow-hidden">
+                {% if album.coverPath %}
+                    <img class="w-100 h-100"
+                         style="object-fit: cover;"
+                         loading="lazy"
+                         src="{{ image_url(album.coverPath, 'cover') }}"
+                         alt="">
+                {% else %}
+                    {# No generated cover yet; show a neutral placeholder rather than a broken image. #}
+                    <div class="d-flex align-items-center justify-content-center text-muted h-100">
+                        <span class="fa-solid fa-images fa-2x"></span>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="panel-body">
+                <h6 class="mb-1 text-body">
+                    {% if badge is not null %}
+                        {% if badge.value == 'new' %}
+                            <span class="badge badge-gewis-primary align-middle me-1">{{ 'New'|trans }}</span>
+                        {% else %}
+                            <span class="badge badge-secondary align-middle me-1">{{ 'Updated'|trans }}</span>
+                        {% endif %}
+                    {% endif %}
+                    {{ album.name }}
+                </h6>
+                <twig:Photo:AlbumDates :startDateTime="album.startDateTime" :endDateTime="album.endDateTime" />
+                <twig:Photo:AlbumCounts :album="album" :subAlbumCount="subAlbumCount" :photoCount="photoCount"
+                                        publishedOnly class="mb-0" />
+            </div>
+        </div>
+    </a>
+</div>

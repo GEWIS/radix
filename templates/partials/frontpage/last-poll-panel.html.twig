@@ -11,11 +11,7 @@
                 <a href="{{ path('poll/view', {'poll': poll.id}) }}">{{ poll.question|localise_text }}</a>
             </p>
 
-            {% include 'partials/frontpage/poll-results.html.twig' with {
-                'poll': poll,
-                'limit': 3,
-                'compact': true,
-            } only %}
+            <twig:Frontpage:PollResults :poll="poll" :limit="3" :compact="true" />
         {% else %}
             <p class="text-muted mb-0">
                 {{ 'No poll is running right now. Any member can put a question to the association.'|trans }}

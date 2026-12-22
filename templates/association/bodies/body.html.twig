@@ -73,14 +73,13 @@
         {% block header_actions %}
             {% if is_granted('ROLE_USER') %}
                 {% if information is not null and information.email is not null %}
-                    <a href="mailto:{{ information.email }}" class="btn btn-outline-gewis-primary">
+                    <twig:Application:Button variant="primary" outline href="mailto:{{ information.email }}">
                         <span class="fas fa-envelope" aria-hidden="true"></span> {{ 'Email us'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 {% endif %}
-                <a href="{{ path('photo/album', {'type': 'body', 'album': body.id}) }}"
-                   class="btn btn-outline-gewis-primary">
+                <twig:Application:Button variant="primary" outline href="{{ path('photo/album', {'type': 'body', 'album': body.id}) }}">
                     <span class="fas fa-images" aria-hidden="true"></span> {{ 'Photos'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
     {% endembed %}
@@ -143,7 +142,7 @@
                         <span class="flex-grow-1">
                             {{ 'Member names are only visible to signed-in GEWIS members.'|trans }}
                         </span>
-                        <a href="{{ path('user_login') }}" class="btn btn-gewis-primary">{{ 'Sign in'|trans }}</a>
+                        <twig:Application:Button variant="primary" href="{{ path('user_login') }}">{{ 'Sign in'|trans }}</twig:Application:Button>
                     </div>
                 </div>
             {% endif %}
@@ -198,33 +197,21 @@
                 </div>
             {% endif %}
 
-            <div class="panel{{ hasContact ? '' : ' mt-0' }}">
-                <div class="panel-heading">
-                    <h3>{{ 'Activities'|trans }}</h3>
-                </div>
-                {% if activities is not empty %}
-                    <div class="panel-body pb-0">
-                        {% for activity in activities %}
-                            {% include 'partials/activity/agenda-item.html.twig' with {'activity': activity} only %}
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="panel-body">
-                        <small class="text-body-secondary">
-                            {{ body.isAbrogated
-                                ? 'This body no longer organises activities.'|trans
-                                : 'No activities planned'|trans }}
-                        </small>
-                    </div>
-                {% endif %}
-                {# The cross-year search rather than a year's archive: it is the only view that reaches every
-                   association year at once, which is what a body that ended years ago needs. #}
-                <div class="panel-footer">
-                    <a href="{{ path('activity/search', {'body': body.id}) }}" class="panel-footer-link">
-                        {{ 'Organised previously'|trans }}
-                    </a>
-                </div>
-            </div>
+            {% set bodyAgendaFooter %}
+                <a href="{{ path('activity/search', {'body': body.id}) }}" class="panel-footer-link">
+                    {{ 'Organised previously'|trans }}
+                </a>
+            {% endset %}
+            {# The cross-year search rather than a year's archive: it is the only view that reaches every
+               association year at once, which is what a body that ended years ago needs. #}
+            <twig:Activity:AgendaPanel
+                :heading="'Activities'|trans"
+                :activities="activities"
+                :emptyBody="body.isAbrogated ? 'This body no longer organises activities.'|trans : 'No activities planned'|trans"
+                :itemsClass="' pb-0'"
+                :footer="bodyAgendaFooter"
+                :panelClass="hasContact ? '' : ' mt-0'"
+            />
         </div>
     </div>
 {% endblock %}

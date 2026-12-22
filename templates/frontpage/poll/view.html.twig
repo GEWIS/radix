@@ -37,9 +37,9 @@
                     <div class="panel-footer">
                         {% if canAskAgain %}
                             <p class="mb-2">{{ 'The board did not agree to this question. You can rewrite it and ask again.'|trans }}</p>
-                            <a href="{{ path('poll/request', {'from': poll.id}) }}" class="btn btn-sm btn-gewis-primary">
+                            <twig:Application:Button variant="primary" size="sm" href="{{ path('poll/request', {'from': poll.id}) }}">
                                 {{ 'Ask again'|trans }}
-                            </a>
+                            </twig:Application:Button>
                         {% else %}
                             <p class="text-muted small mb-0">{{ 'The board still has to decide on this question.'|trans }}</p>
                         {% endif %}
@@ -67,7 +67,7 @@
                             <span class="flex-grow-1">
                                 {{ 'Sign in to read and join the discussion.'|trans }}
                             </span>
-                            <a href="{{ path('user_login') }}" class="btn btn-gewis-primary">{{ 'Sign in'|trans }}</a>
+                            <twig:Application:Button variant="primary" href="{{ path('user_login') }}">{{ 'Sign in'|trans }}</twig:Application:Button>
                         </div>
                     </div>
                 {% endif %}
@@ -106,9 +106,9 @@
                             <p class="mb-3">
                                 {{ 'Any member can put a question forward. The board reads it and publishes the ones it agrees to.'|trans }}
                             </p>
-                            <a href="{{ path('poll/request') }}" class="btn btn-sm btn-gewis-primary">
+                            <twig:Application:Button variant="primary" size="sm" href="{{ path('poll/request') }}">
                                 {{ 'Request a poll'|trans }} <span class="fas fa-arrow-right"></span>
-                            </a>
+                            </twig:Application:Button>
                         </div>
                     </div>
                 {% endif %}

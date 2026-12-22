@@ -15,13 +15,12 @@
 <div class="col">
     <div class="card body-card h-100">
         <a class="card-img-top text-decoration-none" href="{{ url }}">
-            {% include 'partials/application/image-or-monogram.html.twig' with {
-                'path': information ? information.logoPath : null,
-                'name': body.abbr,
-                'variant': 'w320',
-                'baseClass': 'body-logo',
-                'alt': body.name,
-            } only %}
+            <twig:Application:ImageOrMonogram
+                :path="information ? information.logoPath : null"
+                :name="body.abbr"
+                variant="w320"
+                baseClass="body-logo"
+                :alt="body.name" />
         </a>
         <div class="card-body">
             <h5 class="card-title mb-1"><a href="{{ url }}">{{ body.abbr }}</a></h5>
@@ -52,10 +51,7 @@
                         <span class="visually-hidden">{{ 'Website'|trans }}</span>
                     </a>
                 {% endif %}
-                {% include 'partials/application/social-links.html.twig' with {
-                    'links': information.getSocialLinks,
-                    'inline': true,
-                } only %}
+                <twig:Application:SocialLinks :links="information.getSocialLinks" :inline="true" />
             </div>
         {% endif %}
     </div>

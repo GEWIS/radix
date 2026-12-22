@@ -34,7 +34,7 @@
 
                     <div class="d-flex flex-wrap gap-2">
                         {{ form_widget(form.submit, {attr: {class: 'btn-gewis-primary'}}) }}
-                        <a href="{{ path('member_attention_index') }}" class="btn btn-secondary">{{ 'Cancel'|trans }}</a>
+                        <twig:Application:Button variant="secondary" href="{{ path('member_attention_index') }}">{{ 'Cancel'|trans }}</twig:Application:Button>
                     </div>
                 </div>
             </div>

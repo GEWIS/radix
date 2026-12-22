@@ -1,7 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-
 {% block page_title %}{{ 'Maintenance'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -15,9 +13,9 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Maintenance windows'|trans }}{% endblock %}
         {% block header_actions %}
-            <a href="{{ path('admin/maintenance/create') }}" class="btn btn-gewis-primary">
+            <twig:Application:Button variant="primary" href="{{ path('admin/maintenance/create') }}">
                 <span class="fas fa-plus"></span> {{ 'New window'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -73,11 +71,9 @@
                                         {% endif %}
                                     </td>
                                     <td class="text-end">
-                                        <button type="button" class="btn btn-sm btn-outline-secondary text-danger"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#delete-window-{{ window.id }}">
+                                        <twig:Application:Button variant="secondary" outline size="sm" class="text-danger" data-bs-toggle="modal" data-bs-target="#delete-window-{{ window.id }}">
                                             <span class="fas fa-trash"></span> {{ 'Remove'|trans }}
-                                        </button>
+                                        </twig:Application:Button>
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -86,15 +82,15 @@
                 </div>
 
                 {% for window in windows %}
-                    {{ modals.confirm_modal(
-                        'delete-window-' ~ window.id,
-                        path('admin/maintenance/delete', {id: window.id}),
-                        csrf_token('maintenance_window_delete'),
-                        'Remove maintenance window'|trans,
-                        'Remove this maintenance window? If it is active, the site returns to normal for everyone.'|trans,
-                        'Remove'|trans,
-                        'danger',
-                    ) }}
+                    <twig:Application:ConfirmPostModal
+                        :id="'delete-window-' ~ window.id"
+                        :action="path('admin/maintenance/delete', {id: window.id})"
+                        :token="csrf_token('maintenance_window_delete')"
+                        :title="'Remove maintenance window'|trans"
+                        :body="'Remove this maintenance window? If it is active, the site returns to normal for everyone.'|trans"
+                        :label="'Remove'|trans"
+                        variant="danger"
+                    />
                 {% endfor %}
             {% endif %}
         </div>

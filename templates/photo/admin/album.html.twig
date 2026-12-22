@@ -26,7 +26,7 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ album.name }}{% endblock %}
         {% block header_subtitle %}
-            {% include 'partials/photo/album-dates.html.twig' with { 'album': album } only %}
+            <twig:Photo:AlbumDates :startDateTime="album.startDateTime" :endDateTime="album.endDateTime" />
             {% set activity = album.linkedActivity %}
             {% if activity is not null %}
                 <p class="page-header-meta mb-0">
@@ -37,18 +37,17 @@
             {% endif %}
         {% endblock %}
         {% block header_actions %}
-            <a href="{{ path('admin/photos/albums_edit', { album: album.id }) }}" class="btn btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline href="{{ path('admin/photos/albums_edit', { album: album.id }) }}">
                 <span class="fa-solid fa-pencil"></span> {{ 'Edit album'|trans }}
-            </a>
-            <a href="{{ path('admin/photos/albums_create', { parent: album.id }) }}" class="btn btn-outline-secondary">
+            </twig:Application:Button>
+            <twig:Application:Button variant="secondary" outline href="{{ path('admin/photos/albums_create', { parent: album.id }) }}">
                 <span class="fa-solid fa-folder-plus"></span> {{ 'Add sub-album'|trans }}
-            </a>
+            </twig:Application:Button>
             {% if album.published %}
                 {# Only a published album has a public page; a draft is previewed here in the manage view. #}
-                <a href="{{ path('photo/album', { type: 'album', album: album.id }) }}"
-                   class="btn btn-outline-secondary" target="_blank" rel="noopener">
+                <twig:Application:Button variant="secondary" outline href="{{ path('photo/album', { type: 'album', album: album.id }) }}" target="_blank" rel="noopener">
                     <span class="fa-solid fa-up-right-from-square"></span> {{ 'View'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
     {% endembed %}
@@ -59,7 +58,7 @@
         <h5 class="text-muted mb-3">{{ 'Sub-albums'|trans }}</h5>
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xxl-6 g-3 mb-4">
             {% for child in album.children %}
-                {% include 'partials/photo/admin/album-card.html.twig' with { 'album': child } only %}
+                <twig:Photo:AlbumCardAdmin :album="child" />
             {% endfor %}
         </div>
     {% endif %}
@@ -127,10 +126,10 @@
                               action="{{ path('admin/photos/album_cover', { album: album.id }) }}"
                               data-action="photo-cover#regenerate">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('photo_album_cover-' ~ album.id) }}">
-                            <button type="submit" class="btn btn-outline-secondary" data-photo-cover-target="button">
+                            <twig:Application:Button variant="secondary" outline type="submit" data-photo-cover-target="button">
                                 <span class="fa-solid fa-arrows-rotate" data-photo-cover-target="icon"></span>
                                 {{ 'Regenerate cover'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         </form>
                         <p class="text-danger small mb-0 mt-2 d-none" data-photo-cover-target="error">
                             <span class="fa-solid fa-triangle-exclamation me-1"></span>
@@ -162,20 +161,17 @@
                                     data-symfony--ux-autocomplete--autocomplete-no-results-found-text-value="{{ 'No results found'|trans }}"
                                     data-symfony--ux-autocomplete--autocomplete-no-more-results-text-value="{{ 'No more results'|trans }}"></select>
                         </div>
-                        <button type="submit" class="btn btn-sm btn-outline-secondary"
-                                formaction="{{ path('admin/photos/photos_move', { album: album.id }) }}">
+                        <twig:Application:Button variant="secondary" outline size="sm" type="submit" formaction="{{ path('admin/photos/photos_move', { album: album.id }) }}">
                             <span class="fa-solid fa-arrow-right-arrow-left"></span> {{ 'Move'|trans }}
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary text-danger"
-                                data-bs-toggle="modal" data-bs-target="#delete-photos">
+                        </twig:Application:Button>
+                        <twig:Application:Button variant="secondary" outline size="sm" class="text-danger" data-bs-toggle="modal" data-bs-target="#delete-photos">
                             <span class="fa-solid fa-trash"></span> {{ 'Delete selected'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     </form>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-secondary" aria-pressed="false"
-                        data-gallery-target="selectToggle" data-action="gallery#toggleSelect">
+                <twig:Application:Button variant="secondary" outline size="sm" aria-pressed="false" data-gallery-target="selectToggle" data-action="gallery#toggleSelect">
                     <span class="fa-solid fa-check-double"></span> {{ 'Select'|trans }}
-                </button>
+                </twig:Application:Button>
             </div>
         </div>
         <div class="panel-body">
@@ -185,29 +181,19 @@
 
     {# Kept at page level so the modal is not inside the hidden selection toolbar; it posts the selection
        form through the button's form + formaction. #}
-    <div class="modal fade" id="delete-photos" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">{{ 'Delete photos'|trans }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="{{ 'Close'|trans }}"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="mb-0">
-                        {{ 'Are you sure you want to delete the selected photos? This cannot be undone.'|trans }}
-                    </p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-link" data-bs-dismiss="modal">
-                        {{ 'Cancel'|trans }}
-                    </button>
-                    <button type="submit" form="photo-admin-form" class="btn btn-danger"
-                            formaction="{{ path('admin/photos/photos_delete', { album: album.id }) }}">
-                        {{ 'Delete photos'|trans }}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <twig:Application:Modal id="delete-photos" :title="'Delete photos'|trans" scrollable>
+        {% block body %}
+            <p class="mb-0">
+                {{ 'Are you sure you want to delete the selected photos? This cannot be undone.'|trans }}
+            </p>
+        {% endblock %}
+        {% block footer %}
+            <twig:Application:Button variant="link" data-bs-dismiss="modal">
+                {{ 'Cancel'|trans }}
+            </twig:Application:Button>
+            <twig:Application:Button variant="danger" type="submit" form="photo-admin-form" formaction="{{ path('admin/photos/photos_delete', { album: album.id }) }}">
+                {{ 'Delete photos'|trans }}
+            </twig:Application:Button>
+        {% endblock %}
+    </twig:Application:Modal>
 {% endblock %}

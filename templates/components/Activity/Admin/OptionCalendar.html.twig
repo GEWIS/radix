@@ -6,20 +6,15 @@
         <div class="panel-heading d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div class="d-flex align-items-center gap-3">
                 <div class="btn-group" role="group">
-                    <button type="button" class="btn btn-outline-secondary btn-sm"
-                            data-action="live#action" data-live-action-param="previousMonth"
-                            aria-label="{{ 'Previous month'|trans }}">
+                    <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="previousMonth" aria-label="{{ 'Previous month'|trans }}">
                         <span class="fas fa-chevron-left"></span>
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm"
-                            data-action="live#action" data-live-action-param="today">
+                    </twig:Application:Button>
+                    <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="today">
                         {{ 'Today'|trans }}
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm"
-                            data-action="live#action" data-live-action-param="nextMonth"
-                            aria-label="{{ 'Next month'|trans }}">
+                    </twig:Application:Button>
+                    <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="nextMonth" aria-label="{{ 'Next month'|trans }}">
                         <span class="fas fa-chevron-right"></span>
-                    </button>
+                    </twig:Application:Button>
                 </div>
                 <h3 class="mb-0">
                     {{ month.firstDay|format_date(pattern: 'MMMM yyyy', locale: app.request.locale) }}

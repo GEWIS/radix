@@ -1,13 +1,13 @@
 {% extends 'layout-register.html.twig' %}
 
-{% block page_title %}{{ 'Change Data'|trans|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ 'Change data'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
     <li class="breadcrumb-item"><a href="{{ path('member_index') }}">{{ 'Members'|trans }}</a></li>
     <li class="breadcrumb-item">
         <a href="{{ path('member_show', {lidnr: member.lidnr}) }}">{{ member.fullName }}</a>
     </li>
-    <li class="breadcrumb-item active" aria-current="page">{{ 'Change Data'|trans }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Change data'|trans }}</li>
 {% endblock %}
 
 {% block page_header %}
@@ -16,7 +16,7 @@
         {% block header_top %}
             <span class="page-header-eyebrow">{{ 'Member'|trans }}</span>
         {% endblock %}
-        {% block header_title %}{{ 'Change Data'|trans }}{% endblock %}
+        {% block header_title %}{{ 'Change data'|trans }}{% endblock %}
         {% block header_subtitle %}
             <p class="page-header-meta mb-0">
                 {{ member.fullName }}

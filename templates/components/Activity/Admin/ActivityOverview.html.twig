@@ -1,38 +1,23 @@
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-
 {# Its own modal rather than the live-action one, because these post and navigate rather than re-render. #}
-{% macro confirm_form_modal(key, action, token, label, message, buttonClass) %}
+{% macro confirm_form_modal(key, action, token, label, message, variant, outline = false) %}
     {% set modalId = 'activity-' ~ key ~ '-modal' %}
-    <button type="button" class="btn btn-sm {{ buttonClass }}"
+    <twig:Application:Button variant="{{ variant }}" :outline="outline" size="sm"
             data-bs-toggle="modal" data-bs-target="#{{ modalId }}">
         {{ label }}
-    </button>
-    {{ modals.confirm_modal(
-        modalId,
-        action,
-        token,
-        label,
-        message,
-        label,
-        buttonClass|replace({'btn-': ''}),
-    ) }}
+    </twig:Application:Button>
+    <twig:Application:ConfirmPostModal
+        :id="modalId"
+        :action="action"
+        :token="token"
+        :title="label"
+        :body="message"
+        :label="label"
+        :variant="variant"
+        :outline="outline"
+    />
 {% endmacro %}
 
 <div{{ attributes }}>
-    {% if this.isBoard %}
-        <div class="panel mb-3">
-            <div class="panel-body">
-                <div class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" id="show-all-activities"
-                           data-model="showAll" {{ showAll ? 'checked' }}>
-                    <label class="form-check-label" for="show-all-activities">
-                        {{ 'Show all activities'|trans }}
-                    </label>
-                </div>
-            </div>
-        </div>
-    {% endif %}
-
     {% set pending = this.pendingRows %}
     <div class="panel">
         <div class="panel-heading">
@@ -56,42 +41,37 @@
                                 <tr>
                                     {% include 'partials/activity/admin/overview-row-cells.html.twig' with { row: row } only %}
                                     <td>
-                                        {% include 'partials/application/revision-status-badge.html.twig' with {
-                                            'status': row.status,
-                                            'live': row.liveRevisionNumber,
-                                        } only %}
+                                        <twig:Application:RevisionStatusBadge
+                                            :status="row.status"
+                                            :live="row.liveRevisionNumber" />
                                         {% if row.changesRequested %}
                                             <span class="badge badge-warning">{{ 'Changes requested'|trans }}</span>
                                         {% endif %}
                                     </td>
                                     <td class="text-end">
                                         {% if row.isLive %}
-                                            <a href="{{ path('activity/view', {'activity': row.id}) }}"
-                                               class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('activity/view', {'activity': row.id}) }}" target="_blank" rel="noopener">
                                                 {{ 'View'|trans }}
-                                            </a>
-                                            <a href="{{ path('admin/activities/signups', {'activity': row.id}) }}"
-                                               class="btn btn-sm btn-outline-secondary">
+                                            </twig:Application:Button>
+                                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/activities/signups', {'activity': row.id}) }}">
                                                 {{ 'Sign-ups'|trans }}
-                                            </a>
+                                            </twig:Application:Button>
                                         {% endif %}
-                                        <a href="{{ path('admin/activities/edit', {'activity': row.id}) }}"
-                                           class="btn btn-sm btn-outline-gewis-primary">
+                                        <twig:Application:Button variant="primary" outline size="sm" href="{{ path('admin/activities/edit', {'activity': row.id}) }}">
                                             {{ 'Edit'|trans }}
-                                        </a>
+                                        </twig:Application:Button>
                                         {% if row.status.value == 'draft' %}
-                                            <a href="{{ path('admin/activities/approvals/review', {'revision': row.revisionId}) }}"
-                                               class="btn btn-sm btn-outline-success">
+                                            <twig:Application:Button variant="success" outline size="sm" href="{{ path('admin/activities/approvals/review', {'revision': row.revisionId}) }}">
                                                 {{ 'Submit for review'|trans }}
-                                            </a>
+                                            </twig:Application:Button>
                                         {% elseif row.status.value == 'rejected' %}
                                             <form method="post" class="d-inline"
                                                   action="{{ path('admin/activities/reopen', {'activity': row.id}) }}">
                                                 <input type="hidden" name="_csrf_token"
                                                        value="{{ csrf_token('activity_reopen-' ~ row.id) }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-warning">
+                                                <twig:Application:Button variant="warning" outline size="sm" type="submit">
                                                     {{ 'Reopen'|trans }}
-                                                </button>
+                                                </twig:Application:Button>
                                             </form>
                                         {% endif %}
                                     </td>
@@ -150,19 +130,16 @@
                                             {% if row.unpublished %}
                                                 <span class="badge badge-secondary me-1">{{ 'Unpublished'|trans }}</span>
                                             {% endif %}
-                                            <a href="{{ path('activity/view', {'activity': row.id}) }}"
-                                               class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('activity/view', {'activity': row.id}) }}" target="_blank" rel="noopener">
                                                 {{ 'View'|trans }}
-                                            </a>
-                                            <a href="{{ path('admin/activities/signups', {'activity': row.id}) }}"
-                                               class="btn btn-sm btn-outline-secondary">
+                                            </twig:Application:Button>
+                                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/activities/signups', {'activity': row.id}) }}">
                                                 {{ 'Sign-ups'|trans }}
-                                            </a>
+                                            </twig:Application:Button>
                                             {% if not row.passed and not row.cancelled %}
-                                                <a href="{{ path('admin/activities/edit', {'activity': row.id}) }}"
-                                                   class="btn btn-sm btn-outline-gewis-primary">
+                                                <twig:Application:Button variant="primary" outline size="sm" href="{{ path('admin/activities/edit', {'activity': row.id}) }}">
                                                     {{ 'Revise'|trans }}
-                                                </a>
+                                                </twig:Application:Button>
                                             {% endif %}
                                             {% if this.isBoard %}
                                                 {% if row.cancelled %}
@@ -172,7 +149,8 @@
                                                         csrf_token('activity_uncancel-' ~ row.id),
                                                         'Un-cancel'|trans,
                                                         'Un-cancel this activity? Sign-ups will reopen where the deadlines still allow.'|trans,
-                                                        'btn-outline-success'
+                                                        'success',
+                                                        true
                                                     ) }}
                                                 {% elseif not row.passed %}
                                                     {# Cancelling an activity that has taken place is refused by the
@@ -183,7 +161,8 @@
                                                         csrf_token('activity_cancel-' ~ row.id),
                                                         'Cancel'|trans,
                                                         'Cancel this activity? It stays visible with a [CANCELLED] notice, but all sign-ups, edits and withdrawals are frozen.'|trans,
-                                                        'btn-outline-danger'
+                                                        'danger',
+                                                        true
                                                     ) }}
                                                 {% endif %}
                                                 {% if row.unpublished %}
@@ -193,7 +172,8 @@
                                                         csrf_token('activity_republish-' ~ row.id),
                                                         'Re-publish'|trans,
                                                         'Re-publish this activity? It becomes publicly visible again and sign-ups reopen where the deadlines still allow.'|trans,
-                                                        'btn-outline-success'
+                                                        'success',
+                                                        true
                                                     ) }}
                                                 {% else %}
                                                     {{ _self.confirm_form_modal(
@@ -202,7 +182,8 @@
                                                         csrf_token('activity_unpublish-' ~ row.id),
                                                         'Unpublish'|trans,
                                                         'Unpublish this activity? It is removed from public view entirely and all sign-up interaction is frozen.'|trans,
-                                                        'btn-outline-warning'
+                                                        'warning',
+                                                        true
                                                     ) }}
                                                 {% endif %}
                                             {% endif %}

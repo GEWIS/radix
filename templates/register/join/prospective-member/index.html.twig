@@ -19,10 +19,10 @@
             </p>
         {% endblock %}
         {% block header_actions %}
-            <a class="btn btn-gewis-primary" href="{{ path('join_index') }}">
+            <twig:Application:Button variant="primary" href="{{ path('join_index') }}">
                 <span class="fas fa-plus" aria-hidden="true"></span>
                 {{ 'Register member'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

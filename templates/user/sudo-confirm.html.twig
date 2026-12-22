@@ -57,9 +57,9 @@
                         {{ form_row(form.mfaCode) }}
                     {% endif %}
                     <div class="d-grid">
-                        <button class="btn btn-gewis-primary" type="submit">
+                        <twig:Application:Button variant="primary" type="submit">
                             {{ 'Confirm'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     </div>
                 {{ form_end(form) }}
             </div>

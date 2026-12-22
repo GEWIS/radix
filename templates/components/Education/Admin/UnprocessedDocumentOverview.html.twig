@@ -41,7 +41,7 @@
                                               action="{{ path('admin/education/documents/reprocess', {document: document.id}) }}">
                                             <input type="hidden" name="_csrf_token"
                                                    value="{{ csrf_token('education_document_reprocess-' ~ document.id) }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Process again'|trans }}</button>
+                                            <twig:Application:Button variant="secondary" outline size="sm" type="submit">{{ 'Process again'|trans }}</twig:Application:Button>
                                         </form>
                                     </td>
                                 </tr>

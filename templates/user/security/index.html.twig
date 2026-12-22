@@ -1,8 +1,5 @@
 {% extends 'layout-sidebar.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-{% import 'partials/application/confirm-target-modal.html.twig' as targetModals %}
-
 {% block page_title %}{{ 'Security'|trans }}{% endblock %}
 
 {% block sidebar %}
@@ -30,9 +27,9 @@
                 {{ form_row(form.currentPassword) }}
                 {{ form_row(form.plainPassword.first) }}
                 {{ form_row(form.plainPassword.second) }}
-                <button type="submit" class="btn btn-gewis-primary">
+                <twig:Application:Button variant="primary" type="submit">
                     <span class="fas fa-key"></span> {{ 'Change password'|trans }}
-                </button>
+                </twig:Application:Button>
                 {{ form_end(form) }}
             </div>
         </div>
@@ -60,20 +57,17 @@
                         {{ 'Backup codes are shown only at generation time. Regenerate to obtain a new set.'|trans }}
                     </p>
                     <div class="d-flex flex-wrap gap-2 mt-3">
-                        <button type="button" class="btn btn-outline-warning"
-                                data-bs-toggle="modal" data-bs-target="#modal-mfa-regenerate-backup-codes">
+                        <twig:Application:Button variant="warning" outline data-bs-toggle="modal" data-bs-target="#modal-mfa-regenerate-backup-codes">
                             <span class="fas fa-rotate"></span> {{ 'Regenerate backup codes'|trans }}
-                        </button>
+                        </twig:Application:Button>
                         {% if mfaRequired|default(false) %}
-                            <button type="button" class="btn btn-outline-secondary ms-auto" disabled
-                                    title="{{ 'Required for your role'|trans }}">
+                            <twig:Application:Button variant="secondary" outline class="ms-auto" disabled title="{{ 'Required for your role'|trans }}">
                                 <span class="fas fa-lock"></span> {{ 'Disable MFA'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         {% else %}
-                            <button type="button" class="btn btn-outline-gewis-primary ms-auto"
-                                    data-bs-toggle="modal" data-bs-target="#modal-mfa-disable">
+                            <twig:Application:Button variant="primary" outline class="ms-auto" data-bs-toggle="modal" data-bs-target="#modal-mfa-disable">
                                 <span class="fas fa-ban"></span> {{ 'Disable MFA'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         {% endif %}
                     </div>
                 {% else %}
@@ -88,9 +82,9 @@
                             <span>{{ 'You currently sign in with only a password. Adding MFA significantly reduces the risk of account takeover.'|trans }}</span>
                         </div>
                     {% endif %}
-                    <a href="{{ path(routePrefix ~ 'mfa_enable') }}" class="btn btn-gewis-primary">
+                    <twig:Application:Button variant="primary" href="{{ path(routePrefix ~ 'mfa_enable') }}">
                         <span class="fas fa-shield-halved"></span> {{ 'Enable TOTP-based MFA'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 {% endif %}
             </div>
         </div>
@@ -145,23 +139,14 @@
                                 </div>
                                 <div class="d-flex flex-column gap-2 flex-shrink-0">
                                     {% if session.series != currentSeries %}
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-gewis-primary"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#modal-terminate-one"
-                                                data-action="{{ path(routePrefix ~ 'session_terminate', {'series': session.series}) }}"
-                                                data-csrf-token="{{ csrf_token('session_guard_terminate-' ~ session.series) }}"
-                                                data-name="{{ displayName }}">
+                                        <twig:Application:Button variant="primary" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-terminate-one" data-action="{{ path(routePrefix ~ 'session_terminate', {'series': session.series}) }}" data-csrf-token="{{ csrf_token('session_guard_terminate-' ~ session.series) }}" data-name="{{ displayName }}">
                                             <span class="fas fa-trash"></span> {{ 'Terminate'|trans }}
-                                        </button>
+                                        </twig:Application:Button>
                                     {% endif %}
                                     {% if session.userAgent %}
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-secondary"
-                                                data-bs-toggle="collapse"
-                                                data-bs-target="#ua-{{ session.series }}">
+                                        <twig:Application:Button variant="secondary" outline size="sm" data-bs-toggle="collapse" data-bs-target="#ua-{{ session.series }}">
                                             <span class="fas fa-circle-info"></span> {{ 'Details'|trans }}
-                                        </button>
+                                        </twig:Application:Button>
                                     {% endif %}
                                 </div>
                             </div>
@@ -174,12 +159,12 @@
                         {{ 'IP address data by'|trans }} <a href="https://iplocate.io" target="_blank" rel="noopener">IPLocate.io</a> {{ 'and'|trans }} <a href="https://www.maxmind.com" target="_blank" rel="noopener">MaxMind</a>.
                     </p>
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-outline-gewis-primary" data-bs-toggle="modal" data-bs-target="#modal-terminate-others">
+                        <twig:Application:Button variant="primary" outline data-bs-toggle="modal" data-bs-target="#modal-terminate-others">
                             {{ 'Log out other devices'|trans }}
-                        </button>
-                        <button type="button" class="btn btn-gewis-primary" data-bs-toggle="modal" data-bs-target="#modal-terminate-all">
+                        </twig:Application:Button>
+                        <twig:Application:Button variant="primary" data-bs-toggle="modal" data-bs-target="#modal-terminate-all">
                             {{ 'Log out everywhere'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     </div>
                 </div>
             </div>
@@ -205,10 +190,9 @@
                                 <div class="d-flex flex-wrap align-items-center gap-2">
                                     <code>{{ entity ? entity.appId : '?' }}</code>
                                     {% if entity and entity.getClaims is not empty %}
-                                        <button type="button" class="btn btn-sm btn-outline-secondary ms-auto"
-                                                data-bs-toggle="collapse" data-bs-target="#app-claims-{{ loop.index }}">
+                                        <twig:Application:Button variant="secondary" outline size="sm" class="ms-auto" data-bs-toggle="collapse" data-bs-target="#app-claims-{{ loop.index }}">
                                             <span class="fas fa-circle-info"></span> {{ 'Details'|trans }}
-                                        </button>
+                                        </twig:Application:Button>
                                     {% endif %}
                                 </div>
                                 <div class="small text-muted mt-1 d-flex flex-wrap gap-3">
@@ -238,56 +222,56 @@
 {% set regenerate_label %}
     <span class="fas fa-rotate" aria-hidden="true"></span> {{ 'Regenerate backup codes'|trans }}
 {% endset %}
-{{ modals.confirm_modal(
-    'modal-mfa-regenerate-backup-codes',
-    path(routePrefix ~ 'mfa_regenerate_backup_codes'),
-    csrf_token('mfa_regenerate_backup_codes'),
-    'Regenerate backup codes?'|trans,
-    'Regenerate backup codes? Any codes you previously saved will stop working.'|trans,
-    regenerate_label,
-    'outline-warning',
-) }}
+<twig:Application:ConfirmPostModal
+    id="modal-mfa-regenerate-backup-codes"
+    :action="path(routePrefix ~ 'mfa_regenerate_backup_codes')"
+    :token="csrf_token('mfa_regenerate_backup_codes')"
+    :title="'Regenerate backup codes?'|trans"
+    :body="'Regenerate backup codes? Any codes you previously saved will stop working.'|trans"
+    :label="regenerate_label"
+    variant="warning" outline
+/>
 {% set disable_label %}
     <span class="fas fa-ban" aria-hidden="true"></span> {{ 'Disable MFA'|trans }}
 {% endset %}
-{{ modals.confirm_modal(
-    'modal-mfa-disable',
-    path(routePrefix ~ 'mfa_disable'),
-    csrf_token('mfa_disable'),
-    'Disable MFA?'|trans,
-    'Disable MFA on your account? Your existing TOTP secret and backup codes will be discarded.'|trans,
-    disable_label,
-    'outline-gewis-primary',
-) }}
+<twig:Application:ConfirmPostModal
+    id="modal-mfa-disable"
+    :action="path(routePrefix ~ 'mfa_disable')"
+    :token="csrf_token('mfa_disable')"
+    :title="'Disable MFA?'|trans"
+    :body="'Disable MFA on your account? Your existing TOTP secret and backup codes will be discarded.'|trans"
+    :label="disable_label"
+    variant="primary" outline
+/>
 {% endif %}
 {% set terminate_one_body %}
     <p class="mb-2">{{ 'Are you sure you want to terminate the session on this device?'|trans }}</p>
     <p class="mb-0"><strong data-modal-form-target-target="name"></strong></p>
     <p class="text-muted small mb-0 mt-2">{{ 'That device will be signed out immediately.'|trans }}</p>
 {% endset %}
-{{ targetModals.confirm_modal(
-    'modal-terminate-one',
-    'Terminate session?'|trans,
-    terminate_one_body,
-    'Terminate'|trans,
-    'gewis-primary',
-) }}
-{{ modals.confirm_modal(
-    'modal-terminate-others',
-    path(routePrefix ~ 'session_terminate_others'),
-    csrf_token('session_guard_terminate_others'),
-    'Log out other devices?'|trans,
-    'All sessions except this one will be signed out immediately.'|trans,
-    'Log out other devices'|trans,
-    'outline-gewis-primary',
-) }}
-{{ modals.confirm_modal(
-    'modal-terminate-all',
-    path(routePrefix ~ 'session_terminate_all'),
-    csrf_token('session_guard_terminate_all'),
-    'Log out everywhere?'|trans,
-    'All sessions - including this one - will be terminated immediately. You will be redirected to the login page.'|trans,
-    'Log out everywhere'|trans,
-    'gewis-primary',
-) }}
+<twig:Application:ConfirmTargetModal
+    id="modal-terminate-one"
+    :title="'Terminate session?'|trans"
+    :body="terminate_one_body"
+    :label="'Terminate'|trans"
+    variant="primary"
+/>
+<twig:Application:ConfirmPostModal
+    id="modal-terminate-others"
+    :action="path(routePrefix ~ 'session_terminate_others')"
+    :token="csrf_token('session_guard_terminate_others')"
+    :title="'Log out other devices?'|trans"
+    :body="'All sessions except this one will be signed out immediately.'|trans"
+    :label="'Log out other devices'|trans"
+    variant="primary" outline
+/>
+<twig:Application:ConfirmPostModal
+    id="modal-terminate-all"
+    :action="path(routePrefix ~ 'session_terminate_all')"
+    :token="csrf_token('session_guard_terminate_all')"
+    :title="'Log out everywhere?'|trans"
+    :body="'All sessions - including this one - will be terminated immediately. You will be redirected to the login page.'|trans"
+    :label="'Log out everywhere'|trans"
+    variant="primary"
+/>
 {% endblock %}

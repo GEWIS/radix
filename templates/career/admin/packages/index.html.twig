@@ -13,8 +13,7 @@
             <td>{{ (dateField == 'expires' ? package.expirationDate : package.startingDate)|date('j M Y') }}</td>
             <td class="text-end">
                 {% if package.type == constant('App\\Entity\\Career\\Enums\\CompanyPackageTypes::Job') %}
-                    <a href="{{ path('admin/career/companies/vacancies', {'company': package.company.id}) }}"
-                       class="btn btn-sm btn-outline-secondary">{{ 'Vacancies'|trans }}</a>
+                    <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('admin/career/companies/vacancies', {'company': package.company.id}) }}">{{ 'Vacancies'|trans }}</twig:Application:Button>
                 {% endif %}
             </td>
         </tr>

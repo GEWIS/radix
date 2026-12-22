@@ -1,0 +1,54 @@
+{% if years is not empty %}
+    {% set query = app.request.query.all %}
+    {% set newer_years = year is not null ? years|filter(y => y > year) : [] %}
+    {% set older_years = year is not null ? years|filter(y => y < year) : [] %}
+    {% set newer_url = newer_years is not empty ? path(route, query|merge({year: min(newer_years)})) : null %}
+    {% set older_url = older_years is not empty ? path(route, query|merge({year: max(older_years)})) : null %}
+
+    <div class="btn-group">
+        <twig:Application:Button variant="secondary" outline class="{{ older_url is null ? 'disabled' : '' }}"
+          href="{{ older_url ?? '#' }}" aria-label="{{ 'Older'|trans }}">
+            <span class="fas fa-chevron-left"></span>
+        </twig:Application:Button>
+        <div class="btn-group">
+            <twig:Application:Button variant="secondary" outline class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                {# Year 0 is the "undated" bucket (items without a start date), so it is labelled
+                   instead of "0 - 1". #}
+                {% if year is null %}
+                    {{ upcoming ? 'Upcoming'|trans : 'All years'|trans }}
+                {% else %}
+                    {{ year > 0 ? (year ~ ' - ' ~ (year + 1)) : 'Undated'|trans }}
+                {% endif %}
+            </twig:Application:Button>
+            <ul class="dropdown-menu">
+                {% if upcoming %}
+                    <li>
+                        <a class="dropdown-item {{ year is null ? 'active' }}" href="{{ path(upcomingRoute ?? route, query) }}">
+                            {{ 'Upcoming'|trans }}
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                {% elseif allYears %}
+                    <li>
+                        <a class="dropdown-item {{ year is null ? 'active' }}" href="{{ path(route, query) }}">
+                            {{ 'All years'|trans }}
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                {% endif %}
+                {% for y in years %}
+                    <li>
+                        <a class="dropdown-item {{ year == y ? 'active' }}"
+                           href="{{ path(route, query|merge({year: y})) }}">
+                            {{ y > 0 ? (y ~ ' - ' ~ (y + 1)) : 'Undated'|trans }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <twig:Application:Button variant="secondary" outline class="{{ newer_url is null ? 'disabled' : '' }}"
+          href="{{ newer_url ?? '#' }}" aria-label="{{ 'Newer'|trans }}">
+            <span class="fas fa-chevron-right"></span>
+        </twig:Application:Button>
+    </div>
+{% endif %}

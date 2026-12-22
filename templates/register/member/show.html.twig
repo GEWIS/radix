@@ -1,6 +1,5 @@
 {% extends 'layout-register.html.twig' %}
 {% import 'register/partials/member/labels.html.twig' as labels %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ member.fullName|page_title }}{{ parent() }}{% endblock %}
 
@@ -28,16 +27,15 @@
         {% block header_actions %}
             {% if is_granted('ROLE_REGISTER_ADMIN') %}
                 {% if can_change_membership_type %}
-                    <a class="btn btn-outline-gewis-primary"
-                       href="{{ path('member_membership_edit', {lidnr: member.lidnr}) }}">
+                    <twig:Application:Button variant="primary" outline href="{{ path('member_membership_edit', {lidnr: member.lidnr}) }}">
                         <span class="fas fa-rotate" aria-hidden="true"></span>
                         {{ 'Update / Renew'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 {% endif %}
-                <a class="btn btn-gewis-primary" href="{{ path('member_edit', {lidnr: member.lidnr}) }}">
+                <twig:Application:Button variant="primary" href="{{ path('member_edit', {lidnr: member.lidnr}) }}">
                     <span class="fas fa-pen" aria-hidden="true"></span>
-                    {{ 'Change Data'|trans }}
-                </a>
+                    {{ 'Change data'|trans }}
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
     {% endembed %}
@@ -78,7 +76,7 @@
                                     <td>{{ member.studentNumber ?? 'Unknown'|trans }}</td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">{{ 'E-mail Address'|trans }}</th>
+                                    <th scope="row">{{ 'Email Address'|trans }}</th>
                                     <td>
                                         {% if null is not same as(member.email) %}
                                             <a href="mailto:{{ member.email }}">{{ member.email }}</a>
@@ -130,11 +128,9 @@
                                             : membership_ends_on|format_date(pattern: 'EEEE d MMMM y') }}
                                         ({{ member.expiration|format_date(pattern: 'EEEE d MMMM y') }})
                                         {% if can_extend and is_granted('ROLE_REGISTER_ADMIN') %}
-                                            <button type="button" class="btn btn-sm btn-outline-gewis-primary ms-2"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#modal-extend-membership-{{ member.lidnr }}">
+                                            <twig:Application:Button variant="primary" outline size="sm" class="ms-2" data-bs-toggle="modal" data-bs-target="#modal-extend-membership-{{ member.lidnr }}">
                                                 {{ 'Extend'|trans }}
-                                            </button>
+                                            </twig:Application:Button>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -153,10 +149,9 @@
                                 {{ 'Deleting a member removes their record and their body history. Letting the membership expire is almost always what you want instead.'|trans }}
                             </span>
                         </span>
-                        <button type="button" class="btn btn-sm btn-outline-danger"
-                                data-bs-toggle="modal" data-bs-target="#modal-delete-member-{{ member.lidnr }}">
-                            {{ 'Delete Member'|trans }}
-                        </button>
+                        <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-delete-member-{{ member.lidnr }}">
+                            {{ 'Delete member'|trans }}
+                        </twig:Application:Button>
                     </div>
                 </div>
             {% endif %}
@@ -185,11 +180,10 @@
                         <div class="btn-group-vertical btn-group-sm w-100" role="group"
                              aria-label="{{ 'Add an address'|trans }}">
                             {% for type, label in missing %}
-                                <a href="{{ path('member_address_add', {lidnr: member.lidnr, type: type}) }}"
-                                   class="btn btn-outline-gewis-primary">
+                                <twig:Application:Button variant="primary" outline href="{{ path('member_address_add', {lidnr: member.lidnr, type: type}) }}">
                                     <span class="fas fa-plus" aria-hidden="true"></span>
                                     {{ label|trans }}
-                                </a>
+                                </twig:Application:Button>
                             {% endfor %}
                         </div>
                     {% endif %}
@@ -210,10 +204,9 @@
                         {% endfor %}
                     </ul>
                     {% if is_granted('ROLE_REGISTER_ADMIN') %}
-                        <a href="{{ path('member_lists_edit', {lidnr: member.lidnr}) }}"
-                           class="btn btn-sm btn-outline-gewis-primary">
-                            {{ 'Change Mailing List Subscriptions'|trans }}
-                        </a>
+                        <twig:Application:Button variant="primary" outline size="sm" href="{{ path('member_lists_edit', {lidnr: member.lidnr}) }}">
+                            {{ 'Change mailing list subscriptions'|trans }}
+                        </twig:Application:Button>
                     {% endif %}
                 </div>
             </div>
@@ -248,10 +241,9 @@
                                     'member_supremum_optout': 'Opt out',
                                     'member_supremum_reset': 'Reset',
                                 } %}
-                                    <button type="submit" class="btn btn-outline-gewis-primary"
-                                            formaction="{{ path(route, {lidnr: member.lidnr}) }}">
+                                    <twig:Application:Button variant="primary" outline type="submit" formaction="{{ path(route, {lidnr: member.lidnr}) }}">
                                         {{ label|trans }}
-                                    </button>
+                                    </twig:Application:Button>
                                 {% endfor %}
                             </div>
                         </form>
@@ -293,19 +285,19 @@
         </div>
     </div>
     {% if can_extend and is_granted('ROLE_REGISTER_ADMIN') %}
-        {{ modals.confirm_modal(
-            'modal-extend-membership-' ~ member.lidnr,
-            path('member_expiration_edit', {lidnr: member.lidnr}),
-            csrf_token('member_expiration_edit-' ~ member.lidnr),
-            'Extend Membership'|trans,
-            'This extends the membership of %name% to %to%. It currently runs to %from%.'|trans({
+        <twig:Application:ConfirmPostModal
+            :id="'modal-extend-membership-' ~ member.lidnr"
+            :action="path('member_expiration_edit', {lidnr: member.lidnr})"
+            :token="csrf_token('member_expiration_edit-' ~ member.lidnr)"
+            :title="'Extend membership'|trans"
+            :body="'This extends the membership of %name% to %to%. It currently runs to %from%.'|trans({
                 '%name%': member.fullName,
                 '%to%': new_expiration|date('l j F Y'),
                 '%from%': member.expiration|date('l j F Y'),
-            }),
-            'Extend Membership'|trans,
-            'gewis-primary',
-        ) }}
+            })"
+            :label="'Extend membership'|trans"
+            variant="primary"
+        />
     {% endif %}
 
     {% if is_granted('ROLE_REGISTER_ADMIN') %}
@@ -321,14 +313,14 @@
                 {{ 'Everything else about them can be deleted.'|trans }}
             {% endif %}
         {% endset %}
-        {{ modals.confirm_modal(
-            'modal-delete-member-' ~ member.lidnr,
-            path('member_delete', {lidnr: member.lidnr}),
-            csrf_token('member_delete-' ~ member.lidnr),
-            can_remove ? 'Delete Member'|trans : 'Delete Member Data'|trans,
-            removal_body,
-            'Delete Member'|trans,
-            'outline-danger',
-        ) }}
+        <twig:Application:ConfirmPostModal
+            :id="'modal-delete-member-' ~ member.lidnr"
+            :action="path('member_delete', {lidnr: member.lidnr})"
+            :token="csrf_token('member_delete-' ~ member.lidnr)"
+            :title="can_remove ? 'Delete member'|trans : 'Delete member data'|trans"
+            :body="removal_body"
+            :label="'Delete member'|trans"
+            variant="danger" outline
+        />
     {% endif %}
 {% endblock %}

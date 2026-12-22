@@ -41,12 +41,12 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <a href="{{ path(routePrefix ~ 'security_index') }}" class="btn btn-outline-secondary">
+                        <twig:Application:Button variant="secondary" outline href="{{ path(routePrefix ~ 'security_index') }}">
                             {{ 'cancel'|trans({}, 'SchebTwoFactorBundle') }}
-                        </a>
-                        <button type="submit" class="btn btn-gewis-primary">
+                        </twig:Application:Button>
+                        <twig:Application:Button variant="primary" type="submit">
                             {{ 'Verify and enable'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     </div>
                     {{ form_widget(form['_csrf_token']) }}
                 {{ form_end(form, {'render_rest': false}) }}

@@ -913,10 +913,6 @@
         <source>Add Decision</source>
         <target state="translated">Add Decision</target>
       </trans-unit>
-      <trans-unit id="1IEx5qW" resname="Add Inactive Member">
-        <source>Add Inactive Member</source>
-        <target state="translated">Add Inactive Member</target>
-      </trans-unit>
       <trans-unit id="wiWfcrB" resname="Add Mailing List">
         <source>Add Mailing List</source>
         <target state="translated">Add Mailing List</target>
@@ -924,10 +920,6 @@
       <trans-unit id="dsgNJxc" resname="Add Meeting">
         <source>Add Meeting</source>
         <target state="translated">Add Meeting</target>
-      </trans-unit>
-      <trans-unit id="eaXFBfb" resname="Add Member">
-        <source>Add Member</source>
-        <target state="translated">Add Member</target>
       </trans-unit>
       <trans-unit id="MINmSUS" resname="Add New (Inactive) Member">
         <source>Add New (Inactive) Member</source>
@@ -940,10 +932,6 @@
       <trans-unit id=".zNn5Gn" resname="Add New Mailing List">
         <source>Add New Mailing List</source>
         <target state="translated">Add New Mailing List</target>
-      </trans-unit>
-      <trans-unit id="zetQanL" resname="Add New Meeting">
-        <source>Add New Meeting</source>
-        <target state="translated">Add New Meeting</target>
       </trans-unit>
       <trans-unit id="6Ns6D0N" resname="Add a %type% package">
         <source>Add a %type% package</source>
@@ -1009,6 +997,10 @@
         <source>Add candidate</source>
         <target state="translated">Add candidate</target>
       </trans-unit>
+      <trans-unit id="Juyvjqg" resname="Add decision">
+        <source>Add decision</source>
+        <target state="translated">Add decision</target>
+      </trans-unit>
       <trans-unit id="9gQ_xmi" resname="Add documents">
         <source>Add documents</source>
         <target>Add documents</target>
@@ -1017,9 +1009,25 @@
         <source>Add external subscriber</source>
         <target>Add external subscriber</target>
       </trans-unit>
+      <trans-unit id=".L68UZw" resname="Add inactive member">
+        <source>Add inactive member</source>
+        <target state="translated">Add inactive member</target>
+      </trans-unit>
       <trans-unit id="MJD3m3Q" resname="Add label">
         <source>Add label</source>
         <target state="translated">Add label</target>
+      </trans-unit>
+      <trans-unit id="9wkJYBj" resname="Add mailing list">
+        <source>Add mailing list</source>
+        <target state="translated">Add mailing list</target>
+      </trans-unit>
+      <trans-unit id="lO4fT.H" resname="Add member">
+        <source>Add member</source>
+        <target state="translated">Add member</target>
+      </trans-unit>
+      <trans-unit id="P0YxJnH" resname="Add new meeting">
+        <source>Add new meeting</source>
+        <target state="translated">Add new meeting</target>
       </trans-unit>
       <trans-unit id="820YnYt" resname="Add one below to start recording what was decided.">
         <source>Add one below to start recording what was decided.</source>
@@ -1321,9 +1329,9 @@
         <source>An error occurred while we were trying to prepare the checkout page. Please try again later.</source>
         <target state="translated">An error occurred while we were trying to prepare the checkout page. Please try again later.</target>
       </trans-unit>
-      <trans-unit id="CpDMrCY" resname="An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an e-mail containing a link that allows you to restart the checkout process at a later time.">
-        <source>An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an e-mail containing a link that allows you to restart the checkout process at a later time.</source>
-        <target state="translated">An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an e-mail containing a link that allows you to restart the checkout process at a later time.</target>
+      <trans-unit id="xsiI5rn" resname="An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an email containing a link that allows you to restart the checkout process at a later time.">
+        <source>An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an email containing a link that allows you to restart the checkout process at a later time.</source>
+        <target state="translated">An error occurred while we were trying to prepare the checkout page. We have received your registration and sent you an email containing a link that allows you to restart the checkout process at a later time.</target>
       </trans-unit>
       <trans-unit id="z0YwYin" resname="An image of this page">
         <source>An image of this page</source>
@@ -2057,10 +2065,6 @@
         <source>Change Date</source>
         <target state="translated">Change Date</target>
       </trans-unit>
-      <trans-unit id="oGa7F21" resname="Change Mailing List Subscriptions">
-        <source>Change Mailing List Subscriptions</source>
-        <target state="translated">Change Mailing List Subscriptions</target>
-      </trans-unit>
       <trans-unit id="kl45XtD" resname="Change Membership Type">
         <source>Change Membership Type</source>
         <target state="translated">Change Membership Type</target>
@@ -2069,9 +2073,17 @@
         <source>Change Subscriptions</source>
         <target state="translated">Change Subscriptions</target>
       </trans-unit>
+      <trans-unit id="M474qb4" resname="Change data">
+        <source>Change data</source>
+        <target state="translated">Change data</target>
+      </trans-unit>
       <trans-unit id="lc4o0_G" resname="Change it">
         <source>Change it</source>
         <target state="translated">Change it</target>
+      </trans-unit>
+      <trans-unit id="KKsjOvR" resname="Change mailing list subscriptions">
+        <source>Change mailing list subscriptions</source>
+        <target state="translated">Change mailing list subscriptions</target>
       </trans-unit>
       <trans-unit id="EbzUhXX" resname="Change password">
         <source>Change password</source>
@@ -2493,9 +2505,9 @@
         <source>Copy</source>
         <target state="translated">Copy</target>
       </trans-unit>
-      <trans-unit id="PPQvB2." resname="Copy Decision">
-        <source>Copy Decision</source>
-        <target state="translated">Copy Decision</target>
+      <trans-unit id="zduzP50" resname="Copy decision">
+        <source>Copy decision</source>
+        <target state="translated">Copy decision</target>
       </trans-unit>
       <trans-unit id="o4zPyEN" resname="Copy list">
         <source>Copy list</source>
@@ -2805,13 +2817,13 @@
         <source>Decision %s %d.%d.%d cannot be annulled, because %s.</source>
         <target state="translated">Decision %s %d.%d.%d cannot be annulled, because %s.</target>
       </trans-unit>
-      <trans-unit id="CsK9OMt" resname="Decision Already Exists">
-        <source>Decision Already Exists</source>
-        <target state="translated">Decision Already Exists</target>
-      </trans-unit>
       <trans-unit id="CVPhJMS" resname="Decision Number">
         <source>Decision Number</source>
         <target state="translated">Decision Number</target>
+      </trans-unit>
+      <trans-unit id="EoXFgyP" resname="Decision already exists">
+        <source>Decision already exists</source>
+        <target state="translated">Decision already exists</target>
       </trans-unit>
       <trans-unit id="i4j4ZhN" resname="Decision list">
         <source>Decision list</source>
@@ -2841,45 +2853,45 @@
         <source>Delete</source>
         <target state="translated">Delete</target>
       </trans-unit>
-      <trans-unit id="FedHuDm" resname="Delete Address">
-        <source>Delete Address</source>
-        <target state="translated">Delete Address</target>
-      </trans-unit>
-      <trans-unit id="jiCjoXY" resname="Delete Decision">
-        <source>Delete Decision</source>
-        <target state="translated">Delete Decision</target>
-      </trans-unit>
-      <trans-unit id="so8LNKj" resname="Delete Mailing List">
-        <source>Delete Mailing List</source>
-        <target state="translated">Delete Mailing List</target>
-      </trans-unit>
-      <trans-unit id="PVyh739" resname="Delete Member">
-        <source>Delete Member</source>
-        <target state="translated">Delete Member</target>
-      </trans-unit>
-      <trans-unit id="QV9M_nK" resname="Delete Member Data">
-        <source>Delete Member Data</source>
-        <target state="translated">Delete Member Data</target>
-      </trans-unit>
-      <trans-unit id="dWRgsrf" resname="Delete Prospective Member">
-        <source>Delete Prospective Member</source>
-        <target state="translated">Delete Prospective Member</target>
-      </trans-unit>
-      <trans-unit id="b3wLjPR" resname="Delete Stored Query">
-        <source>Delete Stored Query</source>
-        <target state="translated">Delete Stored Query</target>
+      <trans-unit id="gZfBPZZ" resname="Delete address">
+        <source>Delete address</source>
+        <target state="translated">Delete address</target>
       </trans-unit>
       <trans-unit id="nooMqa8" resname="Delete album">
         <source>Delete album</source>
         <target state="translated">Delete album</target>
       </trans-unit>
+      <trans-unit id="PYVu04c" resname="Delete decision">
+        <source>Delete decision</source>
+        <target state="translated">Delete decision</target>
+      </trans-unit>
+      <trans-unit id="rsTciL1" resname="Delete mailing list">
+        <source>Delete mailing list</source>
+        <target state="translated">Delete mailing list</target>
+      </trans-unit>
+      <trans-unit id="u.8JPKi" resname="Delete member">
+        <source>Delete member</source>
+        <target state="translated">Delete member</target>
+      </trans-unit>
+      <trans-unit id="X90GA6N" resname="Delete member data">
+        <source>Delete member data</source>
+        <target state="translated">Delete member data</target>
+      </trans-unit>
       <trans-unit id="QyI5MyM" resname="Delete photos">
         <source>Delete photos</source>
         <target state="translated">Delete photos</target>
       </trans-unit>
+      <trans-unit id="UmwdfXR" resname="Delete prospective member">
+        <source>Delete prospective member</source>
+        <target state="translated">Delete prospective member</target>
+      </trans-unit>
       <trans-unit id="7PFOWds" resname="Delete selected">
         <source>Delete selected</source>
         <target state="translated">Delete selected</target>
+      </trans-unit>
+      <trans-unit id="7w2JxJd" resname="Delete stored query">
+        <source>Delete stored query</source>
+        <target state="translated">Delete stored query</target>
       </trans-unit>
       <trans-unit id="JeaCB9H" resname="Delete this decision?">
         <source>Delete this decision?</source>
@@ -3017,10 +3029,6 @@
         <source>Discharge Board Member</source>
         <target state="translated">Discharge Board Member</target>
       </trans-unit>
-      <trans-unit id="eskRlfs" resname="Discharge Member">
-        <source>Discharge Member</source>
-        <target state="translated">Discharge Member</target>
-      </trans-unit>
       <trans-unit id="V0Kt.jL" resname="Discharge a board member.">
         <source>Discharge a board member.</source>
         <target state="translated">Discharge a board member.</target>
@@ -3028,6 +3036,10 @@
       <trans-unit id="m12dSPp" resname="Discharge from bodies OR renew in appropriate type (ordinary or external)">
         <source>Discharge from bodies OR renew in appropriate type (ordinary or external)</source>
         <target state="translated">Discharge from bodies OR renew in appropriate type (ordinary or external)</target>
+      </trans-unit>
+      <trans-unit id="GRL5Hk2" resname="Discharge member">
+        <source>Discharge member</source>
+        <target state="translated">Discharge member</target>
       </trans-unit>
       <trans-unit id="IpNN_HL" resname="Disclaimer">
         <source>Disclaimer</source>
@@ -3221,10 +3233,6 @@
         <source>Dutch Description</source>
         <target state="translated">Dutch Description</target>
       </trans-unit>
-      <trans-unit id="xqJDAX4" resname="E-mail Address">
-        <source>E-mail Address</source>
-        <target state="translated">E-mail Address</target>
-      </trans-unit>
       <trans-unit id="Q0nHBMn" resname="ES512">
         <source>ES512</source>
         <target>ES512</target>
@@ -3348,6 +3356,10 @@
       <trans-unit id="E7P6HyH" resname="Email %count% selected">
         <source>Email %count% selected</source>
         <target>Email %count% selected</target>
+      </trans-unit>
+      <trans-unit id="GNvlhgt" resname="Email Address">
+        <source>Email Address</source>
+        <target state="translated">Email Address</target>
       </trans-unit>
       <trans-unit id="3PkXx5O" resname="Email address">
         <source>Email address</source>
@@ -3773,9 +3785,9 @@
         <source>Extend</source>
         <target state="translated">Extend</target>
       </trans-unit>
-      <trans-unit id="rxb2fuR" resname="Extend Membership">
-        <source>Extend Membership</source>
-        <target state="translated">Extend Membership</target>
+      <trans-unit id="3eX4s2Z" resname="Extend membership">
+        <source>Extend membership</source>
+        <target state="translated">Extend membership</target>
       </trans-unit>
       <trans-unit id="cq.wN9l" resname="External">
         <source>External</source>
@@ -4149,13 +4161,13 @@
         <source>Get in touch</source>
         <target state="translated">Get in touch</target>
       </trans-unit>
-      <trans-unit id="fWcy6pp" resname="Give Function">
-        <source>Give Function</source>
-        <target state="translated">Give Function</target>
+      <trans-unit id="nD.rrRq" resname="Give function">
+        <source>Give function</source>
+        <target state="translated">Give function</target>
       </trans-unit>
-      <trans-unit id="rEGmIFz" resname="Give Member Function">
-        <source>Give Member Function</source>
-        <target state="translated">Give Member Function</target>
+      <trans-unit id="8WterBt" resname="Give member function">
+        <source>Give member function</source>
+        <target state="translated">Give member function</target>
       </trans-unit>
       <trans-unit id="GOgRREV" resname="Give them this day">
         <source>Give them this day</source>
@@ -5233,9 +5245,9 @@
         <source>Mailing lists - List mailing lists</source>
         <target>Mailing lists - List mailing lists</target>
       </trans-unit>
-      <trans-unit id="f_J8vEL" resname="Mailing lists - List subscribers of a mailing list, including their e-mail addresses">
-        <source>Mailing lists - List subscribers of a mailing list, including their e-mail addresses</source>
-        <target>Mailing lists - List subscribers of a mailing list, including their e-mail addresses</target>
+      <trans-unit id="dT3UtoV" resname="Mailing lists - List subscribers of a mailing list, including their email addresses">
+        <source>Mailing lists - List subscribers of a mailing list, including their email addresses</source>
+        <target state="translated">Mailing lists - List subscribers of a mailing list, including their email addresses</target>
       </trans-unit>
       <trans-unit id="BNMLKlt" resname="Maintenance">
         <source>Maintenance</source>
@@ -5257,13 +5269,13 @@
         <source>Make %name% inactive?</source>
         <target state="translated">Make %name% inactive?</target>
       </trans-unit>
-      <trans-unit id="kkv1TeS" resname="Make Inactive">
-        <source>Make Inactive</source>
-        <target state="translated">Make Inactive</target>
+      <trans-unit id="y2ztFOv" resname="Make inactive">
+        <source>Make inactive</source>
+        <target state="translated">Make inactive</target>
       </trans-unit>
-      <trans-unit id="dhsRBJC" resname="Make Member Inactive">
-        <source>Make Member Inactive</source>
-        <target state="translated">Make Member Inactive</target>
+      <trans-unit id="1N.I3.c" resname="Make member inactive">
+        <source>Make member inactive</source>
+        <target state="translated">Make member inactive</target>
       </trans-unit>
       <trans-unit id="WP2lXKC" resname="Manage">
         <source>Manage</source>
@@ -5737,13 +5749,13 @@
         <source>Name this query</source>
         <target state="translated">Name this query</target>
       </trans-unit>
-      <trans-unit id="PxSV8_e" resname="Name, e-mail address or student number">
-        <source>Name, e-mail address or student number</source>
-        <target state="translated">Name, e-mail address or student number</target>
+      <trans-unit id="XpFrF8q" resname="Name, email address or student number">
+        <source>Name, email address or student number</source>
+        <target state="translated">Name, email address or student number</target>
       </trans-unit>
-      <trans-unit id="xMNaqqB" resname="Name, e-mail address, member number or student number">
-        <source>Name, e-mail address, member number or student number</source>
-        <target state="translated">Name, e-mail address, member number or student number</target>
+      <trans-unit id="uIoqPed" resname="Name, email address, member number or student number">
+        <source>Name, email address, member number or student number</source>
+        <target state="translated">Name, email address, member number or student number</target>
       </trans-unit>
       <trans-unit id="SSAtsR6" resname="Navigation">
         <source>Navigation</source>
@@ -5981,13 +5993,13 @@
         <source>No documents were uploaded under this agenda point.</source>
         <target state="translated">No documents were uploaded under this agenda point.</target>
       </trans-unit>
-      <trans-unit id="aOcQUCS" resname="No e-mail on record">
-        <source>No e-mail on record</source>
-        <target state="translated">No e-mail on record</target>
-      </trans-unit>
       <trans-unit id="W8tUipN" resname="No email address">
         <source>No email address</source>
         <target state="translated">No email address</target>
+      </trans-unit>
+      <trans-unit id="tZb2_ws" resname="No email on record">
+        <source>No email on record</source>
+        <target state="translated">No email on record</target>
       </trans-unit>
       <trans-unit id="AxexkU1" resname="No end time; meetings run until closed.">
         <source>No end time; meetings run until closed.</source>
@@ -7477,9 +7489,9 @@
         <source>Reappoint %name% as %function%</source>
         <target state="translated">Reappoint %name% as %function%</target>
       </trans-unit>
-      <trans-unit id="hz7skLG" resname="Reappoint Member">
-        <source>Reappoint Member</source>
-        <target state="translated">Reappoint Member</target>
+      <trans-unit id="zKc12wV" resname="Reappoint member">
+        <source>Reappoint member</source>
+        <target state="translated">Reappoint member</target>
       </trans-unit>
       <trans-unit id="XaRjSMP" resname="Reason">
         <source>Reason</source>
@@ -7625,14 +7637,6 @@
         <source>Remove</source>
         <target state="translated">Remove</target>
       </trans-unit>
-      <trans-unit id="Q_Ieu0u" resname="Remove Member">
-        <source>Remove Member</source>
-        <target state="translated">Remove Member</target>
-      </trans-unit>
-      <trans-unit id="2vyWVfY" resname="Remove Prospective Member">
-        <source>Remove Prospective Member</source>
-        <target state="translated">Remove Prospective Member</target>
-      </trans-unit>
       <trans-unit id="ht8iqBJ" resname="Remove agenda point?">
         <source>Remove agenda point?</source>
         <target state="translated">Remove agenda point?</target>
@@ -7677,6 +7681,10 @@
         <source>Remove maintenance window</source>
         <target>Remove maintenance window</target>
       </trans-unit>
+      <trans-unit id="JYhj1Yz" resname="Remove member">
+        <source>Remove member</source>
+        <target state="translated">Remove member</target>
+      </trans-unit>
       <trans-unit id="S5rlHjB" resname="Remove minutes?">
         <source>Remove minutes?</source>
         <target state="translated">Remove minutes?</target>
@@ -7684,6 +7692,10 @@
       <trans-unit id="IR6O8kN" resname="Remove option">
         <source>Remove option</source>
         <target state="translated">Remove option</target>
+      </trans-unit>
+      <trans-unit id="7SCcNwB" resname="Remove prospective member">
+        <source>Remove prospective member</source>
+        <target state="translated">Remove prospective member</target>
       </trans-unit>
       <trans-unit id="4sCa.uo" resname="Remove question">
         <source>Remove question</source>
@@ -8353,10 +8365,6 @@
         <source>Send</source>
         <target>Send</target>
       </trans-unit>
-      <trans-unit id="2Do8CRh" resname="Send Payment Link Again">
-        <source>Send Payment Link Again</source>
-        <target state="translated">Send Payment Link Again</target>
-      </trans-unit>
       <trans-unit id="qW8YddE" resname="Send a test to me">
         <source>Send a test to me</source>
         <target>Send a test to me</target>
@@ -8372,6 +8380,10 @@
       <trans-unit id="5XiCCZa" resname="Send password reset email">
         <source>Send password reset email</source>
         <target state="translated">Send password reset email</target>
+      </trans-unit>
+      <trans-unit id="UgyOpLg" resname="Send payment link again">
+        <source>Send payment link again</source>
+        <target state="translated">Send payment link again</target>
       </trans-unit>
       <trans-unit id=".8LX2fr" resname="Send this email?">
         <source>Send this email?</source>
@@ -8488,10 +8500,6 @@
       <trans-unit id="OWNfiXE" resname="Show">
         <source>Show</source>
         <target state="translated">Show</target>
-      </trans-unit>
-      <trans-unit id="ePTa8qb" resname="Show all activities">
-        <source>Show all activities</source>
-        <target state="translated">Show all activities</target>
       </trans-unit>
       <trans-unit id="n7OlzSR" resname="Show columns">
         <source>Show columns</source>
@@ -9113,9 +9121,9 @@
         <source>Thank you %name%!</source>
         <target state="translated">Thank you %name%!</target>
       </trans-unit>
-      <trans-unit id="ZsDl6p9" resname="Thank you %name%! We have sent you a confirmation by e-mail.">
-        <source>Thank you %name%! We have sent you a confirmation by e-mail.</source>
-        <target state="translated">Thank you %name%! We have sent you a confirmation by e-mail.</target>
+      <trans-unit id="dZzFQhi" resname="Thank you %name%! We have sent you a confirmation by email.">
+        <source>Thank you %name%! We have sent you a confirmation by email.</source>
+        <target state="translated">Thank you %name%! We have sent you a confirmation by email.</target>
       </trans-unit>
       <trans-unit id="3UcLqDl" resname="That action is not available for this revision.">
         <source>That action is not available for this revision.</source>
@@ -9781,9 +9789,9 @@
         <source>Theme</source>
         <target state="translated">Theme</target>
       </trans-unit>
-      <trans-unit id="pijhSvj" resname="There already is a member with this e-mail address.">
-        <source>There already is a member with this e-mail address.</source>
-        <target state="translated">There already is a member with this e-mail address.</target>
+      <trans-unit id="Wycb7se" resname="There already is a member with this email address.">
+        <source>There already is a member with this email address.</source>
+        <target state="translated">There already is a member with this email address.</target>
       </trans-unit>
       <trans-unit id="fTCEJeH" resname="There are currently no committees installed.">
         <source>There are currently no committees installed.</source>
@@ -10989,13 +10997,13 @@
         <source>Was</source>
         <target state="translated">Was</target>
       </trans-unit>
-      <trans-unit id="3B9A3Hz" resname="Was it not your intention to close the payment page? Then do not worry, &lt;a href=&quot;%url%&quot;&gt;click here&lt;/a&gt; to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.">
-        <source>Was it not your intention to close the payment page? Then do not worry, &lt;a href="%url%"&gt;click here&lt;/a&gt; to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</source>
-        <target state="translated"><![CDATA[Was it not your intention to close the payment page? Then do not worry, <a href="%url%">click here</a> to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.]]></target>
+      <trans-unit id="4wv88I_" resname="Was it not your intention to close the payment page? Then do not worry, &lt;a href=&quot;%url%&quot;&gt;click here&lt;/a&gt; to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.">
+        <source>Was it not your intention to close the payment page? Then do not worry, &lt;a href="%url%"&gt;click here&lt;/a&gt; to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</source>
+        <target state="translated"><![CDATA[Was it not your intention to close the payment page? Then do not worry, <a href="%url%">click here</a> to go back. Are you unable to finish the payment now? Then also do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.]]></target>
       </trans-unit>
-      <trans-unit id="ZNXr.2Z" resname="Was it not your intention to close the payment page? Then do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.">
-        <source>Was it not your intention to close the payment page? Then do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</source>
-        <target state="translated">Was it not your intention to close the payment page? Then do not worry, we have sent you an e-mail containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</target>
+      <trans-unit id="dk_guT2" resname="Was it not your intention to close the payment page? Then do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.">
+        <source>Was it not your intention to close the payment page? Then do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</source>
+        <target state="translated">Was it not your intention to close the payment page? Then do not worry, we have sent you an email containing a link that allows you to go to the payment page again. Do you not want to become a member of GEWIS after all? Let us know and we will delete your details.</target>
       </trans-unit>
       <trans-unit id="Sz1D.Uy" resname="Was question %number%.">
         <source>Was question %number%.</source>
@@ -11009,9 +11017,9 @@
         <source>We found a pointer to &lt;code&gt;NULL&lt;/code&gt; instead of this page</source>
         <target state="translated"><![CDATA[We found a pointer to <code>NULL</code> instead of this page]]></target>
       </trans-unit>
-      <trans-unit id="ZHHQek2" resname="We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via e-mail when this happens.">
-        <source>We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via e-mail when this happens.</source>
-        <target state="translated">We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via e-mail when this happens.</target>
+      <trans-unit id="00c4WBj" resname="We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via email when this happens.">
+        <source>We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via email when this happens.</source>
+        <target state="translated">We have received your registration, once your payment is verified the secretary will approve your membership. We will let you know via email when this happens.</target>
       </trans-unit>
       <trans-unit id="eXd3k.t" resname="We match you with a member who already passed the course.">
         <source>We match you with a member who already passed the course.</source>

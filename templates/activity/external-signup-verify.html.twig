@@ -16,9 +16,9 @@
                     <p>{{ 'Click the button below to confirm your sign-up for this activity.'|trans }}</p>
                     <form method="post" action="{{ path('activity/external_signup_confirm', {'token': token}) }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('external_signup_verify') }}">
-                        <button type="submit" class="btn btn-gewis-primary">
+                        <twig:Application:Button variant="primary" type="submit">
                             {{ 'Confirm my sign-up'|trans }}
-                        </button>
+                        </twig:Application:Button>
                     </form>
                 </div>
             </div>

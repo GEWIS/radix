@@ -9,7 +9,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 
 /**
- * Sending one of the application's e-mails.
+ * Sending one of the application's emails.
  *
  * Every template extends `email/_base.html.twig` and fills its blocks, so the branding is in one file and a message
  * cannot go out without it. The template is named here and rendered by the mailer, rather than rendered to a string

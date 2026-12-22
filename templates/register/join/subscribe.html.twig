@@ -9,10 +9,9 @@
     <div class="registration-review-row">
         <dt>{{ label }}</dt>
         <dd>{% if value is empty %}<span class="registration-review-empty">{{ 'Not filled in'|trans }}</span>{% else %}{{ value }}{% endif %}</dd>
-        <button type="submit" class="btn btn-sm btn-link registration-review-edit" formnovalidate
-                name="{{ form.previous.vars.full_name }}" value="{{ step }}">
+        <twig:Application:Button variant="link" size="sm" type="submit" class="registration-review-edit" formnovalidate name="{{ form.previous.vars.full_name }}" value="{{ step }}">
             {{ 'Edit'|trans }}<span class="visually-hidden"> {{ label }}</span>
-        </button>
+        </twig:Application:Button>
     </div>
 {% endmacro %}
 
@@ -21,17 +20,17 @@
     {% set data = form.vars.data %}
     {% set step = form_flow_current_step(form) %}
 
-    {% embed 'register/partials/join/registration-header.html.twig' with {header_title: 'Become a member of GEWIS'|trans} %}
-        {% block registration_intro %}
-            <p>
-                {{ 'Welcome! With this form you can register for a membership of GEWIS. Becoming a member of the assocation costs a one-time fee of 20 euros and your membership is valid as long as you study.'|trans }}
-            </p>
-        {% endblock %}
+    {% set intro %}
+        <p>
+            {{ 'Welcome! With this form you can register for a membership of GEWIS. Becoming a member of the assocation costs a one-time fee of 20 euros and your membership is valid as long as you study.'|trans }}
+        </p>
+    {% endset %}
 
-        {% block registration_details %}
-            {% include 'register/partials/join/membership-benefits.html.twig' only %}
-        {% endblock %}
-    {% endembed %}
+    {% set details %}
+        {% include 'register/partials/join/membership-benefits.html.twig' only %}
+    {% endset %}
+
+    <twig:Register:RegistrationHeader :headerTitle="'Become a member of GEWIS'|trans" :intro="intro" :details="details" />
 
     {# Creating the Stripe session is slow. A second submit finishes first and has no checkout URL to redirect to,
        so the button is disabled as soon as the form is submitted. #}
@@ -133,7 +132,7 @@
             <div class="panel-body">
                 <dl class="registration-review mb-0">
                     {{ review.review_row('Name'|trans, data.fullName, 'personal', form) }}
-                    {{ review.review_row('E-mail Address'|trans, data.email, 'personal', form) }}
+                    {{ review.review_row('Email Address'|trans, data.email, 'personal', form) }}
                     {{ review.review_row('Birthdate'|trans, data.birth ? data.birth|date('Y-m-d') : null, 'personal', form) }}
                     {{ review.review_row('TU/e student number'|trans, data.studentNumber, 'study', form) }}
                     {{ review.review_row('Study'|trans, data.study ? data.study.value|trans : null, 'study', form) }}

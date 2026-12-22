@@ -4,7 +4,7 @@
             {{ 'The association-wide library. Each meeting selects which of these apply and pins the exact version its members see; updating a document here never changes an existing selection.'|trans }}
         </p>
         {% if this.savedAt %}
-            <span class="small text-muted">{{ 'All changes saved'|trans }} &middot; {{ this.savedAt }}</span>
+            <span class="small text-muted">{{ 'All changes saved'|trans }}, {{ this.savedAt }}</span>
         {% endif %}
     </div>
 
@@ -22,7 +22,7 @@
                     {% set versionCount = document.versions|length %}
                     <div class="border rounded p-2 bg-body">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                            <twig:Association:DocumentIcon extension="pdf" style="fas" />
                             <div class="flex-grow-1" style="min-width: 12rem;">
                                 <label class="visually-hidden" for="reference-name-{{ document.id }}">{{ 'Document name'|trans }}</label>
                                 <input type="text" class="form-control form-control-sm fw-semibold" id="reference-name-{{ document.id }}"
@@ -31,8 +31,8 @@
                                 <span class="small text-muted">
                                     {% if latest %}
                                         {{ 'Latest'|trans }} {{ latest.versionLabel }}
-                                        {%- if latest.uploadedAt %} &middot; {{ latest.uploadedAt|format_date('medium') }}{% endif %}
-                                        {%- if latest.uploadedBy %} &middot; {{ latest.uploadedBy.member.fullName }}{% endif %}
+                                        {%- if latest.uploadedAt %}, {{ latest.uploadedAt|format_date('medium') }}{% endif %}
+                                        {%- if latest.uploadedBy %}, {{ latest.uploadedBy.member.fullName }}{% endif %}
                                     {% endif %}
                                 </span>
                             </div>
@@ -45,17 +45,14 @@
                             </span>
                             <div class="d-flex align-items-center gap-1">
                                 {% if versionCount > 1 %}
-                                    <button type="button" class="btn btn-sm btn-outline-secondary collapsed"
-                                            data-bs-toggle="collapse" data-bs-target="#reference-history-{{ document.id }}"
-                                            aria-expanded="false" aria-controls="reference-history-{{ document.id }}">
+                                    <twig:Application:Button variant="secondary" outline size="sm" class="collapsed" data-bs-toggle="collapse" data-bs-target="#reference-history-{{ document.id }}" aria-expanded="false" aria-controls="reference-history-{{ document.id }}">
                                         {{ 'History'|trans }}
-                                    </button>
+                                    </twig:Application:Button>
                                 {% endif %}
                                 {% if latest %}
-                                    <a href="{{ path('meetings/reference_download', {'version': latest.id}) }}" data-turbo="false"
-                                       class="btn btn-sm btn-outline-secondary" aria-label="{{ 'Download'|trans }}">
+                                    <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('meetings/reference_download', {'version': latest.id}) }}" data-turbo="false" aria-label="{{ 'Download'|trans }}">
                                         <span class="fas fa-download" aria-hidden="true"></span>
-                                    </a>
+                                    </twig:Application:Button>
                                 {% endif %}
                                 <div class="d-inline-block" data-controller="document-upload"
                                      data-document-upload-url-value="{{ path('admin/meetings/reference/version_upload', {'document': document.id}) }}"
@@ -63,27 +60,26 @@
                                      data-action="decision-upload:success->live#$render">
                                     <input type="file" accept="application/pdf" class="d-none"
                                            data-document-upload-target="input" data-action="document-upload#picked">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-document-upload-target="picker"
-                                            data-action="document-upload#browse">
+                                    <twig:Application:Button variant="secondary" outline size="sm" data-document-upload-target="picker" data-action="document-upload#browse">
                                         {{ 'New version'|trans }}
-                                    </button>
+                                    </twig:Application:Button>
                                     <div class="d-none position-absolute bg-body border rounded shadow-sm p-2 mt-1 z-3" data-document-upload-target="form">
                                         <div class="small mb-1" data-document-upload-target="filename"></div>
                                         <div class="d-flex align-items-center gap-1">
                                             <label class="visually-hidden" for="reference-version-label-{{ document.id }}">{{ 'Version label'|trans }}</label>
                                             <input type="text" class="form-control form-control-sm" id="reference-version-label-{{ document.id }}"
                                                    data-document-upload-target="label" placeholder="{{ 'Version label'|trans }}">
-                                            <button type="button" class="btn btn-sm btn-gewis-primary" data-action="document-upload#submit">
+                                            <twig:Application:Button variant="primary" size="sm" data-action="document-upload#submit">
                                                 {{ 'Upload'|trans }}
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="document-upload#cancel">
+                                            </twig:Application:Button>
+                                            <twig:Application:Button variant="secondary" outline size="sm" data-action="document-upload#cancel">
                                                 {{ 'Cancel'|trans }}
-                                            </button>
+                                            </twig:Application:Button>
                                         </div>
                                         <div class="d-none small text-danger mt-1" data-document-upload-target="error"></div>
                                     </div>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                <twig:Application:Button variant="danger" outline size="sm"
                                         data-bs-toggle="modal" data-bs-target="#confirm-modal"
                                         data-confirm-title="{{ 'Remove library document?'|trans }}"
                                         data-confirm-message="{{ 'This removes "%name%" with all its versions from the library. It only works when no meeting uses it.'|trans({'%name%': document.name}) }}"
@@ -92,16 +88,14 @@
                                         data-confirm-live-args='{"id": {{ document.id }}}'
                                         aria-label="{{ 'Remove'|trans }}">
                                     <span class="far fa-trash-can" aria-hidden="true"></span>
-                                </button>
+                                </twig:Application:Button>
                             </div>
                         </div>
                         {% if versionCount > 1 %}
-                            {% include 'partials/decision/version-history.html.twig' with {
-                                'versions': document.versions,
-                                'route': 'meetings/reference_download',
-                                'collapseId': 'reference-history-' ~ document.id,
-                                'showUploader': true,
-                            } only %}
+                            <twig:Association:VersionHistory :versions="document.versions"
+                                                             route="meetings/reference_download"
+                                                             :collapseId="'reference-history-' ~ document.id"
+                                                             :showUploader="true" />
                         {% endif %}
                     </div>
                 {% else %}
@@ -114,11 +108,10 @@
                      data-action="dragover->document-upload#dragOver dragleave->document-upload#dragLeave drop->document-upload#dropped decision-upload:success->live#$render">
                     <input type="file" accept="application/pdf" class="d-none"
                            data-document-upload-target="input" data-action="document-upload#picked">
-                    <button type="button" class="btn btn-link text-decoration-none text-muted p-0" data-document-upload-target="picker"
-                            data-action="document-upload#browse">
+                    <twig:Application:Button variant="link" class="text-decoration-none text-muted p-0" data-document-upload-target="picker" data-action="document-upload#browse">
                         <span class="fas fa-arrow-up-from-bracket" aria-hidden="true"></span>
                         {{ 'Upload a new reference document'|trans }}
-                    </button>
+                    </twig:Application:Button>
                     <div class="d-none text-start" data-document-upload-target="form">
                         <div class="small mb-2 text-body" data-document-upload-target="filename"></div>
                         <div class="row g-2 align-items-center">
@@ -133,12 +126,12 @@
                                        data-document-upload-target="label" placeholder="{{ 'Version label'|trans }}">
                             </div>
                             <div class="col-auto">
-                                <button type="button" class="btn btn-sm btn-gewis-primary" data-action="document-upload#submit">
+                                <twig:Application:Button variant="primary" size="sm" data-action="document-upload#submit">
                                     {{ 'Upload'|trans }}
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="document-upload#cancel">
+                                </twig:Application:Button>
+                                <twig:Application:Button variant="secondary" outline size="sm" data-action="document-upload#cancel">
                                     {{ 'Cancel'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             </div>
                         </div>
                         <div class="d-none small text-danger mt-1" data-document-upload-target="error"></div>

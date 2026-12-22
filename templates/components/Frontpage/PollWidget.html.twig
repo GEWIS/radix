@@ -42,12 +42,11 @@
             {% else %}
                 <h3>{{ 'Poll'|trans }}</h3>
 
-                {% include 'partials/application/panel-pager.html.twig' with {
-                    'index': this.index,
-                    'total': running,
-                    'previousLabel': 'Previous poll'|trans,
-                    'nextLabel': 'Next poll'|trans,
-                } only %}
+                <twig:Application:PanelPager
+                    :index="this.index"
+                    :total="running"
+                    :previousLabel="'Previous poll'|trans"
+                    :nextLabel="'Next poll'|trans" />
             {% endif %}
         </div>
 
@@ -98,16 +97,13 @@
             {% elseif this.canAnswer %}
                 <div class="d-grid gap-2">
                     {% for option in poll.options %}
-                        <button type="button" class="btn btn-sm btn-outline-gewis-primary text-start"
-                                data-action="live#action"
-                                data-live-action-param="vote"
-                                data-live-option-param="{{ option.id }}">
+                        <twig:Application:Button variant="primary" outline size="sm" class="text-start" data-action="live#action" data-live-action-param="vote" data-live-option-param="{{ option.id }}">
                             {{ option.text|localise_text }}
-                        </button>
+                        </twig:Application:Button>
                     {% endfor %}
                 </div>
             {% else %}
-                {% include 'partials/frontpage/poll-results.html.twig' with {'poll': poll, 'chosen': chosen} only %}
+                <twig:Frontpage:PollResults :poll="poll" :chosen="chosen" />
 
                 {% if poll.isActive and not is_granted('ROLE_USER') %}
                     <p class="text-muted small mt-2 mb-0">{{ 'Sign in to answer this poll.'|trans }}</p>

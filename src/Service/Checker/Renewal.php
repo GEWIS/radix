@@ -88,7 +88,7 @@ class Renewal
                 ),
             ],
             $this->emailService->secretary(),
-            // The secretary keeps a copy of both renewal messages; unlike the registration e-mails there is no
+            // The secretary keeps a copy of both renewal messages; unlike the registration emails there is no
             // separate send here.
             bccReplyTo: true,
         );

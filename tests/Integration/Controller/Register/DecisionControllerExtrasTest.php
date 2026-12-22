@@ -55,7 +55,7 @@ final class DecisionControllerExtrasTest extends DatabaseTestCase
             $response->getStatusCode(),
         );
         self::assertStringContainsString(
-            'Decision Already Exists',
+            'Decision already exists',
             (string) $response->getContent(),
         );
     }

@@ -20,18 +20,18 @@
         </div>
         <div class="d-flex flex-wrap gap-2">
             {% include 'partials/filter-toggle.html.twig' with { target: 'body-filters-committee-now' } only %}
-            <a href="{{ path('association/committees/history') }}" class="btn btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline href="{{ path('association/committees/history') }}">
                 <span class="fas fa-clock-rotate-left" aria-hidden="true"></span> {{ 'Old committees'|trans }}
-            </a>
+            </twig:Application:Button>
             {% if is_granted('ROLE_USER') %}
-                <a href="{{ page_path(
+                <twig:Application:Button variant="primary" href="{{ page_path(
                     category: 'commissie',
                     categoryEn: 'committee',
                     subCategory: 'info',
                     subCategoryEn: 'info',
-                ) }}" class="btn btn-gewis-primary">
+                ) }}">
                     {{ 'Information for committees'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         </div>
     </div>

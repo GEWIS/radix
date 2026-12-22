@@ -51,10 +51,9 @@
                         </p>
                     {% endif %}
                     {% if vacancyWebsite is not empty %}
-                        <a href="{{ vacancyWebsite }}" target="_blank" rel="noopener noreferrer"
-                           class="btn btn-gewis-primary w-100">
+                        <twig:Application:Button variant="primary" href="{{ vacancyWebsite }}" class="w-100" target="_blank" rel="noopener noreferrer">
                             {{ 'Visit website'|trans }}
-                        </a>
+                        </twig:Application:Button>
                     {% endif %}
                     {% if vacancyAttachment is not empty %}
                         <a href="{{ vacancyAttachment }}" target="_blank" rel="noopener noreferrer"

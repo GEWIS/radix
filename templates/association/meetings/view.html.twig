@@ -41,19 +41,16 @@
         {% block header_title %}{{ ordinalNumber }} {{ meeting.type.label|trans }}{% endblock %}
         {% block header_actions %}
             {% if not isVirtual and (view.points is not empty or view.meetingLevelDocuments is not empty) %}
-                <a href="{{ path('meetings/documents_zip', {'type': meeting.type.urlToken, 'number': meeting.number}) }}" data-turbo="false"
-                   class="btn btn-outline-gewis-primary">
-                    <span class="fas fa-file-zipper" aria-hidden="true"></span>
+                <twig:Application:Button variant="primary" outline href="{{ path('meetings/documents_zip', {'type': meeting.type.urlToken, 'number': meeting.number}) }}" data-turbo="false">
+                    <twig:Association:DocumentIcon extension="zip" style="fas" />
                     {{ 'Download all documents'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
             {% if minutesLatest %}
-                <a href="{{ path('meetings/minutes_download', {'version': minutesLatest.id}) }}" data-turbo="false"
-                   class="btn btn-outline-gewis-primary"
-                   title="{{ minutesLatest.versionLabel }}{% if minutesLatest.uploadedAt %}, {{ minutesLatest.uploadedAt|format_date('medium') }}{% endif %}">
-                    <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                <twig:Application:Button variant="primary" outline href="{{ path('meetings/minutes_download', {'version': minutesLatest.id}) }}" data-turbo="false" title="{{ minutesLatest.versionLabel }}{% if minutesLatest.uploadedAt %}, {{ minutesLatest.uploadedAt|format_date('medium') }}{% endif %}">
+                    <twig:Association:DocumentIcon extension="pdf" style="fas" />
                     {{ 'Download minutes'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
         {% block header_stats %}
@@ -82,7 +79,7 @@
     {% if latest %}
         <div class="panel panel-surface my-0" data-version-count="{{ versionCount }}">
             <div class="panel-body d-flex align-items-center gap-3">
-                <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                <twig:Association:DocumentIcon extension="pdf" style="fas" />
                 <div class="flex-grow-1 min-w-0">
                     <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
                        target="_blank" class="fw-semibold d-block text-body">{{ document.name }}</a>
@@ -116,11 +113,11 @@
                     </a>
                 {% endif %}
                 {% if versionCount > 1 %}
-                    <button type="button" class="btn btn-sm btn-outline-secondary collapsed"
+                    <twig:Application:Button variant="secondary" outline size="sm" class="collapsed"
                             data-bs-toggle="collapse" data-bs-target="#document-history-{{ document.id }}"
                             aria-expanded="false" aria-controls="document-history-{{ document.id }}">
                         {{ 'History'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 {% endif %}
                 <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
                    target="_blank" class="text-muted"
@@ -129,11 +126,9 @@
                 </a>
             </div>
             {% if versionCount > 1 %}
-                {% include 'partials/decision/version-history.html.twig' with {
-                    'versions': document.versions,
-                    'route': 'meetings/document_download',
-                    'collapseId': 'document-history-' ~ document.id,
-                } only %}
+                <twig:Association:VersionHistory :versions="document.versions"
+                                                 route="meetings/document_download"
+                                                 :collapseId="'document-history-' ~ document.id" />
             {% endif %}
         </div>
     {% endif %}
@@ -193,19 +188,16 @@
                     {% if view.points is not empty or view.meetingLevelDocuments is not empty %}
                         <div class="d-flex gap-2 meeting-filter-buttons {% if showDecisionsFirst %}d-none{% endif %}">
                             <div class="btn-group btn-group-sm" role="group">
-                                <button type="button" class="btn btn-outline-secondary active"
-                                        data-revision-filter-target="all" data-action="revision-filter#showAll">
+                                <twig:Application:Button variant="secondary" outline class="active" data-revision-filter-target="all" data-action="revision-filter#showAll">
                                     {{ 'All documents'|trans }}
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary"
-                                        data-revision-filter-target="revised" data-action="revision-filter#showRevised">
+                                </twig:Application:Button>
+                                <twig:Application:Button variant="secondary" outline data-revision-filter-target="revised" data-action="revision-filter#showRevised">
                                     {{ 'Revised only'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             </div>
-                            <button type="button" class="btn btn-sm btn-outline-secondary"
-                                    data-revision-filter-target="focus" data-action="revision-filter#toggleFocus">
+                            <twig:Application:Button variant="secondary" outline size="sm" data-revision-filter-target="focus" data-action="revision-filter#toggleFocus">
                                 {{ 'Focus view'|trans }}
-                            </button>
+                            </twig:Application:Button>
                         </div>
                     {% endif %}
                 </div>
@@ -355,10 +347,10 @@
                         <div class="panel" data-controller="copy" data-copy-done-value="{{ 'Copied!'|trans }}">
                             <div class="panel-heading d-flex flex-wrap justify-content-between align-items-baseline gap-2">
                                 <h3>{{ 'All decisions of %meeting%'|trans({'%meeting%': abbr ~ ' ' ~ meeting.number}) }}</h3>
-                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                <twig:Application:Button variant="secondary" outline size="sm"
                                         data-action="copy#copy" data-copy-target="button">
                                     {{ 'Copy list'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             </div>
                             <div class="panel-body" data-copy-target="source">
                                 {% for entry in view.decisionEntries %}
@@ -408,7 +400,7 @@
                             {% if effective %}
                                 <a href="{{ path('meetings/reference_download', {'version': effective.id}) }}" data-turbo="false"
                                    class="list-group-item-condensed">
-                                    <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                                    <twig:Association:DocumentIcon extension="pdf" style="fas" />
                                     <span class="flex-grow-1">
                                         <span class="fw-semibold d-block">{{ selection.referenceDocument.name }}</span>
                                         <span class="small text-muted">{{ effective.versionLabel }}{% if effective.uploadedAt %}, {{ effective.uploadedAt|format_date('medium') }}{% endif %}</span>

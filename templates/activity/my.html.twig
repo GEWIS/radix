@@ -9,14 +9,8 @@
         <div class="d-flex flex-wrap align-items-center gap-2">
             {% include 'partials/filter-toggle.html.twig' with { target: 'activity-filters' } only %}
 
-            {% include 'partials/year-switcher.html.twig' with {
-                route: 'activity/archive/my',
-                upcoming_route: 'activity/my',
-                upcoming: true,
-                year: year|default(null),
-                years: years,
-                all_years: false,
-            } only %}
+            <twig:Application:YearSwitcher :years="years" :year="year|default(null)" route="activity/archive/my"
+                                           :upcoming="true" upcomingRoute="activity/my" :allYears="false" />
         </div>
     </div>
 

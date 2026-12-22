@@ -63,10 +63,7 @@
                         </ul>
                         {% if company.getSocialLinks|length > 0 %}
                             <div class="card-footer text-body-secondary">
-                                {% include 'partials/application/social-links.html.twig' with {
-                                    'links': company.getSocialLinks,
-                                    'inline': true,
-                                } only %}
+                                <twig:Application:SocialLinks :links="company.getSocialLinks" :inline="true" />
                             </div>
                         {% endif %}
                     </div>
@@ -75,14 +72,5 @@
         </div>
     {% endif %}
 
-    {% if this.hasMore %}
-        <div data-controller="infinite-scroll" class="text-center py-3">
-            <button type="button" class="btn btn-outline-secondary"
-                    data-action="live#action" data-live-action-param="loadMore"
-                    data-infinite-scroll-target="button">
-                {{ 'Load more'|trans }}
-            </button>
-            <div data-infinite-scroll-target="sentinel" aria-hidden="true"></div>
-        </div>
-    {% endif %}
+    <twig:Application:LoadMore :hasMore="this.hasMore" />
 </div>

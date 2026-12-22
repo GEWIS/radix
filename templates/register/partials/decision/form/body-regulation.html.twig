@@ -3,10 +3,7 @@
     {{ form_row(form.type) }}
     {{ form_row(form.abbr) }}
     {{ form_row(form.date) }}
-    {% include 'register/partials/decision/member-lookup.html.twig' with {
-        'field': form.author,
-        'label': 'Author'|trans,
-    } only %}
+    <twig:Register:MemberLookup :field="form.author" :label="'Author'|trans" />
     {{ form_row(form.version) }}
     {{ form_row(form.approve) }}
     {{ form_row(form.changes) }}

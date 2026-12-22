@@ -1,3 +1,19 @@
+{# One run of activities with month dividers; each association-year group calls it separately, so the dividers restart per group. #}
+{% macro month_list(activities, signupStatuses) %}
+    {% set currentMonth = null %}
+    {% for activity in activities %}
+        {% set month = activity.beginTime|format_datetime(pattern: 'MMMM yyyy', locale: app.request.locale) %}
+        {% if month != currentMonth %}
+            <div class="month-divider">{{ month }}</div>
+            {% set currentMonth = month %}
+        {% endif %}
+        {% include 'partials/activity/list-item.html.twig' with {
+            'activity': activity,
+            'signupStatuses': signupStatuses,
+        } only %}
+    {% endfor %}
+{% endmacro %}
+
 <div {{ attributes }}>
     {# data-live-ignore: keeps the injected label chips intact across re-renders. #}
     <div class="collapse mb-3{{ this.crossYear ? ' show' }}" id="activity-filters" data-live-ignore>
@@ -95,49 +111,20 @@
     {% if this.isGrouped %}
         <div class="mb-2">
             {% for activities in this.activitiesByAssociationYear %}
-                {% set currentMonth = null %}
-                {% for activity in activities %}
-                    {% set month = activity.beginTime|format_datetime(pattern: 'MMMM yyyy', locale: app.request.locale) %}
-                    {% if month != currentMonth %}
-                        <div class="month-divider">{{ month }}</div>
-                        {% set currentMonth = month %}
-                    {% endif %}
-                    {% include 'partials/activity/list-item.html.twig' with {
-                        'activity': activity,
-                        'signupStatuses': this.viewerSignupStatuses,
-                    } only %}
-                {% endfor %}
+                {{ _self.month_list(activities, this.viewerSignupStatuses) }}
             {% else %}
                 <p class="text-muted text-center py-4">{{ 'No activities match the current filters.'|trans }}</p>
             {% endfor %}
         </div>
     {% else %}
         <div class="mb-2">
-            {% set currentMonth = null %}
-            {% for activity in this.activities %}
-                {% set month = activity.beginTime|format_datetime(pattern: 'MMMM yyyy', locale: app.request.locale) %}
-                {% if month != currentMonth %}
-                    <div class="month-divider">{{ month }}</div>
-                    {% set currentMonth = month %}
-                {% endif %}
-                {% include 'partials/activity/list-item.html.twig' with {
-    'activity': activity,
-    'signupStatuses': this.viewerSignupStatuses,
-} only %}
-            {% else %}
+            {% if this.activities is empty %}
                 <p class="text-muted text-center py-4">{{ 'No activities match the current filters.'|trans }}</p>
-            {% endfor %}
+            {% else %}
+                {{ _self.month_list(this.activities, this.viewerSignupStatuses) }}
+            {% endif %}
         </div>
     {% endif %}
 
-    {% if this.hasMore %}
-        <div data-controller="infinite-scroll" class="text-center py-3">
-            <button type="button" class="btn btn-outline-secondary"
-                    data-action="live#action" data-live-action-param="loadMore"
-                    data-infinite-scroll-target="button">
-                {{ 'Load more'|trans }}
-            </button>
-            <div data-infinite-scroll-target="sentinel" aria-hidden="true"></div>
-        </div>
-    {% endif %}
+    <twig:Application:LoadMore :hasMore="this.hasMore" />
 </div>

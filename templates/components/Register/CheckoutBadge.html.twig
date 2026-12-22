@@ -1,0 +1,9 @@
+{% set tone = {
+    'Paid': 'success',
+    'Created': 'warning',
+    'Pending': 'warning',
+    'Expired': 'danger',
+    'Failed': 'danger',
+    'Cancelled': 'secondary',
+} %}
+<span class="badge badge-{{ tone[state.name] ?? 'secondary' }}">{{ state.getName|trans }}</span>

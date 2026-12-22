@@ -1,0 +1,228 @@
+{% import _self as self %}
+{% set moderated = options.moderated|default(false) %}
+{% set moderation = options.moderation|default(null) %}
+{% set readOnly = options.readOnly|default(false) %}
+{% set replies = comment.replies %}
+{% set repliesId = options.repliesPrefix ~ comment.id %}
+{% set repliesOpen = discussion.expanded == comment.id %}
+{% set locked = moderated ? discussion.threadLocked(comment) : false %}
+{% set removed = moderated and comment.isRemoved %}
+{% set canSpeak = moderated ? discussion.canSpeak : true %}
+{% set writable = discussion.isOpen and not readOnly and not locked and not removed and canSpeak %}
+
+{% macro removalNotice(comment, isBoard, moderation) %}
+    {% set removedByBoard = comment.removalKind is same as(enum(moderation.removalKind).RemovedByBoard) %}
+    <div class="comment-removal">
+        <div class="d-flex flex-wrap align-items-center gap-2 small">
+            <span class="fas fa-circle-info" aria-hidden="true"></span>
+            <strong>
+                {% if removedByBoard %}
+                    {{ 'Removed by the board'|trans }}
+                {% else %}
+                    {{ 'Withdrawn by the author'|trans }}
+                {% endif %}
+            </strong>
+            {% if comment.removalReason %}
+                <span class="badge badge-warning">{{ comment.removalReason.label|trans }}</span>
+            {% endif %}
+        </div>
+        {% if comment.removalReasonText %}
+            <p class="small mb-0 mt-1">{{ comment.removalReasonText }}</p>
+        {% endif %}
+        {% if isBoard %}
+            <div class="mt-2 text-body">{{ comment.body|markdown_comment }}</div>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% macro moderation(comment, discussion, moderation) %}
+    {% set document = discussion.document %}
+    {% set removedByBoard = comment.removalKind is same as(enum(moderation.removalKind).RemovedByBoard) %}
+    {% set withdrawn = comment.removalKind is same as(enum(moderation.removalKind).Withdrawn) %}
+    {% set isAuthor = discussion.currentUserIsAuthor(comment) %}
+    {% set isBoard = discussion.isBoard %}
+    {% set canModerate = discussion.isOpen %}
+
+    {% set showRestore = canModerate and comment.isRemoved and ((isBoard and removedByBoard) or (isAuthor and withdrawn)) %}
+    {% set showWithdraw = canModerate and not comment.isRemoved and isAuthor %}
+    {% set showRemove = canModerate and not comment.isRemoved and isBoard %}
+    {% set showLock = canModerate and isBoard and not comment.isRemoved and comment.parent is null %}
+
+    {% if showRestore or showWithdraw or showRemove or showLock %}
+        <div class="dropdown">
+            <twig:Application:Button variant="link" size="sm" class="text-muted p-0" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ 'Comment actions'|trans }}">
+                <span class="fas fa-ellipsis-vertical" aria-hidden="true"></span>
+            </twig:Application:Button>
+            <ul class="dropdown-menu">
+                {% if showRestore %}
+                    <li>
+                        <form method="post"
+                              action="{{ path(moderation.restoreRoute, {
+                                  'type': document.meeting.type.urlToken,
+                                  'number': document.meeting.number,
+                                  'document': document.id,
+                                  'comment': comment.id,
+                              }) }}">
+                            <input type="hidden" name="_csrf_token"
+                                   value="{{ csrf_token(moderation.csrfPrefix ~ 'restore-' ~ comment.id) }}">
+                            <button type="submit" class="dropdown-item">
+                                {% if removedByBoard %}
+                                    {{ 'Restore'|trans }}
+                                {% else %}
+                                    {{ 'Undo withdrawal'|trans }}
+                                {% endif %}
+                            </button>
+                        </form>
+                    </li>
+                {% endif %}
+                {% if showWithdraw %}
+                    <li>
+                        <form method="post"
+                              action="{{ path(moderation.withdrawRoute, {
+                                  'type': document.meeting.type.urlToken,
+                                  'number': document.meeting.number,
+                                  'document': document.id,
+                                  'comment': comment.id,
+                              }) }}">
+                            <input type="hidden" name="_csrf_token"
+                                   value="{{ csrf_token(moderation.csrfPrefix ~ 'withdraw-' ~ comment.id) }}">
+                            <button type="submit" class="dropdown-item">{{ 'Withdraw'|trans }}</button>
+                        </form>
+                    </li>
+                {% endif %}
+                {% if showLock %}
+                    <li>
+                        <button type="button" class="dropdown-item"
+                                data-action="live#action" data-live-action-param="toggleThreadLock"
+                                data-live-comment-param="{{ comment.id }}">
+                            {% if comment.isLocked %}
+                                {{ 'Unlock thread'|trans }}
+                            {% else %}
+                                {{ 'Lock thread'|trans }}
+                            {% endif %}
+                        </button>
+                    </li>
+                {% endif %}
+                {% if showLock and showRemove %}
+                    <li><hr class="dropdown-divider"></li>
+                {% endif %}
+                {% if showRemove %}
+                    <li>
+                        <button type="button" class="dropdown-item text-gewis-primary"
+                                data-bs-toggle="modal" data-bs-target="#remove-comment-modal"
+                                data-action="{{ path(moderation.removeRoute, {
+                                    'type': document.meeting.type.urlToken,
+                                    'number': document.meeting.number,
+                                    'document': document.id,
+                                    'comment': comment.id,
+                                }) }}"
+                                data-csrf-token="{{ csrf_token(moderation.csrfPrefix ~ 'remove-' ~ comment.id) }}">
+                            {{ 'Remove comment'|trans }}
+                        </button>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{# Past `maxDepth` the indent stops growing, so a long thread does not extend past the panel. #}
+{% set maxDepth = 4 %}
+<div class="comment d-flex gap-3" id="{{ options.anchorPrefix }}{{ comment.id }}">
+    <twig:Application:ImageOrMonogram
+        :path="null"
+        :name="attribute(comment, options.authorField)"
+        baseClass="comment__avatar" />
+    <div class="flex-grow-1 min-w-0">
+        <div class="d-flex flex-wrap align-items-baseline gap-2">
+            <strong>{{ attribute(comment, options.authorField) }}</strong>
+            {% if moderated and attribute(comment, 'postedUnderVersionLabel') %}
+                <span class="text-muted small">{{ attribute(comment, 'postedUnderVersionLabel') }}</span>
+            {% endif %}
+            {% if options.memberNames|default(false) and discussion.showsMembers and comment.user is not null %}
+                <span class="text-muted small">({{ comment.user.fullName }})</span>
+            {% endif %}
+            <a href="#{{ options.anchorPrefix }}{{ comment.id }}" class="text-muted small text-decoration-none"
+               title="{{ 'Link to this comment'|trans }}">{{ relative_time(attribute(comment, options.timeField)) }}</a>
+            {% if moderated %}
+                {% if discussion.isOlderVersion(comment) %}
+                    <span class="badge badge-warning" title="{{ 'The document has a newer version.'|trans }}">
+                        {{ 'Older version'|trans }}
+                    </span>
+                {% endif %}
+                {% if depth == 0 and locked %}
+                    <span class="badge badge-warning">
+                        <span class="fas fa-lock" aria-hidden="true"></span>
+                        {{ 'Locked'|trans }}
+                    </span>
+                {% endif %}
+                {% if not readOnly %}
+                    <div class="ms-auto">{{ self.moderation(comment, discussion, moderation) }}</div>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        {% if removed %}
+            {{ self.removalNotice(comment, discussion.isBoard, moderation) }}
+        {% else %}
+            <div class="comment__body">
+                {% set body %}{{ attribute(comment, options.bodyField)|markdown_comment }}{% endset %}
+                <twig:Application:ClampedText
+                    :content="body"
+                    :lines="5" />
+            </div>
+            <twig:Application:CommentReactions
+                :comment="comment"
+                :types="discussion.reactionTypes"
+                :mine="discussion.myReaction(comment)"
+                :open="writable" />
+        {% endif %}
+
+        {% if writable and discussion.replyTo != comment.id %}
+            <twig:Application:Button variant="link" size="sm" class="px-0" data-action="live#action" data-live-action-param="startReply" data-live-comment-param="{{ comment.id }}">
+                {{ 'Reply'|trans }}
+            </twig:Application:Button>
+        {% endif %}
+
+        {% if writable and discussion.replyTo == comment.id %}
+            <div class="mt-2">
+                <label class="form-label" for="{{ options.editorPrefix }}{{ comment.id }}">{{ 'Your reply'|trans }}</label>
+                <twig:Application:MarkdownEditor
+                    :id="options.editorPrefix ~ comment.id"
+                    :rows="2"
+                    model="norender|replyContent"
+                    :postedEvent="options.postedEvent" />
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <twig:Application:Button variant="primary" size="sm" data-action="live#action" data-live-action-param="reply" data-live-comment-param="{{ comment.id }}" data-loading="addClass(comment-btn-busy)|action(reply)">
+                        {{ 'Post reply'|trans }}
+                    </twig:Application:Button>
+                    <twig:Application:Button variant="secondary" outline size="sm" data-action="live#action" data-live-action-param="cancelReply">
+                        {{ 'Cancel'|trans }}
+                    </twig:Application:Button>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if replies is not empty %}
+    {# Client-side Bootstrap collapse; what the reader opened survives a live re-render because
+       ExternalMutationTracker re-applies the show and collapsed classes across the DOM morph. #}
+    <div class="comment-thread{{ depth >= maxDepth ? ' comment-thread--flat' }}">
+        <button type="button" class="btn btn-link btn-sm px-0 {{ repliesOpen ? '' : 'collapsed' }}"
+                data-bs-toggle="collapse" data-bs-target="#{{ repliesId }}"
+                aria-expanded="{{ repliesOpen ? 'true' : 'false' }}" aria-controls="{{ repliesId }}">
+            <span class="panel-collapse-chevron fas fa-chevron-down" aria-hidden="true"></span>
+            {{ '%count% reply|%count% replies'|trans({'%count%': replies|length}) }}
+        </button>
+        <div class="collapse {{ repliesOpen ? 'show' }}" id="{{ repliesId }}">
+            {% for reply in replies %}
+                <twig:Application:CommentThread
+                    :comment="reply"
+                    :depth="depth + 1"
+                    :discussion="discussion"
+                    :options="options" />
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}

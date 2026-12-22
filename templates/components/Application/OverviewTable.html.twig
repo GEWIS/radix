@@ -1,0 +1,26 @@
+<div {{ attributes.defaults({class: 'panel'}) }}>
+    {% if heading != '' %}
+        <div class="panel-heading">
+            {{ heading }}
+        </div>
+    {% endif %}
+    <div class="panel-body">
+        {% if totalCount == 0 %}
+            <twig:Application:EmptyState icon="{{ emptyIcon }}" :title="emptyTitle" :body="emptyBody" />
+        {% else %}
+            <div class="table-responsive">
+                {{ table }}
+            </div>
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': page,
+                'pageSize': pageSize,
+                'totalPages': totalPages,
+                'totalCount': totalCount,
+                'table': tableName,
+                'route': route,
+                'routeParams': routeParams,
+            } only %}
+        {% endif %}
+    </div>
+</div>

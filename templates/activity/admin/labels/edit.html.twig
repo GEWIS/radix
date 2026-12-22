@@ -13,8 +13,5 @@
 {% endblock %}
 
 {% block contents %}
-    {% include 'partials/application/label-form.html.twig' with {
-        'form': form,
-        'cancelRoute': 'admin/activities/labels/index',
-    } only %}
+    <twig:Application:LabelForm :form="form" cancelRoute="admin/activities/labels/index" />
 {% endblock %}

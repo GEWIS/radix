@@ -1,5 +1,3 @@
-{% import 'partials/application/comment-thread.html.twig' as thread %}
-
 {% set thread_options = {
     authorField: 'authorName',
     timeField: 'createdAt',
@@ -46,7 +44,7 @@
 
             {% for comment in comments %}
                 <div class="mb-4">
-                    {{ thread.thread(comment, this, 0, thread_options) }}
+                    <twig:Application:CommentThread :comment="comment" :discussion="this" :options="thread_options" />
                 </div>
             {% endfor %}
         </div>
@@ -55,25 +53,16 @@
             {% if this.canSpeak %}
                 <div class="panel-footer">
                     <label class="form-label" for="meeting-document-comment-content">{{ 'Your comment'|trans }}</label>
-                    <div data-live-ignore>
-                        <textarea class="form-control" id="meeting-document-comment-content" rows="3"
-                                  data-model="norender|content"
-                                  data-controller="markdown-editor"
-                                  data-markdown-editor-toolbar-value="comment"
-                                  data-markdown-editor-language-value="{{ app.request.locale }}"
-                                  data-action="meeting-document-comment:posted@window->markdown-editor#clear"></textarea>
-                    </div>
+                    <twig:Application:MarkdownEditor id="meeting-document-comment-content" :postedEvent="'meeting-document-comment:posted'" />
                     <div class="form-text">
                         {{ 'Your member name is shown with your comment.'|trans }}
                         {% if this.document.latestVersion %}
                             {{ 'It is attached to %version%.'|trans({'%version%': this.document.latestVersion.versionLabel}) }}
                         {% endif %}
                     </div>
-                    <button type="button" class="btn btn-gewis-primary mt-2"
-                            data-action="live#action" data-live-action-param="post"
-                            data-loading="addClass(comment-btn-busy)|action(post)">
+                    <twig:Application:Button variant="primary" class="mt-2" data-action="live#action" data-live-action-param="post" data-loading="addClass(comment-btn-busy)|action(post)">
                         {{ 'Post comment'|trans }}
-                    </button>
+                    </twig:Application:Button>
                 </div>
             {% else %}
                 <div class="panel-footer">
@@ -95,19 +84,15 @@
                 <div class="panel-heading d-flex flex-wrap justify-content-between align-items-baseline gap-2">
                     <h3>{{ discussion.document.meeting.type.getName|trans }} {{ discussion.document.meeting.number }}</h3>
                     <span class="small text-muted">{{ discussion.document.meeting.date|format_date('full') }}</span>
-                    <button type="button" class="btn btn-link btn-sm p-0 collapsed"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#previous-discussion-{{ discussion.document.id }}"
-                            aria-expanded="false"
-                            aria-controls="previous-discussion-{{ discussion.document.id }}">
+                    <twig:Application:Button variant="link" size="sm" class="p-0 collapsed" data-bs-toggle="collapse" data-bs-target="#previous-discussion-{{ discussion.document.id }}" aria-expanded="false" aria-controls="previous-discussion-{{ discussion.document.id }}">
                         <span class="panel-collapse-chevron fas fa-chevron-down" aria-hidden="true"></span>
                         {{ '%count% comment|%count% comments'|trans({'%count%': discussion.commentCount}) }}
-                    </button>
+                    </twig:Application:Button>
                 </div>
                 <div class="collapse" id="previous-discussion-{{ discussion.document.id }}">
                     <div class="panel-body">
                         {% for comment in discussion.comments %}
-                            {{ thread.thread(comment, this, 0, readOnly_options) }}
+                            <twig:Application:CommentThread :comment="comment" :discussion="this" :options="readOnly_options" />
                         {% endfor %}
                     </div>
                 </div>

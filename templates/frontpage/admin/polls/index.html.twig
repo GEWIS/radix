@@ -11,10 +11,10 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Polls'|trans }}{% endblock %}
         {% block header_actions %}
-            <a href="{{ path('admin/frontpage/polls/approvals/index') }}" class="btn btn-outline-gewis-primary">
+            <twig:Application:Button variant="primary" outline href="{{ path('admin/frontpage/polls/approvals/index') }}">
                 {{ 'Awaiting review'|trans }}
                 <span class="badge badge-gewis-primary">{{ awaitingReview }}</span>
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}

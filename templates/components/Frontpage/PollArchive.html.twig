@@ -53,11 +53,7 @@
                             <a href="{{ path('poll/view', {'poll': poll.id}) }}">{{ poll.question|localise_text }}</a>
                         </h3>
 
-                        {% include 'partials/frontpage/poll-results.html.twig' with {
-                            'poll': poll,
-                            'limit': shown_answers,
-                            'compact': true,
-                        } only %}
+                        <twig:Frontpage:PollResults :poll="poll" :limit="shown_answers" :compact="true" />
 
                         <div class="d-flex flex-wrap align-items-center gap-3 pt-2 border-top">
                             {% if poll.options|length > shown_answers %}

@@ -1,7 +1,5 @@
 {% extends 'layout.html.twig' %}
 
-{% import 'partials/application/confirm-target-modal.html.twig' as modals %}
-
 {% set abbr = meeting.type.getName|trans %}
 {% set latest = document.latestVersion %}
 
@@ -51,17 +49,15 @@
         {% block header_title %}{{ document.name }}{% endblock %}
         {% block header_actions %}
             {% if latest %}
-                <a href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false"
-                   class="btn btn-outline-gewis-primary">
-                    <span class="fas fa-file-pdf" aria-hidden="true"></span>
+                <twig:Application:Button variant="primary" outline href="{{ path('meetings/document_download', {'version': latest.id}) }}" data-turbo="false">
+                    <twig:Association:DocumentIcon extension="pdf" style="fas" />
                     {{ 'Download document'|trans }}
-                </a>
+                </twig:Application:Button>
             {% endif %}
-            <a href="{{ path('meetings/view', {'type': meeting.type.urlToken, 'number': meeting.number}) }}"
-               class="btn btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline href="{{ path('meetings/view', {'type': meeting.type.urlToken, 'number': meeting.number}) }}">
                 <span class="fas fa-arrow-left" aria-hidden="true"></span>
                 {{ 'Back to the meeting'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -98,11 +94,11 @@
             <input type="text" class="form-control" id="remove-comment-reason-text" name="reasonText">
         </div>
     {% endset %}
-    {{ modals.confirm_modal(
-        'remove-comment-modal',
-        'Remove comment'|trans,
-        remove_comment_body,
-        'Remove'|trans,
-        'danger',
-    ) }}
+    <twig:Application:ConfirmTargetModal
+        id="remove-comment-modal"
+        :title="'Remove comment'|trans"
+        :body="remove_comment_body"
+        :label="'Remove'|trans"
+        variant="danger"
+    />
 {% endblock %}

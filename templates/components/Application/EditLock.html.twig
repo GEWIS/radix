@@ -1,0 +1,7 @@
+<div data-controller="edit-lock"
+     data-edit-lock-ping-url-value="{{ pingUrl }}"
+     data-edit-lock-release-url-value="{{ releaseUrl }}"
+     data-edit-lock-csrf-token-value="{{ csrfToken }}"
+     data-edit-lock-lost-message-value="{{ 'You no longer hold the edit lock; it was taken over or expired. Reload the page to continue editing.'|trans }}">
+    {% block content %}{% endblock %}
+</div>

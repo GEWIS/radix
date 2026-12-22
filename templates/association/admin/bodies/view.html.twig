@@ -22,28 +22,25 @@
                     {{ 'This body has no page yet.'|trans }}
                 {% else %}
                     {{ 'Revision #%number%'|trans({'%number%': revision.getRevisionNumber}) }}
-                    {% include 'partials/application/revision-status-badge.html.twig' with {
-                        'status': revision.status,
-                        'live': live ? live.getRevisionNumber : null,
-                    } only %}
+                    <twig:Application:RevisionStatusBadge
+                        :status="revision.status"
+                        :live="live ? live.getRevisionNumber : null" />
                 {% endif %}
             </p>
         {% endblock %}
         {% block header_actions %}
             {% if revision is null or revision.status.isEditableByAuthor %}
-                <a href="{{ path('admin/bodies/edit', {'body': body.id}) }}"
-                   class="btn btn-gewis-primary">
+                <twig:Application:Button variant="primary" href="{{ path('admin/bodies/edit', {'body': body.id}) }}">
                     {{ revision is null ? 'Start a page'|trans : 'Edit the draft'|trans }}
-                </a>
+                </twig:Application:Button>
             {% else %}
                 <form method="post" action="{{ path('admin/bodies/revise', {'body': body.id}) }}">
                     <input type="hidden" name="_csrf_token" value="{{ csrf_token('body_revise-' ~ body.id) }}">
-                    <button type="submit" class="btn btn-gewis-primary">{{ 'Revise the page'|trans }}</button>
+                    <twig:Application:Button variant="primary" type="submit">{{ 'Revise the page'|trans }}</twig:Application:Button>
                 </form>
             {% endif %}
             {% if revision is not null %}
-                <a href="{{ path('admin/bodies/approvals/review', {'revision': revision.id}) }}"
-                   class="btn btn-outline-secondary">{{ 'Open the review'|trans }}</a>
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/bodies/approvals/review', {'revision': revision.id}) }}">{{ 'Open the review'|trans }}</twig:Application:Button>
             {% endif %}
         {% endblock %}
     {% endembed %}
@@ -117,9 +114,7 @@
                                 {% if revision.getSocialLinks|length > 0 %}
                                     <dt class="col-sm-3">{{ 'Social media'|trans }}</dt>
                                     <dd class="col-sm-9">
-                                        {% include 'partials/application/social-links.html.twig' with {
-                                            'links': revision.getSocialLinks,
-                                        } only %}
+                                        <twig:Application:SocialLinks :links="revision.getSocialLinks" />
                                     </dd>
                                 {% endif %}
                             </dl>

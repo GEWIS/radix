@@ -1,10 +1,9 @@
 {% extends 'layout.html.twig' %}
 
-
 {% block page_title %}{{ 'GEWIS Registration - Checkout'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block contents %}
-    {% include 'register/partials/join/registration-header.html.twig' with {header_title: 'Your GEWIS registration'|trans} only %}
+    <twig:Register:RegistrationHeader :headerTitle="'Your GEWIS registration'|trans" />
 
     {% if error %}
         <div class="alert alert-danger" role="alert">

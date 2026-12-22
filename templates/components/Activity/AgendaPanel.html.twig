@@ -1,0 +1,33 @@
+<div class="panel{{ panelClass }}">
+    <div class="panel-heading{{ allUrl is not null ? ' d-flex flex-wrap justify-content-between align-items-center gap-2' }}">
+        <h3>{{ heading }}</h3>
+        {% if allUrl is not null %}
+            <a href="{{ allUrl }}" class="small fw-semibold">{{ allLabel }}</a>
+        {% endif %}
+    </div>
+    {% if activities is not empty %}
+        <div class="panel-body{{ itemsClass }}">
+            {% for activity in activities %}
+                <twig:Activity:AgendaItem :activity="activity" />
+            {% endfor %}
+        </div>
+    {% elseif emptyBody is not null %}
+        <div class="panel-body">
+            <small class="text-body-secondary">
+                {{ emptyBody }}
+            </small>
+        </div>
+    {% endif %}
+    {% if note is not empty %}
+        <div class="panel-body">
+            <small>
+                {{ note }}
+            </small>
+        </div>
+    {% endif %}
+    {% if footer is not empty %}
+        <div class="panel-footer">
+            {{ footer }}
+        </div>
+    {% endif %}
+</div>

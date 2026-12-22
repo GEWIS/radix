@@ -26,7 +26,7 @@
                                    aria-label="{{ 'Search vacancies'|trans }}"
                                    placeholder="{{ 'Search roles, companies, keywords'|trans }}">
                         </div>
-                        <button type="submit" class="btn btn-gewis-primary">{{ 'Search vacancies'|trans }}</button>
+                        <twig:Application:Button variant="primary" type="submit">{{ 'Search vacancies'|trans }}</twig:Application:Button>
                     </form>
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <span class="small text-body-secondary">{{ 'Popular:'|trans }}</span>
@@ -211,13 +211,11 @@
                             {{ featuredPackage.article|localise_text|career_markdown(featuredCompany.id, ['p']) }}
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ path('career/company', {slug: featuredCompany.slugName}) }}"
-                               class="btn btn-sm btn-gewis-primary">{{ 'Read more'|trans }}</a>
+                            <twig:Application:Button variant="primary" size="sm" href="{{ path('career/company', {slug: featuredCompany.slugName}) }}">{{ 'Read more'|trans }}</twig:Application:Button>
                             {% if featuredOpenings > 0 %}
-                                <a href="{{ path('career/vacancies', {company: featuredCompany.slugName}) }}"
-                                   class="btn btn-sm btn-outline-gewis-primary">
+                                <twig:Application:Button variant="primary" outline size="sm" href="{{ path('career/vacancies', {company: featuredCompany.slugName}) }}">
                                     {{ '%count% open role|%count% open roles'|trans({'%count%': featuredOpenings}) }}
-                                </a>
+                                </twig:Application:Button>
                             {% endif %}
                         </div>
                     </div>
@@ -225,18 +223,13 @@
             {% endif %}
 
             {% if events is not empty %}
-                <div class="panel {{ featuredPackage is null ? 'mt-0' : '' }}">
-                    <div class="panel-heading d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <h3>{{ 'Career events'|trans }}</h3>
-                        <a href="{{ path('activity/index', {category: 'career'}) }}"
-                           class="small fw-semibold">{{ 'All'|trans }}</a>
-                    </div>
-                    <div class="panel-body">
-                        {% for event in events %}
-                            {% include 'partials/activity/agenda-item.html.twig' with {'activity': event} only %}
-                        {% endfor %}
-                    </div>
-                </div>
+                <twig:Activity:AgendaPanel
+                    :heading="'Career events'|trans"
+                    :activities="events"
+                    :allUrl="path('activity/index', {category: 'career'})"
+                    :allLabel="'All'|trans"
+                    :panelClass="featuredPackage is null ? ' mt-0' : ''"
+                />
             {% endif %}
 
             <div class="panel">
@@ -256,7 +249,7 @@
                     <p class="mb-3">
                         {{ 'Post a vacancy or become a partner. Our External Affairs officer will get back to you.'|trans }}
                     </p>
-                    <a href="mailto:{{ external_affairs_email }}" class="btn btn-sm">{{ 'Get in touch'|trans }}</a>
+                    <twig:Application:Button variant="" size="sm" href="mailto:{{ external_affairs_email }}">{{ 'Get in touch'|trans }}</twig:Application:Button>
                 </div>
             </div>
         </div>

@@ -77,7 +77,7 @@
                 {% elseif list.isOpen %}
                     {% if list.onlyGEWIS %}
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                            <a class="btn btn-sm btn-gewis-primary" href="{{ path('user_login') }}">{{ 'Log in to sign up'|trans }}</a>
+                            <twig:Application:Button variant="primary" size="sm" href="{{ path('user_login') }}">{{ 'Log in to sign up'|trans }}</twig:Application:Button>
                         </div>
                     {% elseif not list.onlyGEWIS %}
                         {% set externalModalId = 'signup-external-modal-' ~ list.listId %}
@@ -85,47 +85,35 @@
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                             <div class="btn-group btn-group-sm" role="group"
                                  aria-label="{{ 'Sign up as a guest'|trans }}">
-                                <button type="button" class="btn btn-gewis-primary"
-                                        data-bs-toggle="modal" data-bs-target="#{{ externalModalId }}">
+                                <twig:Application:Button variant="primary" data-bs-toggle="modal" data-bs-target="#{{ externalModalId }}">
                                     <span class="fas fa-user-plus"></span> {{ 'Sign up as a guest'|trans }}
-                                </button>
-                                <button type="button" class="btn btn-outline-gewis-primary"
-                                        data-bs-toggle="modal" data-bs-target="#{{ resendModalId }}">
+                                </twig:Application:Button>
+                                <twig:Application:Button variant="primary" outline data-bs-toggle="modal" data-bs-target="#{{ resendModalId }}">
                                     {{ "Did not receive the confirmation email? Resend it."|trans }}
-                                </button>
+                                </twig:Application:Button>
                             </div>
-                            <a class="btn btn-sm btn-link" href="{{ path('user_login') }}">
+                            <twig:Application:Button variant="link" size="sm" href="{{ path('user_login') }}">
                                 {{ 'Have a GEWIS account? Log in to sign up.'|trans }}
-                            </a>
+                            </twig:Application:Button>
                         </div>
 
-                        <div class="modal fade" id="{{ externalModalId }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">{{ "Sign up for '%name%'"|trans({'%name%': list.name}) }}</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="{{ 'Close'|trans }}"></button>
-                                    </div>
-                                    <twig:Activity:ExternalSignupForm :signupList="list.listId" />
-                                </div>
-                            </div>
-                        </div>
+                        <twig:Application:Modal id="{{ externalModalId }}" centered scrollable>
+                            {% block title %}
+                                {{ "Sign up for '%name%'"|trans({'%name%': list.name}) }}
+                            {% endblock %}
+                            {% block body %}
+                                <twig:Activity:ExternalSignupForm :signupList="list.listId" />
+                            {% endblock %}
+                        </twig:Application:Modal>
 
-                        {# No captcha: this creates no data (only remails a pending sign-up) and always reports the
-                           same neutral result, so it never reveals whether an address is signed up. #}
-                        <div class="modal fade" id="{{ resendModalId }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">{{ 'Resend confirmation email'|trans }}</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="{{ 'Close'|trans }}"></button>
-                                    </div>
-                                    <twig:Activity:ExternalSignupResendForm :signupList="list.listId" />
-                                </div>
-                            </div>
-                        </div>
+                        {# No captcha: this creates no data (only remails a pending sign-up) and always reports
+                           the same neutral result, so it never reveals whether an address is signed up. #}
+                        <twig:Application:Modal id="{{ resendModalId }}" centered scrollable
+                                                    :title="'Resend confirmation email'|trans">
+                            {% block body %}
+                                <twig:Activity:ExternalSignupResendForm :signupList="list.listId" />
+                            {% endblock %}
+                        </twig:Application:Modal>
                     {% endif %}
                 {% endif %}
 

@@ -60,12 +60,12 @@
             </div>
 
             <div class="d-flex justify-content-end gap-2">
-                <a href="{{ path('admin/activities/calendar/index') }}" class="btn btn-link">
+                <twig:Application:Button variant="link" href="{{ path('admin/activities/calendar/index') }}">
                     {{ 'Cancel'|trans }}
-                </a>
-                <button type="submit" class="btn btn-gewis-primary">
+                </twig:Application:Button>
+                <twig:Application:Button variant="primary" type="submit">
                     {{ proposal is null ? 'Hand it in'|trans : 'Save'|trans }}
-                </button>
+                </twig:Application:Button>
             </div>
             {{ form_end(form) }}
         </div>

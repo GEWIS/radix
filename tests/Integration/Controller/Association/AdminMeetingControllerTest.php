@@ -39,9 +39,10 @@ use const JSON_THROW_ON_ERROR;
 use const PHP_INT_MAX;
 
 /**
- * The board's meeting management: the overview's filters and paging, the authorization tables, and the XHR uploads the
+ * The board's meeting management: the overview's type filter, the authorization tables, and the XHR uploads the
  * management page posts to. A refused upload is a 422 with the reason in the JSON, because the dropzone shows it in
- * place rather than navigating to an error page.
+ * place rather than navigating to an error page. The paging itself belongs to the overview components, not to the
+ * controller.
  */
 final class AdminMeetingControllerTest extends DatabaseTestCase
 {
@@ -63,57 +64,17 @@ final class AdminMeetingControllerTest extends DatabaseTestCase
     }
 
     /**
-     * Only the page sizes the selector offers are honoured; anything else falls back to the default rather than
-     * deciding how much to load.
-     */
-    public function testAnUnlistedPageSizeFallsBackToTheDefault(): void
-    {
-        $this->authenticateBoard();
-        $this->pushRequest();
-
-        $response = $this->controller()->index(
-            null,
-            1,
-            7,
-        );
-
-        self::assertSame(
-            Response::HTTP_OK,
-            $response->getStatusCode(),
-        );
-        self::assertStringContainsString(
-            'pageSize=10',
-            (string) $response->getContent(),
-        );
-    }
-
-    public function testAPageBelowOneIsClampedToTheFirstPage(): void
-    {
-        $this->authenticateBoard();
-        $this->pushRequest();
-
-        $response = $this->controller()->index(
-            null,
-            0,
-        );
-
-        self::assertSame(
-            Response::HTTP_OK,
-            $response->getStatusCode(),
-        );
-        self::assertStringContainsString(
-            'Page 1 of',
-            (string) $response->getContent(),
-        );
-    }
-
-    /**
-     * A virtual meeting is manageable too: the register minutes those, and this is the only overview of them.
+     * A virtual meeting is manageable too: the register minutes those, and this is the only overview of them. The
+     * type reaches the overview component through the query string, the way the page header's tabs link it.
      */
     public function testTheFilterCanNarrowTheOverviewToVirtualMeetings(): void
     {
         $this->authenticateBoard();
-        $this->pushRequest();
+        $request = $this->pushRequest();
+        $request->query->set(
+            'type',
+            MeetingTypes::VIRT->value,
+        );
 
         $response = $this->controller()->index(MeetingTypes::VIRT->value);
 

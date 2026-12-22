@@ -1,0 +1,8 @@
+{% if hasMore %}
+    <div data-controller="infinite-scroll" class="text-center py-3">
+        <twig:Application:Button variant="secondary" outline data-action="live#action" data-live-action-param="loadMore" data-infinite-scroll-target="button">
+            {{ 'Load more'|trans }}
+        </twig:Application:Button>
+        <div data-infinite-scroll-target="sentinel" aria-hidden="true"></div>
+    </div>
+{% endif %}

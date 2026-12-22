@@ -9,41 +9,6 @@
     <li class="breadcrumb-item active" aria-current="page">{{ 'Authorizations'|trans }}</li>
 {% endblock %}
 
-{% macro authorization_table(authorizations, revoked) %}
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>{{ 'Authorizer'|trans }}</th>
-                    <th>{{ 'Recipient'|trans }}</th>
-                    <th>{{ 'Created'|trans }}</th>
-                    {% if revoked %}
-                        <th>{{ 'Revoked'|trans }}</th>
-                    {% endif %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for authorization in authorizations %}
-                    <tr>
-                        <td>{{ authorization.authorizer.fullName }}</td>
-                        <td>{{ authorization.recipient.fullName }}</td>
-                        <td>{{ authorization.createdAt|format_datetime('medium', 'short') }}</td>
-                        {% if revoked %}
-                            <td>{{ authorization.revokedAt|format_datetime('medium', 'short') }}</td>
-                        {% endif %}
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="{{ revoked ? 4 : 3 }}" class="text-center text-muted py-4">
-                            {{ 'None'|trans }}
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-{% endmacro %}
-
 {% block page_header %}
     {% embed 'partials/application/page-header.html.twig' %}
         {% block header_container_class %}container-fluid px-3{% endblock %}
@@ -57,16 +22,15 @@
             {% set older = selectedIndex is not null and selectedIndex < meetings|length - 1 ? meetings[selectedIndex + 1] : null %}
 
             <div class="btn-group">
-                <a class="btn btn-outline-secondary {{ older is null ? 'disabled' }}"
+                <twig:Application:Button variant="secondary" outline class="{{ older is null ? 'disabled' : '' }}"
                    href="{{ older ? path('admin/meetings/authorizations', {'number': older.number}) : '#' }}"
                    aria-label="{{ 'Older'|trans }}">
                     <span class="fas fa-chevron-left"></span>
-                </a>
+                </twig:Application:Button>
                 <div class="btn-group">
-                    <button type="button" class="btn btn-outline-secondary dropdown-toggle"
-                            data-bs-toggle="dropdown" aria-expanded="false">
+                    <twig:Application:Button variant="secondary" outline class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                         {{ meetings|first.type.getName|trans }} {{ number }}
-                    </button>
+                    </twig:Application:Button>
                     <ul class="dropdown-menu dropdown-menu-end overflow-auto" style="max-height: 60vh;">
                         {% for meeting in meetings %}
                             <li>
@@ -78,58 +42,16 @@
                         {% endfor %}
                     </ul>
                 </div>
-                <a class="btn btn-outline-secondary {{ newer is null ? 'disabled' }}"
+                <twig:Application:Button variant="secondary" outline class="{{ newer is null ? 'disabled' : '' }}"
                    href="{{ newer ? path('admin/meetings/authorizations', {'number': newer.number}) : '#' }}"
                    aria-label="{{ 'Newer'|trans }}">
                     <span class="fas fa-chevron-right"></span>
-                </a>
+                </twig:Application:Button>
             </div>
         {% endblock %}
     {% endembed %}
 {% endblock %}
 
 {% block contents %}
-    {% include 'partials/application/list-search.html.twig' with {
-        'search': search,
-        'id': 'authorizations-search',
-        'placeholder': 'Search by name'|trans,
-    } only %}
-
-    <div class="panel">
-        <div class="panel-heading">
-            <h3>{{ 'Valid'|trans }} ({{ validTotal }})</h3>
-        </div>
-        <div class="panel-body">
-            {{ _self.authorization_table(valid, false) }}
-
-            {% include 'partials/application/pagination.html.twig' with {
-                'page': validPage,
-                'totalPages': validTotalPages,
-                'totalCount': validTotal,
-                'pageSize': pageSize,
-                'route': 'admin/meetings/authorizations',
-                'routeParams': {'number': number},
-                'pageParam': 'validPage',
-            } only %}
-        </div>
-    </div>
-
-    <div class="panel">
-        <div class="panel-heading">
-            <h3>{{ 'Revoked'|trans }} ({{ revokedTotal }})</h3>
-        </div>
-        <div class="panel-body">
-            {{ _self.authorization_table(revoked, true) }}
-
-            {% include 'partials/application/pagination.html.twig' with {
-                'page': revokedPage,
-                'totalPages': revokedTotalPages,
-                'totalCount': revokedTotal,
-                'pageSize': pageSize,
-                'route': 'admin/meetings/authorizations',
-                'routeParams': {'number': number},
-                'pageParam': 'revokedPage',
-            } only %}
-        </div>
-    </div>
+    <twig:Association:AuthorizationOverview :number="number" />
 {% endblock %}

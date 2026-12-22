@@ -27,25 +27,16 @@
             </div>
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3 mb-4">
                 {% for album in albums %}
-                    {% include 'partials/photo/album-card.html.twig' with {
-                        'album': album,
-                        'subAlbumCount': cardCounts.subAlbums[album.id] ?? 0,
-                        'photoCount': cardCounts.photos[album.id] ?? 0,
-                        'badge': badges[album.id] ?? null,
-                    } only %}
+                    <twig:Photo:AlbumCard
+                        :album="album"
+                        :subAlbumCount="cardCounts.subAlbums[album.id] ?? 0"
+                        :photoCount="cardCounts.photos[album.id] ?? 0"
+                        :badge="badges[album.id] ?? null"
+                    />
                 {% endfor %}
             </div>
         {% endfor %}
     {% endif %}
 
-    {% if this.hasMore %}
-        <div data-controller="infinite-scroll" class="text-center py-3">
-            <button type="button" class="btn btn-outline-secondary"
-                    data-action="live#action" data-live-action-param="loadMore"
-                    data-infinite-scroll-target="button">
-                {{ 'Load more'|trans }}
-            </button>
-            <div data-infinite-scroll-target="sentinel" aria-hidden="true"></div>
-        </div>
-    {% endif %}
+    <twig:Application:LoadMore :hasMore="this.hasMore" />
 </div>

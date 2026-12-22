@@ -1,5 +1,4 @@
 {% extends 'layout-register.html.twig' %}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 
 {% block page_title %}{{ 'Query'|trans|page_title }}{{ parent() }}{% endblock %}
 
@@ -12,11 +11,10 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Query'|trans }}{% endblock %}
         {% block header_actions %}
-            <a class="btn btn-outline-gewis-primary" target="_blank" rel="noopener"
-               href="https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html">
+            <twig:Application:Button variant="primary" outline href="https://www.doctrine-project.org/projects/doctrine-orm/en/current/reference/dql-doctrine-query-language.html" target="_blank" rel="noopener">
                 <span class="fas fa-book" aria-hidden="true"></span>
                 {{ 'DQL documentation'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -42,15 +40,13 @@
                         <span class="ms-auto d-flex gap-2">
                             {% if null is not same as(current_query) %}
                                 {# The modal has a form of its own, so it is at the end of the page. #}
-                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                        data-bs-toggle="modal" data-bs-target="#delete-stored-query">
+                                <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#delete-stored-query">
                                     {{ 'Delete'|trans }}
-                                </button>
+                                </twig:Application:Button>
                             {% endif %}
-                            <button type="button" class="btn btn-sm btn-outline-secondary"
-                                    data-action="query-editor#clear">
+                            <twig:Application:Button variant="secondary" outline size="sm" data-action="query-editor#clear">
                                 {{ 'Clear'|trans }}
-                            </button>
+                            </twig:Application:Button>
                             {{ form_widget(form.submit, {attr: {
                                 'class': 'btn-sm btn-gewis-primary',
                                 'data-turbo': 'false',
@@ -138,11 +134,9 @@
                     } only %}
                 {% else %}
                     <div class="panel-body">
-                        {% include 'partials/application/empty-state.html.twig' with {
-                            icon: 'fa-terminal',
-                            title: 'Nothing run yet'|trans,
-                            body: 'Write a query or open a stored one, then execute it.'|trans,
-                        } only %}
+                        <twig:Application:EmptyState icon="fa-terminal"
+                                                     :title="'Nothing run yet'|trans"
+                                                     :body="'Write a query or open a stored one, then execute it.'|trans" />
                     </div>
                 {% endif %}
             </div>
@@ -182,16 +176,16 @@
     </div>
 
     {% if null is not same as(current_query) %}
-        {{ modals.confirm_modal(
-            'delete-stored-query',
-            path('query_delete', {'query': current_query.id}),
-            csrf_token('query_delete-' ~ current_query.id),
-            'Delete Stored Query'|trans,
-            'This removes %name% from the stored queries. Nothing the query reads is changed.'|trans({
+        <twig:Application:ConfirmPostModal
+            id="delete-stored-query"
+            :action="path('query_delete', {'query': current_query.id})"
+            :token="csrf_token('query_delete-' ~ current_query.id)"
+            :title="'Delete stored query'|trans"
+            :body="'This removes %name% from the stored queries. Nothing the query reads is changed.'|trans({
                 '%name%': current_query.name,
-            }),
-            'Delete'|trans,
-            'danger',
-        ) }}
+            })"
+            :label="'Delete'|trans"
+            variant="danger"
+        />
     {% endif %}
 {% endblock %}

@@ -1,0 +1,100 @@
+<div class="row">
+    <div class="col-md-8">
+        <div class="panel">
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{{ 'Name'|trans }}</th>
+                                <th>{{ 'In use by'|trans }}</th>
+                                <th class="text-end">{{ 'Actions'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in labels %}
+                                {% set label = row.label %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ label.name|localise_text }}</strong>
+                                        {% if label.retired %}
+                                            <span class="badge badge-secondary ms-1">{{ 'Retired'|trans }}</span>
+                                        {% endif %}
+                                        <div class="text-muted small">
+                                            {{ label.name.valueNL }} / {{ label.name.valueEN }}
+                                        </div>
+                                    </td>
+                                    <td class="text-muted small">
+                                        {{ 'used by %count% revision|used by %count% revisions'|trans({'%count%': row.usage}) }}
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <twig:Application:Button variant="secondary" outline size="sm" href="{{ path(editRoute, {'label': label.id}) }}">{{ 'Edit'|trans }}</twig:Application:Button>
+                                            {% if label.retired %}
+                                                <form method="post" action="{{ path(restoreRoute, {'label': label.id}) }}">
+                                                    <input type="hidden" name="_csrf_token"
+                                                           value="{{ csrf_token(restoreToken ~ label.id) }}">
+                                                    <twig:Application:Button variant="secondary" outline size="sm" type="submit">
+                                                        {{ 'Restore'|trans }}
+                                                    </twig:Application:Button>
+                                                </form>
+                                            {% elseif row.usage > 0 %}
+                                                <form method="post" action="{{ path(retireRoute, {'label': label.id}) }}">
+                                                    <input type="hidden" name="_csrf_token"
+                                                           value="{{ csrf_token(retireToken ~ label.id) }}">
+                                                    <twig:Application:Button variant="danger" outline size="sm" type="submit">
+                                                        {{ 'Retire'|trans }}
+                                                    </twig:Application:Button>
+                                                </form>
+                                            {% endif %}
+                                            {% if row.usage == 0 %}
+                                                <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-delete-label" data-action="{{ path(deleteRoute, {'label': label.id}) }}" data-csrf-token="{{ csrf_token(deleteToken ~ label.id) }}" data-name="{{ label.name|localise_text }}">
+                                                    {{ 'Remove'|trans }}
+                                                </twig:Application:Button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="3">
+                                        <twig:Application:EmptyState icon="fa-tags"
+                                                                     :title="'There are no labels yet.'|trans" />
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel">
+            <div class="panel-heading">
+                <h3>{{ 'Add a label'|trans }}</h3>
+            </div>
+            <div class="panel-body">
+                {{ form_start(form, {'method': 'POST'}) }}
+                    {{ form_row(form.name) }}
+                    <div class="d-grid">
+                        <twig:Application:Button variant="primary" type="submit">{{ 'Add label'|trans }}</twig:Application:Button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% set delete_body %}
+    <p class="mb-2">{{ 'This label is not in use. Removing it cannot be undone.'|trans }}</p>
+    <p class="mb-0"><strong data-modal-form-target-target="name"></strong></p>
+{% endset %}
+<twig:Application:ConfirmTargetModal
+    id="modal-delete-label"
+    :title="'Remove this label?'|trans"
+    :body="delete_body"
+    :label="'Remove'|trans"
+    variant="danger"
+/>

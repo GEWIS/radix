@@ -1,0 +1,17 @@
+{% set dateBadge = activity_date_badge(activity.beginTime, activity.endTime) %}
+<a class="link-row link-row-media" href="{{ path('activity/view', {'activity': activity.id}) }}">
+    {# aria-hidden: the date range below already announces the full date to assistive tech. #}
+    <span class="activity-date-badge{{ dateBadge.range ? ' activity-date-badge-range' : '' }}" aria-hidden="true">
+        <span class="activity-date-badge-month">{{ dateBadge.month }}</span>
+        <span class="activity-date-badge-day">{{ dateBadge.day }}</span>
+        <span class="activity-date-badge-weekday">{{ dateBadge.weekday }}</span>
+    </span>
+    <span class="link-row-body">
+        <span class="fw-semibold d-block">{{ activity.name|localise_text }}</span>
+        <span class="small text-body-secondary">
+            {{ activity_date_range(activity.beginTime, activity.endTime) -}}
+            {%- set location = activity.location|localise_text -%}
+            {%- if location is not empty %}, {{ location }}{% endif -%}
+        </span>
+    </span>
+</a>

@@ -20,11 +20,9 @@
     <div class="panel">
         <div class="panel-body">
             {# `getName()` spelled out: `reason.name` would resolve to the enum case name. #}
-            {% include 'partials/application/empty-state.html.twig' with {
-                icon: 'fa-ban',
-                title: reason.getName|trans,
-                body: reason.description|trans,
-            } only %}
+            <twig:Application:EmptyState icon="fa-ban"
+                                         :title="reason.getName|trans"
+                                         :body="reason.description|trans" />
         </div>
     </div>
 {% endblock %}

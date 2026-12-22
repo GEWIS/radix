@@ -23,15 +23,12 @@
 {% endblock %}
 
 {% block contents %}
-    {% include 'partials/application/label-overview.html.twig' with {
-        'labels': labels,
-        'form': form,
-        'editRoute': 'admin/activities/labels/edit',
-        'retireRoute': 'admin/activities/labels/retire',
-        'restoreRoute': 'admin/activities/labels/restore',
-        'deleteRoute': 'admin/activities/labels/delete',
-        'retireToken': 'activity_label_retire-',
-        'restoreToken': 'activity_label_restore-',
-        'deleteToken': 'activity_label_delete-',
-    } only %}
+    <twig:Application:LabelOverview :labels="labels" :form="form"
+                                    editRoute="admin/activities/labels/edit"
+                                    retireRoute="admin/activities/labels/retire"
+                                    restoreRoute="admin/activities/labels/restore"
+                                    deleteRoute="admin/activities/labels/delete"
+                                    retireToken="activity_label_retire-"
+                                    restoreToken="activity_label_restore-"
+                                    deleteToken="activity_label_delete-" />
 {% endblock %}

@@ -19,127 +19,13 @@
             </p>
         {% endblock %}
         {% block header_actions %}
-            <a class="btn btn-outline-gewis-primary" href="{{ path('member_bulk_renewal_index') }}">
+            <twig:Application:Button variant="primary" outline href="{{ path('member_bulk_renewal_index') }}">
                 {{ 'Bulk renewal'|trans }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
 
-{% macro shortcut(member_ids, membership_type, label) %}
-    {% if member_ids is empty %}
-        <span class="btn btn-gewis-primary disabled" aria-disabled="true">{{ label }}</span>
-    {% else %}
-        <a class="btn btn-gewis-primary"
-           href="{{ path('member_bulk_renewal_index', {
-               memberIds: member_ids|join(' '),
-               membershipType: membership_type,
-           }) }}">
-            {{ label }}
-        </a>
-    {% endif %}
-{% endmacro %}
-
-{% import _self as bulk %}
-
 {% block contents %}
-    <div class="panel">
-        <div class="panel-heading"><h3>{{ 'Renew in bulk'|trans }}</h3></div>
-        <div class="panel-body">
-            <p class="text-secondary">
-                {{ 'Each shortcut opens the bulk renewal form with these members already filled in. Renew the members who are still studying <strong>first</strong>.'|trans|raw }}
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-                {{ bulk.shortcut(
-                    bulk_renewal_shortcuts.expiring_active,
-                    'external',
-                    'Renew expiring active members'|trans,
-                ) }}
-                {{ bulk.shortcut(
-                    bulk_renewal_shortcuts.expiring_non_active,
-                    'graduate',
-                    'Convert expiring non-active members to graduate'|trans,
-                ) }}
-            </div>
-        </div>
-    </div>
-
-    <div class="panel">
-        <div class="panel-body">
-            {% include 'partials/application/list-search.html.twig' with {
-                'search': search,
-                'id': 'attention-search',
-                'placeholder': 'Search by name'|trans,
-            } only %}
-
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ 'Membership number'|trans }}</th>
-                            <th scope="col">{{ 'Name'|trans }}</th>
-                            <th scope="col">{{ 'Expiration'|trans }}</th>
-                            <th scope="col">{{ 'Reason(s)'|trans }}</th>
-                            <th scope="col">{{ 'Typical action'|trans }}</th>
-                            <th scope="col"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in rows %}
-                            {% set member_url = path('member_show', {lidnr: row.member.lidnr}) %}
-                            {% for reason in row.reasons %}
-                                <tr>
-                                    {% if loop.first %}
-                                        <td rowspan="{{ row.reasons|length }}">
-                                            <a href="{{ member_url }}">{{ row.member.lidnr }}</a>
-                                        </td>
-                                        <td rowspan="{{ row.reasons|length }}">
-                                            <a href="{{ member_url }}">{{ row.member.fullName }}</a>
-                                        </td>
-                                        <td rowspan="{{ row.reasons|length }}">
-                                            {{ row.member.expiration|date('Y-m-d') }}
-                                        </td>
-                                    {% endif %}
-                                    <td>{{ reason|trans }}</td>
-                                    <td>{{ reason.recommendedAction|trans }}</td>
-                                    <td class="text-nowrap">
-                                        {% if reason.renewRecommended %}
-                                            <a class="btn btn-sm btn-gewis-primary" target="_blank" rel="noopener"
-                                               href="{{ path('member_membership_edit', {lidnr: row.member.lidnr}) }}">
-                                                {{ 'Renew/Type'|trans }}
-                                            </a>
-                                        {% endif %}
-                                        {% if reason.editRecommended %}
-                                            <a class="btn btn-sm btn-gewis-primary" target="_blank" rel="noopener"
-                                               href="{{ path('member_edit', {lidnr: row.member.lidnr}) }}">
-                                                {{ 'Edit'|trans }}
-                                            </a>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="6">
-                                    {% include 'partials/application/empty-state.html.twig' with {
-                                        icon: 'fa-user-check',
-                                        title: 'Nobody needs attention'|trans,
-                                        body: 'No membership expires soon and nothing is missing.'|trans,
-                                    } only %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            {% include 'partials/application/pagination.html.twig' with {
-                'page': currentPage,
-                'totalPages': totalPages,
-                'totalCount': totalCount,
-                'pageSize': pageSize,
-                'route': 'member_attention_index',
-            } only %}
-        </div>
-    </div>
+    {{ component('Register:AttentionNeededOverview') }}
 {% endblock %}

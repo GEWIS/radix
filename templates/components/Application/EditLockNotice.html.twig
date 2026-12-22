@@ -1,0 +1,25 @@
+<div {{ attributes.defaults({class: 'panel'}) }}>
+    <div class="panel-heading">
+        <h3>{{ 'Already being edited'|trans }}</h3>
+    </div>
+    <div class="panel-body">
+        {% if lock is not null %}
+            <p>
+                {{ '%name% has been editing %subject% since %time%.'|trans({
+                    '%name%': lock.holderDisplayName,
+                    '%subject%': subject,
+                    '%time%': lock.lastPingAt|format_datetime(pattern: 'HH:mm', locale: app.request.locale),
+                }) }}
+            </p>
+        {% else %}
+            <p>{{ 'Somebody else is editing %subject% right now.'|trans({'%subject%': subject}) }}</p>
+        {% endif %}
+        <p class="text-muted">{{ 'Try again once they are finished.'|trans }}</p>
+        <div class="d-flex flex-wrap gap-2">
+            <twig:Application:Button variant="secondary" href="{{ backUrl }}">{{ backLabel }}</twig:Application:Button>
+            {% if takeOverUrl is not null and is_granted('ROLE_BOARD') %}
+                <twig:Application:Button variant="primary" outline href="{{ takeOverUrl }}">{{ 'Take over editing'|trans }}</twig:Application:Button>
+            {% endif %}
+        </div>
+    </div>
+</div>

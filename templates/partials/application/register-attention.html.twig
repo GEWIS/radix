@@ -20,17 +20,15 @@
                 </span>
                 <span class="attention-body">{{ notification.message|trans }}</span>
             </span>
-            <a class="btn btn-sm btn-outline-gewis-primary" href="{{ path(notification.route) }}">
+            <twig:Application:Button variant="primary" outline size="sm" href="{{ path(notification.route) }}">
                 {{ notification.action|trans }}
-            </a>
+            </twig:Application:Button>
         </div>
     {% else %}
         <div class="panel-body">
-            {% include 'partials/application/empty-state.html.twig' with {
-                icon: 'fa-check',
-                title: 'Everything is clear'|trans,
-                body: 'Nothing is waiting for approval and every integration is reporting in.'|trans,
-            } only %}
+            <twig:Application:EmptyState icon="fa-check"
+                                         :title="'Everything is clear'|trans"
+                                         :body="'Nothing is waiting for approval and every integration is reporting in.'|trans" />
         </div>
     {% endfor %}
 </div>

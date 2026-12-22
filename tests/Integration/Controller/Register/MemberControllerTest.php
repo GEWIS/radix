@@ -74,6 +74,10 @@ final class MemberControllerTest extends DatabaseTestCase
             Response::HTTP_OK,
             $response->getStatusCode(),
         );
+        self::assertStringContainsString(
+            'attention-search',
+            (string) $response->getContent(),
+        );
     }
 
     public function testTheBulkRenewalPreviewsTheSubmittedNumbers(): void
@@ -232,7 +236,7 @@ final class MemberControllerTest extends DatabaseTestCase
             $response->getStatusCode(),
         );
         self::assertStringContainsString(
-            'Change Data',
+            'Change data',
             (string) $response->getContent(),
         );
     }

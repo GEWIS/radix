@@ -1,0 +1,17 @@
+<twig:Application:Modal :id="id" :title="title" centered scrollable>
+    {% block content %}
+        <form method="post" action="{{ action }}">
+            <div class="modal-body">
+                <p class="mb-0">{{ body }}</p>
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" name="_csrf_token" value="{{ token }}">
+                {% for name, value in fields %}
+                    <input type="hidden" name="{{ name }}" value="{{ value }}">
+                {% endfor %}
+                <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+                <twig:Application:Button variant="{{ variant }}" :outline="outline" type="submit">{{ label }}</twig:Application:Button>
+            </div>
+        </form>
+    {% endblock %}
+</twig:Application:Modal>

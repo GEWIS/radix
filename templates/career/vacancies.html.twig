@@ -12,11 +12,9 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h2 class="mb-0">{{ 'Vacancies'|trans }}</h2>
 
-        <button type="button" class="btn btn-outline-secondary"
-                data-bs-toggle="collapse" data-bs-target="#vacancy-filters"
-                aria-expanded="false" aria-controls="vacancy-filters">
+        <twig:Application:Button variant="secondary" outline data-bs-toggle="collapse" data-bs-target="#vacancy-filters" aria-expanded="false" aria-controls="vacancy-filters">
             <span class="fas fa-sliders"></span> {{ 'Filters'|trans }}
-        </button>
+        </twig:Application:Button>
     </div>
 
     {{ component('Career:VacancyOverview') }}

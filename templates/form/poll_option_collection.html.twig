@@ -6,10 +6,9 @@
         <div class="col">{{ form_row(child.text.valueNL, {'label': child.text.vars.label}) }}</div>
         <div class="col">{{ form_row(child.text.valueEN, {'label': child.text.vars.label}) }}</div>
         <div class="col-auto">
-            <button type="button" class="btn btn-outline-gewis-primary" data-action="form-collection#remove"
-                    aria-label="{{ remove_label }}" title="{{ remove_label }}">
+            <twig:Application:Button variant="primary" outline data-action="form-collection#remove" aria-label="{{ remove_label }}" title="{{ remove_label }}">
                 <span class="fas fa-trash"></span>
-            </button>
+            </twig:Application:Button>
         </div>
     </div>
 {% endmacro %}
@@ -35,9 +34,9 @@
             {% endfor %}
         </div>
         {% if allow_add %}
-            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-action="form-collection#add">
+            <twig:Application:Button variant="secondary" outline size="sm" class="mt-2" data-action="form-collection#add">
                 <span class="fas fa-plus"></span> {{ 'Add answer'|trans }}
-            </button>
+            </twig:Application:Button>
         {% endif %}
     </div>
 {% endblock %}

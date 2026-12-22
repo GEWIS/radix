@@ -28,15 +28,10 @@
             {% endif %}
 
             <div class="d-flex justify-content-between align-items-center">
-                <button type="button" class="btn btn-outline-gewis-primary"
-                        data-bs-toggle="modal" data-bs-target="#confirm-modal"
-                        data-confirm-title="{{ 'Unsubscribe?'|trans }}"
-                        data-confirm-message="{{ 'Are you sure you want to unsubscribe from this sign-up list?'|trans }}"
-                        data-confirm-label="{{ 'Unsubscribe'|trans }}"
-                        data-confirm-live-action="unsubscribe">
+                <twig:Application:Button variant="primary" outline data-bs-toggle="modal" data-bs-target="#confirm-modal" data-confirm-title="{{ 'Unsubscribe?'|trans }}" data-confirm-message="{{ 'Are you sure you want to unsubscribe from this sign-up list?'|trans }}" data-confirm-label="{{ 'Unsubscribe'|trans }}" data-confirm-live-action="unsubscribe">
                     <span class="fas fa-user-minus"></span> {{ 'Unsubscribe'|trans }}
-                </button>
-                <button type="submit" class="btn btn-gewis-primary">{{ 'Save changes'|trans }}</button>
+                </twig:Application:Button>
+                <twig:Application:Button variant="primary" type="submit">{{ 'Save changes'|trans }}</twig:Application:Button>
             </div>
         {{ form_end(form) }}
     {% endif %}

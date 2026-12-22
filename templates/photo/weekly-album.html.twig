@@ -17,9 +17,9 @@
                 <p class="small text-muted mb-1">{{ date_range(startDate, endDate, time = false, year = 'auto') }}</p>
             {% endif %}
         </div>
-        <a class="btn btn-outline-secondary btn-sm" href="{{ path('photo/weekly') }}">
+        <twig:Application:Button variant="secondary" outline size="sm" href="{{ path('photo/weekly') }}">
             <span class="fa-solid fa-arrow-left me-1"></span>{{ 'Back to all years'|trans }}
-        </a>
+        </twig:Application:Button>
     </div>
 
     {% import 'partials/photo/gallery.html.twig' as gallery %}

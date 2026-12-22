@@ -27,7 +27,6 @@
 
     The page is responsible for emitting `diff_styles()` into its stylesheets block once.
 #}
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
 {% import 'partials/application/review-outline.html.twig' as outlinemacro %}
 
 <div class="row mb-3">
@@ -43,10 +42,9 @@
                 {% else %}
                     {{ 'Revision #%number%'|trans({'%number%': revision.revisionNumber}) }}
                 {% endif %}
-                {% include 'partials/application/revision-status-badge.html.twig' with {
-                    'status': revision.status,
-                    'live': revision.liveCounterpart ? revision.liveCounterpart.revisionNumber : null,
-                } only %}
+                <twig:Application:RevisionStatusBadge
+                    :status="revision.status"
+                    :live="revision.liveCounterpart ? revision.liveCounterpart.revisionNumber : null" />
                 <br>
                 <span class="small d-inline-flex flex-wrap align-items-center gap-1">
                     {% if baseline.choices is empty %}
@@ -89,10 +87,9 @@
             <div class="panel review-next">
                 <div class="panel-body d-flex flex-wrap align-items-center gap-2">
                     <span class="text-body-secondary small">{{ 'There is more this revision changed further on.'|trans }}</span>
-                    <a class="btn btn-sm btn-gewis-primary ms-auto"
-                       href="{{ outlinemacro.section_url(nextChange) }}">
+                    <twig:Application:Button variant="primary" size="sm" href="{{ outlinemacro.section_url(nextChange) }}" class="ms-auto">
                         {{ 'Next change'|trans }}
-                    </a>
+                    </twig:Application:Button>
                 </div>
             </div>
         {% endif %}
@@ -109,10 +106,9 @@
             } only %}
             {% block review_actions %}{% endblock %}
             {% if canDiscard %}
-                <button type="button" class="btn btn-sm btn-outline-gewis-primary w-100 mt-2"
-                        data-bs-toggle="modal" data-bs-target="#modal-discard-draft">
+                <twig:Application:Button variant="primary" outline size="sm" class="w-100 mt-2" data-bs-toggle="modal" data-bs-target="#modal-discard-draft">
                     {{ 'Discard draft'|trans }}
-                </button>
+                </twig:Application:Button>
             {% endif %}
         </div>
 
@@ -126,13 +122,13 @@
 </div>
 
 {% if canDiscard %}
-    {{ modals.confirm_modal(
-        'modal-discard-draft',
-        discardAction,
-        discardToken,
-        'Discard draft?'|trans,
-        discardBody,
-        'Discard draft'|trans,
-        'gewis-primary',
-    ) }}
+    <twig:Application:ConfirmPostModal
+        id="modal-discard-draft"
+        :action="discardAction"
+        :token="discardToken"
+        :title="'Discard draft?'|trans"
+        :body="discardBody"
+        :label="'Discard draft'|trans"
+        variant="primary"
+    />
 {% endif %}

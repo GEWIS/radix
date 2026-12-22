@@ -21,7 +21,7 @@
         {% endblock %}
         {% block header_title %}{{ 'Decision %hash%'|trans({'%hash%': decision.hash}) }}{% endblock %}
         {% block header_actions %}
-            <a class="btn btn-gewis-primary" href="{{ path('admin/meetings/view', {
+            <twig:Application:Button variant="primary" href="{{ path('admin/meetings/view', {
                    'type': decision.meetingType,
                    'number': decision.meetingNumber,
                }) }}">
@@ -29,7 +29,7 @@
                     '%type%': decision.meetingType,
                     '%number%': decision.meetingNumber,
                 }) }}
-            </a>
+            </twig:Application:Button>
         {% endblock %}
     {% endembed %}
 {% endblock %}
@@ -44,14 +44,9 @@
             <div class="panel">
                 <div class="panel-heading d-flex flex-wrap align-items-baseline gap-2">
                     <h3>{{ 'It reads as follows'|trans }}</h3>
-                    <span class="ms-auto" data-controller="copy"
-                          data-copy-text-value="{{ decision.copyContent }}">
-                        <button type="button" class="btn btn-sm btn-outline-gewis-primary" data-action="copy#copy"
-                                data-copy-copied-label="{{ 'Copied'|trans }}">
-                            <span class="fas fa-copy" aria-hidden="true"></span>
-                            <span data-copy-target="label">{{ 'Copy Decision'|trans }}</span>
-                        </button>
-                    </span>
+                    <twig:Application:CopyButton class="ms-auto" :text="decision.copyContent"
+                            :label="'Copy decision'|trans" icon="fas fa-copy" :copied-label="'Copied'|trans"
+                            variant="primary" outline size="sm" />
                 </div>
                 <div class="panel-body">
                     {# `contents` is the decision text in each language, pre-rendered by the service: the entity

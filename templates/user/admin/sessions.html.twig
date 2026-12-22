@@ -1,8 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-{% import 'partials/application/confirm-target-modal.html.twig' as targetModals %}
-
 {% block page_title %}{{ 'Sessions'|trans|page_title }}{{ subjectLabel|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -24,13 +21,13 @@
         {% block header_container_class %}container-fluid px-3{% endblock %}
         {% block header_title %}{{ 'Sessions for %name%'|trans({'%name%': subjectLabel}) }}{% endblock %}
         {% block header_actions %}
-            <a href="{{ path(backRoute) }}" class="btn btn-outline-secondary">
+            <twig:Application:Button variant="secondary" outline href="{{ path(backRoute) }}">
                 <span class="fas fa-chevron-left"></span> {{ 'Back to overview'|trans }}
-            </a>
+            </twig:Application:Button>
             {% if sessions|length > 0 %}
-                <button type="button" class="btn btn-gewis-primary" data-bs-toggle="modal" data-bs-target="#modal-admin-terminate-all">
+                <twig:Application:Button variant="primary" data-bs-toggle="modal" data-bs-target="#modal-admin-terminate-all">
                     <span class="fas fa-power-off"></span> {{ 'Terminate all sessions'|trans }}
-                </button>
+                </twig:Application:Button>
             {% endif %}
         {% endblock %}
     {% endembed %}
@@ -86,22 +83,13 @@
                                         {% endif %}
                                     </div>
                                     <div class="d-flex flex-column gap-2 flex-shrink-0">
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-gewis-primary"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#modal-admin-terminate-one"
-                                                data-action="{{ path(terminateRoute, routeParams|merge({'series': session.series})) }}"
-                                                data-csrf-token="{{ csrf_token('admin_session_terminate-' ~ session.series) }}"
-                                                data-name="{{ displayName }}">
+                                        <twig:Application:Button variant="primary" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-admin-terminate-one" data-action="{{ path(terminateRoute, routeParams|merge({'series': session.series})) }}" data-csrf-token="{{ csrf_token('admin_session_terminate-' ~ session.series) }}" data-name="{{ displayName }}">
                                             <span class="fas fa-trash"></span> {{ 'Terminate'|trans }}
-                                        </button>
+                                        </twig:Application:Button>
                                         {% if session.userAgent %}
-                                            <button type="button"
-                                                    class="btn btn-sm btn-outline-secondary"
-                                                    data-bs-toggle="collapse"
-                                                    data-bs-target="#ua-{{ session.series }}">
+                                            <twig:Application:Button variant="secondary" outline size="sm" data-bs-toggle="collapse" data-bs-target="#ua-{{ session.series }}">
                                                 <span class="fas fa-circle-info"></span> {{ 'Details'|trans }}
-                                            </button>
+                                            </twig:Application:Button>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -119,21 +107,21 @@
     <p class="mb-0"><strong data-modal-form-target-target="name"></strong></p>
     <p class="text-muted small mb-0 mt-2">{{ 'That device will be signed out immediately.'|trans }}</p>
 {% endset %}
-{{ targetModals.confirm_modal(
-    'modal-admin-terminate-one',
-    'Terminate session?'|trans,
-    terminate_one_body,
-    'Terminate'|trans,
-    'gewis-primary',
-) }}
+<twig:Application:ConfirmTargetModal
+    id="modal-admin-terminate-one"
+    :title="'Terminate session?'|trans"
+    :body="terminate_one_body"
+    :label="'Terminate'|trans"
+    variant="primary"
+/>
 
-{{ modals.confirm_modal(
-    'modal-admin-terminate-all',
-    path(terminateAllRoute, routeParams),
-    csrf_token('admin_session_terminate_all'),
-    'Terminate all sessions?'|trans,
-    'Every active session for this user will be terminated immediately.'|trans,
-    'Terminate all'|trans,
-    'gewis-primary',
-) }}
+<twig:Application:ConfirmPostModal
+    id="modal-admin-terminate-all"
+    :action="path(terminateAllRoute, routeParams)"
+    :token="csrf_token('admin_session_terminate_all')"
+    :title="'Terminate all sessions?'|trans"
+    :body="'Every active session for this user will be terminated immediately.'|trans"
+    :label="'Terminate all'|trans"
+    variant="primary"
+/>
 {% endblock %}

@@ -1,0 +1,21 @@
+{% if total > 1 %}
+    <div class="panel-pager">
+        <button type="button" class="panel-pager-step"
+                data-action="live#action"
+                data-live-action-param="{{ action }}"
+                data-live-at-param="{{ index - 1 }}"
+                aria-label="{{ previousLabel }}">
+            <span class="fas fa-chevron-left" aria-hidden="true"></span>
+        </button>
+        <span class="panel-pager-position">
+            {{ '%at% of %of%'|trans({'%at%': index + 1, '%of%': total}) }}
+        </span>
+        <button type="button" class="panel-pager-step"
+                data-action="live#action"
+                data-live-action-param="{{ action }}"
+                data-live-at-param="{{ index + 1 }}"
+                aria-label="{{ nextLabel }}">
+            <span class="fas fa-chevron-right" aria-hidden="true"></span>
+        </button>
+    </div>
+{% endif %}

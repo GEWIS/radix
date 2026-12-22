@@ -26,13 +26,13 @@
                 </h1>
                 <p class="mb-3">{{ 'Everything happening around the association: news, activities and photos.'|trans }}</p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ path('activity/index') }}" class="btn btn-gewis-primary">
+                    <twig:Application:Button variant="primary" href="{{ path('activity/index') }}">
                         <span class="far fa-calendar"></span> {{ 'Upcoming activities'|trans }}
-                    </a>
+                    </twig:Application:Button>
                     {% if null === app.user %}
-                        <a href="{{ path('join_index') }}" class="btn btn-outline-light">
+                        <twig:Application:Button variant="light" outline href="{{ path('join_index') }}">
                             <span class="fas fa-door-open"></span> {{ 'Become a member'|trans }}
-                        </a>
+                        </twig:Application:Button>
                     {% endif %}
                 </div>
             </div>
@@ -86,45 +86,38 @@
                 {% endfor %}
 
                 <div class="d-flex justify-content-center">
-                    <a href="{{ path('news/index') }}" class="btn btn-outline-secondary">
+                    <twig:Application:Button variant="secondary" outline href="{{ path('news/index') }}">
                         {{ 'Older posts'|trans }} <span class="fas fa-arrow-down"></span>
-                    </a>
+                    </twig:Application:Button>
                 </div>
             {% endif %}
         </main>
 
         <aside class="col-12 col-lg-4 ps-lg-5 mt-4 mt-lg-0">
-            <div class="panel">
-                <div class="panel-heading">
-                    <h3>{{ 'Agenda'|trans }}</h3>
-                </div>
-                {% if activities is not empty %}
-                    <div class="panel-body pb-0">
-                        {% for activity in activities %}
-                            {% include 'partials/activity/agenda-item.html.twig' with {'activity': activity} only %}
-                        {% endfor %}
-                    </div>
-                {% endif %}
-                <div class="panel-body">
-                    <small>
-                        {% trans with {'%link_start%': '<a href="https://bac.gewis.nl">', '%link_end%': '</a>'} %}
-                            On Thursdays, there is a %link_start%social drink%link_end% from 16.30 to 19.00.
-                        {% endtrans %}
-                    </small>
-                </div>
-                <div class="panel-footer">
-                    <a href="{{ path('activity/index') }}" class="panel-footer-link">
-                        {{ 'Complete agenda'|trans }}
-                    </a>
-                    <a
-                        href="https://www.google.com/calendar/embed?src=v23gq10ij44fhdsfdof1s613ak%40group.calendar.google.com&gsessionid=OK"
-                        title="{{ 'Google Calendar'|trans }}"
-                        class="panel-footer-link"
-                    >
-                        {{ 'iCal'|trans }}
-                    </a>
-                </div>
-            </div>
+            {% set agendaNote %}
+                {% trans with {'%link_start%': '<a href="https://bac.gewis.nl">', '%link_end%': '</a>'} %}
+                    On Thursdays, there is a %link_start%social drink%link_end% from 16.30 to 19.00.
+                {% endtrans %}
+            {% endset %}
+            {% set agendaFooter %}
+                <a href="{{ path('activity/index') }}" class="panel-footer-link">
+                    {{ 'Complete agenda'|trans }}
+                </a>
+                <a
+                    href="https://www.google.com/calendar/embed?src=v23gq10ij44fhdsfdof1s613ak%40group.calendar.google.com&gsessionid=OK"
+                    title="{{ 'Google Calendar'|trans }}"
+                    class="panel-footer-link"
+                >
+                    {{ 'iCal'|trans }}
+                </a>
+            {% endset %}
+            <twig:Activity:AgendaPanel
+                :heading="'Agenda'|trans"
+                :activities="activities"
+                :itemsClass="' pb-0'"
+                :note="agendaNote"
+                :footer="agendaFooter"
+            />
 
             {# Members fetch the signed members-only original; anonymous visitors are served the public copy the
                weekly command publishes, and only while it is not hidden. #}

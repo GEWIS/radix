@@ -45,12 +45,9 @@
                                 </span>
                             {% endif %}
                             {% if not field.vars.disabled %}
-                                <button type="button" class="btn btn-sm btn-outline-secondary border-0" data-tier-order-target="tie"
-                                        data-action="tier-order#tie"
-                                        title="{{ 'Admit this tier together with the one above it'|trans }}"
-                                        aria-label="{{ 'Admit this tier together with the one above it'|trans }}">
+                                <twig:Application:Button variant="secondary" outline size="sm" class="border-0" data-tier-order-target="tie" data-action="tier-order#tie" title="{{ 'Admit this tier together with the one above it'|trans }}" aria-label="{{ 'Admit this tier together with the one above it'|trans }}">
                                     <span class="fas fa-link" aria-hidden="true"></span>
-                                </button>
+                                </twig:Application:Button>
                             {% endif %}
                         </li>
                     {% endfor %}
@@ -106,10 +103,9 @@
                 {{ form_rest(child) }}
                 {# A frozen list's fields collection is disabled and does not process submissions, so don't offer remove. #}
                 {% if not child.vars.disabled %}
-                    <button type="button" class="btn btn-sm btn-outline-gewis-primary mt-2"
-                            data-action="form-collection#remove">
+                    <twig:Application:Button variant="primary" outline size="sm" class="mt-2" data-action="form-collection#remove">
                         <span class="fas fa-trash"></span> {{ remove_label }}
-                    </button>
+                    </twig:Application:Button>
                 {% endif %}
             </div>
         </div>
@@ -147,10 +143,10 @@
             {% endfor %}
         </div>
         {% if form.vars.allow_add and not form.vars.disabled %}
-            <button type="button" class="btn btn-sm btn-outline-secondary{{ 'field' != kind ? ' mt-2' }}"
+            <twig:Application:Button variant="secondary" outline size="sm" class="{{ 'field' != kind ? 'mt-2' : '' }}"
                     data-action="form-collection#add">
                 <span class="fas fa-plus"></span> {{ add_label }}
-            </button>
+            </twig:Application:Button>
         {% endif %}
     </div>
 {% endmacro %}
@@ -174,10 +170,9 @@
             {{ form_row(child.isDefault) }}
             {{ form_rest(child) }}
             {% if not child.vars.disabled %}
-                <button type="button" class="btn btn-sm btn-outline-gewis-primary mt-2"
-                        data-action="form-collection#remove">
+                <twig:Application:Button variant="primary" outline size="sm" class="mt-2" data-action="form-collection#remove">
                     <span class="fas fa-trash"></span> {{ remove_label }}
-                </button>
+                </twig:Application:Button>
             {% endif %}
         </div>
     </div>
@@ -197,10 +192,9 @@
             {{ form_row(child.minimum) }}
             {{ form_rest(child) }}
             {% if not child.vars.disabled %}
-                <button type="button" class="btn btn-sm btn-outline-gewis-primary mt-2"
-                        data-action="form-collection#remove">
+                <twig:Application:Button variant="primary" outline size="sm" class="mt-2" data-action="form-collection#remove">
                     <span class="fas fa-trash"></span> {{ remove_label }}
-                </button>
+                </twig:Application:Button>
             {% endif %}
         </div>
     </div>

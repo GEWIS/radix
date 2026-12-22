@@ -1,16 +1,16 @@
 {% extends 'layout-register.html.twig' %}
 
-{% block page_title %}{{ 'Add Decision'|trans|page_title }}{{ parent() }}{% endblock %}
+{% block page_title %}{{ 'Add decision'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
     <li class="breadcrumb-item"><a href="{{ path('admin/meetings/index') }}">{{ 'Meetings'|trans }}</a></li>
-    <li class="breadcrumb-item active" aria-current="page">{{ 'Add Decision'|trans }}</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Add decision'|trans }}</li>
 {% endblock %}
 
 {% block page_header %}
     {% embed 'partials/application/page-header.html.twig' %}
         {% block header_container_class %}container-fluid px-3{% endblock %}
-        {% block header_title %}{{ 'Add Decision'|trans }}{% endblock %}
+        {% block header_title %}{{ 'Add decision'|trans }}{% endblock %}
         {% block header_subtitle %}
             <p class="page-header-meta mb-0">
                 {{ 'The decision was not recorded. Correct what is marked below and submit again.'|trans }}

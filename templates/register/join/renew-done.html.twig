@@ -1,16 +1,15 @@
 {% extends 'layout.html.twig' %}
 
-
 {% block page_title %}{{ 'Graduate renewal'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block contents %}
-    {% embed 'register/partials/join/registration-header.html.twig' with {header_title: 'Your graduate status has been renewed'|trans} %}
-        {% block registration_intro %}
-            <p>
-                {{ 'Thank you %name%! We have sent you a confirmation by e-mail.'|trans({
-                    '%name%': member.firstName,
-                }) }}
-            </p>
-        {% endblock %}
-    {% endembed %}
+    {% set intro %}
+        <p>
+            {{ 'Thank you %name%! We have sent you a confirmation by email.'|trans({
+                '%name%': member.firstName,
+            }) }}
+        </p>
+    {% endset %}
+
+    <twig:Register:RegistrationHeader :headerTitle="'Your graduate status has been renewed'|trans" :intro="intro" />
 {% endblock %}

@@ -1,7 +1,5 @@
 {% extends 'layout-admin.html.twig' %}
 
-{% import 'partials/application/confirm-post-modal.html.twig' as modals %}
-
 {% block page_title %}{{ 'Upload documents'|trans|page_title }}{{ 'Education'|trans|page_title }}{{ parent() }}{% endblock %}
 
 {% block admin_breadcrumbs %}
@@ -74,25 +72,23 @@
                         </div>
                     </div>
                     <div class="panel-footer d-flex gap-2">
-                        <button type="submit" class="btn btn-sm btn-gewis-primary">{{ 'Publish'|trans }}</button>
-                        <button type="button" class="btn btn-sm btn-outline-danger"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modal-discard-{{ document.id }}">{{ 'Discard'|trans }}</button>
+                        <twig:Application:Button variant="primary" size="sm" type="submit">{{ 'Publish'|trans }}</twig:Application:Button>
+                        <twig:Application:Button variant="danger" outline size="sm" data-bs-toggle="modal" data-bs-target="#modal-discard-{{ document.id }}">{{ 'Discard'|trans }}</twig:Application:Button>
                     </div>
                 {{ form_end(form) }}
             </div>
         {% endfor %}
 
         {% for document in staged %}
-            {{ modals.confirm_modal(
-                'modal-discard-' ~ document.id,
-                path('admin/education/documents/discard', {staged: document.id}),
-                csrf_token('education_staged_discard-' ~ document.id),
-                'Discard this upload?'|trans,
-                '%filename% is removed without being filed. This cannot be undone.'|trans({'%filename%': document.originalFilename}),
-                'Discard'|trans,
-                'danger',
-            ) }}
+            <twig:Application:ConfirmPostModal
+                :id="'modal-discard-' ~ document.id"
+                :action="path('admin/education/documents/discard', {staged: document.id})"
+                :token="csrf_token('education_staged_discard-' ~ document.id)"
+                :title="'Discard this upload?'|trans"
+                :body="'%filename% is removed without being filed. This cannot be undone.'|trans({'%filename%': document.originalFilename})"
+                :label="'Discard'|trans"
+                variant="danger"
+            />
         {% endfor %}
     {% endif %}
 {% endblock %}

@@ -8,10 +8,9 @@
     <div data-form-collection-target="entry" class="border rounded p-3 mb-2">
         {{ form_row(child) }}
         {% if allow_delete %}
-            <button type="button" class="btn btn-sm btn-outline-gewis-primary mt-2"
-                    data-action="form-collection#remove">
+            <twig:Application:Button variant="primary" outline size="sm" class="mt-2" data-action="form-collection#remove">
                 <span class="fas fa-trash"></span> {{ remove_label }}
-            </button>
+            </twig:Application:Button>
         {% endif %}
     </div>
 {% endmacro %}
@@ -38,10 +37,9 @@
             {% endfor %}
         </div>
         {% if show_add_button %}
-            <button type="button" class="btn btn-sm btn-outline-secondary mt-2"
-                    data-form-collection-target="add" data-action="form-collection#add">
+            <twig:Application:Button variant="secondary" outline size="sm" class="mt-2" data-form-collection-target="add" data-action="form-collection#add">
                 {{ add_label }}
-            </button>
+            </twig:Application:Button>
         {% endif %}
     </div>
 {% endblock %}

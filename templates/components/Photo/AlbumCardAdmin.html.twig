@@ -1,0 +1,40 @@
+<div class="col">
+    <div class="panel h-100 my-0">
+        <a href="{{ path('admin/photos/album', { album: album.id }) }}" class="text-decoration-none">
+            <div class="ratio ratio-16x9 bg-body-secondary rounded-top overflow-hidden">
+                {% if album.coverPath %}
+                    <img class="w-100 h-100"
+                         style="object-fit: cover;"
+                         loading="lazy"
+                         src="{{ image_url(album.coverPath, 'cover') }}"
+                         alt="">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center text-muted h-100">
+                        <span class="fa-solid fa-images fa-2x"></span>
+                    </div>
+                {% endif %}
+            </div>
+        </a>
+        <div class="panel-body d-flex flex-column">
+            <h6 class="mb-1 text-body text-truncate" title="{{ album.name }}">
+                {% if not album.published %}
+                    <span class="badge badge-secondary align-middle me-1">{{ 'Draft'|trans }}</span>
+                {% endif %}
+                {{ album.name }}
+            </h6>
+            <twig:Photo:AlbumDates :startDateTime="album.startDateTime" :endDateTime="album.endDateTime" />
+            <twig:Photo:AlbumCounts :album="album" :subAlbumCount="subAlbumCount" :photoCount="photoCount" class="mb-2" />
+            <div class="btn-group btn-group-sm mt-auto" role="group">
+                <twig:Application:Button variant="primary" outline href="{{ path('admin/photos/album', { album: album.id }) }}">
+                    <span class="fa-solid fa-images"></span> {{ 'Manage'|trans }}
+                </twig:Application:Button>
+                <twig:Application:Button variant="secondary" outline href="{{ path('admin/photos/albums_edit', { album: album.id }) }}">
+                    <span class="fa-solid fa-pencil"></span> {{ 'Edit'|trans }}
+                </twig:Application:Button>
+                <twig:Application:Button variant="secondary" outline class="text-danger" data-bs-toggle="modal" data-bs-target="#delete-album-{{ album.id }}">
+                    <span class="fa-solid fa-trash"></span>
+                </twig:Application:Button>
+            </div>
+        </div>
+    </div>
+</div>

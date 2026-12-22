@@ -29,40 +29,6 @@
     {% endembed %}
 {% endblock %}
 
-{% macro file_icon(name) %}
-    {%- set extension = name|split('.')|last|lower -%}
-    {%- set icons = {
-        'pdf': 'far fa-file-pdf',
-        'doc': 'far fa-file-word',
-        'docx': 'far fa-file-word',
-        'odt': 'far fa-file-word',
-        'xls': 'far fa-file-excel',
-        'xlsx': 'far fa-file-excel',
-        'ods': 'far fa-file-excel',
-        'csv': 'far fa-file-excel',
-        'ppt': 'far fa-file-powerpoint',
-        'pptx': 'far fa-file-powerpoint',
-        'odp': 'far fa-file-powerpoint',
-        'png': 'far fa-file-image',
-        'jpg': 'far fa-file-image',
-        'jpeg': 'far fa-file-image',
-        'gif': 'far fa-file-image',
-        'svg': 'far fa-file-image',
-        'webp': 'far fa-file-image',
-        'zip': 'far fa-file-zipper',
-        'rar': 'far fa-file-zipper',
-        '7z': 'far fa-file-zipper',
-        'gz': 'far fa-file-zipper',
-        'mp4': 'far fa-file-video',
-        'mov': 'far fa-file-video',
-        'mp3': 'far fa-file-audio',
-        'wav': 'far fa-file-audio',
-        'txt': 'far fa-file-lines',
-        'md': 'far fa-file-lines',
-    } -%}
-    {{- icons[extension] ?? 'far fa-file' -}}
-{% endmacro %}
-
 {% block contents %}
     <div class="panel mt-0">
         <div class="panel-body">
@@ -86,7 +52,7 @@
                         {% if entry.isDirectory %}
                             <span class="fas fa-folder text-warning" aria-hidden="true"></span>
                         {% else %}
-                            <span class="{{ _self.file_icon(entry.name) }} text-muted" aria-hidden="true"></span>
+                            <twig:Association:DocumentIcon :filename="entry.name" class="text-muted" />
                         {% endif %}
                         <span class="fw-semibold flex-grow-1">{{ entry.name }}</span>
                         {% if not entry.isDirectory %}

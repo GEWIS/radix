@@ -19,14 +19,8 @@
 {% block contents %}
     <div class="row">
         <div class="col-md-12">
-            {% include 'partials/application/review-queue.html.twig' with {
-                'heading': 'Company profiles'|trans,
-                'rows': companyRows,
-            } only %}
-            {% include 'partials/application/review-queue.html.twig' with {
-                'heading': 'Vacancies'|trans,
-                'rows': vacancyRows,
-            } only %}
+            <twig:Application:ReviewQueue :heading="'Company profiles'|trans" :rows="companyRows" />
+            <twig:Application:ReviewQueue :heading="'Vacancies'|trans" :rows="vacancyRows" />
         </div>
     </div>
 {% endblock %}

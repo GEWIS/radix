@@ -16,12 +16,10 @@
     <div class="row">
         <div class="col-md-8">
             {# This lock cannot be forced open: the other holder is a fellow member of the same body, or the board. #}
-            {% include 'partials/application/edit-lock-notice.html.twig' with {
-                'lock': lock,
-                'subject': 'this page'|trans,
-                'backUrl': path('admin/bodies/view', {'body': body.id}),
-                'backLabel': 'Go back'|trans,
-            } only %}
+            <twig:Application:EditLockNotice :lock="lock"
+                                             :subject="'this page'|trans"
+                                             :backUrl="path('admin/bodies/view', {'body': body.id})"
+                                             :backLabel="'Go back'|trans" />
         </div>
     </div>
 {% endblock %}
