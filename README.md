@@ -182,8 +182,7 @@ The important folders:
 ├── src                     # The application itself, grouped by the role each class plays.
 ├── templates               # Twig templates.
 ├── tests                   # The test suite.
-├── translations            # The `.xlf` translation files.
-└── types                   # Type declarations for the TypeScript type check.
+└── translations            # The `.xlf` translation files.
 ```
 
 Within `src`, classes are grouped by what they do rather than by feature: `Controller`, `Service`, `Entity`,

@@ -44,8 +44,8 @@ config/schema.json
 ###< app/local ###
 
 ###> app/typecheck ###
-# Downloaded by types/fetch.sh.
-/types/vendor/
+# Downloaded by assets/types/fetch.sh.
+/assets/types/vendor/
 ###< app/typecheck ###
 
 ###> app/storage ###

@@ -33,13 +33,13 @@
 .github/
 .scannerwork/
 .settings/
+assets/types/
 coverage/
 data/
 docs/
 public/bundles/
 tests/
 tsconfig.json
-types/
 var/
 vendor/
 .buildpath

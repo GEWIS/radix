@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Downloads the declarations Stimulus publishes on npm into types/vendor/, at the version pinned in importmap.php.
+# Downloads the declarations Stimulus publishes on npm into assets/types/vendor/, at the version pinned in importmap.php.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 version="$(sed -n "s/^ *'@hotwired\/stimulus' => \['version' => '\([^']*\)'\],$/\1/p" importmap.php)"
-target=types/vendor/@hotwired/stimulus
+target=assets/types/vendor/@hotwired/stimulus
 
 if [ -z "$version" ]; then
     echo "No @hotwired/stimulus version found in importmap.php" >&2

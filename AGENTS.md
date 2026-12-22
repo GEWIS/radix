@@ -37,7 +37,7 @@ Run these before reporting work complete. The condition column says when each is
 | `make lint-fix`, then `make lint` | Always |
 | `make phpstan` | Always |
 | `make lint-twig` | Templates changed |
-| `make typecheck` | TypeScript in `assets/` or declarations in `types/` changed |
+| `make typecheck` | TypeScript in `assets/` changed, including the declarations in `assets/types/` |
 | `make igor` | Any non-trivial change (worker-mode safety: state must not leak between requests) |
 | `make test` | Always |
 | `make test-prepare` first | Schema or fixtures changed (builds both test schemas and the seed) |
@@ -108,7 +108,7 @@ src/
   Util/             small stateless helpers     Validator/       custom constraint validators
   ViewModel/        immutable read models for templates, mirrors the domain structure
   Workflow/         revision-workflow plumbing
-config/  migrations/  templates/  translations/  assets/  tests/  types/
+config/  migrations/  templates/  translations/  assets/  tests/
 ```
 
 When adding to a domain, follow the sibling pattern; do not invent a new home. Prefer passing a `ViewModel` to a template over entities or loose arrays when the view needs derived or aggregated data (final readonly classes, no behaviour beyond accessors).

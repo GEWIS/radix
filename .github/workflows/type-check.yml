@@ -32,8 +32,8 @@ jobs:
                     filter: blob:none
                     persist-credentials: false
 
-            # Besides the TypeScript itself: the declarations and their versions (types/, importmap.php, composer.lock),
-            # the tsc version (Dockerfile), and the configuration of the check.
+            # Besides the TypeScript itself: the declarations and their versions (assets/types/, importmap.php,
+            # composer.lock), the tsc version (Dockerfile), and the configuration of the check.
             -   name: Check whether anything the type check reads changed
                 id: filter
                 env:
@@ -41,7 +41,7 @@ jobs:
                     HEAD_SHA: ${{ github.event.pull_request.head.sha }}
                 run: |
                     if git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" \
-                        | grep -Eq '^(assets/.*\.ts|types/.*|tsconfig\.json|importmap\.php|composer\.lock|Dockerfile|\.github/workflows/type-check\.yml)$'; then
+                        | grep -Eq '^(assets/.*\.ts|assets/types/.*|tsconfig\.json|importmap\.php|composer\.lock|Dockerfile|\.github/workflows/type-check\.yml)$'; then
                         echo "relevant=true" >> "$GITHUB_OUTPUT"
                     else
                         echo "relevant=false" >> "$GITHUB_OUTPUT"
@@ -85,7 +85,7 @@ jobs:
                     echo "$RUNNER_TEMP/typescript" >> "$GITHUB_PATH"
 
             -   name: Download the Stimulus declarations
-                run: types/fetch.sh
+                run: assets/types/fetch.sh
 
             -   name: Run tsc
                 run: tsc --pretty false
