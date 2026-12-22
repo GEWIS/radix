@@ -177,119 +177,79 @@
         </div>
     {{ form_end(form) }}
 
-    <div class="modal fade" id="install-modal-discharge" tabindex="-1" aria-hidden="true"
-         aria-labelledby="install-modal-discharge-label"
-         data-action="show.bs.modal->install-editor#prepareDischarge">
-        <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="install-modal-discharge-label">{{ 'Discharge Member'|trans }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="{{ 'Close'|trans }}"></button>
-                </div>
-                <div class="modal-body">
-                    {# The markup spliced in here is the template's own, not anything that came from the request. #}
-                    {{ 'Discharge %name% as %function%?'|trans({
-                        '%name%': '<span data-install-editor-target="dischargeName"></span>',
-                        '%function%': '<span data-install-editor-target="dischargeFunction"></span>',
-                    })|raw }}
-                </div>
-                <div class="modal-footer">
-                    <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'No'|trans }}</twig:Application:Button>
-                    <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-action="install-editor#confirmDischarge">
-                        {{ 'Yes'|trans }}
-                    </twig:Application:Button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <twig:Application:Modal id="install-modal-discharge" :title="'Discharge member'|trans" scrollable
+            data-action="show.bs.modal->install-editor#prepareDischarge">
+        {% block body %}
+            {# The markup spliced in here is the template's own, not anything that came from the request. #}
+            {{ 'Discharge %name% as %function%?'|trans({
+                '%name%': '<span data-install-editor-target="dischargeName"></span>',
+                '%function%': '<span data-install-editor-target="dischargeFunction"></span>',
+            })|raw }}
+        {% endblock %}
+        {% block footer %}
+            <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'No'|trans }}</twig:Application:Button>
+            <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-action="install-editor#confirmDischarge">
+                {{ 'Yes'|trans }}
+            </twig:Application:Button>
+        {% endblock %}
+    </twig:Application:Modal>
 
-    <div class="modal fade" id="install-modal-reappoint" tabindex="-1" aria-hidden="true"
-         aria-labelledby="install-modal-reappoint-label"
-         data-action="show.bs.modal->install-editor#prepareReappoint">
-        <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="install-modal-reappoint-label">{{ 'Reappoint Member'|trans }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="{{ 'Close'|trans }}"></button>
+    <twig:Application:Modal id="install-modal-reappoint" :title="'Reappoint member'|trans" scrollable
+            data-action="show.bs.modal->install-editor#prepareReappoint">
+        {% block body %}
+            {{ 'Do you want to reappoint %name%? Check functions you also want reappointed, functions that are not selected will result in a discharge of that function.'|trans({
+                '%name%': '<span data-install-editor-target="reappointName"></span>',
+            })|raw }}
+            <div class="mt-2" data-install-editor-target="reappointFunctions"></div>
+            <template data-install-editor-target="reappointFunctionTemplate">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" checked>
+                    <label class="form-check-label"></label>
                 </div>
-                <div class="modal-body">
-                    {{ 'Do you want to reappoint %name%? Check functions you also want reappointed, functions that are not selected will result in a discharge of that function.'|trans({
-                        '%name%': '<span data-install-editor-target="reappointName"></span>',
-                    })|raw }}
-                    <div class="mt-2" data-install-editor-target="reappointFunctions"></div>
-                    <template data-install-editor-target="reappointFunctionTemplate">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" checked>
-                            <label class="form-check-label"></label>
-                        </div>
-                    </template>
-                </div>
-                <div class="modal-footer">
-                    <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'No'|trans }}</twig:Application:Button>
-                    <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-action="install-editor#confirmReappoint">
-                        {{ 'Yes'|trans }}
-                    </twig:Application:Button>
-                </div>
-            </div>
-        </div>
-    </div>
+            </template>
+        {% endblock %}
+        {% block footer %}
+            <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'No'|trans }}</twig:Application:Button>
+            <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-action="install-editor#confirmReappoint">
+                {{ 'Yes'|trans }}
+            </twig:Application:Button>
+        {% endblock %}
+    </twig:Application:Modal>
 
-    <div class="modal fade" id="install-modal-inactive" tabindex="-1" aria-hidden="true"
-         aria-labelledby="install-modal-inactive-label"
-         data-action="show.bs.modal->install-editor#prepareInactive">
-        <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="install-modal-inactive-label">{{ 'Make Member Inactive'|trans }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="{{ 'Close'|trans }}"></button>
-                </div>
-                <div class="modal-body">
-                    {{ 'Make %name% inactive?'|trans({
-                        '%name%': '<span data-install-editor-target="inactiveName"></span>',
-                    })|raw }}
-                </div>
-                <div class="modal-footer">
-                    <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'No'|trans }}</twig:Application:Button>
-                    <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-action="install-editor#confirmInactive">
-                        {{ 'Yes'|trans }}
-                    </twig:Application:Button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <twig:Application:Modal id="install-modal-inactive" :title="'Make member inactive'|trans" scrollable
+            data-action="show.bs.modal->install-editor#prepareInactive">
+        {% block body %}
+            {{ 'Make %name% inactive?'|trans({
+                '%name%': '<span data-install-editor-target="inactiveName"></span>',
+            })|raw }}
+        {% endblock %}
+        {% block footer %}
+            <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'No'|trans }}</twig:Application:Button>
+            <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-action="install-editor#confirmInactive">
+                {{ 'Yes'|trans }}
+            </twig:Application:Button>
+        {% endblock %}
+    </twig:Application:Modal>
 
-    <div class="modal fade" id="install-modal-function" tabindex="-1" aria-hidden="true"
-         aria-labelledby="install-modal-function-label"
-         data-action="show.bs.modal->install-editor#prepareFunction">
-        <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="install-modal-function-label">{{ 'Give Member Function'|trans }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                            aria-label="{{ 'Close'|trans }}"></button>
-                </div>
-                <div class="modal-body">
-                    {# A picker, not a form: nothing here is posted, the chosen function is written into a new row of
-                       the installations collection instead. #}
-                    {% if null is not same as(member_function_form) %}
-                        <label class="form-label" for="{{ member_function_form.function.vars.id }}">
-                            {{ 'Function of'|trans }} <span data-install-editor-target="functionName"></span>
-                        </label>
-                        {{ form_widget(member_function_form.function, {'attr': {
-                            'data-install-editor-target': 'functionSelect',
-                        }}) }}
-                    {% endif %}
-                </div>
-                <div class="modal-footer">
-                    <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'No'|trans }}</twig:Application:Button>
-                    <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-action="install-editor#confirmFunction">
-                        {{ 'Yes'|trans }}
-                    </twig:Application:Button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <twig:Application:Modal id="install-modal-function" :title="'Give member function'|trans" scrollable
+            data-action="show.bs.modal->install-editor#prepareFunction">
+        {% block body %}
+            {# A picker, not a form: nothing here is posted, the chosen function is written into a new row of
+               the installations collection instead. #}
+            {% if null is not same as(member_function_form) %}
+                <label class="form-label" for="{{ member_function_form.function.vars.id }}">
+                    {{ 'Function of'|trans }} <span data-install-editor-target="functionName"></span>
+                </label>
+                {{ form_widget(member_function_form.function, {'attr': {
+                    'data-install-editor-target': 'functionSelect',
+                }}) }}
+            {% endif %}
+        {% endblock %}
+        {% block footer %}
+            <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'No'|trans }}</twig:Application:Button>
+            <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-action="install-editor#confirmFunction">
+                {{ 'Yes'|trans }}
+            </twig:Application:Button>
+        {% endblock %}
+    </twig:Application:Modal>
 </div>

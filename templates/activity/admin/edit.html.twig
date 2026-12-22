@@ -33,16 +33,15 @@
     </div>
     <div class="row">
         <div class="{{ hasFeedback ? 'col-md-9' : 'col-md-12' }}">
-            <div data-controller="edit-lock"
-                 data-edit-lock-ping-url-value="{{ path('admin/activities/edit_ping', {'activity': activity.id}) }}"
-                 data-edit-lock-release-url-value="{{ path('admin/activities/edit_release', {'activity': activity.id}) }}"
-                 data-edit-lock-csrf-token-value="{{ csrf_token('activity_edit_lock-' ~ activity.id) }}"
-                 data-edit-lock-lost-message-value="{{ 'You no longer hold the edit lock; it was taken over or expired. Reload the page to continue editing.'|trans }}">
+            <twig:Application:EditLock
+                    :pingUrl="path('admin/activities/edit_ping', {'activity': activity.id})"
+                    :releaseUrl="path('admin/activities/edit_release', {'activity': activity.id})"
+                    :csrfToken="csrf_token('activity_edit_lock-' ~ activity.id)">
                 {% include 'partials/activity/admin/form.html.twig' with {
                     'form': form,
                     'activity': activity,
                 } only %}
-            </div>
+            </twig:Application:EditLock>
         </div>
         {% if hasFeedback %}
             <div class="col-md-3">

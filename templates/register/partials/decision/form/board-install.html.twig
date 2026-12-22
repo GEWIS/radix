@@ -1,8 +1,5 @@
 {{ form_start(form, {'action': path('decision_decision_form', {'form': 'board_install'})}) }}
-    {% include 'register/partials/decision/member-lookup.html.twig' with {
-        'field': form.member,
-        'label': 'Lid'|trans,
-    } only %}
+    <twig:Register:MemberLookup :field="form.member" :label="'Lid'|trans" />
     {{ form_row(form.function) }}
     {{ form_row(form.date) }}
     <div class="decision-form-actions">

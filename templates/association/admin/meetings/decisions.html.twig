@@ -60,12 +60,10 @@
                         }) }}
                     </span>
                 {% endif %}
-                <span class="ms-auto d-flex flex-wrap gap-2" data-controller="copy"
-                      data-copy-text-value="{{ decision.copyContent }}">
-                    <twig:Application:Button variant="primary" outline size="sm" data-action="copy#copy" data-copy-copied-label="{{ 'Copied'|trans }}">
-                        <span class="fas fa-copy" aria-hidden="true"></span>
-                        <span data-copy-target="label">{{ 'Copy decision'|trans }}</span>
-                    </twig:Application:Button>
+                <span class="ms-auto d-flex flex-wrap gap-2">
+                    <twig:Application:CopyButton :text="decision.copyContent"
+                            :label="'Copy decision'|trans" icon="fas fa-copy" :copied-label="'Copied'|trans"
+                            variant="primary" outline size="sm" />
                     {# Linked here rather than while either is entered: neither has to be on the record before the
                        other, and the virtual one often is not. #}
                     {% if is_granted('ROLE_REGISTER_ADMIN') and registerMeeting.type != enum('App\\Entity\\Register\\Enums\\MeetingTypes').VIRT %}

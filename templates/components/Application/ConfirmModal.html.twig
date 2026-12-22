@@ -1,29 +1,11 @@
-{#
-    Render once per page, outside any live component, so a re-render after the confirmed action cannot orphan it.
-
-    <twig:Application:ConfirmModal />
-
-    A trigger:
-
-    <button type="button" data-bs-toggle="modal" data-bs-target="#confirm-modal"
-            data-confirm-title="..." data-confirm-message="..." data-confirm-label="..."
-            data-confirm-live-action="..." data-confirm-live-args='{"listId": 12}'>...</button>
-#}
-<div class="modal fade" id="confirm-modal" data-controller="confirm-modal" tabindex="-1"
-     aria-labelledby="confirm-modal-label" aria-hidden="true" {{ attributes }}>
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirm-modal-label" data-confirm-modal-target="title"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-0" data-confirm-modal-target="message"></p>
-            </div>
-            <div class="modal-footer">
-                <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
-                <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-confirm-modal-target="confirm">{{ 'Confirm'|trans }}</twig:Application:Button>
-            </div>
-        </div>
-    </div>
-</div>
+{# Render once per page, outside any live component, so a re-render after the confirmed action cannot orphan it. #}
+<twig:Application:Modal id="confirm-modal" data-controller="confirm-modal">
+    {% block title %}<span data-confirm-modal-target="title"></span>{% endblock %}
+    {% block body %}
+        <p class="mb-0" data-confirm-modal-target="message"></p>
+    {% endblock %}
+    {% block footer %}
+        <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+        <twig:Application:Button variant="primary" data-bs-dismiss="modal" data-confirm-modal-target="confirm">{{ 'Confirm'|trans }}</twig:Application:Button>
+    {% endblock %}
+</twig:Application:Modal>

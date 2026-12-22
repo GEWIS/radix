@@ -1,28 +1,12 @@
-{#
-    <twig:Application:ConfirmTargetModal id="modal-terminate-one" :title="'Terminate session?'|trans"
-                                         :body="modalBody" :label="'Terminate'|trans" variant="gewis-primary" />
-
-    The trigger names what it acts on:
-
-    <button type="button" data-bs-toggle="modal" data-bs-target="#modal-terminate-one"
-            data-action="..." data-csrf-token="..." data-name="...">...</button>
-#}
-<div class="modal fade" id="{{ id }}" data-controller="modal-form-target" tabindex="-1"
-     aria-labelledby="{{ id }}-label" aria-hidden="true" {{ attributes }}>
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="{{ id }}-label">{{ title }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+<twig:Application:Modal :id="id" :title="title" centered scrollable data-controller="modal-form-target">
+    {% block content %}
+        <form data-modal-form-target-target="form" method="post" action="">
+            <div class="modal-body">{{ body }}</div>
+            <div class="modal-footer">
+                <input type="hidden" name="_csrf_token" value="" data-modal-form-target-target="csrfToken">
+                <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+                <twig:Application:Button variant="{{ variant }}" :outline="outline" type="submit">{{ label }}</twig:Application:Button>
             </div>
-            <form data-modal-form-target-target="form" method="post" action="">
-                <div class="modal-body">{{ body }}</div>
-                <div class="modal-footer">
-                    <input type="hidden" name="_csrf_token" value="" data-modal-form-target-target="csrfToken">
-                    <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
-                    <button type="submit" class="btn btn-{{ variant }}">{{ label }}</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+        </form>
+    {% endblock %}
+</twig:Application:Modal>

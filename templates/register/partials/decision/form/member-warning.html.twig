@@ -1,8 +1,5 @@
 {{ form_start(form, {'action': path('decision_decision_form', {'form': 'member_warning'})}) }}
-    {% include 'register/partials/decision/member-lookup.html.twig' with {
-        'field': form.member,
-        'label': 'Lid'|trans,
-    } only %}
+    <twig:Register:MemberLookup :field="form.member" :label="'Lid'|trans" />
     <div class="decision-form-actions">
         {{ form_widget(form.submit, {'attr': {'class': 'btn-gewis-primary'}}) }}
     </div>

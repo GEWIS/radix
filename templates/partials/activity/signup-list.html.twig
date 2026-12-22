@@ -97,33 +97,23 @@
                             </twig:Application:Button>
                         </div>
 
-                        <div class="modal fade" id="{{ externalModalId }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">{{ "Sign up for '%name%'"|trans({'%name%': list.name}) }}</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="{{ 'Close'|trans }}"></button>
-                                    </div>
-                                    <twig:Activity:ExternalSignupForm :signupList="list.listId" />
-                                </div>
-                            </div>
-                        </div>
+                        <twig:Application:Modal id="{{ externalModalId }}" centered scrollable>
+                            {% block title %}
+                                {{ "Sign up for '%name%'"|trans({'%name%': list.name}) }}
+                            {% endblock %}
+                            {% block body %}
+                                <twig:Activity:ExternalSignupForm :signupList="list.listId" />
+                            {% endblock %}
+                        </twig:Application:Modal>
 
-                        {# No captcha: this creates no data (only remails a pending sign-up) and always reports the
-                           same neutral result, so it never reveals whether an address is signed up. #}
-                        <div class="modal fade" id="{{ resendModalId }}" tabindex="-1" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">{{ 'Resend confirmation email'|trans }}</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                aria-label="{{ 'Close'|trans }}"></button>
-                                    </div>
-                                    <twig:Activity:ExternalSignupResendForm :signupList="list.listId" />
-                                </div>
-                            </div>
-                        </div>
+                        {# No captcha: this creates no data (only remails a pending sign-up) and always reports
+                           the same neutral result, so it never reveals whether an address is signed up. #}
+                        <twig:Application:Modal id="{{ resendModalId }}" centered scrollable
+                                                    :title="'Resend confirmation email'|trans">
+                            {% block body %}
+                                <twig:Activity:ExternalSignupResendForm :signupList="list.listId" />
+                            {% endblock %}
+                        </twig:Application:Modal>
                     {% endif %}
                 {% endif %}
 

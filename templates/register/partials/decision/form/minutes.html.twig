@@ -21,10 +21,7 @@
     {{ form_widget(form.fmeeting.type, {'attr': {'data-meeting-lookup-target': 'meetingType'}}) }}
     {{ form_widget(form.fmeeting.number, {'attr': {'data-meeting-lookup-target': 'meetingNumber'}}) }}
 
-    {% include 'register/partials/decision/member-lookup.html.twig' with {
-        'field': form.author,
-        'label': 'Author'|trans,
-    } only %}
+    <twig:Register:MemberLookup :field="form.author" :label="'Author'|trans" />
     {{ form_row(form.approve) }}
     {{ form_row(form.changes) }}
     <div class="decision-form-actions">
