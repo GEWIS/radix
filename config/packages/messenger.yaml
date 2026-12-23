@@ -145,11 +145,10 @@ framework:
         routing:
             # Route your messages to the transports
             # 'App\Message\YourMessage': async
-            'App\Message\User\PasswordResetRequestEmail': high_priority
-            # Async so the sign-up existence check runs off the request thread (no timing-based enumeration), mirroring
-            # the password-reset request above. The initial token email must be async for the same reason: a
-            # synchronous SMTP send on a fresh sign-up would make a new address respond slower than an already-signed-up
-            # one (which only re-queues a resend), leaking existence through response time.
+            # Async so the sign-up existence check runs off the request thread (no timing-based enumeration). The
+            # initial token email must be async for the same reason: a synchronous SMTP send on a fresh sign-up would
+            # make a new address respond slower than an already-signed-up one (which only re-queues a resend),
+            # leaking existence through response time.
             'App\Message\Activity\ExternalSignupTokenEmail': high_priority
             'App\Message\Activity\ExternalSignupResendVerificationEmail': high_priority
             'App\Message\Activity\OrganiserAnnouncementEmail': bulk
@@ -176,9 +175,6 @@ framework:
             'App\Message\Register\RegistrationUpdateEmail': high_priority
             'App\Message\Register\RefundProblemEmail': high_priority
             'App\Message\User\ExportUserDataMessage': bulk
-            'App\Message\User\RevokeSessionsRealtimeMessage': high_priority
-            # A security notice is worth little late, and it must not delay whatever raised it.
-            'App\Message\User\SecurityNotificationMessage': high_priority
             # SCIM pushes, off the request thread: a slow or stopped source must not block the
             # user, body or board page that caused them.
             'App\Message\Scim\SyncUserMessage': scim

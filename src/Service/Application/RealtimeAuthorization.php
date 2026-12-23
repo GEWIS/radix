@@ -6,7 +6,6 @@ namespace App\Service\Application;
 
 use App\Entity\User\Enums\UserRoles;
 use App\Security\User\Firewall;
-use App\Service\User\SessionManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -23,7 +22,6 @@ final class RealtimeAuthorization implements RealtimeRevoker
     public function __construct(
         private readonly Security $security,
         private readonly RequestStack $requestStack,
-        private readonly SessionManager $sessionManager,
         #[Autowire(service: 'security.firewall.map')]
         private readonly FirewallMap $firewallMap,
         private readonly Authorization $authorization,
@@ -38,10 +36,7 @@ final class RealtimeAuthorization implements RealtimeRevoker
     {
         $topics = [RealtimeTopics::PUBLIC];
 
-        // Someone who still has a second factor to clear has a user on the token but has not signed in yet, so they
-        // get no more than an anonymous visitor does. Anything else would push their notifications to anyone who
-        // knows the password.
-        if (!$this->security->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
+        if (!$this->security->isGranted('IS_AUTHENTICATED_FULLY')) {
             return $topics;
         }
 
@@ -69,14 +64,13 @@ final class RealtimeAuthorization implements RealtimeRevoker
             $user->getUserIdentifier(),
         );
 
-        $series = $this->sessionManager->currentSeries(
-            $request,
-            $firewall,
-        );
-        if (null !== $series) {
+        if (
+            $request->hasSession()
+            && $request->getSession()->isStarted()
+        ) {
             $topics[] = $this->topics->session(
                 $firewall,
-                $series,
+                $request->getSession()->getId(),
             );
         }
 

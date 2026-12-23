@@ -58,6 +58,14 @@ x-authentik-environment: &authentik_environment
     AUTHENTIK_WEB__BASE_URL: "${AUTHENTIK_PUBLIC_URL:-http://localhost:9000}"
     # Listen on the internal port; the host publishes it on AUTHENTIK_PUBLIC_PORT.
     AUTHENTIK_LISTEN__HTTP: "[::]:${AUTHENTIK_INTERNAL_PORT:-9000}"
+    # All Authentik mail lands in Mailpit in development, including mail that does not name a stage address.
+    AUTHENTIK_EMAIL__HOST: mailer
+    AUTHENTIK_EMAIL__PORT: 25
+    AUTHENTIK_EMAIL__FROM: authentik@radix.dev
+    AUTHENTIK_EMAIL__USE_TLS: "false"
+    AUTHENTIK_EMAIL__USE_SSL: "false"
+    # Password that make seed sets on every SCIM-synced development account.
+    AUTHENTIK_DEFAULT_PASSWORD: "${AUTHENTIK_DEFAULT_PASSWORD:-gewiswebgewis}"
 
 services:
     app:
@@ -330,6 +338,9 @@ services:
             # The test source's bearer token, pinned by the blueprint; the Authentik integration tests push
             # to it instead of the source the application syncs.
             SCIM_AUTHENTIK_TEST_TOKEN: "${SCIM_AUTHENTIK_TEST_TOKEN:-dev-scim-test-token}"
+            OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-radix}"
+            OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:-radix-development-only-oidc-secret}"
+            OIDC_REDIRECT_URI: "${DEFAULT_URI}/oidc/callback"
             WORKER_HEALTH_URL: "http://authentik:${AUTHENTIK_INTERNAL_PORT:-9000}"
         # A healthy worker process alone does not prove the blueprint has run and created the source.
         healthcheck:
@@ -342,6 +353,9 @@ services:
             - authentik_data:/data:rw
             - ./docker/authentik/blueprints/radix-source.yaml:/blueprints/radix-source.yaml:ro
             - ./docker/authentik/blueprints/radix-password-recovery.yaml:/blueprints/radix-password-recovery.yaml:ro
+            - ./docker/authentik/blueprints/radix-oidc.yaml:/blueprints/radix-oidc.yaml:ro
+            - ./docker/authentik/blueprints/radix-sessions.yaml:/blueprints/radix-sessions.yaml:ro
+            - ./docker/authentik/seed-dev-passwords.py:/scripts/seed-dev-passwords.py:ro
             - ./docker/authentik/worker-healthcheck.py:/healthcheck.py:ro
         networks:
             - radix_network

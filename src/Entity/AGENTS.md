@@ -17,7 +17,7 @@ The projection is not a cache to bypass, and not a copy to let drift.
 ## Doctrine second-level cache
 
 - The projection's `Member` is the only entity in the second-level cache (`config/packages/doctrine.yaml`, region `member_region`). It is read almost everywhere and changes only when the projection is written, so by-ID loads (`find()`, lazy associations) are served from cache. DQL queries that select Members still hit the database unless explicitly marked cacheable.
-- Deliberately **not** cached: `User`, because MFA enrolment toggles must take effect on the next request, and `UserRole`, because admin grants and revocations must be visible immediately.
+- Deliberately **not** cached: `User` and `UserRole`, because role grants and revocations must be visible immediately.
 - Anything that writes a cached entity outside the ORM MUST evict its region by hand; Doctrine cannot see a raw DBAL write. If you add caching to another entity, check how it is written before choosing a strategy.
 
 ## Mapping

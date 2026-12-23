@@ -4,7 +4,7 @@
     The warning before a form with changes that were not saved is left
     ({@see assets/controllers/application/unsaved_changes_controller.ts}) is put on every form here rather than in
     each template, so a form added later is covered as well. A GET form is a filter or a search and needs no
-    warning; a form that must not warn renders `data-unsaved-changes="off"`, which the password prompts do.
+    warning; a form that must not warn renders `data-unsaved-changes="off"`.
 #}
 {% block form_start %}
     {% if 'POST' == method|upper and 'off' != attr['data-unsaved-changes']|default('') %}

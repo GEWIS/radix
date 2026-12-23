@@ -70,8 +70,8 @@ final class BellActionsTest extends DatabaseTestCase
 
     public function testDismissAllEmptiesTheCentreAndTheBadge(): void
     {
-        $this->signIn('Chrome 124');
-        $this->signIn('Firefox 153');
+        $this->signIn('Gala');
+        $this->signIn('Borrel');
         $this->broadcast();
         $this->entityManager->flush();
 
@@ -134,7 +134,7 @@ final class BellActionsTest extends DatabaseTestCase
         );
 
         // What arrives after that moment is unread again.
-        $this->signIn('Chrome 124');
+        $this->signIn('Gala');
         $this->entityManager->flush();
 
         $again = $this->bellFor(8025);
@@ -144,11 +144,14 @@ final class BellActionsTest extends DatabaseTestCase
         );
     }
 
-    private function signIn(string $browser): Notification
+    private function signIn(string $name): Notification
     {
         $notification = new Notification();
-        $notification->type = NotificationType::SignIn;
-        $notification->context = ['browser' => $browser];
+        $notification->type = NotificationType::SignupClosing;
+        $notification->context = [
+            'activityName' => $name,
+            'activity' => '1',
+        ];
         $notification->setRecipient(
             $this->member(8025),
             null,

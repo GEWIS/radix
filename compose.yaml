@@ -67,10 +67,6 @@ x-app-environment: &app_environment
     MERCURE_PUBLISHER_JWT_KEY: "${MERCURE_JWT_SECRET}"
     MERCURE_SUBSCRIBER_JWT_KEY: "${MERCURE_JWT_SECRET}"
 
-    # Signing key set for the external-application flow. It has no default anywhere, so an environment without it
-    # fails loudly rather than signing with an empty key set.
-    EXTERNAL_APP_JWKSET: "${EXTERNAL_APP_JWKSET:?EXTERNAL_APP_JWKSET must be set}"
-
     # Mailing lists (App\Service\Register\ListmonkService).
     LISTMONK_API_ENDPOINT: "${LISTMONK_API_ENDPOINT:?LISTMONK_API_ENDPOINT must be set}"
     LISTMONK_API_USERNAME: "${LISTMONK_API_USERNAME:?LISTMONK_API_USERNAME must be set}"
@@ -85,6 +81,11 @@ x-app-environment: &app_environment
     # The domain of the pushed member alias (m<lidnr>@...), the SCIM user's primary address. Defaults to the
     # association's own domain; development points it at the test domain in `.env.local`.
     SCIM_MEMBER_EMAIL_DOMAIN: "${SCIM_MEMBER_EMAIL_DOMAIN:-gewis.nl}"
+    # OIDC sign-in through Authentik. A deployment sets its issuer and client credentials in the
+    # stack environment; without an explicit issuer, it is derived from the public Authentik URL.
+    OIDC_ISSUER_URL: "${OIDC_ISSUER_URL:-${AUTHENTIK_PUBLIC_URL}/application/o/radix/}"
+    OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-radix}"
+    OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:-unused}"
 
     # Stripe, which settles the membership fee during sign-up. The secret key must be a restricted key; see
     # .env.local.dist for the permissions it needs. Development ships placeholders rather than leaving these empty, so

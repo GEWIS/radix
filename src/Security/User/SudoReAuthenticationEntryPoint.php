@@ -14,7 +14,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\EntryPoint\ReAuthenticationEntryPointInterface;
-use Symfony\Component\Security\Http\SecurityRequestAttributes;
 
 use function is_array;
 use function is_string;
@@ -22,22 +21,23 @@ use function parse_url;
 use function str_starts_with;
 
 /**
- * Starts a sudo confirmation when a voter denies the `SUDO` attribute.
+ * Starts an OIDC re-authentication when a voter denies the `SUDO` attribute.
  *
  * Symfony's per-firewall `ExceptionListener` calls this when a vote requests a re-authentication, which is why a
- * refusal only has to carry an `AccessDecision`; {@see SudoVoter} adds the request to the vote. The custom prompt is
- * kept rather than the login form because it asks for the password and, where the account has it, the second factor
- * on one page, and it can re-run the write that was refused.
+ * refusal only has to carry an `AccessDecision`; {@see SudoVoter} adds the request to the vote.
  *
  * A request issued by script receives a different response, because `fetch` follows a redirect transparently and
- * returns the confirmation page to a caller expecting a result. A live component is the exception: it acts on a
+ * returns the provider's page to a caller expecting a result. A live component is the exception: it acts on a
  * redirect and renders anything else into an overlay.
  *
- * The refused write is kept first ({@see SudoStash}), because this is the last place that has it, and the id it is
- * found again by goes to the prompt beside the address to return to.
+ * The refused write is kept first ({@see SudoStash}), because this is the last place that has it. The address to
+ * return to and the stash id travel in the session, not the query string, so they are not carried through the
+ * identity provider and cannot be used to make the completion route replay a write from another browser.
  */
 final readonly class SudoReAuthenticationEntryPoint implements ReAuthenticationEntryPointInterface
 {
+    public const string SESSION_KEY = '_sudo_reauthentication';
+
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
         #[Autowire(service: 'security.firewall.map')]
@@ -51,38 +51,25 @@ final readonly class SudoReAuthenticationEntryPoint implements ReAuthenticationE
         TokenInterface $token,
     ): Response {
         $firewall = $this->firewallMap->getFirewallConfig($request)?->getName();
-        $confirmRoute = null === $firewall
-            ? null
-            : Firewall::tryFrom($firewall)?->sudoConfirmRoute();
-        if (null === $confirmRoute) {
-            throw new LogicException(
-                'The sudo re-authentication entry point is configured on a firewall without a sudo confirmation route.',
-            );
-        }
-
-        // A redirect ends this request, so the page it sends the user to would otherwise not know what was asked.
-        $attribute = $request->attributes->get(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE);
         if (
-            is_string($attribute)
-            && $request->hasSession()
+            null === $firewall
+            || null === Firewall::tryFrom($firewall)
         ) {
-            $request->getSession()->set(
-                SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
-                $attribute,
+            throw new LogicException(
+                'The sudo re-authentication entry point is configured on a firewall without a sudo route.',
             );
         }
 
-        // Before the response, because the request is what is kept and this is the last place that has it.
-        $parameters = ['next' => $this->pageFor($request)];
-        $stashed = $this->stash->stash($request);
-        if (null !== $stashed) {
-            $parameters['stash'] = $stashed;
-        }
-
-        $confirmUrl = $this->urlGenerator->generate(
-            $confirmRoute,
-            $parameters,
+        $session = $request->getSession();
+        $session->set(
+            self::SESSION_KEY,
+            [
+                'next' => $this->pageFor($request),
+                'stash' => $this->stash->stash($request),
+            ],
         );
+
+        $reauthUrl = $this->urlGenerator->generate('user_sudo_reauth');
 
         if (
             $this->isBackgroundRequest($request)
@@ -91,13 +78,13 @@ final readonly class SudoReAuthenticationEntryPoint implements ReAuthenticationE
             return new JsonResponse(
                 [
                     'error' => 'sudo_required',
-                    'confirmUrl' => $confirmUrl,
+                    'confirmUrl' => $reauthUrl,
                 ],
                 Response::HTTP_UNAUTHORIZED,
             );
         }
 
-        return new RedirectResponse($confirmUrl);
+        return new RedirectResponse($reauthUrl);
     }
 
     /**

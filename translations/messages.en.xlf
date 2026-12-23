@@ -389,10 +389,6 @@
         <source>%count% selected</source>
         <target>%count% selected</target>
       </trans-unit>
-      <trans-unit id="Bp.9tYU" resname="%count% session(s) terminated.">
-        <source>%count% session(s) terminated.</source>
-        <target state="translated">%count% session(s) terminated.</target>
-      </trans-unit>
       <trans-unit id="sSNJzsg" resname="%count% sign-up list|%count% sign-up lists">
         <source>%count% sign-up list|%count% sign-up lists</source>
         <target>%count% sign-up list|%count% sign-up lists</target>
@@ -677,10 +673,6 @@
         <source>A page is found by its own words rather than by a number, so what is written here is the address it answers to. Leave the parts a page higher up the tree does not have empty.</source>
         <target state="translated">A page is found by its own words rather than by a number, so what is written here is the address it answers to. Leave the parts a page higher up the tree does not have empty.</target>
       </trans-unit>
-      <trans-unit id="z9Rcu8q" resname="A password manager is the best option: it generates a random password, stores it, and fills it in, so every account gets a different one and you never have to type it.">
-        <source>A password manager is the best option: it generates a random password, stores it, and fills it in, so every account gets a different one and you never have to type it.</source>
-        <target state="translated">A password manager is the best option: it generates a random password, stores it, and fills it in, so every account gets a different one and you never have to type it.</target>
-      </trans-unit>
       <trans-unit id="gtNLrrR" resname="A pinned announcement needs an end date.">
         <source>A pinned announcement needs an end date.</source>
         <target state="translated">A pinned announcement needs an end date.</target>
@@ -833,10 +825,6 @@
         <source>Account and security</source>
         <target state="translated">Account and security</target>
       </trans-unit>
-      <trans-unit id="8vZ6CB1" resname="Account security">
-        <source>Account security</source>
-        <target state="translated">Account security</target>
-      </trans-unit>
       <trans-unit id="BUIQ..a" resname="Action">
         <source>Action</source>
         <target state="translated">Action</target>
@@ -861,10 +849,6 @@
         <source>Active Member</source>
         <target state="translated">Active Member</target>
       </trans-unit>
-      <trans-unit id="l0bDq89" resname="Active Sessions">
-        <source>Active Sessions</source>
-        <target state="translated">Active Sessions</target>
-      </trans-unit>
       <trans-unit id="aPWOpPo" resname="Active member">
         <source>Active member</source>
         <target state="translated">Active member</target>
@@ -876,10 +860,6 @@
       <trans-unit id="iR7uht9" resname="Active members who no longer study become external.">
         <source>Active members who no longer study become external.</source>
         <target state="translated">Active members who no longer study become external.</target>
-      </trans-unit>
-      <trans-unit id="MFqdj1z" resname="Active session(s): %count%">
-        <source>Active session(s): %count%</source>
-        <target state="translated">Active session(s): %count%</target>
       </trans-unit>
       <trans-unit id="Q.gCawr" resname="Active since %year%">
         <source>Active since %year%</source>
@@ -1125,10 +1105,6 @@
         <source>Administrator</source>
         <target state="translated">Administrator</target>
       </trans-unit>
-      <trans-unit id="8E6GnDf" resname="Administrators and board members must enable multi-factor authentication before accessing privileged pages. Confirm your password below to continue to the MFA setup screen.">
-        <source>Administrators and board members must enable multi-factor authentication before accessing privileged pages. Confirm your password below to continue to the MFA setup screen.</source>
-        <target state="translated">Administrators and board members must enable multi-factor authentication before accessing privileged pages. Confirm your password below to continue to the MFA setup screen.</target>
-      </trans-unit>
       <trans-unit id="U.uBwC6" resname="Admission">
         <source>Admission</source>
         <target>Admission</target>
@@ -1184,10 +1160,6 @@
       <trans-unit id="v_reytF" resname="Advisory Boards">
         <source>Advisory Boards</source>
         <target state="translated">Advisory Boards</target>
-      </trans-unit>
-      <trans-unit id="mfDppNa" resname="After this the application can no longer authenticate. Leave empty for no expiry.">
-        <source>After this the application can no longer authenticate. Leave empty for no expiry.</source>
-        <target>After this the application can no longer authenticate. Leave empty for no expiry.</target>
       </trans-unit>
       <trans-unit id="gXubtqW" resname="Afternoon">
         <source>Afternoon</source>
@@ -1292,14 +1264,6 @@
       <trans-unit id="EkTt9Lc" resname="All rights reserved.">
         <source>All rights reserved.</source>
         <target state="translated">All rights reserved.</target>
-      </trans-unit>
-      <trans-unit id="d1Zj68S" resname="All sessions - including this one - will be terminated immediately. You will be redirected to the login page.">
-        <source>All sessions - including this one - will be terminated immediately. You will be redirected to the login page.</source>
-        <target state="translated">All sessions - including this one - will be terminated immediately. You will be redirected to the login page.</target>
-      </trans-unit>
-      <trans-unit id="NAlXmI2" resname="All sessions except this one will be signed out immediately.">
-        <source>All sessions except this one will be signed out immediately.</source>
-        <target state="translated">All sessions except this one will be signed out immediately.</target>
       </trans-unit>
       <trans-unit id="nA25Dva" resname="All subscribers">
         <source>All subscribers</source>
@@ -1493,18 +1457,6 @@
         <source>Application</source>
         <target>Application</target>
       </trans-unit>
-      <trans-unit id="QysMtze" resname="Application URL">
-        <source>Application URL</source>
-        <target>Application URL</target>
-      </trans-unit>
-      <trans-unit id="rrc5k20" resname="Application identifier">
-        <source>Application identifier</source>
-        <target>Application identifier</target>
-      </trans-unit>
-      <trans-unit id="fBtqGa1" resname="Applications you have signed in to with your GEWIS account.">
-        <source>Applications you have signed in to with your GEWIS account.</source>
-        <target>Applications you have signed in to with your GEWIS account.</target>
-      </trans-unit>
       <trans-unit id="cady6.M" resname="Approval">
         <source>Approval</source>
         <target state="translated">Approval</target>
@@ -1572,10 +1524,6 @@
       <trans-unit id="rJm7w3u" resname="Are you sure you want to delete this album?">
         <source>Are you sure you want to delete this album?</source>
         <target state="translated">Are you sure you want to delete this album?</target>
-      </trans-unit>
-      <trans-unit id="L_pe5Qa" resname="Are you sure you want to terminate the session on this device?">
-        <source>Are you sure you want to terminate the session on this device?</source>
-        <target state="translated">Are you sure you want to terminate the session on this device?</target>
       </trans-unit>
       <trans-unit id="bvVDE9v" resname="Are you sure you want to unsubscribe from this sign-up list?">
         <source>Are you sure you want to unsubscribe from this sign-up list?</source>
@@ -1665,14 +1613,6 @@
         <source>Author</source>
         <target state="translated">Author</target>
       </trans-unit>
-      <trans-unit id="ZmGYad4" resname="Authorise %app% to use your account?">
-        <source>Authorise %app% to use your account?</source>
-        <target>Authorise %app% to use your account?</target>
-      </trans-unit>
-      <trans-unit id="486DuWi" resname="Authorise application">
-        <source>Authorise application</source>
-        <target>Authorise application</target>
-      </trans-unit>
       <trans-unit id="nBAPAAa" resname="Authorizations">
         <source>Authorizations</source>
         <target state="translated">Authorizations</target>
@@ -1696,10 +1636,6 @@
       <trans-unit id="Xw8lVgH" resname="Available">
         <source>Available</source>
         <target state="translated">Available</target>
-      </trans-unit>
-      <trans-unit id="4h60eT0" resname="Avoid RS512 for new applications.">
-        <source>Avoid RS512 for new applications.</source>
-        <target>Avoid RS512 for new applications.</target>
       </trans-unit>
       <trans-unit id="jEGh.eu" resname="Awaiting a decision">
         <source>Awaiting a decision</source>
@@ -1785,34 +1721,6 @@
         <source>Back to the meeting</source>
         <target state="translated">Back to the meeting</target>
       </trans-unit>
-      <trans-unit id="u2nYDaz" resname="Backup code used">
-        <source>Backup code used</source>
-        <target state="translated">Backup code used</target>
-      </trans-unit>
-      <trans-unit id="9PmFUn6" resname="Backup codes">
-        <source>Backup codes</source>
-        <target state="translated">Backup codes</target>
-      </trans-unit>
-      <trans-unit id="TcMIY.b" resname="Backup codes are shown only at generation time. Regenerate to obtain a new set.">
-        <source>Backup codes are shown only at generation time. Regenerate to obtain a new set.</source>
-        <target state="translated">Backup codes are shown only at generation time. Regenerate to obtain a new set.</target>
-      </trans-unit>
-      <trans-unit id="xpQOd56" resname="Backup codes have already been shown. Regenerate to get a new set.">
-        <source>Backup codes have already been shown. Regenerate to get a new set.</source>
-        <target state="translated">Backup codes have already been shown. Regenerate to get a new set.</target>
-      </trans-unit>
-      <trans-unit id="cToohtZ" resname="Backup codes regenerated">
-        <source>Backup codes regenerated</source>
-        <target state="translated">Backup codes regenerated</target>
-      </trans-unit>
-      <trans-unit id="aUj7.8J" resname="Backup codes regenerated. The previous codes are no longer valid.">
-        <source>Backup codes regenerated. The previous codes are no longer valid.</source>
-        <target state="translated">Backup codes regenerated. The previous codes are no longer valid.</target>
-      </trans-unit>
-      <trans-unit id="3wozVmp" resname="Balance and orders">
-        <source>Balance and orders</source>
-        <target state="translated">Balance and orders</target>
-      </trans-unit>
       <trans-unit id="eB61ujO" resname="Balloons and seasonal themes">
         <source>Balloons and seasonal themes</source>
         <target state="translated">Balloons and seasonal themes</target>
@@ -1864,10 +1772,6 @@
       <trans-unit id="jqn1HNK" resname="Besluit %DECISION_HASH% wordt nietig verklaard. Het besluit luidde: &quot;%DECISION_CONTENT%&quot;">
         <source>Besluit %DECISION_HASH% wordt nietig verklaard. Het besluit luidde: "%DECISION_CONTENT%"</source>
         <target state="translated">Decision %DECISION_HASH% is annulled. The decision read: "%DECISION_CONTENT%"</target>
-      </trans-unit>
-      <trans-unit id="sOTUIjG" resname="Between %min% and %max% characters.">
-        <source>Between %min% and %max% characters.</source>
-        <target state="translated">Between %min% and %max% characters.</target>
       </trans-unit>
       <trans-unit id="KkmGks6" resname="Billboard (%width% by %height% pixels)">
         <source>Billboard (%width% by %height% pixels)</source>
@@ -2029,14 +1933,6 @@
         <source>CM (Chair's Meeting)</source>
         <target state="translated">CM (Chair's Meeting)</target>
       </trans-unit>
-      <trans-unit id="_18O2Tg" resname="Callback">
-        <source>Callback</source>
-        <target>Callback</target>
-      </trans-unit>
-      <trans-unit id="2ADrnGo" resname="Callback URL">
-        <source>Callback URL</source>
-        <target>Callback URL</target>
-      </trans-unit>
       <trans-unit id="PwolnyQ" resname="Camera">
         <source>Camera</source>
         <target>Camera</target>
@@ -2044,10 +1940,6 @@
       <trans-unit id="EhytB4v" resname="Cancel">
         <source>Cancel</source>
         <target state="translated">Cancel</target>
-      </trans-unit>
-      <trans-unit id="_xJYHxM" resname="Cancel and sign out">
-        <source>Cancel and sign out</source>
-        <target state="translated">Cancel and sign out</target>
       </trans-unit>
       <trans-unit id="PzOZxCm" resname="Cancel this activity? It stays visible with a [CANCELLED] notice, but all sign-ups, edits and withdrawals are frozen.">
         <source>Cancel this activity? It stays visible with a [CANCELLED] notice, but all sign-ups, edits and withdrawals are frozen.</source>
@@ -2137,10 +2029,6 @@
         <source>Change mailing list subscriptions</source>
         <target state="translated">Change mailing list subscriptions</target>
       </trans-unit>
-      <trans-unit id="EbzUhXX" resname="Change password">
-        <source>Change password</source>
-        <target state="translated">Change password</target>
-      </trans-unit>
       <trans-unit id="qSyfKlF" resname="Change your proposal">
         <source>Change your proposal</source>
         <target state="translated">Change your proposal</target>
@@ -2216,14 +2104,6 @@
       <trans-unit id="msTRCsk" resname="Claim a day before you plan an activity on it. Whoever asks first has priority, and the board decides.">
         <source>Claim a day before you plan an activity on it. Whoever asks first has priority, and the board decides.</source>
         <target>Claim a day before you plan an activity on it. Whoever asks first has priority, and the board decides.</target>
-      </trans-unit>
-      <trans-unit id="4WGve3T" resname="Claims">
-        <source>Claims</source>
-        <target>Claims</target>
-      </trans-unit>
-      <trans-unit id="7RtXvZV" resname="Claims and availability">
-        <source>Claims and availability</source>
-        <target>Claims and availability</target>
       </trans-unit>
       <trans-unit id="Rn72VE2" resname="Clear">
         <source>Clear</source>
@@ -2465,10 +2345,6 @@
         <source>Confirm sign-up</source>
         <target>Confirm sign-up</target>
       </trans-unit>
-      <trans-unit id="aF4KZmI" resname="Confirm your identity">
-        <source>Confirm your identity</source>
-        <target state="translated">Confirm your identity</target>
-      </trans-unit>
       <trans-unit id="cb4I4C3" resname="Confirm your sign-up">
         <source>Confirm your sign-up</source>
         <target>Confirm your sign-up</target>
@@ -2693,10 +2569,6 @@
         <source>Create album</source>
         <target state="translated">Create album</target>
       </trans-unit>
-      <trans-unit id="_GnaonF" resname="Create external application">
-        <source>Create external application</source>
-        <target>Create external application</target>
-      </trans-unit>
       <trans-unit id="jvcQ6Lx" resname="Create group">
         <source>Create group</source>
         <target state="translated">Create group</target>
@@ -2720,10 +2592,6 @@
       <trans-unit id="QPfAutr" resname="Current expiration">
         <source>Current expiration</source>
         <target state="translated">Current expiration</target>
-      </trans-unit>
-      <trans-unit id="ukaFrcB" resname="Current password">
-        <source>Current password</source>
-        <target state="translated">Current password</target>
       </trans-unit>
       <trans-unit id="C.UM991" resname="Current photo of the week">
         <source>Current photo of the week</source>
@@ -3029,14 +2897,6 @@
         <source>Details and committees</source>
         <target state="translated">Details and committees</target>
       </trans-unit>
-      <trans-unit id="ESIszjr" resname="Device presented on the wrong firewall">
-        <source>Device presented on the wrong firewall</source>
-        <target state="translated">Device presented on the wrong firewall</target>
-      </trans-unit>
-      <trans-unit id="7chmnoI" resname="Devices where your account is currently signed in. If you notice an unrecognised device or location, terminate that session immediately and consider changing your password.">
-        <source>Devices where your account is currently signed in. If you notice an unrecognised device or location, terminate that session immediately and consider changing your password.</source>
-        <target state="translated">Devices where your account is currently signed in. If you notice an unrecognised device or location, terminate that session immediately and consider changing your password.</target>
-      </trans-unit>
       <trans-unit id="JTnK8N0" resname="Diagnose">
         <source>Diagnose</source>
         <target state="translated">Diagnose</target>
@@ -3049,29 +2909,9 @@
         <source>Did not receive the confirmation email? Resend it.</source>
         <target state="translated">Did not receive the confirmation email? Resend it.</target>
       </trans-unit>
-      <trans-unit id="N5u1_Kl" resname="Disable MFA">
-        <source>Disable MFA</source>
-        <target state="translated">Disable MFA</target>
-      </trans-unit>
-      <trans-unit id="T3lIoBD" resname="Disable MFA on your account? Your existing TOTP secret and backup codes will be discarded.">
-        <source>Disable MFA on your account? Your existing TOTP secret and backup codes will be discarded.</source>
-        <target state="translated">Disable MFA on your account? Your existing TOTP secret and backup codes will be discarded.</target>
-      </trans-unit>
-      <trans-unit id="qkz64jE" resname="Disable MFA?">
-        <source>Disable MFA?</source>
-        <target state="translated">Disable MFA?</target>
-      </trans-unit>
       <trans-unit id="iQndSf1" resname="Disable festive effects">
         <source>Disable festive effects</source>
         <target>Disable festive effects</target>
-      </trans-unit>
-      <trans-unit id="tK64T0a" resname="Disabled">
-        <source>Disabled</source>
-        <target state="translated">Disabled</target>
-      </trans-unit>
-      <trans-unit id="3bu5EGR" resname="Disabled applications can no longer authenticate.">
-        <source>Disabled applications can no longer authenticate.</source>
-        <target>Disabled applications can no longer authenticate.</target>
       </trans-unit>
       <trans-unit id="iwji52I" resname="Disagree">
         <source>Disagree</source>
@@ -3325,10 +3165,6 @@
         <source>Dutch Description</source>
         <target state="translated">Dutch Description</target>
       </trans-unit>
-      <trans-unit id="Q0nHBMn" resname="ES512">
-        <source>ES512</source>
-        <target>ES512</target>
-      </trans-unit>
       <trans-unit id=".QWkpTr" resname="Each shortcut opens the bulk renewal form with these members already filled in. Renew the members who are still studying &lt;strong&gt;first&lt;/strong&gt;.">
         <source>Each shortcut opens the bulk renewal form with these members already filled in. Renew the members who are still studying &lt;strong&gt;first&lt;/strong&gt;.</source>
         <target state="translated"><![CDATA[Each shortcut opens the bulk renewal form with these members already filled in. Renew the members who are still studying <strong>first</strong>.]]></target>
@@ -3340,10 +3176,6 @@
       <trans-unit id="z5_wU48" resname="Earlier polls">
         <source>Earlier polls</source>
         <target state="translated">Earlier polls</target>
-      </trans-unit>
-      <trans-unit id="SovLeQu" resname="EdDSA (recommended)">
-        <source>EdDSA (recommended)</source>
-        <target>EdDSA (recommended)</target>
       </trans-unit>
       <trans-unit id="M.l1CPU" resname="Edit">
         <source>Edit</source>
@@ -3380,10 +3212,6 @@
       <trans-unit id="nYZj8RF" resname="Edit draft">
         <source>Edit draft</source>
         <target state="translated">Edit draft</target>
-      </trans-unit>
-      <trans-unit id="n5gXq7T" resname="Edit external application">
-        <source>Edit external application</source>
-        <target>Edit external application</target>
       </trans-unit>
       <trans-unit id="pXgY911" resname="Edit label">
         <source>Edit label</source>
@@ -3457,10 +3285,6 @@
         <source>Email address</source>
         <target state="translated">Email address</target>
       </trans-unit>
-      <trans-unit id="OP2PiOv" resname="Email address or membership number">
-        <source>Email address or membership number</source>
-        <target state="translated">Email address or membership number</target>
-      </trans-unit>
       <trans-unit id="g4xpNdE" resname="Email admittees">
         <source>Email admittees</source>
         <target>Email admittees</target>
@@ -3493,10 +3317,6 @@
         <source>Email us</source>
         <target state="translated">Email us</target>
       </trans-unit>
-      <trans-unit id="EqdQIqu" resname="Email verified?">
-        <source>Email verified?</source>
-        <target>Email verified?</target>
-      </trans-unit>
       <trans-unit id="8THsPC2" resname="Enable Dutch and/or English and fill in the fields below. At least one language must be used.">
         <source>Enable Dutch and/or English and fill in the fields below. At least one language must be used.</source>
         <target state="translated">Enable Dutch and/or English and fill in the fields below. At least one language must be used.</target>
@@ -3504,22 +3324,6 @@
       <trans-unit id="ghYo3w8" resname="Enable JavaScript to view these photos.">
         <source>Enable JavaScript to view these photos.</source>
         <target state="translated">Enable JavaScript to view these photos.</target>
-      </trans-unit>
-      <trans-unit id="PE3U1oD" resname="Enable MFA">
-        <source>Enable MFA</source>
-        <target state="translated">Enable MFA</target>
-      </trans-unit>
-      <trans-unit id="sC.duc0" resname="Enable MFA now">
-        <source>Enable MFA now</source>
-        <target state="translated">Enable MFA now</target>
-      </trans-unit>
-      <trans-unit id="fL.cASb" resname="Enable TOTP-based MFA">
-        <source>Enable TOTP-based MFA</source>
-        <target state="translated">Enable TOTP-based MFA</target>
-      </trans-unit>
-      <trans-unit id="FdpiKgY" resname="Enabled">
-        <source>Enabled</source>
-        <target state="translated">Enabled</target>
       </trans-unit>
       <trans-unit id="kI3gFIV" resname="End">
         <source>End</source>
@@ -3569,10 +3373,6 @@
         <source>English Description</source>
         <target state="translated">English Description</target>
       </trans-unit>
-      <trans-unit id="t.WZn.q" resname="Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.">
-        <source>Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.</source>
-        <target state="translated">Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.</target>
-      </trans-unit>
       <trans-unit id="rel6pma" resname="Enter a valid discussion deadline.">
         <source>Enter a valid discussion deadline.</source>
         <target state="translated">Enter a valid discussion deadline.</target>
@@ -3588,14 +3388,6 @@
       <trans-unit id="AtR_Gso" resname="Enter changes in the order they happened: once a change on %later% is recorded, one on %earlier% can no longer be.">
         <source>Enter changes in the order they happened: once a change on %later% is recorded, one on %earlier% can no longer be.</source>
         <target state="translated">Enter changes in the order they happened: once a change on %later% is recorded, one on %earlier% can no longer be.</target>
-      </trans-unit>
-      <trans-unit id="GbzeuAe" resname="Enter the 6-digit code from your authenticator app, or one of your saved backup codes.">
-        <source>Enter the 6-digit code from your authenticator app, or one of your saved backup codes.</source>
-        <target state="translated">Enter the 6-digit code from your authenticator app, or one of your saved backup codes.</target>
-      </trans-unit>
-      <trans-unit id="Vw9Ze4y" resname="Enter the 6-digit code shown by the app to confirm the link.">
-        <source>Enter the 6-digit code shown by the app to confirm the link.</source>
-        <target state="translated">Enter the 6-digit code shown by the app to confirm the link.</target>
       </trans-unit>
       <trans-unit id="s.xcLfE" resname="Enter the email address you signed up with and we will send you a new confirmation link.">
         <source>Enter the email address you signed up with and we will send you a new confirmation link.</source>
@@ -3624,10 +3416,6 @@
       <trans-unit id="Fjwtl6P" resname="Event">
         <source>Event</source>
         <target state="translated">Event</target>
-      </trans-unit>
-      <trans-unit id="U3hnjYE" resname="Every active session for this user will be terminated immediately.">
-        <source>Every active session for this user will be terminated immediately.</source>
-        <target state="translated">Every active session for this user will be terminated immediately.</target>
       </trans-unit>
       <trans-unit id=".5iuEig" resname="Every body">
         <source>Every body</source>
@@ -3841,10 +3629,6 @@
         <source>Expires %date%</source>
         <target state="translated">Expires %date%</target>
       </trans-unit>
-      <trans-unit id="GWbfo.4" resname="Expires at">
-        <source>Expires at</source>
-        <target>Expires at</target>
-      </trans-unit>
       <trans-unit id="swUBelL" resname="Expires on">
         <source>Expires on</source>
         <target state="translated">Expires on</target>
@@ -3889,18 +3673,6 @@
         <source>External - Admitted by the board</source>
         <target state="translated">External - Admitted by the board</target>
       </trans-unit>
-      <trans-unit id="EnC4OGI" resname="External application authorised">
-        <source>External application authorised</source>
-        <target state="translated">External application authorised</target>
-      </trans-unit>
-      <trans-unit id="SkqnrJk" resname="External applications">
-        <source>External applications</source>
-        <target>External applications</target>
-      </trans-unit>
-      <trans-unit id="Q3YsXHe" resname="External apps">
-        <source>External apps</source>
-        <target state="translated">External apps</target>
-      </trans-unit>
       <trans-unit id="y4Gv04q" resname="External party">
         <source>External party</source>
         <target>External party</target>
@@ -3940,10 +3712,6 @@
       <trans-unit id="mkhl67L" resname="Failures">
         <source>Failures</source>
         <target state="translated">Failures</target>
-      </trans-unit>
-      <trans-unit id="idkT3DH" resname="Family name">
-        <source>Family name</source>
-        <target state="translated">Family name</target>
       </trans-unit>
       <trans-unit id="sQ4WiFu" resname="Featured">
         <source>Featured</source>
@@ -4041,10 +3809,6 @@
         <source>First name</source>
         <target>First name</target>
       </trans-unit>
-      <trans-unit id="QJ6wSSG" resname="First used %date%">
-        <source>First used %date%</source>
-        <target>First used %date%</target>
-      </trans-unit>
       <trans-unit id="TRCTgud" resname="First-come-first-served">
         <source>First-come-first-served</source>
         <target>First-come-first-served</target>
@@ -4073,21 +3837,9 @@
         <source>For information</source>
         <target state="translated">For information</target>
       </trans-unit>
-      <trans-unit id="zwnWbzQ" resname="For your protection, sensitive actions require you to re-enter your password and a verification code. The confirmation lasts %minutes% minutes, and working keeps it open.">
-        <source>For your protection, sensitive actions require you to re-enter your password and a verification code. The confirmation lasts %minutes% minutes, and working keeps it open.</source>
-        <target>For your protection, sensitive actions require you to re-enter your password and a verification code. The confirmation lasts %minutes% minutes, and working keeps it open.</target>
-      </trans-unit>
-      <trans-unit id=".qYqO.P" resname="For your protection, sensitive actions require you to re-enter your password. The confirmation lasts %minutes% minutes, and working keeps it open.">
-        <source>For your protection, sensitive actions require you to re-enter your password. The confirmation lasts %minutes% minutes, and working keeps it open.</source>
-        <target>For your protection, sensitive actions require you to re-enter your password. The confirmation lasts %minutes% minutes, and working keeps it open.</target>
-      </trans-unit>
       <trans-unit id="dpBHSVe" resname="Forbidden">
         <source>Forbidden</source>
         <target state="translated">Forbidden</target>
-      </trans-unit>
-      <trans-unit id="DxQEefv" resname="Forgot password?">
-        <source>Forgot password?</source>
-        <target state="translated">Forgot password?</target>
       </trans-unit>
       <trans-unit id="9tb70cZ" resname="Format">
         <source>Format</source>
@@ -4269,10 +4021,6 @@
         <source>Give them this day</source>
         <target state="translated">Give them this day</target>
       </trans-unit>
-      <trans-unit id="3cwxgDa" resname="Given name">
-        <source>Given name</source>
-        <target state="translated">Given name</target>
-      </trans-unit>
       <trans-unit id="u_d4d47" resname="Go back">
         <source>Go back</source>
         <target state="translated">Go back</target>
@@ -4284,10 +4032,6 @@
       <trans-unit id="myYvQWa" resname="Go to public page">
         <source>Go to public page</source>
         <target state="translated">Go to public page</target>
-      </trans-unit>
-      <trans-unit id="AUgafTZ" resname="Go to security">
-        <source>Go to security</source>
-        <target>Go to security</target>
       </trans-unit>
       <trans-unit id="rTNc9.i" resname="Go to the activity">
         <source>Go to the activity</source>
@@ -4372,10 +4116,6 @@
       <trans-unit id="QtetRCl" resname="Guest - Anyone who can access the website">
         <source>Guest - Anyone who can access the website</source>
         <target state="translated">Guest - Anyone who can access the website</target>
-      </trans-unit>
-      <trans-unit id="pyDpg0q" resname="HS512 (shared secret, legacy)">
-        <source>HS512 (shared secret, legacy)</source>
-        <target>HS512 (shared secret, legacy)</target>
       </trans-unit>
       <trans-unit id="rxGcg5d" resname="Hand a member an official warning.">
         <source>Hand a member an official warning.</source>
@@ -4577,10 +4317,6 @@
         <source>I hereby declare to have filled in the form truthfully and agree to be a member of Study Association GEWIS. I am familiar with the contents of the Articles of Association and Internal Regulations. I hereby give also Gemeenschap van Wiskunde en Informatica Studenten (GEWIS) permission to process my personal data according to its Privacy Policy.</source>
         <target state="translated">I hereby declare to have filled in the form truthfully and agree to be a member of Study Association GEWIS. I am familiar with the contents of the Articles of Association and Internal Regulations. I hereby give also Gemeenschap van Wiskunde en Informatica Studenten (GEWIS) permission to process my personal data according to its Privacy Policy.</target>
       </trans-unit>
-      <trans-unit id="ryOBxJh" resname="I saved them">
-        <source>I saved them</source>
-        <target state="translated">I saved them</target>
-      </trans-unit>
       <trans-unit id="HX1m9L8" resname="I'd like to receive the Supremum magazine 3 times a year">
         <source>I'd like to receive the Supremum magazine 3 times a year</source>
         <target state="translated">I'd like to receive the Supremum magazine 3 times a year</target>
@@ -4592,10 +4328,6 @@
       <trans-unit id="37wivZ3" resname="ID">
         <source>ID</source>
         <target state="translated">ID</target>
-      </trans-unit>
-      <trans-unit id="Q4mlqev" resname="IP address data by">
-        <source>IP address data by</source>
-        <target state="translated">IP address data by</target>
       </trans-unit>
       <trans-unit id="OuTMKSi" resname="IP databases">
         <source>IP databases</source>
@@ -4633,10 +4365,6 @@
         <source>If a pending sign-up exists for this email address, we have sent a new confirmation link.</source>
         <target state="translated">If a pending sign-up exists for this email address, we have sent a new confirmation link.</target>
       </trans-unit>
-      <trans-unit id="9ZARzCI" resname="If there is an account associated with your email address, an email has just been sent containing a link that will allow you to reset your password. If you do not receive an email, please check your spam folder or try again later.">
-        <source>If there is an account associated with your email address, an email has just been sent containing a link that will allow you to reset your password. If you do not receive an email, please check your spam folder or try again later.</source>
-        <target state="translated">If there is an account associated with your email address, an email has just been sent containing a link that will allow you to reset your password. If you do not receive an email, please check your spam folder or try again later.</target>
-      </trans-unit>
       <trans-unit id="qIOTHsM" resname="If this keeps occurring, please contact the Application Management Committee and let us know what you were doing when this error occurred. We will fix it as soon as possible.">
         <source>If this keeps occurring, please contact the Application Management Committee and let us know what you were doing when this error occurred. We will fix it as soon as possible.</source>
         <target state="translated">If this keeps occurring, please contact the Application Management Committee and let us know what you were doing when this error occurred. We will fix it as soon as possible.</target>
@@ -4649,10 +4377,6 @@
         <source>If you are studying at TU/e again, do not fill this in. Tell the secretary instead, and send your student number if you want your membership renewed automatically.</source>
         <target state="translated">If you are studying at TU/e again, do not fill this in. Tell the secretary instead, and send your student number if you want your membership renewed automatically.</target>
       </trans-unit>
-      <trans-unit id="IBCUP7U" resname="If you entered a backup code, try the next unused one from your saved list. Each backup code works only once.">
-        <source>If you entered a backup code, try the next unused one from your saved list. Each backup code works only once.</source>
-        <target state="translated">If you entered a backup code, try the next unused one from your saved list. Each backup code works only once.</target>
-      </trans-unit>
       <trans-unit id="L4krjAi" resname="If you have any questions feel free to contact">
         <source>If you have any questions feel free to contact</source>
         <target state="translated">If you have any questions feel free to contact</target>
@@ -4660,14 +4384,6 @@
       <trans-unit id="yiW3Gjh" resname="If you hide yours, you also stop seeing others' age. The board can always see it.">
         <source>If you hide yours, you also stop seeing others' age. The board can always see it.</source>
         <target>If you hide yours, you also stop seeing others' age. The board can always see it.</target>
-      </trans-unit>
-      <trans-unit id="zPFQWZo" resname="If you would rather remember it, take several random words and add characters that are not words. Take the words at random, not a phrase about yourself. %example% has leaked, so pick your own. See %link%.">
-        <source>If you would rather remember it, take several random words and add characters that are not words. Take the words at random, not a phrase about yourself. %example% has leaked, so pick your own. See %link%.</source>
-        <target state="translated">If you would rather remember it, take several random words and add characters that are not words. Take the words at random, not a phrase about yourself. %example% has leaked, so pick your own. See %link%.</target>
-      </trans-unit>
-      <trans-unit id="fpxrHOE" resname="If your browser does not redirect you, %link% manually.">
-        <source>If your browser does not redirect you, %link% manually.</source>
-        <target>If your browser does not redirect you, %link% manually.</target>
       </trans-unit>
       <trans-unit id="Lsi9YBZ" resname="If your browser does not redirect you, please &lt;a href=&quot;%url%&quot;&gt;click here&lt;/a&gt; to continue.">
         <source>If your browser does not redirect you, please &lt;a href="%url%"&gt;click here&lt;/a&gt; to continue.</source>
@@ -4709,10 +4425,6 @@
         <source>Impersonation stopped</source>
         <target state="translated">Impersonation stopped</target>
       </trans-unit>
-      <trans-unit id="AZfPAZa" resname="Improve security by signing out of other devices.">
-        <source>Improve security by signing out of other devices.</source>
-        <target state="translated">Improve security by signing out of other devices.</target>
-      </trans-unit>
       <trans-unit id="wTZnZSI" resname="In line">
         <source>In line</source>
         <target state="translated">In line</target>
@@ -4745,21 +4457,9 @@
         <source>Inactief Lid</source>
         <target state="translated">Inactive Member</target>
       </trans-unit>
-      <trans-unit id="ybqiXt5" resname="Inactive">
-        <source>Inactive</source>
-        <target state="translated">Inactive</target>
-      </trans-unit>
       <trans-unit id="618Wjt9" resname="Inactive members">
         <source>Inactive members</source>
         <target state="translated">Inactive members</target>
-      </trans-unit>
-      <trans-unit id="y0AxjNP" resname="Incorrect credentials.">
-        <source>Incorrect credentials.</source>
-        <target state="translated">Incorrect credentials.</target>
-      </trans-unit>
-      <trans-unit id="TYw82E6" resname="Incorrect current password.">
-        <source>Incorrect current password.</source>
-        <target state="translated">Incorrect current password.</target>
       </trans-unit>
       <trans-unit id="502v5.l" resname="Infimum">
         <source>Infimum</source>
@@ -4772,10 +4472,6 @@
       <trans-unit id="Ut.NZZX" resname="Information for committees">
         <source>Information for committees</source>
         <target state="translated">Information for committees</target>
-      </trans-unit>
-      <trans-unit id="1w_F6W_" resname="Information shared with this application:">
-        <source>Information shared with this application:</source>
-        <target>Information shared with this application:</target>
       </trans-unit>
       <trans-unit id="mFV9.Tt" resname="Initial(s)">
         <source>Initial(s)</source>
@@ -4804,10 +4500,6 @@
       <trans-unit id="bEoQfWy" resname="Install a member in a board function.">
         <source>Install a member in a board function.</source>
         <target state="translated">Install a member in a board function.</target>
-      </trans-unit>
-      <trans-unit id="Cwna8gR" resname="Install an authenticator app such as Ente Auth or 2FAS on your phone.">
-        <source>Install an authenticator app such as Ente Auth or 2FAS on your phone.</source>
-        <target state="translated">Install an authenticator app such as Ente Auth or 2FAS on your phone.</target>
       </trans-unit>
       <trans-unit id="kveFmeW" resname="Install members in a body, or end an installation.">
         <source>Install members in a body, or end an installation.</source>
@@ -4865,14 +4557,6 @@
         <source>Internships, graduation projects and full-time positions, all of them from companies that know what a GEWIS member studies.</source>
         <target state="translated">Internships, graduation projects and full-time positions, all of them from companies that know what a GEWIS member studies.</target>
       </trans-unit>
-      <trans-unit id="HEXPss6" resname="Is 18+?">
-        <source>Is 18+?</source>
-        <target state="translated">Is 18+?</target>
-      </trans-unit>
-      <trans-unit id="XErvz2u" resname="Is a member?">
-        <source>Is a member?</source>
-        <target>Is a member?</target>
-      </trans-unit>
       <trans-unit id="0XxxRoB" resname="It disappears from %code% and the files behind it are removed. This cannot be undone.">
         <source>It disappears from %code% and the files behind it are removed. This cannot be undone.</source>
         <target state="translated">It disappears from %code% and the files behind it are removed. This cannot be undone.</target>
@@ -4884,10 +4568,6 @@
       <trans-unit id="T5F3zK_" resname="It had no references left.">
         <source>It had no references left.</source>
         <target state="translated">It had no references left.</target>
-      </trans-unit>
-      <trans-unit id="NSRd0hH" resname="It has been more than 90 days since you last used %app%. As a reminder, it has access to:">
-        <source>It has been more than 90 days since you last used %app%. As a reminder, it has access to:</source>
-        <target>It has been more than 90 days since you last used %app%. As a reminder, it has access to:</target>
       </trans-unit>
       <trans-unit id="qDQXvub" resname="It is attached to %version%.">
         <source>It is attached to %version%.</source>
@@ -4920,10 +4600,6 @@
       <trans-unit id="sSAsQpm" resname="It should start on its own. If it does not, use the button below.">
         <source>It should start on its own. If it does not, use the button below.</source>
         <target state="translated">It should start on its own. If it does not, use the button below.</target>
-      </trans-unit>
-      <trans-unit id="7gJgnyX" resname="It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer EdDSA, ES512, or PS512 whenever the application supports them.">
-        <source>It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer EdDSA, ES512, or PS512 whenever the application supports them.</source>
-        <target>It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer EdDSA, ES512, or PS512 whenever the application supports them.</target>
       </trans-unit>
       <trans-unit id="ZMKVhSD" resname="It was declared, but never initialised.">
         <source>It was declared, but never initialised.</source>
@@ -5073,10 +4749,6 @@
         <source>Last name</source>
         <target>Last name</target>
       </trans-unit>
-      <trans-unit id="7kVSOuO" resname="Last seen %date%">
-        <source>Last seen %date%</source>
-        <target state="translated">Last seen %date%</target>
-      </trans-unit>
       <trans-unit id="F4i9GfY" resname="Last sync">
         <source>Last sync</source>
         <target state="translated">Last sync</target>
@@ -5088,10 +4760,6 @@
       <trans-unit id="9Y0tKi0" resname="Last used">
         <source>Last used</source>
         <target>Last used</target>
-      </trans-unit>
-      <trans-unit id="1Zi3rCU" resname="Last used %date%">
-        <source>Last used %date%</source>
-        <target>Last used %date%</target>
       </trans-unit>
       <trans-unit id="EpKmd9_" resname="Latest">
         <source>Latest</source>
@@ -5261,22 +4929,6 @@
         <source>Log in to view the subscribers.</source>
         <target>Log in to view the subscribers.</target>
       </trans-unit>
-      <trans-unit id="N_oO8pX" resname="Log out everywhere">
-        <source>Log out everywhere</source>
-        <target state="translated">Log out everywhere</target>
-      </trans-unit>
-      <trans-unit id="rwKAc38" resname="Log out everywhere?">
-        <source>Log out everywhere?</source>
-        <target state="translated">Log out everywhere?</target>
-      </trans-unit>
-      <trans-unit id="rafP5aV" resname="Log out other devices">
-        <source>Log out other devices</source>
-        <target state="translated">Log out other devices</target>
-      </trans-unit>
-      <trans-unit id="_6zDG5l" resname="Log out other devices?">
-        <source>Log out other devices?</source>
-        <target state="translated">Log out other devices?</target>
-      </trans-unit>
       <trans-unit id="4f3WEva" resname="Login">
         <source>Login</source>
         <target state="translated">Login</target>
@@ -5312,22 +4964,6 @@
       <trans-unit id="qqPrzj." resname="Lunch lectures and business cases">
         <source>Lunch lectures and business cases</source>
         <target state="translated">Lunch lectures and business cases</target>
-      </trans-unit>
-      <trans-unit id="Tej.Egk" resname="MFA">
-        <source>MFA</source>
-        <target state="translated">MFA</target>
-      </trans-unit>
-      <trans-unit id="YrnfPpK" resname="MFA disabled.">
-        <source>MFA disabled.</source>
-        <target state="translated">MFA disabled.</target>
-      </trans-unit>
-      <trans-unit id="MSIev_4" resname="MFA enabled. Save your backup codes now - they will not be shown again.">
-        <source>MFA enabled. Save your backup codes now - they will not be shown again.</source>
-        <target state="translated">MFA enabled. Save your backup codes now - they will not be shown again.</target>
-      </trans-unit>
-      <trans-unit id="5NECjUT" resname="MFA reset and all sessions terminated.">
-        <source>MFA reset and all sessions terminated.</source>
-        <target state="translated">MFA reset and all sessions terminated.</target>
       </trans-unit>
       <trans-unit id="7nfRjIb" resname="Made with &lt;3 by the ApplicatieBeheerCommissie.">
         <source>Made with &lt;3 by the ApplicatieBeheerCommissie.</source>
@@ -5408,10 +5044,6 @@
       <trans-unit id="jtGgAWS" resname="Manage maintenance">
         <source>Manage maintenance</source>
         <target state="translated">Manage maintenance</target>
-      </trans-unit>
-      <trans-unit id="wjgXjio" resname="Manage your logins and see which external applications have accessed your account.">
-        <source>Manage your logins and see which external applications have accessed your account.</source>
-        <target>Manage your logins and see which external applications have accessed your account.</target>
       </trans-unit>
       <trans-unit id="xDpozAE" resname="Manage your sign-up">
         <source>Manage your sign-up</source>
@@ -5549,10 +5181,6 @@
         <source>Member not found.</source>
         <target state="translated">Member not found.</target>
       </trans-unit>
-      <trans-unit id="Q.K16.b" resname="Member number">
-        <source>Member number</source>
-        <target state="translated">Member number</target>
-      </trans-unit>
       <trans-unit id="JnLG9jG" resname="Member properties">
         <source>Member properties</source>
         <target>Member properties</target>
@@ -5689,10 +5317,6 @@
         <source>Messages that used up every retry. Retry or discard them with %retry% and %remove%.</source>
         <target state="translated">Messages that used up every retry. Retry or discard them with %retry% and %remove%.</target>
       </trans-unit>
-      <trans-unit id="p4brRXh" resname="Middle name">
-        <source>Middle name</source>
-        <target state="translated">Middle name</target>
-      </trans-unit>
       <trans-unit id="JObdnqB" resname="Minimum value (number type)">
         <source>Minimum value (number type)</source>
         <target state="translated">Minimum value (number type)</target>
@@ -5736,10 +5360,6 @@
       <trans-unit id="2OVSb4f" resname="Mode">
         <source>Mode</source>
         <target state="translated">Mode</target>
-      </trans-unit>
-      <trans-unit id="nFoBwxF" resname="Modern applications require the URL fragment.">
-        <source>Modern applications require the URL fragment.</source>
-        <target>Modern applications require the URL fragment.</target>
       </trans-unit>
       <trans-unit id="s.aaNzX" resname="Modifications">
         <source>Modifications</source>
@@ -5785,37 +5405,9 @@
         <source>Moved</source>
         <target state="translated">Moved</target>
       </trans-unit>
-      <trans-unit id="2khgmbM" resname="Multi-factor authentication">
-        <source>Multi-factor authentication</source>
-        <target state="translated">Multi-factor authentication</target>
-      </trans-unit>
-      <trans-unit id="olFlSnD" resname="Multi-factor authentication adds a second step at login: in addition to your password, you enter a time-based code from an authenticator app.">
-        <source>Multi-factor authentication adds a second step at login: in addition to your password, you enter a time-based code from an authenticator app.</source>
-        <target state="translated">Multi-factor authentication adds a second step at login: in addition to your password, you enter a time-based code from an authenticator app.</target>
-      </trans-unit>
-      <trans-unit id="kJyiVGV" resname="Multi-factor authentication cannot be disabled while it is required for your role.">
-        <source>Multi-factor authentication cannot be disabled while it is required for your role.</source>
-        <target state="translated">Multi-factor authentication cannot be disabled while it is required for your role.</target>
-      </trans-unit>
-      <trans-unit id="ersBnK4" resname="Multi-factor authentication disabled">
-        <source>Multi-factor authentication disabled</source>
-        <target state="translated">Multi-factor authentication disabled</target>
-      </trans-unit>
-      <trans-unit id="6P7zCMb" resname="Multi-factor authentication enabled">
-        <source>Multi-factor authentication enabled</source>
-        <target state="translated">Multi-factor authentication enabled</target>
-      </trans-unit>
-      <trans-unit id="ssXNW8n" resname="Multi-factor authentication is not enabled for this user.">
-        <source>Multi-factor authentication is not enabled for this user.</source>
-        <target state="translated">Multi-factor authentication is not enabled for this user.</target>
-      </trans-unit>
-      <trans-unit id="8VCCb8O" resname="Multi-factor authentication is required for your role. Privileged actions are unavailable until you enable it.">
-        <source>Multi-factor authentication is required for your role. Privileged actions are unavailable until you enable it.</source>
-        <target state="translated">Multi-factor authentication is required for your role. Privileged actions are unavailable until you enable it.</target>
-      </trans-unit>
-      <trans-unit id="IRYW7Yk" resname="Multi-factor authentication setup required">
-        <source>Multi-factor authentication setup required</source>
-        <target state="translated">Multi-factor authentication setup required</target>
+      <trans-unit id="0kslzEI" resname="Multi-factor authentication is required for your role. Enable it in your GEWIS account and sign in again.">
+        <source>Multi-factor authentication is required for your role. Enable it in your GEWIS account and sign in again.</source>
+        <target state="translated">Multi-factor authentication is required for your role. Enable it in your GEWIS account and sign in again.</target>
       </trans-unit>
       <trans-unit id="yD48ZTm" resname="Multiple agenda points share the number %numbers%; decisions attach to the first one.">
         <source>Multiple agenda points share the number %numbers%; decisions attach to the first one.</source>
@@ -5925,10 +5517,6 @@
         <source>New announcement</source>
         <target state="translated">New announcement</target>
       </trans-unit>
-      <trans-unit id="uYbxb6i" resname="New backup codes were generated for your account from %name%.">
-        <source>New backup codes were generated for your account from %name%.</source>
-        <target state="translated">New backup codes were generated for your account from %name%.</target>
-      </trans-unit>
       <trans-unit id="voI5eSQ" resname="New custom group">
         <source>New custom group</source>
         <target state="translated">New custom group</target>
@@ -5948,10 +5536,6 @@
       <trans-unit id="eKO.JM8" resname="New page">
         <source>New page</source>
         <target state="translated">New page</target>
-      </trans-unit>
-      <trans-unit id="Zm.jZiK" resname="New password">
-        <source>New password</source>
-        <target state="translated">New password</target>
       </trans-unit>
       <trans-unit id="0IHjoHx" resname="New photo albums">
         <source>New photo albums</source>
@@ -6024,10 +5608,6 @@
       <trans-unit id="BkfpdNJ" resname="No action recommended">
         <source>No action recommended</source>
         <target state="translated">No action recommended</target>
-      </trans-unit>
-      <trans-unit id="cassPXA" resname="No active sessions.">
-        <source>No active sessions.</source>
-        <target state="translated">No active sessions.</target>
       </trans-unit>
       <trans-unit id="FeP0dTL" resname="No activities match the current filters.">
         <source>No activities match the current filters.</source>
@@ -6152,10 +5732,6 @@
       <trans-unit id="OykkPNy" resname="No exceptions. Every body is on the usual number.">
         <source>No exceptions. Every body is on the usual number.</source>
         <target state="translated">No exceptions. Every body is on the usual number.</target>
-      </trans-unit>
-      <trans-unit id="mKUQ6K5" resname="No external applications are registered.">
-        <source>No external applications are registered.</source>
-        <target>No external applications are registered.</target>
       </trans-unit>
       <trans-unit id="qUKi9W_" resname="No file was uploaded.">
         <source>No file was uploaded.</source>
@@ -6428,10 +6004,6 @@
       <trans-unit id="RsA0_Lz" resname="Not filled in">
         <source>Not filled in</source>
         <target state="translated">Not filled in</target>
-      </trans-unit>
-      <trans-unit id="9i49VgK" resname="Not found in a known data breach.">
-        <source>Not found in a known data breach.</source>
-        <target state="translated">Not found in a known data breach.</target>
       </trans-unit>
       <trans-unit id="HJHmtgI" resname="Not open yet">
         <source>Not open yet</source>
@@ -6741,10 +6313,6 @@
         <source>Only their name is kept, so that the decisions mentioning them stay correct. There is nothing here to edit.</source>
         <target state="translated">Only their name is kept, so that the decisions mentioning them stay correct. There is nothing here to edit.</target>
       </trans-unit>
-      <trans-unit id="aGilLiW" resname="Only used by the HS512 shared-secret profile. Share it only with the application, and rotate it yearly.">
-        <source>Only used by the HS512 shared-secret profile. Share it only with the application, and rotate it yearly.</source>
-        <target>Only used by the HS512 shared-secret profile. Share it only with the application, and rotate it yearly.</target>
-      </trans-unit>
       <trans-unit id="uCU5_Lp" resname="Only visible to the board and organiser">
         <source>Only visible to the board and organiser</source>
         <target>Only visible to the board and organiser</target>
@@ -6840,10 +6408,6 @@
       <trans-unit id="hK6n_7V" resname="Optional. Add the lists you need here; each one then gets its own steps for the basics, the allocation and the questions. A list with subscribers can no longer be changed structurally.">
         <source>Optional. Add the lists you need here; each one then gets its own steps for the basics, the allocation and the questions. A list with subscribers can no longer be changed structurally.</source>
         <target>Optional. Add the lists you need here; each one then gets its own steps for the basics, the allocation and the questions. A list with subscribers can no longer be changed structurally.</target>
-      </trans-unit>
-      <trans-unit id="PK.ZLoC" resname="Or enter this secret in your app manually:">
-        <source>Or enter this secret in your app manually:</source>
-        <target state="translated">Or enter this secret in your app manually:</target>
       </trans-unit>
       <trans-unit id="gWYtvZA" resname="Or use the arrow keys and press Enter, hold Shift to move further.">
         <source>Or use the arrow keys and press Enter, hold Shift to move further.</source>
@@ -6961,10 +6525,6 @@
         <source>PR-Functionaris</source>
         <target state="translated">PR Officer</target>
       </trans-unit>
-      <trans-unit id="GUcjJPC" resname="PS512">
-        <source>PS512</source>
-        <target>PS512</target>
-      </trans-unit>
       <trans-unit id="HeLDtqB" resname="Package">
         <source>Package</source>
         <target state="translated">Package</target>
@@ -7012,38 +6572,6 @@
       <trans-unit id="eI1dGQ5" resname="Party">
         <source>Party</source>
         <target>Party</target>
-      </trans-unit>
-      <trans-unit id="GqmFSHc" resname="Password">
-        <source>Password</source>
-        <target state="translated">Password</target>
-      </trans-unit>
-      <trans-unit id="uX0X7tx" resname="Password changed">
-        <source>Password changed</source>
-        <target state="translated">Password changed</target>
-      </trans-unit>
-      <trans-unit id=".Gj312w" resname="Password requirements">
-        <source>Password requirements</source>
-        <target state="translated">Password requirements</target>
-      </trans-unit>
-      <trans-unit id="o9XeFFI" resname="Password reset completed">
-        <source>Password reset completed</source>
-        <target state="translated">Password reset completed</target>
-      </trans-unit>
-      <trans-unit id="X.UKwB_" resname="Password reset link refused">
-        <source>Password reset link refused</source>
-        <target state="translated">Password reset link refused</target>
-      </trans-unit>
-      <trans-unit id="2TUj.v8" resname="Password reset requested">
-        <source>Password reset requested</source>
-        <target state="translated">Password reset requested</target>
-      </trans-unit>
-      <trans-unit id="LTQgZqV" resname="Password updated successfully.">
-        <source>Password updated successfully.</source>
-        <target state="translated">Password updated successfully.</target>
-      </trans-unit>
-      <trans-unit id="VTgKlwx" resname="Passwords">
-        <source>Passwords</source>
-        <target state="translated">Passwords</target>
       </trans-unit>
       <trans-unit id="KuOux_1" resname="Paste this into a LaTeX editor to produce the document.">
         <source>Paste this into a LaTeX editor to produce the document.</source>
@@ -7200,10 +6728,6 @@
       <trans-unit id="V8irsTn" resname="Pick another area above, or come back later.">
         <source>Pick another area above, or come back later.</source>
         <target state="translated">Pick another area above, or come back later.</target>
-      </trans-unit>
-      <trans-unit id="NpQ8GYT" resname="Pick the strongest algorithm the application supports. Modern profiles are verified through the JWKS endpoint.">
-        <source>Pick the strongest algorithm the application supports. Modern profiles are verified through the JWKS endpoint.</source>
-        <target>Pick the strongest algorithm the application supports. Modern profiles are verified through the JWKS endpoint.</target>
       </trans-unit>
       <trans-unit id="eDa9FPg" resname="Pick which library documents apply to this meeting and exactly which version members see. Uploading and versioning happens in the library.">
         <source>Pick which library documents apply to this meeting and exactly which version members see. Uploading and versioning happens in the library.</source>
@@ -7437,10 +6961,6 @@
         <source>Previously on the board as</source>
         <target state="translated">Previously on the board as</target>
       </trans-unit>
-      <trans-unit id="WiX.dOS" resname="Print">
-        <source>Print</source>
-        <target state="translated">Print</target>
-      </trans-unit>
       <trans-unit id="YU48PYC" resname="Priority">
         <source>Priority</source>
         <target>Priority</target>
@@ -7565,17 +7085,9 @@
         <source>Put the day you would rather have first. The board picks one of them.</source>
         <target state="translated">Put the day you would rather have first. The board picks one of them.</target>
       </trans-unit>
-      <trans-unit id="YRI5E0j" resname="QR code">
-        <source>QR code</source>
-        <target state="translated">QR code</target>
-      </trans-unit>
       <trans-unit id="KoJXPL." resname="Query">
         <source>Query</source>
         <target state="translated">Query</target>
-      </trans-unit>
-      <trans-unit id="RaWtvYV" resname="Query parameter (?token=)">
-        <source>Query parameter (?token=)</source>
-        <target>Query parameter (?token=)</target>
       </trans-unit>
       <trans-unit id="W1WJHfF" resname="Question">
         <source>Question</source>
@@ -7592,10 +7104,6 @@
       <trans-unit id="gYtZoYm" resname="Queues">
         <source>Queues</source>
         <target state="translated">Queues</target>
-      </trans-unit>
-      <trans-unit id="44LAne5" resname="RS512 (legacy, avoid for new applications)">
-        <source>RS512 (legacy, avoid for new applications)</source>
-        <target>RS512 (legacy, avoid for new applications)</target>
       </trans-unit>
       <trans-unit id="FSGnB.V" resname="Raised during the meeting">
         <source>Raised during the meeting</source>
@@ -7705,10 +7213,6 @@
         <source>Recreational</source>
         <target>Recreational</target>
       </trans-unit>
-      <trans-unit id="iDz0Mhl" resname="Redirecting">
-        <source>Redirecting</source>
-        <target>Redirecting</target>
-      </trans-unit>
       <trans-unit id="gd8NoFL" resname="Reference">
         <source>Reference</source>
         <target state="translated">Reference</target>
@@ -7724,18 +7228,6 @@
       <trans-unit id="hgDcLbp" resname="Refreshed %date%.">
         <source>Refreshed %date%.</source>
         <target state="translated">Refreshed %date%.</target>
-      </trans-unit>
-      <trans-unit id="wtanMIv" resname="Regenerate backup codes">
-        <source>Regenerate backup codes</source>
-        <target state="translated">Regenerate backup codes</target>
-      </trans-unit>
-      <trans-unit id="UrruIdI" resname="Regenerate backup codes?">
-        <source>Regenerate backup codes?</source>
-        <target state="translated">Regenerate backup codes?</target>
-      </trans-unit>
-      <trans-unit id="auK54_S" resname="Regenerate backup codes? Any codes you previously saved will stop working.">
-        <source>Regenerate backup codes? Any codes you previously saved will stop working.</source>
-        <target state="translated">Regenerate backup codes? Any codes you previously saved will stop working.</target>
       </trans-unit>
       <trans-unit id="PD3uDz_" resname="Regenerate cover">
         <source>Regenerate cover</source>
@@ -7804,10 +7296,6 @@
       <trans-unit id="W4eVxqW" resname="Relieve a board member of their function.">
         <source>Relieve a board member of their function.</source>
         <target state="translated">Relieve a board member of their function.</target>
-      </trans-unit>
-      <trans-unit id="9Lallty" resname="Remembered device presented twice">
-        <source>Remembered device presented twice</source>
-        <target state="translated">Remembered device presented twice</target>
       </trans-unit>
       <trans-unit id="fEeElvJ" resname="Remove">
         <source>Remove</source>
@@ -8001,10 +7489,6 @@
         <source>Reorder tier</source>
         <target>Reorder tier</target>
       </trans-unit>
-      <trans-unit id="0GpRD.b" resname="Repeat password">
-        <source>Repeat password</source>
-        <target state="translated">Repeat password</target>
-      </trans-unit>
       <trans-unit id="FcC7urS" resname="Reply">
         <source>Reply</source>
         <target state="translated">Reply</target>
@@ -8028,10 +7512,6 @@
       <trans-unit id="qA4aU4." resname="Request tutoring">
         <source>Request tutoring</source>
         <target state="translated">Request tutoring</target>
-      </trans-unit>
-      <trans-unit id="glQyOSe" resname="Required for your role">
-        <source>Required for your role</source>
-        <target state="translated">Required for your role</target>
       </trans-unit>
       <trans-unit id="fJynDL9" resname="Required to request changes or reject.">
         <source>Required to request changes or reject.</source>
@@ -8068,18 +7548,6 @@
       <trans-unit id="3_cJ2z6" resname="Reserving a day, nothing settled yet">
         <source>Reserving a day, nothing settled yet</source>
         <target>Reserving a day, nothing settled yet</target>
-      </trans-unit>
-      <trans-unit id="gHvOyV9" resname="Reset MFA">
-        <source>Reset MFA</source>
-        <target state="translated">Reset MFA</target>
-      </trans-unit>
-      <trans-unit id="7_nVQLy" resname="Reset MFA?">
-        <source>Reset MFA?</source>
-        <target state="translated">Reset MFA?</target>
-      </trans-unit>
-      <trans-unit id="eyayNGN" resname="Reset your password">
-        <source>Reset your password</source>
-        <target state="translated">Reset your password</target>
       </trans-unit>
       <trans-unit id="YzxI1dm" resname="Respond to the requested changes">
         <source>Respond to the requested changes</source>
@@ -8136,14 +7604,6 @@
       <trans-unit id="Cz4MUCw" resname="Review started.">
         <source>Review started.</source>
         <target state="translated">Review started.</target>
-      </trans-unit>
-      <trans-unit id="1pgRckD" resname="Review your account security">
-        <source>Review your account security</source>
-        <target state="translated">Review your account security</target>
-      </trans-unit>
-      <trans-unit id="De0FP1s" resname="Review your sessions">
-        <source>Review your sessions</source>
-        <target state="translated">Review your sessions</target>
       </trans-unit>
       <trans-unit id="GO3YEDC" resname="Revise">
         <source>Revise</source>
@@ -8285,10 +7745,6 @@
         <source>Save the date</source>
         <target>Save the date</target>
       </trans-unit>
-      <trans-unit id="2Fymdn1" resname="Save them now: write them down, print this page, or store them in a secure place. Each code can be used once if you lose access to your authenticator app. When you regenerate, all previous codes are invalidated.">
-        <source>Save them now: write them down, print this page, or store them in a secure place. Each code can be used once if you lose access to your authenticator app. When you regenerate, all previous codes are invalidated.</source>
-        <target state="translated">Save them now: write them down, print this page, or store them in a secure place. Each code can be used once if you lose access to your authenticator app. When you regenerate, all previous codes are invalidated.</target>
-      </trans-unit>
       <trans-unit id="6A6ClvU" resname="Saving keeps this as a draft. It only reaches the website once the board approves it.">
         <source>Saving keeps this as a draft. It only reaches the website once the board approves it.</source>
         <target state="translated">Saving keeps this as a draft. It only reaches the website once the board approves it.</target>
@@ -8296,10 +7752,6 @@
       <trans-unit id="DKMkNpd" resname="Saving with a name that is already in use overwrites that query and updates its category.">
         <source>Saving with a name that is already in use overwrites that query and updates its category.</source>
         <target state="translated">Saving with a name that is already in use overwrites that query and updates its category.</target>
-      </trans-unit>
-      <trans-unit id="ilkQJ_6" resname="Scan the QR code below.">
-        <source>Scan the QR code below.</source>
-        <target state="translated">Scan the QR code below.</target>
       </trans-unit>
       <trans-unit id="qFezqsi" resname="Scanned">
         <source>Scanned</source>
@@ -8356,10 +7808,6 @@
       <trans-unit id="G9HUIyU" resname="Search by album name">
         <source>Search by album name</source>
         <target>Search by album name</target>
-      </trans-unit>
-      <trans-unit id="3srBTCd" resname="Search by application">
-        <source>Search by application</source>
-        <target state="translated">Search by application</target>
       </trans-unit>
       <trans-unit id="8fyPK38" resname="Search by code or name">
         <source>Search by code or name</source>
@@ -8469,29 +7917,13 @@
         <source>Searches the decision texts and understands meeting references such as "GMM 214" or "BM 1805.3.1".</source>
         <target>Searches the decision texts and understands meeting references such as "GMM 214" or "BM 1805.3.1".</target>
       </trans-unit>
-      <trans-unit id="J2xyH_G" resname="Second factor accepted">
-        <source>Second factor accepted</source>
-        <target state="translated">Second factor accepted</target>
-      </trans-unit>
-      <trans-unit id="hujmPld" resname="Second factor rejected">
-        <source>Second factor rejected</source>
-        <target state="translated">Second factor rejected</target>
-      </trans-unit>
       <trans-unit id="mlixqLr" resname="Second-year members">
         <source>Second-year members</source>
         <target>Second-year members</target>
       </trans-unit>
-      <trans-unit id="yLOgULN" resname="Secret">
-        <source>Secret</source>
-        <target>Secret</target>
-      </trans-unit>
       <trans-unit id="wcsLyzt" resname="Secretaris">
         <source>Secretaris</source>
         <target state="translated">Secretary</target>
-      </trans-unit>
-      <trans-unit id="8dn7uBl" resname="Security">
-        <source>Security</source>
-        <target state="translated">Security</target>
       </trans-unit>
       <trans-unit id="gdkabQl" resname="Security log">
         <source>Security log</source>
@@ -8565,10 +7997,6 @@
         <source>Send announcement</source>
         <target state="translated">Send announcement</target>
       </trans-unit>
-      <trans-unit id="5XiCCZa" resname="Send password reset email">
-        <source>Send password reset email</source>
-        <target state="translated">Send password reset email</target>
-      </trans-unit>
       <trans-unit id="UgyOpLg" resname="Send payment link again">
         <source>Send payment link again</source>
         <target state="translated">Send payment link again</target>
@@ -8601,65 +8029,9 @@
         <source>Sensitive (only visible to the board and organiser)</source>
         <target state="translated">Sensitive (only visible to the board and organiser)</target>
       </trans-unit>
-      <trans-unit id="WW4P12M" resname="Session ended: browser or system changed">
-        <source>Session ended: browser or system changed</source>
-        <target state="translated">Session ended: browser or system changed</target>
-      </trans-unit>
-      <trans-unit id="JFcstUT" resname="Session ended: credentials changed">
-        <source>Session ended: credentials changed</source>
-        <target state="translated">Session ended: credentials changed</target>
-      </trans-unit>
-      <trans-unit id="ZprXeFt" resname="Session ended: no remembered device">
-        <source>Session ended: no remembered device</source>
-        <target state="translated">Session ended: no remembered device</target>
-      </trans-unit>
-      <trans-unit id="hWxC12q" resname="Session ended: record could not be trusted">
-        <source>Session ended: record could not be trusted</source>
-        <target state="translated">Session ended: record could not be trusted</target>
-      </trans-unit>
-      <trans-unit id="ctZ7A0a" resname="Session ended: unknown device">
-        <source>Session ended: unknown device</source>
-        <target state="translated">Session ended: unknown device</target>
-      </trans-unit>
-      <trans-unit id="g8RV4Uj" resname="Session expired">
-        <source>Session expired</source>
-        <target state="translated">Session expired</target>
-      </trans-unit>
-      <trans-unit id="CoPZW.p" resname="Session not found or already expired.">
-        <source>Session not found or already expired.</source>
-        <target>Session not found or already expired.</target>
-      </trans-unit>
-      <trans-unit id="RFBMnb7" resname="Session resumed from a remembered device">
-        <source>Session resumed from a remembered device</source>
-        <target state="translated">Session resumed from a remembered device</target>
-      </trans-unit>
-      <trans-unit id="BEy8HxS" resname="Session terminated">
-        <source>Session terminated</source>
-        <target state="translated">Session terminated</target>
-      </trans-unit>
-      <trans-unit id="2tF_p.p" resname="Session terminated.">
-        <source>Session terminated.</source>
-        <target>Session terminated.</target>
-      </trans-unit>
-      <trans-unit id="K84Ihek" resname="Sessions">
-        <source>Sessions</source>
-        <target state="translated">Sessions</target>
-      </trans-unit>
-      <trans-unit id="R9ar2ea" resname="Sessions for %name%">
-        <source>Sessions for %name%</source>
-        <target state="translated">Sessions for %name%</target>
-      </trans-unit>
-      <trans-unit id="6p6iXd7" resname="Sessions terminated">
-        <source>Sessions terminated</source>
-        <target state="translated">Sessions terminated</target>
-      </trans-unit>
       <trans-unit id="mRFBZ2C" resname="Set as profile photo">
         <source>Set as profile photo</source>
         <target>Set as profile photo</target>
-      </trans-unit>
-      <trans-unit id="iY2CUG5" resname="Set new password">
-        <source>Set new password</source>
-        <target state="translated">Set new password</target>
       </trans-unit>
       <trans-unit id="0ewIEXE" resname="Set the banner">
         <source>Set the banner</source>
@@ -8809,13 +8181,9 @@
         <source>Sign-in required again</source>
         <target state="translated">Sign-in required again</target>
       </trans-unit>
-      <trans-unit id="OFvFcow" resname="Sign-in throttled">
-        <source>Sign-in throttled</source>
-        <target state="translated">Sign-in throttled</target>
-      </trans-unit>
-      <trans-unit id="HYxhyIL" resname="Sign-ins">
-        <source>Sign-ins</source>
-        <target state="translated">Sign-ins</target>
+      <trans-unit id="TpPZpYK" resname="Sign-in with GEWIS account">
+        <source>Sign-in with GEWIS account</source>
+        <target state="translated">Sign-in with GEWIS account</target>
       </trans-unit>
       <trans-unit id="4ufAWYB" resname="Sign-up closes:">
         <source>Sign-up closes:</source>
@@ -8893,10 +8261,6 @@
         <source>Signed in</source>
         <target state="translated">Signed in</target>
       </trans-unit>
-      <trans-unit id="lIY1Kot" resname="Signed in %date%">
-        <source>Signed in %date%</source>
-        <target state="translated">Signed in %date%</target>
-      </trans-unit>
       <trans-unit id="Zif_Cgh" resname="Signed out">
         <source>Signed out</source>
         <target state="translated">Signed out</target>
@@ -8908,14 +8272,6 @@
       <trans-unit id="aKsBUgl" resname="Signed up at">
         <source>Signed up at</source>
         <target>Signed up at</target>
-      </trans-unit>
-      <trans-unit id="ScyzQl2" resname="Signing algorithm">
-        <source>Signing algorithm</source>
-        <target>Signing algorithm</target>
-      </trans-unit>
-      <trans-unit id="Tir63nu" resname="Signing and delivery">
-        <source>Signing and delivery</source>
-        <target>Signing and delivery</target>
       </trans-unit>
       <trans-unit id="k4clD4v" resname="Similar courses">
         <source>Similar courses</source>
@@ -8992,10 +8348,6 @@
       <trans-unit id="vUUuIUT" resname="Square logo">
         <source>Square logo</source>
         <target state="translated">Square logo</target>
-      </trans-unit>
-      <trans-unit id="oBphsD9" resname="Stale">
-        <source>Stale</source>
-        <target state="translated">Stale</target>
       </trans-unit>
       <trans-unit id="fVnurGY" resname="Standing exceptions">
         <source>Standing exceptions</source>
@@ -9084,10 +8436,6 @@
       <trans-unit id="fZ1Z.Qu" resname="Street and number">
         <source>Street and number</source>
         <target>Street and number</target>
-      </trans-unit>
-      <trans-unit id="d0B5Saa" resname="Strong: we count how hard it is to guess, not whether it has a capital, a digit, and a symbol. Common words, names, dates, and sequences such as &lt;code&gt;qwerty&lt;/code&gt; or &lt;code&gt;Passw0rd!&lt;/code&gt; score low.">
-        <source>Strong: we count how hard it is to guess, not whether it has a capital, a digit, and a symbol. Common words, names, dates, and sequences such as &lt;code&gt;qwerty&lt;/code&gt; or &lt;code&gt;Passw0rd!&lt;/code&gt; score low.</source>
-        <target state="translated"><![CDATA[Strong: we count how hard it is to guess, not whether it has a capital, a digit, and a symbol. Common words, names, dates, and sequences such as <code>qwerty</code> or <code>Passw0rd!</code> score low.]]></target>
       </trans-unit>
       <trans-unit id="Z3JKRRe" resname="Student Address">
         <source>Student Address</source>
@@ -9253,10 +8601,6 @@
         <source>System</source>
         <target state="translated">System</target>
       </trans-unit>
-      <trans-unit id="eSYZ1Ph" resname="TOTP-based MFA is active on your account.">
-        <source>TOTP-based MFA is active on your account.</source>
-        <target state="translated">TOTP-based MFA is active on your account.</target>
-      </trans-unit>
       <trans-unit id="KK.sVJs" resname="TU/e Guest">
         <source>TU/e Guest</source>
         <target state="translated">TU/e Guest</target>
@@ -9305,26 +8649,6 @@
         <source>Taking proposals</source>
         <target state="translated">Taking proposals</target>
       </trans-unit>
-      <trans-unit id="OyEm9xf" resname="Terminate">
-        <source>Terminate</source>
-        <target state="translated">Terminate</target>
-      </trans-unit>
-      <trans-unit id="Qg_hdDf" resname="Terminate all">
-        <source>Terminate all</source>
-        <target state="translated">Terminate all</target>
-      </trans-unit>
-      <trans-unit id="AveExrH" resname="Terminate all sessions">
-        <source>Terminate all sessions</source>
-        <target state="translated">Terminate all sessions</target>
-      </trans-unit>
-      <trans-unit id="Z.S7fhD" resname="Terminate all sessions?">
-        <source>Terminate all sessions?</source>
-        <target state="translated">Terminate all sessions?</target>
-      </trans-unit>
-      <trans-unit id="syzy0Jn" resname="Terminate session?">
-        <source>Terminate session?</source>
-        <target state="translated">Terminate session?</target>
-      </trans-unit>
       <trans-unit id="ORyDBcS" resname="Test">
         <source>Test</source>
         <target>Test</target>
@@ -9352,10 +8676,6 @@
       <trans-unit id="Rp3RpJB" resname="That body is abrogated and is not synced.">
         <source>That body is abrogated and is not synced.</source>
         <target>That body is abrogated and is not synced.</target>
-      </trans-unit>
-      <trans-unit id="Nv.ShUE" resname="That device will be signed out immediately.">
-        <source>That device will be signed out immediately.</source>
-        <target state="translated">That device will be signed out immediately.</target>
       </trans-unit>
       <trans-unit id="O_wkdmi" resname="That file cannot be used as an image in a description.">
         <source>That file cannot be used as an image in a description.</source>
@@ -9476,10 +8796,6 @@
       <trans-unit id="3GUv_V_" resname="The album has been updated.">
         <source>The album has been updated.</source>
         <target state="translated">The album has been updated.</target>
-      </trans-unit>
-      <trans-unit id="v7H7LDj" resname="The application will receive the following information:">
-        <source>The application will receive the following information:</source>
-        <target>The application will receive the following information:</target>
       </trans-unit>
       <trans-unit id="LG8hZnJ" resname="The archive only works because members keep filling it. Send your summary or old exam to the education officer and the next cohort benefits.">
         <source>The archive only works because members keep filling it. Send your summary or old exam to the education officer and the next cohort benefits.</source>
@@ -9717,14 +9033,6 @@
         <source>The exception has been updated.</source>
         <target state="translated">The exception has been updated.</target>
       </trans-unit>
-      <trans-unit id="mTMkPrt" resname="The external application has been created.">
-        <source>The external application has been created.</source>
-        <target>The external application has been created.</target>
-      </trans-unit>
-      <trans-unit id="VjGu0lN" resname="The external application has been updated.">
-        <source>The external application has been updated.</source>
-        <target>The external application has been updated.</target>
-      </trans-unit>
       <trans-unit id="SeMiDgq" resname="The external party">
         <source>The external party</source>
         <target>The external party</target>
@@ -9792,10 +9100,6 @@
       <trans-unit id="dvzOxc0" resname="The images of this page">
         <source>The images of this page</source>
         <target state="translated">The images of this page</target>
-      </trans-unit>
-      <trans-unit id="83v1Eay" resname="The information the token contains about the member.">
-        <source>The information the token contains about the member.</source>
-        <target>The information the token contains about the member.</target>
       </trans-unit>
       <trans-unit id="0xUBmCr" resname="The item disappears from the website and the archive. This cannot be undone.">
         <source>The item disappears from the website and the archive. This cannot be undone.</source>
@@ -10045,10 +9349,6 @@
         <source>The vacancy was saved as a draft. Submit it for review when you are ready.</source>
         <target state="translated">The vacancy was saved as a draft. Submit it for review when you are ready.</target>
       </trans-unit>
-      <trans-unit id="zyECu48" resname="The way you sign in changed %count% times.">
-        <source>The way you sign in changed %count% times.</source>
-        <target state="translated">The way you sign in changed %count% times.</target>
-      </trans-unit>
       <trans-unit id="xsXlp_P" resname="The website">
         <source>The website</source>
         <target state="translated">The website</target>
@@ -10072,10 +9372,6 @@
       <trans-unit id="KOIJoYX" resname="The wide strip your own page leads with, much wider than it is tall.">
         <source>The wide strip your own page leads with, much wider than it is tall.</source>
         <target state="translated">The wide strip your own page leads with, much wider than it is tall.</target>
-      </trans-unit>
-      <trans-unit id="tl9akBK" resname="Their TOTP secret and backup codes will be discarded and every active session for the user will be terminated. Use this when a device has been lost or compromised.">
-        <source>Their TOTP secret and backup codes will be discarded and every active session for the user will be terminated. Use this when a device has been lost or compromised.</source>
-        <target state="translated">Their TOTP secret and backup codes will be discarded and every active session for the user will be terminated. Use this when a device has been lost or compromised.</target>
       </trans-unit>
       <trans-unit id="PL2fcxN" resname="Theme">
         <source>Theme</source>
@@ -10373,10 +9669,6 @@
         <source>This deletes the %type% of %name%.</source>
         <target state="translated">This deletes the %type% of %name%.</target>
       </trans-unit>
-      <trans-unit id="83TctTv" resname="This device">
-        <source>This device</source>
-        <target state="translated">This device</target>
-      </trans-unit>
       <trans-unit id="0aj3XTS" resname="This discussion is closed.">
         <source>This discussion is closed.</source>
         <target state="translated">This discussion is closed.</target>
@@ -10428,10 +9720,6 @@
       <trans-unit id="9Gf_vcN" resname="This is the first time this question is asked; nothing to compare against.">
         <source>This is the first time this question is asked; nothing to compare against.</source>
         <target state="translated">This is the first time this question is asked; nothing to compare against.</target>
-      </trans-unit>
-      <trans-unit id="Gxgf.Ho" resname="This is the only time these codes will be shown.">
-        <source>This is the only time these codes will be shown.</source>
-        <target state="translated">This is the only time these codes will be shown.</target>
       </trans-unit>
       <trans-unit id="D6saQgG" resname="This label is already offered.">
         <source>This label is already offered.</source>
@@ -10729,10 +10017,6 @@
         <source>Token</source>
         <target state="translated">Token</target>
       </trans-unit>
-      <trans-unit id="rjEploT" resname="Token delivery">
-        <source>Token delivery</source>
-        <target>Token delivery</target>
-      </trans-unit>
       <trans-unit id="FnG76JW" resname="Too many requests. Please try again later.">
         <source>Too many requests. Please try again later.</source>
         <target>Too many requests. Please try again later.</target>
@@ -10813,14 +10097,6 @@
         <source>Two windows, and they are not the same: when bodies may hand a proposal in, and which days the activities they propose may fall on. Handing in usually happens well before the quartile itself.</source>
         <target state="translated">Two windows, and they are not the same: when bodies may hand a proposal in, and which days the activities they propose may fall on. Handing in usually happens well before the quartile itself.</target>
       </trans-unit>
-      <trans-unit id="_UPQM5u" resname="Two-factor authentication was disabled on your account from %name%.">
-        <source>Two-factor authentication was disabled on your account from %name%.</source>
-        <target state="translated">Two-factor authentication was disabled on your account from %name%.</target>
-      </trans-unit>
-      <trans-unit id="Y5v9x1E" resname="Two-factor authentication was enabled on your account from %name%.">
-        <source>Two-factor authentication was enabled on your account from %name%.</source>
-        <target state="translated">Two-factor authentication was enabled on your account from %name%.</target>
-      </trans-unit>
       <trans-unit id="DL_wAnF" resname="Type">
         <source>Type</source>
         <target state="translated">Type</target>
@@ -10836,10 +10112,6 @@
       <trans-unit id="NHJBZj7" resname="Typical action">
         <source>Typical action</source>
         <target state="translated">Typical action</target>
-      </trans-unit>
-      <trans-unit id="uHprCpr" resname="URL fragment (#token=)">
-        <source>URL fragment (#token=)</source>
-        <target>URL fragment (#token=)</target>
       </trans-unit>
       <trans-unit id="kUwxFg0" resname="Un-cancel">
         <source>Un-cancel</source>
@@ -10932,10 +10204,6 @@
       <trans-unit id="dgKn3dQ" resname="Unpublished albums are only visible to the board.">
         <source>Unpublished albums are only visible to the board.</source>
         <target state="translated">Unpublished albums are only visible to the board.</target>
-      </trans-unit>
-      <trans-unit id="dm9mKBr" resname="Unrecognised remembered device presented">
-        <source>Unrecognised remembered device presented</source>
-        <target state="translated">Unrecognised remembered device presented</target>
       </trans-unit>
       <trans-unit id="TeuL_GQ" resname="Unsubscribe">
         <source>Unsubscribe</source>
@@ -11053,10 +10321,6 @@
         <source>Used by %count% meeting|Used by %count% meetings</source>
         <target state="translated">Used by %count% meeting|Used by %count% meetings</target>
       </trans-unit>
-      <trans-unit id="ltDXomd" resname="Used in the authentication URL (/user/token/{identifier}).">
-        <source>Used in the authentication URL (/user/token/{identifier}).</source>
-        <target>Used in the authentication URL (/user/token/{identifier}).</target>
-      </trans-unit>
       <trans-unit id="WcwG01E" resname="Useful Information">
         <source>Useful Information</source>
         <target state="translated">Useful Information</target>
@@ -11108,14 +10372,6 @@
       <trans-unit id="28qOmF2" resname="Valid">
         <source>Valid</source>
         <target state="translated">Valid</target>
-      </trans-unit>
-      <trans-unit id="cxaAFw2" resname="Verify">
-        <source>Verify</source>
-        <target state="translated">Verify</target>
-      </trans-unit>
-      <trans-unit id="ba46OMh" resname="Verify and enable">
-        <source>Verify and enable</source>
-        <target state="translated">Verify and enable</target>
       </trans-unit>
       <trans-unit id="sn6ELnZ" resname="Version">
         <source>Version</source>
@@ -11501,10 +10757,6 @@
         <source>When photos of an event are published</source>
         <target>When photos of an event are published</target>
       </trans-unit>
-      <trans-unit id="yj5zJ0V" resname="When the way you sign in changes">
-        <source>When the way you sign in changes</source>
-        <target state="translated">When the way you sign in changes</target>
-      </trans-unit>
       <trans-unit id="B0EtCVs" resname="When this is checked, GEFLITST will be notified that this activity needs a photographer.">
         <source>When this is checked, GEFLITST will be notified that this activity needs a photographer.</source>
         <target state="translated">When this is checked, GEFLITST will be notified that this activity needs a photographer.</target>
@@ -11520,18 +10772,6 @@
       <trans-unit id="Pw06KjY" resname="When to use which type">
         <source>When to use which type</source>
         <target state="translated">When to use which type</target>
-      </trans-unit>
-      <trans-unit id="g6ZKs3S" resname="When your account is signed in from an unrecognised device or location">
-        <source>When your account is signed in from an unrecognised device or location</source>
-        <target state="translated">When your account is signed in from an unrecognised device or location</target>
-      </trans-unit>
-      <trans-unit id="TbjdPnE" resname="Where the member is sent when they decline.">
-        <source>Where the member is sent when they decline.</source>
-        <target>Where the member is sent when they decline.</target>
-      </trans-unit>
-      <trans-unit id="8wEUir7" resname="Where the member is sent with the token after authenticating.">
-        <source>Where the member is sent with the token after authenticating.</source>
-        <target>Where the member is sent with the token after authenticating.</target>
       </trans-unit>
       <trans-unit id="AcSlxSG" resname="Where the page lives">
         <source>Where the page lives</source>
@@ -11689,10 +10929,6 @@
         <source>You answered "%answer%".</source>
         <target state="translated">You answered "%answer%".</target>
       </trans-unit>
-      <trans-unit id="vIs6CbG" resname="You are about to reset multi-factor authentication for:">
-        <source>You are about to reset multi-factor authentication for:</source>
-        <target state="translated">You are about to reset multi-factor authentication for:</target>
-      </trans-unit>
       <trans-unit id="sTJmkRm" resname="You are all caught up">
         <source>You are all caught up</source>
         <target state="translated">You are all caught up</target>
@@ -11700,10 +10936,6 @@
       <trans-unit id="nYGFiM2" resname="You are being redirected">
         <source>You are being redirected</source>
         <target state="translated">You are being redirected</target>
-      </trans-unit>
-      <trans-unit id="785sFTF" resname="You are being redirected to %app%.">
-        <source>You are being redirected to %app%.</source>
-        <target>You are being redirected to %app%.</target>
       </trans-unit>
       <trans-unit id="j39_YJm" resname="You are being redirected to %destination%">
         <source>You are being redirected to %destination%</source>
@@ -11781,10 +11013,6 @@
         <source>You cannot withdraw this comment.</source>
         <target state="translated">You cannot withdraw this comment.</target>
       </trans-unit>
-      <trans-unit id="nV.sPN9" resname="You currently sign in with only a password. Adding MFA significantly reduces the risk of account takeover.">
-        <source>You currently sign in with only a password. Adding MFA significantly reduces the risk of account takeover.</source>
-        <target state="translated">You currently sign in with only a password. Adding MFA significantly reduces the risk of account takeover.</target>
-      </trans-unit>
       <trans-unit id="OWPRxny" resname="You do not have the required privileges to perform this action.">
         <source>You do not have the required privileges to perform this action.</source>
         <target state="translated">You do not have the required privileges to perform this action.</target>
@@ -11813,10 +11041,6 @@
         <source>You have not been tagged in any photos yet.</source>
         <target state="translated">You have not been tagged in any photos yet.</target>
       </trans-unit>
-      <trans-unit id="tRg6_qx" resname="You have not signed in to any external applications yet.">
-        <source>You have not signed in to any external applications yet.</source>
-        <target>You have not signed in to any external applications yet.</target>
-      </trans-unit>
       <trans-unit id="ZNql1fr" resname="You have posted a lot of comments recently; please try again later.">
         <source>You have posted a lot of comments recently; please try again later.</source>
         <target state="translated">You have posted a lot of comments recently; please try again later.</target>
@@ -11824,10 +11048,6 @@
       <trans-unit id="la9xsIQ" resname="You have reacted to a lot of comments recently; please try again later.">
         <source>You have reacted to a lot of comments recently; please try again later.</source>
         <target state="translated">You have reacted to a lot of comments recently; please try again later.</target>
-      </trans-unit>
-      <trans-unit id="8yGcQq5" resname="You have sent too many requests in a short period of time. Please wait a few minutes before trying again.">
-        <source>You have sent too many requests in a short period of time. Please wait a few minutes before trying again.</source>
-        <target state="translated">You have sent too many requests in a short period of time. Please wait a few minutes before trying again.</target>
       </trans-unit>
       <trans-unit id=".f_sqUa" resname="You have voted">
         <source>You have voted</source>
@@ -11856,14 +11076,6 @@
       <trans-unit id="kn4AnO9" resname="Your GEWIS registration">
         <source>Your GEWIS registration</source>
         <target state="translated">Your GEWIS registration</target>
-      </trans-unit>
-      <trans-unit id="5k7XFx6" resname="Your account was signed in %count% times from an unrecognised device or location.">
-        <source>Your account was signed in %count% times from an unrecognised device or location.</source>
-        <target state="translated">Your account was signed in %count% times from an unrecognised device or location.</target>
-      </trans-unit>
-      <trans-unit id="1hYTW0B" resname="Your account was signed in from an unrecognised device: %name%.">
-        <source>Your account was signed in from an unrecognised device: %name%.</source>
-        <target state="translated">Your account was signed in from an unrecognised device: %name%.</target>
       </trans-unit>
       <trans-unit id="ezCRuLS" resname="Your answer">
         <source>Your answer</source>
@@ -11929,6 +11141,10 @@
         <source>Your graduate status has been renewed</source>
         <target state="translated">Your graduate status has been renewed</target>
       </trans-unit>
+      <trans-unit id="uzRnpuJ" resname="Your identity could not be confirmed. Please try again.">
+        <source>Your identity could not be confirmed. Please try again.</source>
+        <target state="translated">Your identity could not be confirmed. Please try again.</target>
+      </trans-unit>
       <trans-unit id="jpx_gla" resname="Your mark and name side by side, at least %width% pixels wide and wider than it is tall.">
         <source>Your mark and name side by side, at least %width% pixels wide and wider than it is tall.</source>
         <target state="translated">Your mark and name side by side, at least %width% pixels wide and wider than it is tall.</target>
@@ -11953,18 +11169,6 @@
         <source>Your notification settings have been saved.</source>
         <target>Your notification settings have been saved.</target>
       </trans-unit>
-      <trans-unit id="23M6ORK" resname="Your password has been reset. You can now sign in with your new password.">
-        <source>Your password has been reset. You can now sign in with your new password.</source>
-        <target state="translated">Your password has been reset. You can now sign in with your new password.</target>
-      </trans-unit>
-      <trans-unit id="Z2J9XyJ" resname="Your password was changed from %name%.">
-        <source>Your password was changed from %name%.</source>
-        <target state="translated">Your password was changed from %name%.</target>
-      </trans-unit>
-      <trans-unit id="n0u0qZf" resname="Your password-reset link has expired or has already been used. Please request a new one.">
-        <source>Your password-reset link has expired or has already been used. Please request a new one.</source>
-        <target state="translated">Your password-reset link has expired or has already been used. Please request a new one.</target>
-      </trans-unit>
       <trans-unit id="2cnKYIF" resname="Your poll was sent to the board. You will hear back once they decide.">
         <source>Your poll was sent to the board. You will hear back once they decide.</source>
         <target state="translated">Your poll was sent to the board. You will hear back once they decide.</target>
@@ -11985,9 +11189,9 @@
         <source>Your reply</source>
         <target state="translated">Your reply</target>
       </trans-unit>
-      <trans-unit id="_VRI4dU" resname="Your session was ended for security reasons. Please sign in again.">
-        <source>Your session was ended for security reasons. Please sign in again.</source>
-        <target state="translated">Your session was ended for security reasons. Please sign in again.</target>
+      <trans-unit id="w3b6aIK" resname="Your session has expired. Please sign in again.">
+        <source>Your session has expired. Please sign in again.</source>
+        <target state="translated">Your session has expired. Please sign in again.</target>
       </trans-unit>
       <trans-unit id="tTAef_L" resname="Your settings have been saved.">
         <source>Your settings have been saved.</source>
@@ -12012,14 +11216,6 @@
       <trans-unit id="u2D_HZ." resname="Your student number is a 7-digit number, for example 1234560. You have received this in an email when you enrolled and it is printed on your campus card. Go to &lt;a href=&quot;%url%&quot;&gt;this page&lt;/a&gt; if you need help finding it. Your student number will be used to verify you are studying at the department of M&amp;CS.">
         <source>Your student number is a 7-digit number, for example 1234560. You have received this in an email when you enrolled and it is printed on your campus card. Go to &lt;a href="%url%"&gt;this page&lt;/a&gt; if you need help finding it. Your student number will be used to verify you are studying at the department of M&amp;CS.</source>
         <target state="translated"><![CDATA[Your student number is a 7-digit number, for example 1234560. You have received this in an email when you enrolled and it is printed on your campus card. Go to <a href="%url%">this page</a> if you need help finding it. Your student number will be used to verify you are studying at the department of M&CS.]]></target>
-      </trans-unit>
-      <trans-unit id="L2wWgbL" resname="Your submission was kept. Confirming below sends it, so you do not have to fill it in again.">
-        <source>Your submission was kept. Confirming below sends it, so you do not have to fill it in again.</source>
-        <target>Your submission was kept. Confirming below sends it, so you do not have to fill it in again.</target>
-      </trans-unit>
-      <trans-unit id="fWydCRU" resname="Your submission was not sent. Confirming below returns you to the page, where you can submit it again.">
-        <source>Your submission was not sent. Confirming below returns you to the page, where you can submit it again.</source>
-        <target>Your submission was not sent. Confirming below returns you to the page, where you can submit it again.</target>
       </trans-unit>
       <trans-unit id="qmzBvIW" resname="Yours">
         <source>Yours</source>
@@ -12137,10 +11333,6 @@
         <source>commissiereglement</source>
         <target state="translated">committee regulations</target>
       </trans-unit>
-      <trans-unit id="zGwW8mQ" resname="continue">
-        <source>continue</source>
-        <target>continue</target>
-      </trans-unit>
       <trans-unit id="iYiRxKz" resname="disabled">
         <source>disabled</source>
         <target state="translated">disabled</target>
@@ -12220,10 +11412,6 @@
       <trans-unit id="plNnL76" resname="it would make someone an active and an inactive member of %s at once">
         <source>it would make someone an active and an inactive member of %s at once</source>
         <target state="translated">it would make someone an active and an inactive member of %s at once</target>
-      </trans-unit>
-      <trans-unit id="6.eCze3" resname="jane.doe@example.com">
-        <source>jane.doe@example.com</source>
-        <target state="translated">jane.doe@example.com</target>
       </trans-unit>
       <trans-unit id="sxaP9KU" resname="just now">
         <source>just now</source>

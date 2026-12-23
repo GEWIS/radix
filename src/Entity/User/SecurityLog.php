@@ -15,8 +15,8 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\Index;
 
 /**
- * One thing that happened to an account, kept so it can be audited later: a sign-in, a session torn down, a second
- * factor turned off, an administrator acting as another user.
+ * One thing that happened to an account, kept so it can be audited later: a sign-in, a sudo grant or refusal, an
+ * administrator acting as another user.
  *
  * Written beside the `security` log channel rather than instead of it. The file is the copy that survives a request
  * that later failed and rolled back, and is kept slightly over half a year. The table is the copy that can be queried:
@@ -31,7 +31,7 @@ use Doctrine\ORM\Mapping\Index;
  * ({@see self::toGdprArray()}) and pruned on a retention period by `app:user:prune-security-log`, which is what keeps
  * the table to what it is still needed for. An erasure request is handled by
  * {@see \App\Repository\User\SecurityLogRepository::deleteAllForUser()}; nothing calls it on its own, exactly as
- * nothing yet clears a removed member's {@see Session} and {@see KnownDevice} rows either.
+ * nothing yet clears a removed member's rows either.
  *
  * @phpstan-type SecurityLogGdprArrayType = array{
  *     occurredAt: string,

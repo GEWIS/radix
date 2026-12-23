@@ -1,9 +1,0 @@
-# MFA challenge form (rendered by scheb's built-in form controller) and its check endpoint.
-
-user_mfa_challenge:
-    path: /user/mfa/challenge
-    defaults:
-        _controller: scheb_two_factor.form_controller::form
-
-user_mfa_challenge_check:
-    path: /user/mfa/challenge/check

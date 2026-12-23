@@ -29,10 +29,6 @@ use App\Message\Register\RefundProblemEmail;
 use App\Message\Register\RegistrationUpdate;
 use App\Message\Register\RegistrationUpdateEmail;
 use App\Message\User\ExportUserDataMessage;
-use App\Message\User\PasswordResetRequestEmail;
-use App\Message\User\RevokeSessionsRealtimeMessage;
-use App\Message\User\SecurityNotificationMessage;
-use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -339,83 +335,6 @@ final class MessageTest extends TestCase
         self::assertSame(
             8025,
             new ExportUserDataMessage(8025)->getLidnr(),
-        );
-    }
-
-    public function testAPasswordResetRequestCarriesTheEmailAndAnOptionalMembershipNumber(): void
-    {
-        $message = new PasswordResetRequestEmail(
-            'rep@example.com',
-        );
-
-        self::assertSame(
-            'rep@example.com',
-            $message->getEmail(),
-        );
-        self::assertNull($message->getMembershipNumber());
-
-        self::assertSame(
-            8025,
-            new PasswordResetRequestEmail(
-                'ada@example.com',
-                8025,
-            )->getMembershipNumber(),
-        );
-    }
-
-    public function testTheSessionRevocationCarriesTheFirewallAndEverySeries(): void
-    {
-        $message = new RevokeSessionsRealtimeMessage(
-            'main',
-            [
-                'aaa',
-                'bbb',
-            ],
-        );
-
-        self::assertSame(
-            'main',
-            $message->getFirewallName(),
-        );
-        self::assertSame(
-            [
-                'aaa',
-                'bbb',
-            ],
-            $message->getSeries(),
-        );
-    }
-
-    public function testASecurityNotificationCarriesEverythingTheWarningNeeds(): void
-    {
-        $occurredAt = new DateTimeImmutable('2026-07-31 12:00:00');
-        $message = new SecurityNotificationMessage(
-            'main',
-            '8025',
-            NotificationType::SignIn,
-            ['address' => '192.0.2.1'],
-            $occurredAt,
-        );
-
-        self::assertSame(
-            'main',
-            $message->getFirewallName(),
-        );
-        self::assertSame(
-            '8025',
-            $message->getUserIdentifier(),
-        );
-        self::assertSame(
-            NotificationType::SignIn,
-            $message->getType(),
-        );
-        self::assertSame(
-            ['address' => '192.0.2.1'],
-            $message->getOrigin(),
-        );
-        self::assertSame(
-            $occurredAt,
-            $message->getOccurredAt(),
         );
     }
 }

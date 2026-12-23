@@ -4,247 +4,40 @@ declare(strict_types=1);
 
 namespace App\Controller\User;
 
-use App\Attribute\Application\RendersOnSuccess;
-use App\Controller\Application\RendersRejectedSubmissionTrait;
-use App\Entity\User\Enums\UserRoles;
-use App\Entity\User\ExternalApp;
-use App\Entity\User\PasswordReset;
-use App\Entity\User\User;
-use App\Form\User\ExternalAppAuthorisationType;
-use App\Message\User\PasswordResetRequestEmail;
-use App\Repository\User\ExternalAppAuthenticationRepository;
-use App\Repository\User\ExternalAppRepository;
-use App\Repository\User\UserRepository;
-use App\Security\User\HandlerRegistry;
-use App\Service\Application\RealtimeAuthorization;
-use App\Service\User\AccountPasswordService;
-use App\Service\User\ExternalAppService;
-use App\Service\User\KnownDeviceRegistry;
-use App\Service\User\MultiFactorService;
-use App\Service\User\PasswordResetService;
-use App\Service\User\SecurityEventLogger;
-use App\Service\User\SessionManager;
-use DateTimeImmutable;
-use Override;
-use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Form\ClickableInterface;
-use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpFoundation\Request;
+use LogicException;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
-
-use function assert;
-use function bin2hex;
-use function intval;
-use function mb_substr;
-use function sprintf;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 #[Route(
     path: '/user',
     name: 'user_',
 )]
-class UserController extends AbstractSecurityController
+class UserController extends AbstractController
 {
-    use RendersRejectedSubmissionTrait;
-
-    public function __construct(
-        TranslatorInterface $translator,
-        SessionManager $sessionManager,
-        HandlerRegistry $registry,
-        #[Autowire(service: 'security.firewall.map')]
-        FirewallMap $firewallMap,
-        AccountPasswordService $accountPasswordService,
-        MultiFactorService $multiFactorService,
-        PasswordResetService $passwordResetService,
-        KnownDeviceRegistry $knownDevices,
-        RealtimeAuthorization $realtime,
-        SecurityEventLogger $securityEvents,
-        private readonly UserRepository $userRepository,
-        private readonly ExternalAppRepository $externalAppRepository,
-        private readonly ExternalAppAuthenticationRepository $externalAppAuthenticationRepository,
-        private readonly ExternalAppService $externalAppService,
-    ) {
-        parent::__construct(
-            $translator,
-            $sessionManager,
-            $registry,
-            $firewallMap,
-            $accountPasswordService,
-            $multiFactorService,
-            $passwordResetService,
-            $knownDevices,
-            $realtime,
-            $securityEvents,
-            routePrefix: 'user_',
-        );
-    }
-
-    /**
-     * Let an external application authenticate as the member: after the member consents, mint a short-lived signed
-     * token and send the browser back to the application's callback with it.
-     *
-     * Routed from {@see /config/routes.yaml} (`user_token`) rather than via an attribute, so it stays a plain locale-
-     * less URL.
-     */
-    #[RendersOnSuccess]
-    public function token(
-        Request $request,
-        string $app,
-    ): Response {
-        $this->denyAccessUnlessGranted(UserRoles::User->value);
-        $user = $this->getUser();
-        assert($user instanceof User);
-
-        $externalApp = $this->externalAppRepository->findByAppId($app);
-        // A disabled or expired application must not be able to mint any more tokens.
-        if (
-            null === $externalApp
-            || !$externalApp->isActive()
-        ) {
-            throw $this->createNotFoundException();
-        }
-
-        // A modern application supplies a nonce to echo back into the token; it stays on the query string across the
-        // consent POST back to this same URL.
-        $requestNonce = $request->query->getString('nonce');
-        $nonce = '' === $requestNonce
-            ? null
-            : mb_substr(
-                $requestNonce,
-                0,
-                128,
-            );
-
-        // If the member authorised this application within the last 90 days, authenticate straight away; if it was
-        // longer ago, show a lighter reminder rather than the full prompt.
-        $reminder = false;
-        $lastAuthentication = $this->externalAppAuthenticationRepository->getLastAuthentication(
-            $user,
-            $externalApp,
-        );
-        if (null !== $lastAuthentication) {
-            if (new DateTimeImmutable()->diff($lastAuthentication->time)->days <= 90) {
-                return $this->renderTokenRedirect(
-                    $externalApp,
-                    $this->externalAppService->callbackWithToken(
-                        $externalApp,
-                        $user,
-                        $nonce,
-                    ),
-                );
-            }
-
-            $reminder = true;
-        }
-
-        $form = $this->createForm(
-            ExternalAppAuthorisationType::class,
-            options: ['reminder' => $reminder],
-        );
-        $form->handleRequest($request);
-
-        if (
-            $form->isSubmitted()
-            && $form->isValid()
-        ) {
-            // The reminder variant only has a continue button, so a submission there is always a "yes".
-            $declined = false;
-            if (!$reminder) {
-                $cancel = $form->get('cancel');
-                $declined = $cancel instanceof ClickableInterface && $cancel->isClicked();
-            }
-
-            // A declining member is sent back to the application without a token.
-            $url = $declined
-                ? $externalApp->url
-                : $this->externalAppService->callbackWithToken(
-                    $externalApp,
-                    $user,
-                    $nonce,
-                );
-
-            return $this->renderTokenRedirect(
-                $externalApp,
-                $url,
-            );
-        }
-
+    #[Route(
+        path: '/login',
+        name: 'login',
+    )]
+    public function loginAction(AuthenticationUtils $authenticationUtils): Response
+    {
         return $this->render(
-            'user/token.html.twig',
+            'user/login.html.twig',
             [
-                'appId' => $app,
-                'claims' => $externalApp->getClaims(),
-                'form' => $form,
-                'reminder' => $reminder,
-            ],
-            // This action declares RendersOnSuccess for the page that redirects the user back to the application, so
-            // a rejected consent must set the status itself.
-            $this->rejectedSubmission($form),
-        );
-    }
-
-    /**
-     * A `Location:` redirect to the external callback after a POST is a `form-action` CSP violation in Chromium, so the
-     * browser is sent on with a document-level meta refresh instead.
-     */
-    private function renderTokenRedirect(
-        ExternalApp $externalApp,
-        string $url,
-    ): Response {
-        return $this->render(
-            'user/token-redirect.html.twig',
-            [
-                'appId' => $externalApp->appId,
-                'url' => $url,
+                'error' => $authenticationUtils->getLastAuthenticationError(),
             ],
         );
     }
 
-    /**
-     * @param FormInterface<array<string, mixed>|null> $form
-     */
-    #[Override]
-    protected function buildPasswordResetCredentialKey(FormInterface $form): string
+    #[Route(
+        path: '/logout',
+        name: 'logout',
+    )]
+    public function logoutAction(): void
     {
-        return bin2hex(sprintf(
-            '%s-%s',
-            $form->get('membershipNumber')->getData(),
-            $form->get('email')->getData(),
-        ));
-    }
-
-    /**
-     * @param FormInterface<array<string, mixed>|null> $form
-     */
-    #[Override]
-    protected function buildPasswordResetMessage(FormInterface $form): PasswordResetRequestEmail
-    {
-        return new PasswordResetRequestEmail(
-            $form->get('email')->getData(),
-            intval($form->get('membershipNumber')->getData()),
+        throw new LogicException(
+            'This method can be blank - it will be intercepted by the logout key on your firewall.',
         );
-    }
-
-    #[Override]
-    protected function resolvePasswordResetTarget(
-        PasswordReset $passwordReset,
-    ): ?User {
-        $member = $passwordReset->member;
-        if (null === $member) {
-            return null;
-        }
-
-        // Instantiate a User on first activation (the Member is projected from the register, no User row yet). The new
-        // row is only persisted by the abstract base after a successful, validated password submission.
-        $user = $this->userRepository->find($member->lidnr);
-        if (null === $user) {
-            $user = new User();
-            $user->lidnr = $member->lidnr;
-            $user->member = $member;
-        }
-
-        return $user;
     }
 }

@@ -14,7 +14,6 @@ use App\Entity\User\UserSettings;
 use App\Message\User\ExportUserDataMessage;
 use App\MessageHandler\User\ExportUserDataHandler;
 use App\Repository\User\UserSettingsRepository;
-use App\Security\User\SudoMode;
 use App\Service\Application\FileDownloadHelper;
 use App\Service\Application\FileStorage;
 use App\Service\Photo\MemberTagPurgeService;
@@ -103,7 +102,6 @@ final class SettingsControllerFormsTest extends DatabaseTestCase
 
         $response = self::getContainer()->get(SettingsController::class)->privacy(
             $request,
-            self::getContainer()->get(SudoMode::class),
             self::getContainer()->get(FileStorage::class),
             $user,
         );

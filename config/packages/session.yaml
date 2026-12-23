@@ -1,38 +1,24 @@
 # yaml-language-server: $schema=../schema.json
 parameters:
     # Sudo mode has one sliding expiration, extended by every guarded write. A GET does not extend it, so an idle page
-    # still expires, while a long edit is not interrupted by a prompt part of the way through it.
+    # still expires, while a long edit is not interrupted by a step-up part of the way through it.
     app.sudo_ttl: 3600
-    # How long a write refused for want of a grant is kept for. Longer than the prompt takes to fill in, including
-    # finding a phone for the second factor, and short enough that an abandoned one is gone within the hour.
+    # How old the identity provider's authentication may be for a fresh sign-in to grant sudo or satisfy a step-up.
+    app.sudo_reauthentication_max_age: 300
+    # How long a write refused for want of a grant is kept for. Longer than the sign-in round trip, including any
+    # second factor the identity provider asks for, and short enough that an abandoned one is gone within the hour.
     app.sudo_stash_ttl: 3600
     app.session_prefix: 'gws_sess_'
-    # Named rather than left to `session.gc_maxlifetime`, whose twenty-four minutes had an ordinary break ending in
-    # a remember-me re-authentication, and a token rotation with it.
-    app.session_ttl: 28800
-    # How stale a "last used" timestamp may get before it is written again. Shared by the two that keep one: the session
-    # metadata in Valkey (`framework.session.metadata_update_threshold`) and the `lastUsedAt` of a managed session row
-    # (StaleSessionGuardListener). Both write on a request that otherwise changes nothing, and both are read only to
-    # report when a session was last seen.
+    # How long a browser session may live in total, measured from the first sign-in. The cookie and the Valkey TTL
+    # use the same value; activity refreshes the Valkey expiry, while SessionLifetimeListener enforces the absolute
+    # limit so SUDO re-authentication cannot extend it.
+    app.session_lifetime: 2592000
+    # How stale a "last used" timestamp may get before it is written again. The session metadata in Valkey
+    # (`framework.session.metadata_update_threshold`) would otherwise write on every request that changes nothing.
     app.session_last_used_threshold: 180
 
 services:
-    app.security.remember_me.main:
-        class: App\Security\User\PersistentSignatureRememberMeHandler
-        autowire: true
-        arguments:
-            $userProvider: '@security.user.provider.concrete.user_provider'
-            $firewallName: 'main'
-            $tokenLifetime: 7776000
-            $cookieName: 'GWS_USER_REMEMBERME'
-
-    App\Security\User\HandlerRegistry:
-        arguments:
-            $handlers:
-                main: '@app.security.remember_me.main'
-
-    # PHP session storage in Valkey. The session ID is stored on each Session row, letting us destroy a specific
-    # device's session by deleting its Valkey key.
+    # PHP session storage in Valkey.
     #
     # Connect lazily: the socket only opens on the first session read/write. Doctrine's
     # `PdoSessionHandlerSchemaListener` instantiates the handler purely to type-check it during
@@ -48,4 +34,4 @@ services:
     Symfony\Component\HttpFoundation\Session\Storage\Handler\RedisSessionHandler:
         arguments:
             - '@Redis'
-            - { prefix: '%app.session_prefix%', ttl: '%app.session_ttl%' }
+            - { prefix: '%app.session_prefix%', ttl: '%app.session_lifetime%' }

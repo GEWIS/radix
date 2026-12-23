@@ -17,8 +17,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
  * {@see SudoReAuthenticationEntryPoint} rather than answering with a 403. The request is added to the vote the
  * `AccessDecision` carries, which is why a refusal has to carry that decision.
  *
- * Layered on top of {@see Symfony\Component\Security\Http\Authorization\AuthenticatedVoter}'s
- * `IS_AUTHENTICATED_REMEMBERED` check. SUDO is never granted to a fully-anonymous token.
+ * SUDO is never granted to a fully-anonymous token.
  *
  * Invoked by {@see \App\EventListener\User\SudoEnforcementListener} on every address in the areas it names. The
  * remaining {@code #[IsGranted(SudoVoter::ATTRIBUTE)]} attributes are on what those addresses do not cover, such as

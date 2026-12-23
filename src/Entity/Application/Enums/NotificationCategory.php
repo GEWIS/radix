@@ -11,16 +11,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * How notifications are grouped where a member is shown them as a topic rather than one at a time.
- *
- * Several kinds can share one: a password change and a second factor being turned on are one thing to a member, even
- * though they are separate events with their own sentences.
  */
 enum NotificationCategory implements TranslatableInterface
 {
     case Albums;
     case Activities;
-    case SignIns;
-    case AccountSecurity;
     case DataExports;
     case ActivityReviews;
     case CareerReviews;
@@ -34,8 +29,6 @@ enum NotificationCategory implements TranslatableInterface
         return match ($this) {
             self::Albums => 'fa-images',
             self::Activities => 'fa-calendar-day',
-            self::SignIns => 'fa-right-to-bracket',
-            self::AccountSecurity => 'fa-shield-halved',
             self::DataExports => 'fa-file-arrow-down',
             self::ActivityReviews, self::CareerReviews, self::BodyReviews => 'fa-clipboard-check',
             self::PollReviews => 'fa-square-poll-vertical',
@@ -51,7 +44,7 @@ enum NotificationCategory implements TranslatableInterface
     public function delivery(): TranslatableMessage
     {
         return match ($this) {
-            self::SignIns, self::AccountSecurity, self::DataExports => new TranslatableMessage('Website and email'),
+            self::DataExports => new TranslatableMessage('Website and email'),
             self::SignupReminders, self::OptionCalendar => new TranslatableMessage('Website only'),
             self::Albums, self::Activities, self::ActivityReviews, self::CareerReviews,
             self::BodyReviews, self::PollReviews => new TranslatableMessage('Website'),
@@ -66,10 +59,6 @@ enum NotificationCategory implements TranslatableInterface
         return match ($this) {
             self::Albums => new TranslatableMessage('When photos of an event are published'),
             self::Activities => new TranslatableMessage('New activities you can sign up for'),
-            self::SignIns => new TranslatableMessage(
-                'When your account is signed in from an unrecognised device or location',
-            ),
-            self::AccountSecurity => new TranslatableMessage('When the way you sign in changes'),
             self::DataExports => new TranslatableMessage('When a data export you asked for is ready'),
             self::ActivityReviews => new TranslatableMessage('When an activity is waiting to be reviewed'),
             self::CareerReviews => new TranslatableMessage('When a company has something waiting to be reviewed'),
@@ -96,14 +85,6 @@ enum NotificationCategory implements TranslatableInterface
             ),
             self::Activities => $translator->trans(
                 'New activities',
-                locale: $locale,
-            ),
-            self::SignIns => $translator->trans(
-                'Sign-ins',
-                locale: $locale,
-            ),
-            self::AccountSecurity => $translator->trans(
-                'Account security',
                 locale: $locale,
             ),
             self::DataExports => $translator->trans(

@@ -14,11 +14,13 @@ use App\Security\User\SudoMode;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Security\Core\Authentication\AuthenticationMethod;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 use function array_values;
 use function sprintf;
+use function time;
 
 /**
  * The fixtures the SCIM administration tests share: the sign-in and sudo grant every guarded write
@@ -34,6 +36,7 @@ trait BuildsScimAdministration
      */
     private function authenticate(
         int $lidnr = 8000,
+        bool $mfa = true,
     ): void {
         $account = $this->entityManager->getRepository(User::class)->find($lidnr);
         self::assertInstanceOf(
@@ -41,11 +44,18 @@ trait BuildsScimAdministration
             $account,
         );
 
-        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken(
+        $token = new UsernamePasswordToken(
             $account,
             'main',
             8000 === $lidnr ? ['ROLE_ADMIN'] : $account->getRoles(),
-        ));
+        );
+        if ($mfa) {
+            $token->setAuthenticationProofs([
+                AuthenticationMethod::MULTIPLE_FACTORS => time(),
+            ]);
+        }
+
+        self::getContainer()->get('security.token_storage')->setToken($token);
     }
 
     /**

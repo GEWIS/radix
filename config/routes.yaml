@@ -239,17 +239,6 @@ join_renew_legacy:
         token: '[0-9a-f]{32}\.[0-9a-f]{96}'
     methods: [GET]
 
-# Where a member consents to an external application signing them in. Declared above page_route, which would otherwise
-# match `/en/user/token` as a page that does not exist.
-user_token:
-    path: '/{_locale}/user/token/{app}'
-    controller: App\Controller\User\UserController::token
-    requirements:
-        _locale: '%app.locales%'
-        app: '[a-z][0-9a-z\_\-]{2,31}'
-    defaults:
-        _locale: '%kernel.default_locale%'
-
 # Image serving is defined here (not as a controller attribute) so it is NOT locale-prefixed (image URLs are assets, not
 # pages), and so its slash-bearing {path} is matched before the localised page_route below could match it.
 image_serve:
@@ -278,22 +267,6 @@ page_route:
     defaults:
         subCategory: null
         name: null
-
-# Where that page used to be served, kept because an external application is configured with the address.
-user_token_legacy:
-    path: /user/token/{app}
-    controller: App\Controller\Application\LocaleRedirectController
-    defaults:
-        route: user_token
-    requirements:
-        app: '[a-z][0-9a-z\_\-]{2,31}'
-    methods: [GET]
-
-# Public JWKS for verifying RS512 tokens issued to external applications. Locale-less, because it is read by an
-# application rather than by a person, so it is a plain well-known URL one can be configured with.
-external_app_jwks:
-    path: /.well-known/jwks.json
-    controller: App\Controller\User\JwksController::jwks
 
 # Catch everything that is not matched to allow stateful 404 errors.
 # Without this, due to the required language prefix, sessions are lost for 404 errors.

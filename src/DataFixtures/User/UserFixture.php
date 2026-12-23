@@ -7,7 +7,6 @@ namespace App\DataFixtures\User;
 use App\DataFixtures\Association\ProjectionReferenceFixture;
 use App\Entity\Association\Member;
 use App\Entity\User\User;
-use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -27,12 +26,6 @@ class UserFixture extends Fixture implements DependentFixtureInterface, FixtureG
             $user = new User();
             $user->lidnr = $lidnr;
             $user->member = $member;
-            // == gewiswebgewis. The cost (argon2id m=10, t=3) matches the configured hasher in dev and test
-            // (config/packages/security.yaml), so logging in as a seeded user triggers no rehash-on-login UPDATE.
-            $user->setPassword(
-                '$argon2id$v=19$m=10,t=3,p=1$8fI5jXSYT4a/nmlANyW5iw$1eFNdB11zahtXd/ooeCWprWuCvAGDx+OrUsH2lBZNVM',
-            );
-            $user->setPasswordChangedOn(new DateTimeImmutable());
 
             $manager->persist($user);
             $this->addReference(

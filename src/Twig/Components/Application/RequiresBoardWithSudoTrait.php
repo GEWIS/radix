@@ -24,9 +24,9 @@ trait RequiresBoardWithSudoTrait
     private bool $accessAsserted = false;
 
     /**
-     * Two refusals that are identical here and different to the caller. A user without a board seat cannot resolve
-     * the refusal by confirming a password and is refused outright; a user whose sudo grant expired can, and the
-     * attribute {@see SudoVoter::ATTRIBUTE} marks that case for Symfony's re-authentication flow.
+     * Two refusals that are identical here and different to the caller. A user without a board seat cannot resolve the
+     * refusal by re-authenticating and is refused outright; a user whose sudo grant expired can, and the attribute
+     * {@see SudoVoter::ATTRIBUTE} marks that case for Symfony's re-authentication flow.
      */
     private function assertAccess(): void
     {

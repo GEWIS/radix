@@ -125,14 +125,6 @@
         <source>Describe the allocation method.</source>
         <target state="translated">Describe the allocation method.</target>
       </trans-unit>
-      <trans-unit id="t.WZn.q" resname="Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.">
-        <source>Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.</source>
-        <target state="translated">Enter a 6-digit authenticator code or a 16-character lowercase-hex backup code.</target>
-      </trans-unit>
-      <trans-unit id="TLLxnao" resname="Enter a callback URL.">
-        <source>Enter a callback URL.</source>
-        <target>Enter a callback URL.</target>
-      </trans-unit>
       <trans-unit id="GtRVfkG" resname="Enter a capacity of at least 1 for a limited-capacity list.">
         <source>Enter a capacity of at least 1 for a limited-capacity list.</source>
         <target state="translated">Enter a capacity of at least 1 for a limited-capacity list.</target>
@@ -176,14 +168,6 @@
       <trans-unit id="x.FTgH0" resname="Enter an album name.">
         <source>Enter an album name.</source>
         <target state="translated">Enter an album name.</target>
-      </trans-unit>
-      <trans-unit id="aSu4P43" resname="Enter an application URL.">
-        <source>Enter an application URL.</source>
-        <target>Enter an application URL.</target>
-      </trans-unit>
-      <trans-unit id="HcWa7gN" resname="Enter an application identifier.">
-        <source>Enter an application identifier.</source>
-        <target>Enter an application identifier.</target>
       </trans-unit>
       <trans-unit id="IoicRFz" resname="Enter an email address.">
         <source>Enter an email address.</source>
@@ -357,22 +341,6 @@
         <source>Pick the round this is for.</source>
         <target state="translated">Pick the round this is for.</target>
       </trans-unit>
-      <trans-unit id="0wZ1438" resname="Please enter a password.">
-        <source>Please enter a password.</source>
-        <target state="translated">Please enter a password.</target>
-      </trans-unit>
-      <trans-unit id="J_hnQBi" resname="Please enter your current password.">
-        <source>Please enter your current password.</source>
-        <target state="translated">Please enter your current password.</target>
-      </trans-unit>
-      <trans-unit id="KiCbLpc" resname="Please enter your password.">
-        <source>Please enter your password.</source>
-        <target state="translated">Please enter your password.</target>
-      </trans-unit>
-      <trans-unit id="EkDZsyf" resname="Please enter your verification code.">
-        <source>Please enter your verification code.</source>
-        <target state="translated">Please enter your verification code.</target>
-      </trans-unit>
       <trans-unit id="XX4tO9x" resname="Proposing must close after it opens.">
         <source>Proposing must close after it opens.</source>
         <target state="translated">Proposing must close after it opens.</target>
@@ -545,10 +513,6 @@
         <source>Upload a JPEG, PNG or WebP image.</source>
         <target state="translated">Upload a JPEG, PNG or WebP image.</target>
       </trans-unit>
-      <trans-unit id="Xm4Ri_z" resname="We could not check your password against known data breaches right now. Please try again later.">
-        <source>We could not check your password against known data breaches right now. Please try again later.</source>
-        <target state="translated">We could not check your password against known data breaches right now. Please try again later.</target>
-      </trans-unit>
       <trans-unit id="25GvEX2" resname="Write a Mastodon account as username@instance.">
         <source>Write a Mastodon account as username@instance.</source>
         <target state="translated">Write a Mastodon account as username@instance.</target>
@@ -584,14 +548,6 @@
       <trans-unit id=".XKorDo" resname="You must agree to the activity and alcohol policies to sign up.">
         <source>You must agree to the activity and alcohol policies to sign up.</source>
         <target>You must agree to the activity and alcohol policies to sign up.</target>
-      </trans-unit>
-      <trans-unit id="r7EPETa" resname="Your password should be at least {{ limit }} characters.">
-        <source>Your password should be at least {{ limit }} characters.</source>
-        <target state="translated">Your password should be at least {{ limit }} characters.</target>
-      </trans-unit>
-      <trans-unit id="rLmtBmJ" resname="Your password should be at most {{ limit }} characters.">
-        <source>Your password should be at most {{ limit }} characters.</source>
-        <target state="translated">Your password should be at most {{ limit }} characters.</target>
       </trans-unit>
     </body>
   </file>

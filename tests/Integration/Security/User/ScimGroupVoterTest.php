@@ -10,23 +10,25 @@ use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\Group;
 use App\Entity\User\GroupPermission;
-use App\Entity\User\User;
 use App\Repository\Association\BoardMemberRepository;
 use App\Repository\Association\BodyMemberRepository;
 use App\Repository\Association\BodyRepository;
 use App\Repository\User\GroupPermissionRepository;
-use App\Security\User\MfaPolicy;
+use App\Security\User\MfaRequirement;
 use App\Security\User\ScimGroupVoter;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Tests\Support\BuildsScimAdministration;
 use DateTimeImmutable;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Security\Core\Authentication\AuthenticationMethod;
+use Symfony\Component\Security\Core\Authentication\Token\AbstractToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 use function in_array;
 use function sprintf;
+use function time;
 
 /**
  * A body's chair and secretary and the administrators manage the body's custom SCIM groups. A
@@ -301,7 +303,10 @@ final class ScimGroupVoterTest extends DatabaseTestCase
 
     public function testAnMfaInScopeUserWithoutEnrolmentIsDenied(): void
     {
-        $this->authenticate(8000);
+        $this->authenticate(
+            8000,
+            mfa: false,
+        );
         $body = $this->anBody();
         $token = self::getContainer()->get(TokenStorageInterface::class)->getToken();
         self::assertNotNull($token);
@@ -310,7 +315,7 @@ final class ScimGroupVoterTest extends DatabaseTestCase
         $voter = new ScimGroupVoter(
             $container->get(Security::class),
             $container->get(GroupPermissionRepository::class),
-            new MfaPolicy(true),
+            new MfaRequirement(true),
         );
 
         self::assertSame(
@@ -322,12 +327,13 @@ final class ScimGroupVoterTest extends DatabaseTestCase
             ),
         );
 
-        $user = $token->getUser();
         self::assertInstanceOf(
-            User::class,
-            $user,
+            AbstractToken::class,
+            $token,
         );
-        $user->totpSecret = 'enrolled';
+        $token->setAuthenticationProofs([
+            AuthenticationMethod::MULTIPLE_FACTORS => time(),
+        ]);
         self::assertSame(
             Voter::ACCESS_GRANTED,
             $voter->vote(

@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Message\Activity;
 
 /**
- * Re-sends the double-opt-in confirmation email for an external sign-up whose original was lost. Mirrors
- * {@see \App\Message\User\PasswordResetRequestEmail}: the controller dispatches this unconditionally and the handler
- * performs the existence check off the request thread, so response timing never reveals whether an address
- * is signed up.
+ * Re-sends the double-opt-in confirmation email for an external sign-up whose original was lost. The controller
+ * dispatches this unconditionally and the handler performs the existence check off the request thread, so response
+ * timing never reveals whether an address is signed up.
  */
 class ExternalSignupResendVerificationEmail
 {

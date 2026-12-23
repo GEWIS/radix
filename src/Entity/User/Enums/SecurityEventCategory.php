@@ -13,9 +13,6 @@ use Symfony\Component\Translation\TranslatableMessage;
 enum SecurityEventCategory: string
 {
     case Authentication = 'authentication';
-    case Session = 'session';
-    case MultiFactor = 'multi_factor';
-    case Password = 'password';
     case Elevation = 'elevation';
     case Delegation = 'delegation';
     case Api = 'api';
@@ -25,9 +22,6 @@ enum SecurityEventCategory: string
     {
         return match ($this) {
             self::Authentication => new TranslatableMessage('Authentication'),
-            self::Session => new TranslatableMessage('Sessions'),
-            self::MultiFactor => new TranslatableMessage('Multi-factor authentication'),
-            self::Password => new TranslatableMessage('Passwords'),
             self::Elevation => new TranslatableMessage('Confirmation'),
             self::Delegation => new TranslatableMessage('Impersonation'),
             self::Api => new TranslatableMessage('API'),

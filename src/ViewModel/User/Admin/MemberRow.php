@@ -30,7 +30,6 @@ final readonly class MemberRow
         public bool $hidden,
         public bool $deleted,
         public bool $expired,
-        public bool $mfaEnabled,
         public array $roleBadges,
     ) {
     }
@@ -76,7 +75,6 @@ final readonly class MemberRow
             hidden: $member->hidden,
             deleted: $member->deleted,
             expired: $member->isExpired(),
-            mfaEnabled: null !== $user && $user->isTotpAuthenticationEnabled(),
             roleBadges: $roleBadges,
         );
     }

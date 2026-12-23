@@ -39,13 +39,12 @@ final class RealtimeTopics
     }
 
     /**
-     * Derived from the series rather than being it. Topics are rendered into the page and sent in the subscribe
-     * request's query string, and the series is what {@see \App\Security\User\PersistentSignatureRememberMeHandler}
-     * recognises a session by.
+     * Derived from the PHP session id rather than being it. Topics are rendered into the page and sent in the
+     * subscribe request's query string.
      */
     public function session(
         string $firewallName,
-        string $series,
+        string $sessionId,
     ): string {
         return sprintf(
             'gewis/session/%s/%s',
@@ -53,7 +52,7 @@ final class RealtimeTopics
             substr(
                 hash_hmac(
                     'sha256',
-                    $series,
+                    $sessionId,
                     $this->secret,
                 ),
                 0,

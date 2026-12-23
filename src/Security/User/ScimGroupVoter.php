@@ -37,7 +37,7 @@ final class ScimGroupVoter extends Voter
     public function __construct(
         private readonly Security $security,
         private readonly GroupPermissionRepository $groupPermissionRepository,
-        private readonly MfaPolicy $mfaPolicy,
+        private readonly MfaRequirement $mfaRequirement,
     ) {
     }
 
@@ -71,8 +71,8 @@ final class ScimGroupVoter extends Voter
         $user = $token->getUser();
         if (
             $user instanceof User
-            && $this->mfaPolicy->isRequiredFor($user)
-            && !$this->mfaPolicy->hasEnrolled($user)
+            && $this->mfaRequirement->isRequiredFor($user)
+            && !$this->mfaRequirement->isSatisfiedByToken($token)
         ) {
             return false;
         }

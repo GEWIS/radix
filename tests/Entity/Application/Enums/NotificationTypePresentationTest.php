@@ -10,8 +10,6 @@ use App\Security\User\Firewall;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-use function in_array;
-
 /**
  * A notification's appearance lives in the enum: its icon, topic, summary line and link. A wrong entry only shows in
  * the notification centre, so every case is checked here.
@@ -19,18 +17,6 @@ use function in_array;
 #[CoversClass(NotificationType::class)]
 final class NotificationTypePresentationTest extends TestCase
 {
-    /**
-     * The account events are the ones about the member's own sign-in, which are shown one at a time rather than rolled
-     * into a summary.
-     */
-    private const array SECURITY = [
-        NotificationType::SignIn,
-        NotificationType::PasswordChanged,
-        NotificationType::MfaEnabled,
-        NotificationType::MfaDisabled,
-        NotificationType::BackupCodesRegenerated,
-    ];
-
     private const array PROPOSAL_STATES = [
         NotificationType::ActivityProposalScheduled,
         NotificationType::ActivityProposalDeclined,
@@ -77,40 +63,16 @@ final class NotificationTypePresentationTest extends TestCase
             'fa-calendar-day',
             NotificationType::ActivityPublished->icon(),
         );
-        self::assertSame(
-            'fa-right-to-bracket',
-            NotificationType::SignIn->icon(),
-        );
-        self::assertSame(
-            'fa-key',
-            NotificationType::PasswordChanged->icon(),
-        );
-        self::assertSame(
-            'fa-lock',
-            NotificationType::MfaEnabled->icon(),
-        );
-        self::assertSame(
-            'fa-unlock',
-            NotificationType::MfaDisabled->icon(),
-        );
         self::assertNotSame(
             NotificationType::SignupClosing->icon(),
             NotificationType::ActivityProposalScheduled->icon(),
         );
     }
 
-    /**
-     * Only the account events cannot be summarised, because a count hides the sign-in the reader wants to see.
-     */
-    public function testOnlyAccountEventsAreKeptApartAcrossSubjects(): void
+    public function testEveryKindGroupsItsSubjects(): void
     {
         foreach (NotificationType::cases() as $type) {
-            self::assertSame(
-                !in_array(
-                    $type,
-                    self::SECURITY,
-                    true,
-                ),
+            self::assertTrue(
                 $type->groupsAcrossSubjects(),
                 $type->value,
             );
@@ -126,14 +88,6 @@ final class NotificationTypePresentationTest extends TestCase
         self::assertSame(
             NotificationCategory::Activities,
             NotificationType::ActivityPublished->category(),
-        );
-        self::assertSame(
-            NotificationCategory::SignIns,
-            NotificationType::SignIn->category(),
-        );
-        self::assertSame(
-            NotificationCategory::AccountSecurity,
-            NotificationType::BackupCodesRegenerated->category(),
         );
         self::assertSame(
             NotificationCategory::DataExports,
@@ -221,11 +175,6 @@ final class NotificationTypePresentationTest extends TestCase
 
         foreach (
             [
-                NotificationType::SignIn,
-                NotificationType::PasswordChanged,
-                NotificationType::MfaEnabled,
-                NotificationType::MfaDisabled,
-                NotificationType::BackupCodesRegenerated,
                 NotificationType::DataExportReady,
                 NotificationType::ActivityProposalAwaitingDecision,
             ] as $type
@@ -310,14 +259,6 @@ final class NotificationTypePresentationTest extends TestCase
             NotificationType::ActivityPublished->manyRoute(),
         );
 
-        foreach (self::SECURITY as $type) {
-            self::assertSame(
-                'user_security_index',
-                $type->route(Firewall::Main),
-                $type->value,
-            );
-        }
-
         foreach (NotificationType::cases() as $type) {
             self::assertNotSame(
                 '',
@@ -327,42 +268,6 @@ final class NotificationTypePresentationTest extends TestCase
             self::assertNotSame(
                 '',
                 $type->manyRoute(Firewall::Main),
-                $type->value,
-            );
-        }
-    }
-
-    /**
-     * A security notice is emailed from its own handler and opens with a sentence naming the account; a notice that
-     * goes out in a digest has no such opening.
-     */
-    public function testOnlySecurityNoticesHaveAnEmailSummary(): void
-    {
-        foreach (NotificationType::cases() as $type) {
-            $summary = $type->emailSummary('lid@example.org');
-
-            if (
-                in_array(
-                    $type,
-                    self::SECURITY,
-                    true,
-                )
-            ) {
-                self::assertNotNull(
-                    $summary,
-                    $type->value,
-                );
-                self::assertStringContainsString(
-                    'lid@example.org',
-                    $summary,
-                    $type->value,
-                );
-
-                continue;
-            }
-
-            self::assertNull(
-                $summary,
                 $type->value,
             );
         }

@@ -21,7 +21,7 @@ make seed       # load fixtures into both databases, rebuild the projection, pre
 ```
 
 - The app answers at `http://localhost:$APP_PORT` (`APP_PORT` defaults to 80). `GET /health` is the liveness check; Swagger UI is at `/api-docs`. Other services (MailPit, RabbitMQ, Mercure, databases) and their ports are in `compose.yaml`.
-- Seeded login: member number `8000`, password `gewiswebgewis`. `8000` holds both `ROLE_ADMIN` and `ROLE_REGISTER_ADMIN`, `8001` only the former, `8002` only the latter. The register is reached with the same account.
+- Seeded login: use **Sign in with GEWIS account** against the development Authentik; member `8000` holds both `ROLE_ADMIN` and `ROLE_REGISTER_ADMIN`, `8001` only the former, `8002` only the latter. `make seed` sets the password `gewiswebgewis` on every SCIM-synced development account, so sign in as `m8000` with that password. Authentik's mail, including password recovery, lands in Mailpit. The register is reached with the same account.
 - Migrations already ran: they fire one-shot on container start. `make migrate` runs both sets by hand.
 - Outbound mail lands in MailPit.
 - Hot reload covers almost everything: FrankenPHP reloads workers on source changes and the dev entrypoint watches `assets/`. Reach for `make cc` or a restart only if something genuinely will not budge.
@@ -80,7 +80,7 @@ How the projection is maintained, migration commands and caching: `src/Entity/AG
 - API Platform 5 serves almost all of `^/api` alongside hand-written endpoints in `src/Controller/Api`.
 - Messenger (RabbitMQ in dev, in-memory in test) and Scheduler; Symfony Workflow for revisions.
 - Twig + Stimulus (TypeScript via SWC) + Live Components; Bootstrap, Font Awesome, Sass, asset-mapper. No npm; third-party JS is vendored under `assets/vendor/`.
-- Altcha (captcha on public forms), Stripe, Listmonk, Mercure, Mailer (MailPit in dev), Notifier, Matomo (production only), `scheb/2fa`.
+- Altcha (captcha on public forms), Stripe, Listmonk, Mercure, Mailer (MailPit in dev), Notifier, Matomo (production only). Members sign in through Authentik with Symfony's native OIDC authenticator; Authentik owns passwords, MFA and account recovery.
 
 ## Layout
 
@@ -101,7 +101,7 @@ src/
   Message/          Messenger messages          MessageHandler/  #[AsMessageHandler] handlers
   Monolog/          processors adding context to every record
   Repository/       Doctrine repositories       Scheduler/       Scheduler providers (flat)
-  Security/         user checkers, voters, remember-me, API authentication
+  Security/         user checkers, voters, OIDC authentication, sudo
   Serializer/       serializer context builders and normalizers
   Service/          domain services             State/           API Platform providers and processors
   Twig/             Extensions/ and Components/<Namespace>/ (Live components)
@@ -129,7 +129,7 @@ Twig: `templates/components/<Namespace>/` holds Live component templates paired 
 ## Logging
 
 - **Ordinary logging** is `LoggerInterface` on the default channel. In production a `fingers_crossed` handler buffers `debug` and `info` until the same request fails; `warning` and above pass through. Anything that must survive a successful request MUST be at least a `warning`.
-- **Account events** (sign-in, session torn down, second factor off, impersonation) never use the plain logger; see `src/Security/AGENTS.md`.
+- **Account events** (sign-in, sign-out, sudo grant or refusal, impersonation) never use the plain logger; see `src/Security/AGENTS.md`.
 
 ## Configuration variables
 

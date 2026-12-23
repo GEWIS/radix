@@ -69,7 +69,7 @@ doctrine:
                 # writes `scimId`, `scimSyncedAt` and `scimHash` through the ORM after a successful push, and the
                 # projection rebuild never assigns them, so they survive every rebuild.
                 #
-                # Do NOT add `User` or `UserRole`: MFA toggles and admin role grants must take effect immediately.
+                # Do NOT add `User` or `UserRole`: admin role grants and revocations must take effect immediately.
                 second_level_cache:
                     enabled: true
                     log_enabled: '%kernel.debug%'

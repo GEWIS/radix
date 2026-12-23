@@ -25,6 +25,8 @@ framework:
         enabled: true
         cookie_samesite: strict
         name: GWS_SESSION
+        # Keep the session cookie across browser restarts for the same 30-day maximum as the Valkey session.
+        cookie_lifetime: '%app.session_lifetime%'
         handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\RedisSessionHandler
         # The last-used timestamp otherwise changes every second, so a request that read the session still rewrites all
         # of it and can overwrite what another request wrote in the meantime. Nothing reads the timestamp, and the TTL
@@ -37,13 +39,6 @@ framework:
                 base_uri: '%env(SUPREMUM_API_HOST)%'
                 headers:
                     X-Api-Key: '%env(SUPREMUM_API_KEY)%'
-                timeout: 2
-                max_duration: 4
-            # The association's own pwned-passwords lookup, which takes the whole SHA-1 hash of a password (in
-            # capitals) as its path and returns a bare `0` or `1`. A user is waiting on the form that calls it,
-            # hence the short timeouts.
-            pwned_passwords.client:
-                base_uri: 'https://pwned-passwords.gewis.nl/api/'
                 timeout: 2
                 max_duration: 4
             # The association agenda the option calendar renders behind the days bodies request. Only the sync command

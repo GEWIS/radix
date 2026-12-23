@@ -145,7 +145,7 @@ class Bell
         $notifications = $this->notificationRepository->findRecentFor(
             $this->windowStart(),
             $user,
-            $this->rolesOf($user),
+            $this->rolesOf(),
             self::FETCH,
         );
 
@@ -174,7 +174,6 @@ class Bell
                 : $this->contextResolver->resolve(
                     $notification->type,
                     $context,
-                    $language,
                 );
 
             if (null === $name) {
@@ -359,7 +358,7 @@ class Bell
         $notifications = $this->notificationRepository->findRecentFor(
             $this->windowStart(),
             $user,
-            $this->rolesOf($user),
+            $this->rolesOf(),
             self::FETCH,
         );
 
@@ -449,16 +448,21 @@ class Bell
     }
 
     /**
-     * Every role the viewer has, hierarchy included. Security provides these as names, and the hierarchy contains
-     * some that are not roles anything can be addressed to, which drop out here.
+     * Every role the viewer's token has, hierarchy included. The token carries the roles the login actually granted,
+     * so a protected role withheld for want of MFA is absent here as well, and the hierarchy contains some roles that
+     * nothing can be addressed to, which drop out here.
      *
      * @return list<UserRoles>
      */
-    private function rolesOf(User $user): array
+    private function rolesOf(): array
     {
         $roles = [];
+        $token = $this->security->getToken();
+        $tokenRoles = null === $token
+            ? []
+            : $token->getRoleNames();
 
-        foreach ($this->roleHierarchy->getReachableRoleNames($user->getRoles()) as $name) {
+        foreach ($this->roleHierarchy->getReachableRoleNames($tokenRoles) as $name) {
             $role = UserRoles::tryFrom($name);
 
             if (null === $role) {
@@ -474,12 +478,11 @@ class Bell
     /**
      * The member reading the centre, or null when no user has finished signing in. The role above is only checked when
      * a live action comes back over HTTP; the first render happens inside a template, where nothing checks it. That
-     * makes this the one place both paths pass through, and a sign-in waiting on its second factor already has the
-     * member on the token, so reading the user alone would show their notifications to anyone with the password.
+     * makes this the one place both paths pass through.
      */
     private function currentUser(): ?User
     {
-        if (!$this->security->isGranted('IS_AUTHENTICATED_REMEMBERED')) {
+        if (!$this->security->isGranted('IS_AUTHENTICATED_FULLY')) {
             return null;
         }
 

@@ -8,7 +8,6 @@ use App\Entity\Application\Enums\AlertTypes;
 use App\Entity\Application\Enums\NotificationType;
 use App\Entity\Application\Notification;
 use App\Entity\User\User;
-use App\Service\Application\DeviceDescription;
 use App\Service\Application\NotificationContextResolver;
 use App\Service\Application\NotificationSubjectResolver;
 use App\Service\Application\RealtimeNotificationChannel;
@@ -32,7 +31,7 @@ final class RealtimeNotificationChannelTest extends TestCase
 
     public function testANotificationForEveryoneGoesOutOnThePublicTopic(): void
     {
-        $this->channel()->deliver($this->notification(origin: ['browser' => 'Chrome 124', 'system' => 'Windows 11']));
+        $this->channel()->deliver($this->notification(origin: ['activityName' => 'Gala', 'activity' => '1']));
 
         self::assertSame(
             ['gewis/public'],
@@ -43,7 +42,7 @@ final class RealtimeNotificationChannelTest extends TestCase
 
     public function testANotificationForOneMemberGoesOutOnTheirPrivateTopic(): void
     {
-        $notification = $this->notification(origin: ['browser' => 'Chrome 124', 'system' => 'Windows 11']);
+        $notification = $this->notification(origin: ['activityName' => 'Gala', 'activity' => '1']);
         $notification->setRecipient(
             $this->member('8025'),
             null,
@@ -58,20 +57,16 @@ final class RealtimeNotificationChannelTest extends TestCase
         self::assertTrue($this->updates[0]->isPrivate());
     }
 
-    /**
-     * A notification naming a device has no subject to resolve, and dropping it would lose exactly the ones that
-     * matter most: the account warnings that outlive whatever they describe.
-     */
-    public function testANotificationWithAnOriginButNoSubjectIsStillDelivered(): void
+    public function testANotificationWithContextButNoSubjectIsStillDelivered(): void
     {
-        $this->channel()->deliver($this->notification(origin: ['browser' => 'Chrome 124', 'system' => 'Windows 11']));
+        $this->channel()->deliver($this->notification(origin: ['activityName' => 'Gala', 'list' => 'Members']));
 
         self::assertCount(
             1,
             $this->updates,
         );
         self::assertStringContainsString(
-            'Chrome 124 on Windows 11',
+            'Gala (Members)',
             $this->payload()['message']['en'],
         );
     }
@@ -102,10 +97,10 @@ final class RealtimeNotificationChannelTest extends TestCase
         ?array $origin = null,
     ): Notification {
         $notification = new Notification();
-        // A context only means something to a kind that keeps one, so these are sign-ins rather than albums.
+        // A context only means something to a kind that keeps one, so these are sign-up reminders rather than albums.
         $notification->type = null === $origin
             ? NotificationType::AlbumPublished
-            : NotificationType::SignIn;
+            : NotificationType::SignupClosing;
         $notification->level = AlertTypes::Warning;
         $notification->subjectId = $subjectId;
         $notification->context = $origin;
@@ -157,7 +152,7 @@ final class RealtimeNotificationChannelTest extends TestCase
             // No notification names a subject here: these tests are about which topic a notification is published on
             // and whether a frozen label replaces a subject, not about lookups.
             new NotificationSubjectResolver([]),
-            new NotificationContextResolver(new DeviceDescription($translator)),
+            new NotificationContextResolver(),
             $translator,
             $urlGenerator,
         );

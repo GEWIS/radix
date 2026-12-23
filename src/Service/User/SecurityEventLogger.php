@@ -33,9 +33,9 @@ use function mb_substr;
  * copy that survives a request that later failed. {@see SecurityLog} takes the events worth querying later, and is
  * what the administration reads and a data export includes.
  *
- * Recording is best effort in the same sense {@see SecurityNotifier} is: the thing being recorded has already
- * happened, and a database that will not take the row must not turn a completed sign-in into an error page. What it
- * must never do is fail silently, so the failure is itself logged.
+ * Recording is best effort: the thing being recorded has already happened, and a database that will not take the row
+ * must not turn a completed sign-in into an error page. What it must never do is fail silently, so the failure is
+ * itself logged.
  */
 #[WithMonologChannel('security')]
 final readonly class SecurityEventLogger
@@ -56,8 +56,8 @@ final readonly class SecurityEventLogger
 
     /**
      * @param array<string, scalar|null> $detail  what this event needs beyond the account and the firewall: the
-     *                                            series that ended, the route that refused, the reason it did.
-     *                                            Never a token, a password or a session identifier.
+     *                                            route that refused, the reason it did, whether MFA was used.
+     *                                            Never a token or a session identifier.
      * @param Request|null               $request the request being handled, for the few callers with a request the
      *                                            stack does not have (a sub-request, a listener acting on an event's
      *                                            own request)

@@ -105,7 +105,6 @@ final class SudoStashTest extends TestCase
                 'title' => 'Half a page',
                 'password' => 'hunter2',
                 'plainPassword' => 'hunter2',
-                'mfaCode' => '123456',
                 'secret' => 'a shared secret',
             ],
             '_csrf_token' => 'a-token-that-is-long-enough',

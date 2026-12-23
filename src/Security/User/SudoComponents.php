@@ -26,7 +26,7 @@ use function is_string;
  * Read by {@see \App\EventListener\User\SudoRefreshListener}, which extends a grant for a write to one of these and
  * not for a write to any other component: a vote or a sign-up is a write like any other, and a page with one would
  * otherwise keep the administration open for as long as it was left there. A component this cannot place returns
- * false, which costs a user a prompt they need not have had and never keeps a grant open longer.
+ * false, which costs a user a step-up they need not have had and never keeps a grant open longer.
  */
 final readonly class SudoComponents
 {

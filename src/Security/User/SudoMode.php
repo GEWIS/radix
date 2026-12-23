@@ -18,11 +18,11 @@ use function max;
 /**
  * Time-bounded "sudo mode" grant, stored in Valkey under the firewall and PHP session it was given on.
  *
- * One sliding expiration, extended by every guarded write so a long edit is not interrupted by a prompt part of the
+ * One sliding expiration, extended by every guarded write so a long edit is not interrupted by a step-up part of the
  * way through it. A GET does not extend it, so an idle page still expires.
  *
- * Granted by the sudo-confirmation flow after the user re-proves identity; either by providing their password or their
- * password + MFA if that is enabled for their account. Checked by {@see SudoVoter} on the 'SUDO' attribute.
+ * Granted after an OIDC login returns a fresh authentication from the identity provider. Checked by {@see SudoVoter}
+ * on the 'SUDO' attribute.
  *
  * A grant is scoped to the firewall it was given on and the account it was given to. One browser has one PHP
  * session, so a single key would let a grant given to one account unlock the administration for whichever account
@@ -30,7 +30,7 @@ use function max;
  *
  * The grant has a key of its own instead of being stored on the session because sessions are read and written whole
  * and Valkey does not lock them. A request from a second tab that read the session before the grant was written puts
- * its copy back afterwards, which would drop the grant and return the user to the prompt they had just completed. A
+ * its copy back afterwards, which would drop the grant and return the user to the step-up they had just completed. A
  * SETEX on a single key cannot be overwritten that way.
  *
  * The key includes the PHP session ID, so a grant is unreachable once that session ends and session.use_strict_mode
@@ -73,7 +73,7 @@ final class SudoMode
      * otherwise keep a grant valid without user interaction.
      *
      * An expired grant is not revived, and nothing is written where there is no grant: this runs on every
-     * authenticated write, and would otherwise create a key for a user who never confirmed.
+     * authenticated write, and would otherwise create a key for a user who never re-authenticated.
      */
     public function touch(): void
     {
@@ -99,26 +99,6 @@ final class SudoMode
         }
 
         $this->redis->del($key);
-    }
-
-    /**
-     * Drops the grant of a session other than the one making this request, which is what signing another device out
-     * has to do. Without it the grant would outlive the session it was given on by up to its own expiry.
-     */
-    public function revokeSession(
-        Firewall $firewall,
-        string $phpSessionId,
-    ): void {
-        if ('' === $phpSessionId) {
-            return;
-        }
-
-        $this->redis->del(
-            self::KEY_PREFIX . $this->session->of(
-                $firewall,
-                $phpSessionId,
-            ),
-        );
     }
 
     /**

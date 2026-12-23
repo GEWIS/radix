@@ -10,19 +10,10 @@ parameters:
     app.locales: en|nl
     # Default for the infra-level maintenance flag so an unset variable resolves to "off" rather than null.
     env(MAINTENANCE): ''
+    # Deployments require the identity provider's MFA proof for protected roles; development disables the gate.
+    env(MFA_ENFORCEMENT): 'true'
     # Names this container's log file on the shared `data` volume; compose.yaml gives each worker its own.
     env(LOG_NAME): 'app'
-    # MFA enforcement defaults to `true` so any unrecognised environment fails safe. Overridden per environment in
-    # `when@dev:` (driven by `MFA_ENFORCEMENT` so individual developers can flip enrolment on/off in `.env.local`;
-    # because the parameter is read once at first service instantiation under FrankenPHP's worker mode, the web
-    # container must be restarted after changing the value), `when@test:` (hardcoded false so CI need not set up
-    # TOTP), and `when@prod:` (hardcoded true, immutable, regardless of any environment variable).
-    app.mfa.enforcement_enabled: true
-    # A developer sets the variable in `.env.local`, which is not committed, so anything that compiles the development
-    # container without one (the PHPStan workflow does, to give the Symfony and Doctrine extensions a container and a
-    # mapping to read) has nothing to resolve `when@dev:` against and fails outright. Defaulted to `true` for the same
-    # reason the parameter above is: an environment that says nothing gets enforcement.
-    env(MFA_ENFORCEMENT): 'true'
     # The transport a message lands on once every retry is spent. Named here rather than in `messenger.yaml` alone
     # because the administration's queue page reads the same transport back, and the two must not differ.
     app.messenger.failure_transport: 'failed'
@@ -36,6 +27,12 @@ parameters:
     # address, because the legacy systems look members up by it; development points it at the test
     # domain in `.env.local`, production leaves the association's own domain.
     env(SCIM_MEMBER_EMAIL_DOMAIN): 'gewis.nl'
+    # OIDC sign-in through Authentik. Development points these at the stack's Authentik; a
+    # deployment supplies its own issuer and client credentials. The HTTP client translates the
+    # public issuer to the internal address the application uses when the two differ.
+    env(OIDC_ISSUER_URL): 'http://localhost:9000/application/o/radix/'
+    env(OIDC_CLIENT_ID): 'radix'
+    env(OIDC_CLIENT_SECRET): 'unused'
     # On the shared `data` volume, so the IP databases `app:user:update-ip-databases` fetches on a worker are the
     # ones the application reads; the entrypoint seeds them from the image until that command has run once.
     app.geoip.directory: '%kernel.project_dir%/data/geoip'
@@ -57,10 +54,6 @@ parameters:
     # The Education Officer: who a member sends a summary to, and who takes a complaint about a course to the
     # department. Read by the education pages through the `education_email` Twig global.
     app.email.education: 'co@gewis.nl'
-    # Whether a new password is checked against the association's own pwned-passwords lookup. On in production and off
-    # in `when@dev:` and `when@test:` below: the service is not something a development machine or the test suite should
-    # be calling, and a failed lookup deliberately refuses the password rather than letting it through.
-    app.user.compromised_password_check_enabled: true
     # A university address stops working once a member graduates, and the association can no longer reach them the day
     # it does. Members on one of these are asked to give the board an address that outlives their studies.
     app.user.student_email_domain: '@student.tue.nl'
@@ -148,7 +141,6 @@ services:
             $defaultLocale: '%kernel.default_locale%' # string
             $supportedLocales: '%kernel.enabled_locales%' # array
             $enabledLocales: '%kernel.enabled_locales%' # array
-            $mfaEnforcementEnabled: '%app.mfa.enforcement_enabled%' # bool
             $memberEmailDomain: '%env(string:SCIM_MEMBER_EMAIL_DOMAIN)%' # string
             $internalAffairsEmail: '%app.email.internal_affairs%' # string
             $tueRanges: '%app.education.tue_ranges%' # array
@@ -198,7 +190,6 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
-            - '../src/Security/User/HandlerRegistry.php'
             # Value objects the container should not construct: they are built from entities at the point of use, and
             # their constructors are deliberately not public.
             - '../src/ViewModel/'
@@ -249,18 +240,13 @@ services:
                 userName: '%env(PUBLIC_ARCHIVE_USERNAME)%'
                 password: '%env(PUBLIC_ARCHIVE_PASSWORD)%'
 
-    # The external-application signing service uses the bundle-managed JWS builder and the association's key set. Both
-    # are referenced by their bundle service id because several of each exist and autowiring cannot pick by type.
-    App\Service\User\ExternalAppService:
+    App\Security\User\OidcHttpClient:
         arguments:
-            $jwsBuilder: '@jose.jws_builder.external_app'
-            $signingKeySet: '@jose.key_set.external_app_signing'
+            $inner: '@http_client'
+            $publicUrl: '%env(AUTHENTIK_PUBLIC_URL)%'
+            $internalUrl: '%env(AUTHENTIK_INTERNAL_URL)%'
 
 when@dev:
-    parameters:
-        app.mfa.enforcement_enabled: '%env(bool:MFA_ENFORCEMENT)%'
-        app.user.compromised_password_check_enabled: false
-
     services: &fixture_services
         # `_defaults` applies per services block, so this one gets none of the block above's: without it the fixtures
         # are registered untagged and `app:fixtures:load` is not a command at all. The binds are not repeated because
@@ -274,10 +260,6 @@ when@dev:
         App\Command\Application\LoadFixturesCommand: ~
 
 when@test:
-    parameters:
-        app.mfa.enforcement_enabled: false
-        app.user.compromised_password_check_enabled: false
-
     services:
         <<: *fixture_services
         # Kernel and browser tests must never reach an identity provider: the sync talks to an
@@ -289,8 +271,8 @@ when@test:
         # autoconfiguration also removes the `doctrine.middleware` tag.
         App\Doctrine\Middleware\SetRoleMiddleware:
             autoconfigure: false
-
-when@prod:
-    parameters:
-        app.mfa.enforcement_enabled: true
-        app.user.compromised_password_check_enabled: true
+        App\Tests\Support\TestLoginController:
+            public: true
+            tags:
+                - { name: controller.service_arguments }
+        App\Tests\Support\TestAuthenticationEntryPoint: ~

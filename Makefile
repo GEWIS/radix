@@ -40,7 +40,7 @@ BROWSER_PROCESSES ?= 4
 help: ## Outputs this help screen
 	@grep -E '(^[a-zA-Z0-9\./_-]+:.*?##.*$$)|(^##)' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}{printf "\033[32m%-30s\033[0m %s\n", $$1, $$2}' | sed -e 's/\[32m##/[33m/'
 
-seed: ## Reset the development databases and the SCIM source: clear the source, reload the fixtures and sync everything (run after `make start`)
+seed: ## Reset the development databases and the SCIM source: clear the source, reload the fixtures, sync everything and set the development password (run after `make start`)
 	@# The stack's app waits for the Authentik worker blueprint, so the source is normally ready already; still
 	@# wait here for a stack that was started another way, and for the worker to finish applying the blueprint.
 	@$(DOCKER_COMP) exec -T app sh -c 'i=0; while [ $$i -lt 150 ]; do curl --fail --silent --output /dev/null --header "Authorization: Bearer $$SCIM_AUTHENTIK_TOKEN" "$${AUTHENTIK_INTERNAL_URL%/}/source/scim/radix/v2/ServiceProviderConfig" && exit 0; i=$$((i+1)); sleep 2; done; echo "The SCIM source did not become ready within five minutes." >&2; exit 1'
@@ -57,6 +57,16 @@ seed: ## Reset the development databases and the SCIM source: clear the source, 
 	@$(SYMFONY) database:mailinglist:fetch
 	@# Synchronous, so the fixture state is on the source when this returns.
 	@$(SYMFONY) app:scim:sync --no-interaction
+	@# Give the synced development accounts a known password so a fresh seed needs no recovery step.
+	@echo "Setting the development password on the SCIM users..."
+	@log=$$(mktemp); \
+	if ! $(DOCKER_COMP) exec -T -e AUTHENTIK_LOG_LEVEL=warning authentik-worker sh -c 'ak shell < /scripts/seed-dev-passwords.py' >"$$log" 2>&1; then \
+		cat "$$log"; \
+		rm -f "$$log"; \
+		exit 1; \
+	fi; \
+	tail -n 1 "$$log"; \
+	rm -f "$$log"
 
 # --no-fill leaves new entries with an empty <target/> in BOTH locales, and an empty target is used AS the
 # translation, so the interface renders blank until every one is filled. Fill them before committing.

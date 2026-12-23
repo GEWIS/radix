@@ -6,7 +6,6 @@ namespace App\Tests\Integration\Service\Application;
 
 use App\Service\Application\RealtimeAuthorization;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorToken;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -48,27 +47,6 @@ final class RealtimeAuthorizationTest extends KernelTestCase
         self::assertNotContains(
             'gewis/members',
             $this->topicsFor(null),
-        );
-    }
-
-    /**
-     * A sign-in still waiting on its second factor has the member on the token but has not signed in yet. Granting
-     * it their topic would push their notifications to anyone who has the password.
-     */
-    public function testASignInWaitingOnItsSecondFactorGetsNoTopicOfItsOwn(): void
-    {
-        self::assertSame(
-            ['gewis/public'],
-            $this->topicsFor(new TwoFactorToken(
-                new UsernamePasswordToken(
-                    $this->member(),
-                    'main',
-                    ['ROLE_USER'],
-                ),
-                null,
-                'main',
-                ['totp'],
-            )),
         );
     }
 
@@ -178,7 +156,7 @@ final class RealtimeAuthorizationTest extends KernelTestCase
                 'app_realtime_grant',
             ],
             [
-                '/en/user/security',
+                '/en/user/settings/general',
                 'app_realtime_grant',
             ],
         ];

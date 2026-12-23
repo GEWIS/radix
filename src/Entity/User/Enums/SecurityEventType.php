@@ -22,38 +22,9 @@ enum SecurityEventType: string
     // Getting in, and failing to.
     case SignInSucceeded = 'sign_in_succeeded';
     case SignInFailed = 'sign_in_failed';
-    case SignInThrottled = 'sign_in_throttled';
     case SignInRefused = 'sign_in_refused';
     case SignedOut = 'signed_out';
-    case SessionResumed = 'session_resumed';
-
-    // What happened to a session after it was opened.
-    case SessionEndedWithoutCookie = 'session_ended_without_cookie';
-    case SessionEndedUnknownSeries = 'session_ended_unknown_series';
-    case SessionEndedCredentialsChanged = 'session_ended_credentials_changed';
-    case SessionEndedDeviceChanged = 'session_ended_device_changed';
-    case SessionSignatureRejected = 'session_signature_rejected';
-    case SessionExpired = 'session_expired';
-    case RememberMeTokenUnrecognised = 'remember_me_token_unrecognised';
-    case RememberMeTokenReplayed = 'remember_me_token_replayed';
-    case CrossFirewallTokenRejected = 'cross_firewall_token_rejected';
-    case SessionTerminated = 'session_terminated';
-    case SessionsTerminated = 'sessions_terminated';
     case ReloginForced = 'relogin_forced';
-
-    // The second factor.
-    case MfaChallengeSucceeded = 'mfa_challenge_succeeded';
-    case MfaChallengeFailed = 'mfa_challenge_failed';
-    case MfaEnabled = 'mfa_enabled';
-    case MfaDisabled = 'mfa_disabled';
-    case BackupCodeUsed = 'backup_code_used';
-    case BackupCodesRegenerated = 'backup_codes_regenerated';
-
-    // The first one.
-    case PasswordChanged = 'password_changed';
-    case PasswordResetRequested = 'password_reset_requested';
-    case PasswordResetCompleted = 'password_reset_completed';
-    case PasswordResetRejected = 'password_reset_rejected';
 
     // Re-proving an open session before it may do something serious.
     case SudoGranted = 'sudo_granted';
@@ -70,39 +41,15 @@ enum SecurityEventType: string
     // What was done with the account itself.
     case DataExportRequested = 'data_export_requested';
     case DataExportDownloaded = 'data_export_downloaded';
-    case ExternalAppAuthorised = 'external_app_authorised';
 
     public function category(): SecurityEventCategory
     {
         return match ($this) {
             self::SignInSucceeded,
             self::SignInFailed,
-            self::SignInThrottled,
             self::SignInRefused,
             self::SignedOut,
-            self::SessionResumed => SecurityEventCategory::Authentication,
-            self::SessionEndedWithoutCookie,
-            self::SessionEndedUnknownSeries,
-            self::SessionEndedCredentialsChanged,
-            self::SessionEndedDeviceChanged,
-            self::SessionSignatureRejected,
-            self::SessionExpired,
-            self::RememberMeTokenUnrecognised,
-            self::RememberMeTokenReplayed,
-            self::CrossFirewallTokenRejected,
-            self::SessionTerminated,
-            self::SessionsTerminated,
-            self::ReloginForced => SecurityEventCategory::Session,
-            self::MfaChallengeSucceeded,
-            self::MfaChallengeFailed,
-            self::MfaEnabled,
-            self::MfaDisabled,
-            self::BackupCodeUsed,
-            self::BackupCodesRegenerated => SecurityEventCategory::MultiFactor,
-            self::PasswordChanged,
-            self::PasswordResetRequested,
-            self::PasswordResetCompleted,
-            self::PasswordResetRejected => SecurityEventCategory::Password,
+            self::ReloginForced => SecurityEventCategory::Authentication,
             self::SudoGranted,
             self::SudoRefused => SecurityEventCategory::Elevation,
             self::ImpersonationStarted,
@@ -110,8 +57,7 @@ enum SecurityEventType: string
             self::ApiTokenRejected,
             self::ApiRateLimitExceeded => SecurityEventCategory::Api,
             self::DataExportRequested,
-            self::DataExportDownloaded,
-            self::ExternalAppAuthorised => SecurityEventCategory::Account,
+            self::DataExportDownloaded => SecurityEventCategory::Account,
         };
     }
 
@@ -119,65 +65,29 @@ enum SecurityEventType: string
      * How loudly the event is written to the log. The `security` channel keeps everything from `info` up
      * unconditionally, so this decides what an alert on the file would be built to watch rather than whether the
      * record survives at all.
-     *
-     * Ordinary use is `info`; something a member should look at is `notice`; something that suggests an attempt on an
-     * account is `warning`; and `critical` is reserved for a token presented twice, which is either theft or a bug in
-     * our own rotation, and is the only one of these that signs an account out of every device at once.
      */
     public function level(): string
     {
         return match ($this) {
             self::SignInSucceeded,
             self::SignedOut,
-            self::SessionResumed,
-            self::SessionExpired,
-            self::SessionTerminated,
-            self::SessionsTerminated,
-            self::MfaChallengeSucceeded,
             self::SudoGranted,
             self::DataExportRequested,
-            self::DataExportDownloaded,
-            self::ExternalAppAuthorised => LogLevel::INFO,
+            self::DataExportDownloaded => LogLevel::INFO,
             self::SignInFailed,
             self::SignInRefused,
-            self::SessionEndedCredentialsChanged,
-            self::SessionEndedWithoutCookie,
-            self::SessionEndedUnknownSeries,
-            self::MfaChallengeFailed,
-            self::MfaEnabled,
-            self::MfaDisabled,
-            self::BackupCodeUsed,
-            self::BackupCodesRegenerated,
-            self::PasswordChanged,
-            self::PasswordResetRequested,
-            self::PasswordResetCompleted,
+            self::ReloginForced,
             self::SudoRefused,
             self::ImpersonationStarted,
-            self::ImpersonationStopped,
-            self::ReloginForced => LogLevel::NOTICE,
-            self::SignInThrottled,
-            self::SessionEndedDeviceChanged,
-            self::SessionSignatureRejected,
-            self::RememberMeTokenUnrecognised,
-            self::CrossFirewallTokenRejected,
-            self::PasswordResetRejected,
+            self::ImpersonationStopped => LogLevel::NOTICE,
             self::ApiTokenRejected,
-            self::ApiRateLimitExceeded,
-            self::RememberMeTokenReplayed => LogLevel::CRITICAL,
+            self::ApiRateLimitExceeded => LogLevel::CRITICAL,
         };
     }
 
-    /**
-     * Whether a row is written beside the log line.
-     *
-     * Everything is kept except the resumption of a session from a remember-me cookie. That happens on every
-     * arrival from another site, because the session cookie is `strict` and is not sent with one, and would be most
-     * of the table inside a week while saying nothing the sign-in it follows does not already say. It is still
-     * written to the log file, where a fortnight of it is a few megabytes rather than a few million rows.
-     */
     public function isRecorded(): bool
     {
-        return self::SessionResumed !== $this;
+        return true;
     }
 
     /**
@@ -189,32 +99,9 @@ enum SecurityEventType: string
         return match ($this) {
             self::SignInSucceeded => new TranslatableMessage('Signed in'),
             self::SignInFailed => new TranslatableMessage('Sign-in failed'),
-            self::SignInThrottled => new TranslatableMessage('Sign-in throttled'),
             self::SignInRefused => new TranslatableMessage('Sign-in refused for this account'),
             self::SignedOut => new TranslatableMessage('Signed out'),
-            self::SessionResumed => new TranslatableMessage('Session resumed from a remembered device'),
-            self::SessionEndedWithoutCookie => new TranslatableMessage('Session ended: no remembered device'),
-            self::SessionEndedUnknownSeries => new TranslatableMessage('Session ended: unknown device'),
-            self::SessionEndedCredentialsChanged => new TranslatableMessage('Session ended: credentials changed'),
-            self::SessionEndedDeviceChanged => new TranslatableMessage('Session ended: browser or system changed'),
-            self::SessionSignatureRejected => new TranslatableMessage('Session ended: record could not be trusted'),
-            self::SessionExpired => new TranslatableMessage('Session expired'),
-            self::RememberMeTokenUnrecognised => new TranslatableMessage('Unrecognised remembered device presented'),
-            self::RememberMeTokenReplayed => new TranslatableMessage('Remembered device presented twice'),
-            self::CrossFirewallTokenRejected => new TranslatableMessage('Device presented on the wrong firewall'),
-            self::SessionTerminated => new TranslatableMessage('Session terminated'),
-            self::SessionsTerminated => new TranslatableMessage('Sessions terminated'),
             self::ReloginForced => new TranslatableMessage('Sign-in required again'),
-            self::MfaChallengeSucceeded => new TranslatableMessage('Second factor accepted'),
-            self::MfaChallengeFailed => new TranslatableMessage('Second factor rejected'),
-            self::MfaEnabled => new TranslatableMessage('Multi-factor authentication enabled'),
-            self::MfaDisabled => new TranslatableMessage('Multi-factor authentication disabled'),
-            self::BackupCodeUsed => new TranslatableMessage('Backup code used'),
-            self::BackupCodesRegenerated => new TranslatableMessage('Backup codes regenerated'),
-            self::PasswordChanged => new TranslatableMessage('Password changed'),
-            self::PasswordResetRequested => new TranslatableMessage('Password reset requested'),
-            self::PasswordResetCompleted => new TranslatableMessage('Password reset completed'),
-            self::PasswordResetRejected => new TranslatableMessage('Password reset link refused'),
             self::SudoGranted => new TranslatableMessage('Identity confirmed'),
             self::SudoRefused => new TranslatableMessage('Identity confirmation failed'),
             self::ImpersonationStarted => new TranslatableMessage('Impersonation started'),
@@ -223,7 +110,6 @@ enum SecurityEventType: string
             self::ApiRateLimitExceeded => new TranslatableMessage('API rate limit exceeded'),
             self::DataExportRequested => new TranslatableMessage('Data export requested'),
             self::DataExportDownloaded => new TranslatableMessage('Data export downloaded'),
-            self::ExternalAppAuthorised => new TranslatableMessage('External application authorised'),
         };
     }
 }

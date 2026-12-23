@@ -87,10 +87,14 @@ To set up radix locally, follow these steps:
 1. [Fork the repository](https://github.com/GEWIS/radix/fork).
 2. Clone your fork (`git clone git@github.com:{username}/radix.git`).
 3. Run `make start` to build and serve the application (a `.env.local` will be created for you; alter it to your needs). The first build may take 5-10 minutes.
-4. Run `make seed` to get some test data (migrations will run automatically).
+4. Run `make seed` to get some test data (migrations will run automatically). It sets the password on every SCIM-synced development account.
 5. Go to [`http://localhost/`](http://localhost/) in your browser to see the GEWIS website.
-6. Log in with membership number `8000` and the password `gewiswebgewis`.
+6. Click **Sign in with GEWIS account** and sign in through the development Authentik as `m8000` with password `gewiswebgewis` (override `AUTHENTIK_DEFAULT_PASSWORD` in `.env.local` to change it). Authentik's mail, including password recovery, arrives in MailPit.
 7. The register is part of the administration, under [`http://localhost/en/admin/`](http://localhost/en/admin/); the same sign-in works there, and member `8000` has both the website's and the register's administrator roles.
+
+Development leaves the app-side MFA requirement off (`MFA_ENFORCEMENT=false`), so a fresh seed can sign in without configuring a second factor. Set `MFA_ENFORCEMENT=true` in `.env.local` to test MFA withholding and sudo step-up after enrolling a second factor in Authentik.
+
+Sign-in persists across browser restarts for at most 30 days. The development Authentik provider session lasts 7 days and remembers MFA validation for 16 hours; it is independent of the application session, so an expired Authentik session does not end an existing website sign-in. Revocation comes from the register through SCIM and is checked on every request. SUDO-protected actions always require a fresh OIDC authentication.
 
 #### Other Accessible Services
 During development, several other services are accessible on your local machine:
@@ -99,6 +103,7 @@ During development, several other services are accessible on your local machine:
 - **MailPit** - Email testing at [`http://localhost:8025/`](http://localhost:8025/).
 - **Listmonk** - Newsletter management at [`http://localhost:8022/`](http://localhost:8022/).
 - **RabbitMQ** - Message broker management at [`http://localhost:15672/`](http://localhost:15672/).
+- **Authentik** - Identity provider at [`http://localhost:9000/`](http://localhost:9000/) (port `AUTHENTIK_PUBLIC_PORT` in `.env.local`); the development administrator password is `AUTHENTIK_ADMIN_PASSWORD` in `.env.local`.
 
 ### Deployment
 Production runs the image `registry.net.gewis.nl/radix/app` through Docker, deployed with Portainer. That name serves

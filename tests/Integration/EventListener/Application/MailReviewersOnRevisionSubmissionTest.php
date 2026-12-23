@@ -10,7 +10,6 @@ use App\Entity\Application\RevisionInterface;
 use App\Entity\Association\Member;
 use App\Entity\User\User;
 use App\Repository\Activity\ActivityRevisionRepository;
-use App\Security\User\MfaEnforcementSwitch;
 use App\Service\Application\AssociationMailboxes;
 use App\Tests\Integration\DatabaseTestCase;
 use DateTimeImmutable;
@@ -48,11 +47,6 @@ final class MailReviewersOnRevisionSubmissionTest extends DatabaseTestCase
      */
     public function testNothingIsSentWhenTheSubmitterReviewsThisThemselves(): void
     {
-        // Without this a board member's account has no ROLE_BOARD at all: enforcement is on by default and strips it
-        // from anyone who has not enrolled in multi-factor authentication, which the seed's members have not. What is
-        // under test is what happens when the submitter does have the role.
-        MfaEnforcementSwitch::setEnabled(false);
-
         $draft = $this->draft();
         $draft->setAuthor($this->aBoardMember());
         $this->authenticateAuthorOf(

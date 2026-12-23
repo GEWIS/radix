@@ -6,9 +6,6 @@ namespace App\EventListener\User;
 
 use App\Entity\User\Enums\SecurityEventType;
 use App\Service\User\SecurityEventLogger;
-use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
-use Scheb\TwoFactorBundle\Security\TwoFactor\Event\TwoFactorAuthenticationEvent;
-use Scheb\TwoFactorBundle\Security\TwoFactor\Event\TwoFactorAuthenticationEvents;
 use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -17,10 +14,8 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Exception\AccountStatusException;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
-use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
-use Symfony\Component\Security\Http\Authenticator\RememberMeAuthenticator;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
@@ -28,6 +23,8 @@ use Symfony\Component\Security\Http\Event\SwitchUserEvent;
 use Symfony\Component\Security\Http\Event\TokenDeauthenticatedEvent;
 use Throwable;
 
+use function in_array;
+use function is_array;
 use function strrchr;
 use function substr;
 
@@ -35,9 +32,7 @@ use function substr;
  * Records what the firewalls do: who signed in, who did not, who signed out, and who impersonated another account.
  *
  * It listens rather than editing the authenticators, because the same events happen through several authenticators,
- * and a listener covers all of them. Events the firewalls do not emit, such as
- * a session terminated after the fact, a password changed or a second factor turned off, are recorded where they
- * happen.
+ * and a listener covers all of them.
  */
 final readonly class SecurityAuditListener
 {
@@ -49,25 +44,22 @@ final readonly class SecurityAuditListener
     ) {
     }
 
-    /**
-     * A sign-in that still requires a second factor is recorded here all the same. A password that was accepted
-     * followed by a failed second factor is exactly the sequence worth being able to read back, and recording only
-     * completed sign-ins would leave the first half of it out.
-     */
     #[AsEventListener(event: LoginSuccessEvent::class)]
     public function onLoginSuccess(LoginSuccessEvent $event): void
     {
-        // Resuming a session from a remembered device is not a sign-in, and is recorded by
-        // {@see \App\Security\User\PersistentSignatureRememberMeHandler} instead.
-        if ($event->getAuthenticator() instanceof RememberMeAuthenticator) {
-            return;
-        }
+        $amr = $event->getPassport()->getAttribute('oidc_amr');
 
         $this->securityEvents->record(
             SecurityEventType::SignInSucceeded,
             $event->getUser()->getUserIdentifier(),
             $event->getFirewallName(),
-            ['secondFactorPending' => $event->getAuthenticatedToken() instanceof TwoFactorTokenInterface],
+            [
+                'mfa' => is_array($amr) && in_array(
+                    'mfa',
+                    $amr,
+                    true,
+                ),
+            ],
             $event->getRequest(),
         );
     }
@@ -161,30 +153,6 @@ final readonly class SecurityAuditListener
         );
     }
 
-    #[AsEventListener(event: TwoFactorAuthenticationEvents::SUCCESS)]
-    public function onSecondFactorAccepted(TwoFactorAuthenticationEvent $event): void
-    {
-        $this->securityEvents->record(
-            SecurityEventType::MfaChallengeSucceeded,
-            $event->getToken()->getUserIdentifier(),
-            $this->firewallFor($event->getRequest()),
-            [],
-            $event->getRequest(),
-        );
-    }
-
-    #[AsEventListener(event: TwoFactorAuthenticationEvents::FAILURE)]
-    public function onSecondFactorRejected(TwoFactorAuthenticationEvent $event): void
-    {
-        $this->securityEvents->record(
-            SecurityEventType::MfaChallengeFailed,
-            $event->getToken()->getUserIdentifier(),
-            $this->firewallFor($event->getRequest()),
-            [],
-            $event->getRequest(),
-        );
-    }
-
     /**
      * Who is currently being impersonated, read while the impersonation is still active. The event that ends one
      * carries the administrator it returns to, not the member it leaves.
@@ -206,7 +174,6 @@ final readonly class SecurityAuditListener
     private static function failureType(AuthenticationException $exception): SecurityEventType
     {
         return match (true) {
-            $exception instanceof TooManyLoginAttemptsAuthenticationException => SecurityEventType::SignInThrottled,
             // Everything the `UserChecker` refuses arrives as one of these: a deleted member, an expired membership,
             // the site closed to all but administrators.
             $exception instanceof AccountStatusException => SecurityEventType::SignInRefused,
@@ -215,8 +182,8 @@ final readonly class SecurityAuditListener
     }
 
     /**
-     * A password given for an account that does not exist is reported as a wrong password: `hide_user_not_found` is
-     * on, as it should be, so the difference only survives as the wrapped exception.
+     * An attempt for an account that does not exist is reported as a failed authentication: `hide_user_not_found`
+     * is on, so the difference only survives as the wrapped exception.
      */
     private static function isUnknownAccount(?Throwable $exception): bool
     {
@@ -251,7 +218,7 @@ final readonly class SecurityAuditListener
 
     /**
      * The class of the failure rather than its message: the messages are translated, and several of them are
-     * deliberately the same sentence so that the login form reveals nothing.
+     * deliberately the same sentence so that sign-in reveals nothing.
      */
     private static function reason(AuthenticationException $exception): string
     {

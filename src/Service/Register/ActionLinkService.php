@@ -17,9 +17,8 @@ use function random_bytes;
 
 /**
  * A click from a mailbox is a cross-site navigation: the token would be in the referrer of every request the page
- * makes, and the `SameSite=Strict` session cookie is not sent on it. The token is therefore exchanged for a
- * single-use hash and the page is served behind that hash, as the password reset in
- * {@see \App\Controller\User\AbstractSecurityController} is.
+ * makes, and the `SameSite=Strict` session cookie is not sent on it. The token is therefore exchanged for a single-use
+ * hash and the page is served behind that hash.
  */
 class ActionLinkService
 {

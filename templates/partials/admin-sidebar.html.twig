@@ -299,25 +299,18 @@
                     {% if is_granted('ROLE_ADMIN') %}
                     {# Every row here matches the action it belongs to. Matching the controller alone and then excluding
                        the other rows lit the wrong one as soon as a page was added. #}
-                    {% set memberAccounts = is_module_active(['user', 'admin', 'index'])
-                        or is_module_active(['user', 'admin', 'usersessions']) %}
+                    {% set memberAccounts = is_module_active(['user', 'admin', 'index']) %}
                     {{ sidebar.link(path('admin/users/index'), 'fa-user-shield', 'Users'|trans, memberAccounts) }}
 
                     {# Accounts that sign in without being a person. #}
                     {% set apiPrincipals = route starts with 'user_api_principal' %}
-                    {% set externalApps = is_module_active(['user', 'adminexternalapp']) %}
                     {% set scimSync = is_module_active(['user', 'scimsync']) %}
                     {{ sidebar.section('integrations', 'fa-plug', 'Integrations'|trans,
-                        apiPrincipals or externalApps or scimSync, [
+                        apiPrincipals or scimSync, [
                         {
                             'href': path('user_api_principal_index'),
                             'label': 'API principals'|trans,
                             'active': apiPrincipals,
-                        },
-                        {
-                            'href': path('admin/users/apps/index'),
-                            'label': 'External apps'|trans,
-                            'active': externalApps,
                         },
                         {
                             'href': path('admin/integrations/scim'),

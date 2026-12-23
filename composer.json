@@ -27,9 +27,7 @@
         "doctrine/doctrine-migrations-bundle": "^4.0.1",
         "doctrine/orm": "^3.8.0",
         "doctrine/orm-plugin-second-level-cache": "^1.0",
-        "doctrineencryptbundle/doctrine-encrypt-bundle": "^7.0.3",
         "dragonmantank/cron-expression": "^3.6",
-        "endroid/qr-code-bundle": "^7.1.0",
         "fortawesome/font-awesome": "^7.3.1",
         "intervention/image": "^4.4.3",
         "intervention/image-driver-vips": "^4.1.5",
@@ -47,9 +45,6 @@
         "php-amqplib/php-amqplib": "^3.8",
         "phpdocumentor/reflection-docblock": "^6.0.3",
         "phpstan/phpdoc-parser": "^2.6.1",
-        "scheb/2fa-backup-code": "^8.10.0",
-        "scheb/2fa-bundle": "^8.10.0",
-        "scheb/2fa-totp": "^8.10.0",
         "sensiolabs/typescript-bundle": "^0.2.2",
         "setasign/fpdf": "^1.9",
         "stripe/stripe-php": "^23.1.0",
@@ -73,7 +68,6 @@
         "symfony/messenger": "8.2.*",
         "symfony/mime": "8.2.*",
         "symfony/monolog-bundle": "^4.1.0",
-        "symfony/password-hasher": "8.2.*",
         "symfony/process": "8.2.*",
         "symfony/property-access": "8.2.*",
         "symfony/property-info": "8.2.*",
@@ -104,7 +98,7 @@
         "twig/extra-bundle": "^3.31.0",
         "twig/intl-extra": "^3.31.0",
         "twig/twig": "^3.29.0",
-        "web-token/jwt-bundle": "^4.3.0"
+        "web-token/jwt-library": "^4.3.0"
     },
     "config": {
         "allow-plugins": {

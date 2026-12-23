@@ -13,23 +13,24 @@
 {% block body %}
     <p>Dear {{ firstName }},</p>
     <p>
-        First of all, welcome, and thank you for your registration at GEWIS. Your membership number is {{ lidnr }}.<br>
-        You can use this membership number, or the email address you registered with, to log in to the website, where you
-        can, among other things, subscribe to activities and look at photos from all the fun activities that you, together
-        with the other members, have experienced. Below more information on all the functions of the website can be found,
-        but first of all, you need to choose a password.
+        First of all, welcome, and thank you for your registration at GEWIS. Your membership number is {{ lidnr }} and your
+        GEWIS account username is m{{ lidnr }}.<br>
+        Sign in to the website with your GEWIS account, where you can, among other things, subscribe to activities and look
+        at photos from all the fun activities that you, together with the other members, have experienced. Below more
+        information on all the functions of the website can be found.
     </p>
     <p>
-        Request one with the button below, using your email address and the membership number above, and we will send you
-        a link to set your password.
+        If this is your first time signing in, choose "Forgot username or password?" on the GEWIS account sign-in page.
+        Enter your username m{{ lidnr }} and we will send a link to the email address you registered with so you can set
+        your password. Once your password is set, sign in with your GEWIS account using the button below.
     </p>
-    {{ blocks.button(passwordResetUrl, 'Set your password') }}
-    {{ blocks.fallback(passwordResetUrl) }}
+    {{ blocks.button(loginUrl, 'Sign in with your GEWIS account') }}
+    {{ blocks.fallback(loginUrl) }}
     <p>
         Besides getting access to the website, you can also create a SudoSOS account, our system with which you will be
         able to buy drinks from the refrigerators and sweets you can find on the bar. You will need this account if you
-        want to get a drink at the weekly social drink (usually called the "borrel"). To do this, first, log in
-        to the GEWIS website with the password you set above. After this, go to
+        want to get a drink at the weekly social drink (usually called the "borrel"). To do this, first sign in to the
+        GEWIS website with your GEWIS account. After this, go to
         <a href="https://sudosos.gewis.nl" style="color: #C40000; text-decoration: none;" target="_blank" rel="noopener nofollow">sudosos.gewis.nl</a>.
         When you log in for the first time, you will have to read and accept the terms and conditions. After that, you can
         also set a pin code to use the point of sales on your own.
@@ -75,8 +76,9 @@
             <li>
                 <b>Members</b>: In this section, you can find plenty of different important shortcuts to other parts of the
                 website. For example; you can look at an overview of your profile, look up fellow member, see when the next
-                General Members Meeting (GMM) is, access your SudoSOS account with which you can buy drinks and food (you have
-                to agree to the terms of use before you can buy stuff), and many other shortcuts. Be sure to check it out! And
+                General Members Meeting (GMM) is, access your SudoSOS account with which you can buy drinks and food (you
+                have to agree to the terms of use before you can buy stuff), and many other shortcuts. Be sure to check it
+                out! And
                 of course, on our homepage, you can find numerous of these sections in short. A few of the upcoming events,
                 the birthdays of today, the photo of the week, a poll, and of course random infima. So as you can see,
                 there's a lot to see and do on our website, so be sure to check it out every once in a while!

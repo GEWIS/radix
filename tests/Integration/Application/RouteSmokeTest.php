@@ -47,11 +47,8 @@ final class RouteSmokeTest extends DatabaseTestCase
 
     /**
      * The member the sweep signs in as. The fixtures grant this member ROLE_ADMIN and ROLE_REGISTER_ADMIN, so the
-     * administration is included in the sweep. Those roles only survive {@see User::getRoles()} while MFA
-     * enforcement is disabled, because enforcement removes them from a member in scope who has not enrolled and the
-     * fixtures enrol no member. {@see DatabaseTestCase::setUp()} assigns the switch from the parameter this
-     * environment configures, for every test, so what the sweep reads does not depend on what ran before it. The
-     * test asserts ROLE_ADMIN is present before it starts, so that this cannot regress without being noticed.
+     * administration is included in the sweep. The test asserts ROLE_ADMIN is present before it starts, so that this
+     * cannot regress without being noticed.
      *
      * ROLE_BOARD and the register's own roles are derived from a board installation and from being the serving
      * secretary, neither of which the fixtures create for this member. Routes requiring them respond 403 here and
@@ -63,8 +60,8 @@ final class RouteSmokeTest extends DatabaseTestCase
      * A page only the administration reaches, which is asserted to have rendered.
      *
      * Every route the member may not open returns 302 to the login page, and a redirect is a valid response here, so
-     * without this a sweep that is signed out altogether (a renamed firewall, a remember-me cookie the guard no
-     * longer accepts) still renders the public pages and passes. `user_api_principal_index` is behind
+     * without this a sweep that is signed out altogether (a renamed firewall, a session the guard no longer accepts)
+     * still renders the public pages and passes. `user_api_principal_index` is behind
      * `ROLE_ADMIN`/`ROLE_REGISTER_ADMIN` in `access_control`, which is exactly what the fixtures grant this member.
      */
     private const string ADMIN_PAGE = 'user_api_principal_index';
@@ -108,9 +105,7 @@ final class RouteSmokeTest extends DatabaseTestCase
         foreach ($this->pagePaths() as $route => $path) {
             ++$asked;
 
-            // Signed in again for every page. The application rotates the session and remember-me values as they
-            // are used, so a single sign-in reused across the sweep is invalidated partway through and the result
-            // differs between runs.
+            // Signed in again for every page so a session change in one request cannot affect the next.
             $cookies = $this->signedInCookies($user);
 
             $request = Request::create($path);

@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\Application;
 
-use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\Enums\NotificationType;
-use App\Service\Application\DeviceDescription;
 use App\Service\Application\NotificationContextResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[CoversClass(NotificationContextResolver::class)]
 final class NotificationContextResolverTest extends TestCase
@@ -55,11 +52,10 @@ final class NotificationContextResolverTest extends TestCase
      */
     private function resolve(array $context): ?string
     {
-        return new NotificationContextResolver(new DeviceDescription(self::createStub(TranslatorInterface::class)))
+        return new NotificationContextResolver()
             ->resolve(
                 NotificationType::SignupClosing,
                 $context,
-                Languages::English,
             );
     }
 }

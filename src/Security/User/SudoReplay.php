@@ -40,17 +40,17 @@ use const PHP_URL_PATH;
  * `access_control` both test `isMainRequest()`, and a re-run that skipped them would do what the user could not have
  * done by hand.
  *
- * The statement that the request came from this site is copied from the confirmation the user has just submitted,
- * which was checked like any other submission, and the stash was only kept for a request that made the same
- * statement itself ({@see SudoStash}). The CSRF token is the one that was submitted the first time, and is
- * validated on the way through as it would have been then.
+ * The statement that the request came from this site is copied from the step-up completion request, which was checked
+ * like any other submission, and the stash was only kept for a request that made the same statement itself
+ * ({@see SudoStash}). The CSRF token is the one that was submitted the first time, and is validated on the way
+ * through as it would have been then.
  */
 final readonly class SudoReplay
 {
     /**
      * What states that a request was made from a page of this site. Copied onto the re-run because the CSRF token
-     * manager reads them from the request being handled, which is the re-run and not the confirmation it was sent
-     * from.
+     * manager reads them from the request being handled, which is the re-run and not the step-up completion request
+     * it was sent from.
      */
     private const array ORIGIN_HEADERS = [
         'Origin',
@@ -131,7 +131,7 @@ final readonly class SudoReplay
                 );
             }
 
-            // Referer states the page the write was made from rather than the prompt, which is what it was.
+            // Referer states the page the write was made from rather than the step-up route, which is what it was.
             $rerun->headers->set(
                 'Referer',
                 $current->getSchemeAndHttpHost() . $write->uri,
@@ -163,32 +163,9 @@ final readonly class SudoReplay
     }
 
     /**
-     * What confirming will do with the stash, for the prompt to state before the user presses anything.
-     */
-    public function outcomeFor(string $id): RefusedWrite
-    {
-        $write = $this->stash->read($id);
-        if (null === $write) {
-            return RefusedWrite::None;
-        }
-
-        $path = parse_url(
-            $write->uri,
-            PHP_URL_PATH,
-        );
-
-        return is_string($path) && $this->canReplay($path)
-            ? RefusedWrite::SentOnConfirmation
-            : RefusedWrite::SubmittedByHand;
-    }
-
-    /**
      * Whether a kept write is sent again: it was refused behind sudo, and the action declares
-     * {@see \App\Attribute\User\Replayable}.
-     *
-     * Both halves stated once, because the prompt says which of the two things confirming will do and confirming
-     * has to do the one it said. Only a request behind sudo is kept, so a record naming anything else does not
-     * match what wrote it.
+     * {@see \App\Attribute\User\Replayable}. Only a request behind sudo is kept, so a record naming anything else does
+     * not match what wrote it.
      */
     private function canReplay(string $path): bool
     {

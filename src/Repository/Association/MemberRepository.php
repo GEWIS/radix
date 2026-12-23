@@ -274,45 +274,6 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
-     * Used for password resets to look up a member by email + lidnr; does not include members who are hidden, expired,
-     * and/or deleted. These requirements are also used during the login process.
-     *
-     * Operates on Member (not User), so it also resolves Members projected from the register that do not yet have a
-     * User row.
-     */
-    public function findForReset(
-        string $email,
-        int $lidnr,
-    ): ?Member {
-        $qb = $this->createQueryBuilder('m')
-            ->where('m.lidnr = :lidnr')
-            ->andWhere('LOWER(m.email) = :email')
-            ->andWhere('m.deleted = :false')
-            ->andWhere('m.hidden = :false')
-            ->andWhere('m.expiration > :now');
-
-        $qb->setParameter(
-            'lidnr',
-            $lidnr,
-        )
-            ->setParameter(
-                'email',
-                strtolower($email),
-            )
-            ->setParameter(
-                'false',
-                false,
-            )
-            ->setParameter(
-                'now',
-                new DateTimeImmutable('now'),
-                Types::DATETIME_IMMUTABLE,
-            );
-
-        return $qb->getQuery()->getOneOrNullResult();
-    }
-
-    /**
      * Finds members (lidnr, full name, and generation) by (part of) their name.
      *
      * @param string $name (part of) the full name of a member
@@ -701,7 +662,7 @@ class MemberRepository extends ServiceEntityRepository
 
     /**
      * Admin overview paginator: every member, including hidden / deleted / expired ones, with their associated `User`
-     * (if any) hydrated so the row can show whether the account is activated and whether MFA is enabled.
+     * (if any) hydrated so the row can show whether the account is activated.
      *
      * @param array<string, mixed> $filters
      * @phpstan-param array{
@@ -710,7 +671,6 @@ class MemberRepository extends ServiceEntityRepository
      *     deletedOnly?: bool,
      *     expiredOnly?: bool,
      *     activatedOnly?: bool,
-     *     mfaOnly?: bool,
      * } $filters
      *
      * @return Paginator<Member>
@@ -801,10 +761,6 @@ class MemberRepository extends ServiceEntityRepository
 
         if (true === ($filters['activatedOnly'] ?? false)) {
             $qb->andWhere('u.lidnr IS NOT NULL');
-        }
-
-        if (true === ($filters['mfaOnly'] ?? false)) {
-            $qb->andWhere('u.totpSecret IS NOT NULL');
         }
 
         $orderField = match ($sort) {

@@ -21,8 +21,8 @@ use function str_ends_with;
  * {@see \App\EventListener\User\SudoEnforcementListener} refuses a request without a grant, and
  * {@see \App\EventListener\User\SudoRefreshListener} extends a grant for a guarded write.
  *
- * Signing in, resetting a password and confirming sudo are served under `/user` but outside `/security`, so a user
- * without a grant can still obtain one.
+ * Signing in and sudo step-up are served under `/user` but outside the guarded areas, so a user without a grant can
+ * still obtain one.
  *
  * The two edit-lock endpoints are inside the area and are treated apart from the rest of it, which is why
  * {@see isKeepalive()} is here as well: {@see \App\EventListener\User\SudoRefreshListener} does not extend a grant
@@ -38,7 +38,6 @@ final readonly class SudoArea
     private const array AREAS = [
         'admin',
         'user/settings',
-        'user/security',
     ];
 
     private string $pattern;

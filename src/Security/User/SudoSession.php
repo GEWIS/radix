@@ -82,8 +82,8 @@ final readonly class SudoSession
         $token = $this->tokenStorage->getToken();
 
         // While impersonating, the account on the token is the impersonated one rather than the one that
-        // authenticated. A grant belongs to the administrator behind the switch, who is the only one that entered a
-        // password, so read through to them.
+        // authenticated. A grant belongs to the administrator behind the switch, who is the only one that signed in,
+        // so read through to them.
         while ($token instanceof SwitchUserToken) {
             $token = $token->getOriginalToken();
         }

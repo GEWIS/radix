@@ -18,12 +18,7 @@ use App\Repository\Photo\MemberTagRepository;
 use App\Repository\Photo\PhotoRepository;
 use App\Repository\Photo\ProfilePhotoRepository;
 use App\Repository\Photo\VoteRepository;
-use App\Repository\User\ExternalAppAuthenticationRepository;
-use App\Repository\User\KnownDeviceRepository;
-use App\Repository\User\KnownDeviceTokenRepository;
-use App\Repository\User\KnownNetworkRepository;
 use App\Repository\User\SecurityLogRepository;
-use App\Repository\User\SessionRepository;
 use App\Repository\User\UserRepository;
 
 use function array_map;
@@ -39,12 +34,7 @@ class GdprService
     public function __construct(
         private readonly UserRepository $userRepository,
         private readonly ProfilePhotoRepository $profilePhotoRepository,
-        private readonly SessionRepository $sessionRepository,
-        private readonly KnownDeviceRepository $knownDeviceRepository,
-        private readonly KnownNetworkRepository $knownNetworkRepository,
-        private readonly KnownDeviceTokenRepository $knownDeviceTokenRepository,
         private readonly SecurityLogRepository $securityLogRepository,
-        private readonly ExternalAppAuthenticationRepository $externalAppAuthenticationRepository,
         private readonly UserSignupRepository $signupRepository,
         private readonly AuthorizationRepository $authorizationRepository,
         private readonly MeetingDocumentCommentRepository $meetingDocumentCommentRepository,
@@ -82,32 +72,12 @@ class GdprService
                     static fn ($membership) => $membership->toGdprArray(),
                     $member->getMailingListMemberships()->toArray(),
                 ),
-                'sessions' => array_map(
-                    static fn ($session) => $session->toGdprArray(),
-                    $this->sessionRepository->findAllByUser(strval($lidnr)),
-                ),
-                'known_devices' => array_map(
-                    static fn ($device) => $device->toGdprArray(),
-                    $this->knownDeviceRepository->findAllByUser(strval($lidnr)),
-                ),
-                'known_networks' => array_map(
-                    static fn ($network) => $network->toGdprArray(),
-                    $this->knownNetworkRepository->findAllByUser(strval($lidnr)),
-                ),
-                'known_device_cookies' => array_map(
-                    static fn ($token) => $token->toGdprArray(),
-                    $this->knownDeviceTokenRepository->findAllByUser(strval($lidnr)),
-                ),
                 // Everything still recorded about them, which is everything inside the retention period
                 // `app:user:prune-security-log` enforces. The rows naming them as the actor rather than the subject
                 // belong to the accounts they acted on and are not included.
                 'security_log' => array_map(
                     static fn ($entry) => $entry->toGdprArray(),
                     $this->securityLogRepository->findAllByUser(strval($lidnr)),
-                ),
-                'external_applications' => array_map(
-                    static fn ($authentication) => $authentication->toGdprArray(),
-                    $this->externalAppAuthenticationRepository->getMemberAuthenticationsPerExternalApp($member),
                 ),
             ],
             'activities' => [

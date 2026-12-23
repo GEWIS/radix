@@ -421,18 +421,6 @@ parameters:
 			path: src/Entity/User/ApiPrincipal.php
 
 		-
-			message: '#^Property App\\Entity\\User\\ExternalApp\:\:\$claims type mapping mismatch\: backing type string of enum App\\Entity\\User\\Enums\\JWTClaims does not match value type mixed of the database type array\|bool\|float\|int\|JsonSerializable\|stdClass\|string\|null\.$#'
-			identifier: doctrine.enumType
-			count: 1
-			path: src/Entity/User/ExternalApp.php
-
-		-
-			message: '#^Property App\\Entity\\User\\ExternalApp\:\:\$claims type mapping mismatch\: database can contain array\<App\\Entity\\User\\Enums\\JWTClaims\>\|null but property expects array\<App\\Entity\\User\\Enums\\JWTClaims\>\.$#'
-			identifier: doctrine.columnType
-			count: 1
-			path: src/Entity/User/ExternalApp.php
-
-		-
 			message: '#^Method App\\Form\\DataTransformer\\SubDecisionLookupTransformer\:\:reverseTransform\(\) should return T of App\\Entity\\Register\\SubDecision but returns App\\Entity\\Register\\SubDecision\.$#'
 			identifier: return.type
 			count: 1

@@ -9,25 +9,8 @@ use App\Security\User\UserAgentParser;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-/**
- * The family is what two spellings of the same browser compare equal on, and a bot is not a device a member signed in
- * from.
- */
 final class UserAgentParserBranchesTest extends TestCase
 {
-    public function testAFamilyIsTheNameWithoutItsVersion(): void
-    {
-        self::assertSame(
-            'chrome',
-            UserAgentParser::family('Chrome 124'),
-        );
-        self::assertSame(
-            'chrome',
-            UserAgentParser::family('Chrome'),
-        );
-        self::assertNull(UserAgentParser::family(null));
-    }
-
     public function testABotIsRecognisedAsABotWithoutAnOperatingSystem(): void
     {
         $parsed = new UserAgentParser()->parse(

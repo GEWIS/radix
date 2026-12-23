@@ -1,17 +1,5 @@
 # yaml-language-server: $schema=../schema.json
 security:
-    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
-    #
-    password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
-            algorithm: 'argon2id'
-            # Approximately 200ms on GEWIS hardware and close to second recommended option from RFC 9106
-            # NOTE: Symfony does not allow setting number of threads
-            memory_cost: 98304
-            time_cost: 3
-            migrate_from:
-                - bcrypt
-
     providers:
         # The account lives in the application database, and the declarative provider looks up the manager it is
         # named rather than the one that maps the class. Left unnamed it would use the default manager, which is the
@@ -34,7 +22,7 @@ security:
 
         # Stripe posts the checkout webhook server-to-server: no session, no cookie and no token, authenticated
         # instead by its signature against STRIPE_WEBHOOK_SIGNING_KEY. It stays outside every secured firewall so
-        # neither the access rules nor the login form can intercept it. Both spellings are live and configured in
+        # neither the access rules nor the sign-in redirect can intercept it. Both spellings are live and configured in
         # Stripe's dashboard, so both have to be excluded.
         checkout_webhook:
             pattern: ^/(member/subscribe/)?checkout/webhook
@@ -54,23 +42,25 @@ security:
             pattern: ^/
             lazy: true
             provider: user_provider
-            login_throttling: true
+            entry_point: oidc_login
             user_checker: App\Security\User\UserChecker
             user_checker_on_refresh: true
-            form_login:
+            oidc_login:
+                provider_uri: '%env(OIDC_ISSUER_URL)%'
+                client_id: '%env(OIDC_CLIENT_ID)%'
+                client_authentication:
+                    client_secret_basic: '%env(OIDC_CLIENT_SECRET)%'
+                http_client: App\Security\User\OidcHttpClient
+                scope:
+                    - openid
+                    - profile
+                    - email
+                user_identifier_claim: preferred_username
+                start_path: /oidc/start
+                check_path: /oidc/callback
                 login_path: user_login
-                check_path: user_login
-                enable_csrf: true
-            # Use our own re-authentication logic that allows for one form.
+                failure_path: user_login
             re_authentication_entry_point: App\Security\User\SudoReAuthenticationEntryPoint
-            remember_me:
-                always_remember_me: true
-                service: app.security.remember_me.main
-                name: GWS_USER_REMEMBERME
-            two_factor:
-                auth_form_path: user_mfa_challenge
-                check_path: user_mfa_challenge_check
-                enable_csrf: true
             logout:
                 path: user_logout
                 target: frontpage/index
@@ -110,7 +100,6 @@ security:
     # Note: Only the *first* access control that matches will be used
     access_control:
         - { path: ^/logout, role: PUBLIC_ACCESS }
-        - { path: ^/user/mfa/challenge, role: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         # The register's own subtrees, which no other part of the administration reaches into. Anything that changes
         # something needs the administrator; everything else needs no more than the reader, which the administrator
         # inherits. Matching on the method rather than on the path is what keeps a write that forgets to say so from
@@ -136,6 +125,7 @@ security:
         # served now and once where it used to be, so the older spelling still reaches the redirect that forwards it.
         - { path: ^/join, roles: PUBLIC_ACCESS }
         - { path: '^/(%app.locales%)/join', roles: PUBLIC_ACCESS }
+        - { path: ^/_test/, roles: PUBLIC_ACCESS }
         - { path: ^/member/subscribe, roles: PUBLIC_ACCESS }
         - { path: ^/checkout, roles: PUBLIC_ACCESS }
         - { path: '^/(%app.locales%)/checkout', roles: PUBLIC_ACCESS }
@@ -143,23 +133,8 @@ security:
         - { path: ^/renew, roles: PUBLIC_ACCESS }
         - { path: '^/(%app.locales%)/renew', roles: PUBLIC_ACCESS }
 
-
-when@dev:
-    security:
-        password_hashers:
-            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
-                algorithm: 'argon2id'
-                memory_cost: 10
-                time_cost: 3
-
 when@test:
     security:
-        password_hashers:
-            # Secure hashing wastes time in tests, so use the lowest work factor sodium's argon2id allows. Pin argon2id
-            # explicitly, at the same cost as dev and the fixture, so a seeded user's hash is already "current" and
-            # logging in triggers no needless rehash UPDATE; `auto` would resolve to bcrypt, which mismatches the
-            # seeded (argon2id) fixture hash and forces a rehash on every login.
-            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
-                algorithm: argon2id
-                memory_cost: 10
-                time_cost: 3
+        firewalls:
+            main:
+                entry_point: App\Tests\Support\TestAuthenticationEntryPoint

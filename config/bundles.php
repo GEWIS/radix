@@ -2,20 +2,16 @@
 
 declare(strict_types=1);
 
-use Ambta\DoctrineEncryptBundle\AmbtaDoctrineEncryptBundle;
 use ApiPlatform\Symfony\Bundle\ApiPlatformBundle;
 use DAMA\DoctrineTestBundle\DAMADoctrineTestBundle;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\Bundle\FixturesBundle\DoctrineFixturesBundle;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
-use Endroid\QrCodeBundle\EndroidQrCodeBundle;
 use IgorPhp\IgorBundle\IgorPhpBundle;
-use Jose\Bundle\JoseFramework\JoseFrameworkBundle;
 use Jwage\PhpAmqpLibMessengerBundle\PhpAmqpLibMessengerBundle;
 use League\FlysystemBundle\FlysystemBundle;
 use Nelmio\CorsBundle\NelmioCorsBundle;
 use Nelmio\SecurityBundle\NelmioSecurityBundle;
-use Scheb\TwoFactorBundle\SchebTwoFactorBundle;
 use Sensiolabs\TypeScriptBundle\SensiolabsTypeScriptBundle;
 use Symfony\Bundle\DebugBundle\DebugBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
@@ -67,14 +63,10 @@ return [
         'dev' => true,
         'test' => true,
     ],
-    SchebTwoFactorBundle::class => ['all' => true],
-    EndroidQrCodeBundle::class => ['all' => true],
-    AmbtaDoctrineEncryptBundle::class => ['all' => true],
     UXCalendarLinkBundle::class => ['all' => true],
     AutocompleteBundle::class => ['all' => true],
     AltchaBundle::class => ['all' => true],
     FlysystemBundle::class => ['all' => true],
-    JoseFrameworkBundle::class => ['all' => true],
     TurboBundle::class => ['all' => true],
     PhpAmqpLibMessengerBundle::class => ['all' => true],
 ];
