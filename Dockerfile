@@ -170,7 +170,8 @@ COPY --link docker/app/frankenphp/conf.d/20-radix.prod.ini $PHP_INI_DIR/app.conf
 COPY --link composer.* symfony.* ./
 RUN composer install --no-cache --prefer-dist --no-dev --no-autoloader --no-scripts --no-progress
 
-COPY --link --exclude=docker/ . ./
+# scripts/ holds development and test helpers only; nothing at runtime uses it.
+COPY --link --exclude=docker/ --exclude=scripts/ . ./
 
 RUN <<-EOF
     # opcache refuses to start on a `file_cache` directory it cannot stat, so var/opcache is created rather than
