@@ -18,31 +18,32 @@ use const PHP_URL_SCHEME;
 use const PHP_URL_USER;
 
 /**
- * The one public address of Authentik. The application reaches both the SCIM source and the
- * admin API through it, in development and production; every source URL derives from it.
+ * The address the application uses to reach Authentik. Development uses the compose service
+ * name; production defaults to the public address. Every SCIM source URL derives from it.
  */
 final readonly class AuthentikEndpoint
 {
     /**
-     * The hosts that may be reached over plain http in development and test: localhost for the
-     * development stack, and loopback for a CI job or an opt-in local run.
+     * The hosts that may be reached over plain http in development and test: the compose
+     * service, localhost for a CI job or an opt-in local run, and the host gateway.
      */
     public const array ALLOWED_DEVELOPMENT_HOSTS = [
         'localhost',
         '127.0.0.1',
         'host.docker.internal',
+        'authentik',
     ];
 
     public function __construct(
-        #[Autowire(env: 'AUTHENTIK_PUBLIC_URL')]
-        private string $publicUrl,
+        #[Autowire(env: 'AUTHENTIK_INTERNAL_URL')]
+        private string $url,
     ) {
     }
 
-    public function publicUrl(): string
+    public function baseUrl(): string
     {
         return rtrim(
-            $this->publicUrl,
+            $this->url,
             '/',
         );
     }
@@ -51,7 +52,7 @@ final readonly class AuthentikEndpoint
     {
         return sprintf(
             '%s/source/scim/%s/v2',
-            $this->publicUrl(),
+            $this->baseUrl(),
             $source,
         );
     }
@@ -59,7 +60,7 @@ final readonly class AuthentikEndpoint
     public function host(): string
     {
         return (string) parse_url(
-            $this->publicUrl(),
+            $this->baseUrl(),
             PHP_URL_HOST,
         );
     }
@@ -79,26 +80,26 @@ final readonly class AuthentikEndpoint
      */
     public function assertSafe(string $environment): void
     {
-        if ('' === $this->publicUrl) {
+        if ('' === $this->baseUrl()) {
             throw new LogicException(
-                'AUTHENTIK_PUBLIC_URL is empty; set the public address of Authentik.',
+                'AUTHENTIK_INTERNAL_URL is empty; set the address the application uses to reach Authentik.',
             );
         }
 
         $scheme = parse_url(
-            $this->publicUrl(),
+            $this->baseUrl(),
             PHP_URL_SCHEME,
         );
         $host = parse_url(
-            $this->publicUrl(),
+            $this->baseUrl(),
             PHP_URL_HOST,
         );
         $user = parse_url(
-            $this->publicUrl(),
+            $this->baseUrl(),
             PHP_URL_USER,
         );
         $path = parse_url(
-            $this->publicUrl(),
+            $this->baseUrl(),
             PHP_URL_PATH,
         );
 
@@ -116,8 +117,8 @@ final readonly class AuthentikEndpoint
             )
         ) {
             throw new LogicException(sprintf(
-                'AUTHENTIK_PUBLIC_URL is not a usable endpoint: %s',
-                $this->publicUrl,
+                'AUTHENTIK_INTERNAL_URL is not a usable endpoint: %s',
+                $this->baseUrl(),
             ));
         }
 
@@ -136,15 +137,15 @@ final readonly class AuthentikEndpoint
             )
         ) {
             throw new LogicException(sprintf(
-                'AUTHENTIK_PUBLIC_URL must use https outside development and test: %s',
-                $this->publicUrl,
+                'AUTHENTIK_INTERNAL_URL must use https outside development and test: %s',
+                $this->baseUrl(),
             ));
         }
 
         if (!$this->isAllowedDevelopmentHost()) {
             throw new LogicException(sprintf(
-                'AUTHENTIK_PUBLIC_URL uses plain http for a host outside the development stack: %s',
-                $this->publicUrl,
+                'AUTHENTIK_INTERNAL_URL uses plain http for a host outside the development stack: %s',
+                $this->baseUrl(),
             ));
         }
     }

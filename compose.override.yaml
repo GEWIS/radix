@@ -23,10 +23,7 @@ x-app-development: &app_development
             GIT_COMMIT: "${GIT_COMMIT:-abcabcabc}"
     environment:
         APP_ENV: "dev"
-        # The browser and Authentik's public base use localhost; inside a container localhost is
-        # the container itself, so the application reaches the host-published port through the
-        # host gateway name. Xdebug connects back through the same name.
-        AUTHENTIK_PUBLIC_URL: "http://host.docker.internal:${AUTHENTIK_PORT:-9000}"
+    # Xdebug connects back to the host through the host gateway name.
     extra_hosts:
         - "host.docker.internal:host-gateway"
     depends_on:
@@ -59,8 +56,8 @@ x-authentik-environment: &authentik_environment
     AUTHENTIK_PUBLIC_URL: "${AUTHENTIK_PUBLIC_URL:-http://localhost:9000}"
     # Authentik 2026.11 refuses to boot its workers without it.
     AUTHENTIK_WEB__BASE_URL: "${AUTHENTIK_PUBLIC_URL:-http://localhost:9000}"
-    # Listen on the port the host publishes, so a changed AUTHENTIK_PORT also works through the host gateway.
-    AUTHENTIK_LISTEN__HTTP: "[::]:${AUTHENTIK_PORT:-9000}"
+    # Listen on the internal port; the host publishes it on AUTHENTIK_PUBLIC_PORT.
+    AUTHENTIK_LISTEN__HTTP: "[::]:${AUTHENTIK_INTERNAL_PORT:-9000}"
 
 services:
     app:
@@ -86,7 +83,6 @@ services:
             - ./docker/app/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
             - ./docker/app/frankenphp/conf.d/20-radix.dev.ini:/usr/local/etc/php/app.conf.d/20-radix.dev.ini:ro
         environment:
-            AUTHENTIK_PUBLIC_URL: "http://host.docker.internal:${AUTHENTIK_PORT:-9000}"
             # `watch` restarts the workers when a watched file changes; without it the kernel stays in memory and a
             # code change does nothing until the container is restarted. `hot_reload` then tells the browser to
             # reload over the Mercure hub in the Caddyfile; `anonymous` is what lets the page subscribe without a
@@ -314,8 +310,8 @@ services:
         networks:
             - radix_network
         ports:
-            - target: "${AUTHENTIK_PORT:-9000}"
-              published: "${AUTHENTIK_PORT:-9000}"
+            - target: "${AUTHENTIK_INTERNAL_PORT:-9000}"
+              published: "${AUTHENTIK_PUBLIC_PORT:-9000}"
               protocol: tcp
     authentik-worker:
         image: ghcr.io/goauthentik/server:2026.11.1
@@ -334,7 +330,7 @@ services:
             # The test source's bearer token, pinned by the blueprint; the Authentik integration tests push
             # to it instead of the source the application syncs.
             SCIM_AUTHENTIK_TEST_TOKEN: "${SCIM_AUTHENTIK_TEST_TOKEN:-dev-scim-test-token}"
-            WORKER_HEALTH_URL: "http://authentik:${AUTHENTIK_PORT:-9000}"
+            WORKER_HEALTH_URL: "http://authentik:${AUTHENTIK_INTERNAL_PORT:-9000}"
         # A healthy worker process alone does not prove the blueprint has run and created the source.
         healthcheck:
             test: ["CMD-SHELL", "ak healthcheck >/dev/null 2>&1 && /ak-root/.venv/bin/python /healthcheck.py"]

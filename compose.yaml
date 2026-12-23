@@ -76,10 +76,11 @@ x-app-environment: &app_environment
     LISTMONK_API_USERNAME: "${LISTMONK_API_USERNAME:?LISTMONK_API_USERNAME must be set}"
     LISTMONK_API_PASSWORD: "${LISTMONK_API_PASSWORD:?LISTMONK_API_PASSWORD must be set}"
 
-    # The public address of Authentik. The SCIM source is derived from it, and both the address and
-    # the source's bearer token must be present before the application starts: there is no switch
-    # to turn sync off.
+    # The public address of Authentik. The SCIM source is derived from the internal address, and both
+    # addresses and the source's bearer token must be present before the application starts: there is
+    # no switch to turn sync off. A deployment leaves the internal URL unset to use the public one.
     AUTHENTIK_PUBLIC_URL: "${AUTHENTIK_PUBLIC_URL:?AUTHENTIK_PUBLIC_URL must be set}"
+    AUTHENTIK_INTERNAL_URL: "${AUTHENTIK_INTERNAL_URL:-${AUTHENTIK_PUBLIC_URL}}"
     SCIM_AUTHENTIK_TOKEN: "${SCIM_AUTHENTIK_TOKEN:?SCIM_AUTHENTIK_TOKEN must be set}"
     # The domain of the pushed member alias (m<lidnr>@...), the SCIM user's primary address. Defaults to the
     # association's own domain; development points it at the test domain in `.env.local`.

@@ -43,7 +43,7 @@ help: ## Outputs this help screen
 seed: ## Reset the development databases and the SCIM source: clear the source, reload the fixtures and sync everything (run after `make start`)
 	@# The stack's app waits for the Authentik worker blueprint, so the source is normally ready already; still
 	@# wait here for a stack that was started another way, and for the worker to finish applying the blueprint.
-	@$(DOCKER_COMP) exec -T app sh -c 'i=0; while [ $$i -lt 150 ]; do curl --fail --silent --output /dev/null --header "Authorization: Bearer $$SCIM_AUTHENTIK_TOKEN" "$${AUTHENTIK_PUBLIC_URL%/}/source/scim/radix/v2/ServiceProviderConfig" && exit 0; i=$$((i+1)); sleep 2; done; echo "The SCIM source did not become ready within five minutes." >&2; exit 1'
+	@$(DOCKER_COMP) exec -T app sh -c 'i=0; while [ $$i -lt 150 ]; do curl --fail --silent --output /dev/null --header "Authorization: Bearer $$SCIM_AUTHENTIK_TOKEN" "$${AUTHENTIK_INTERNAL_URL%/}/source/scim/radix/v2/ServiceProviderConfig" && exit 0; i=$$((i+1)); sleep 2; done; echo "The SCIM source did not become ready within five minutes." >&2; exit 1'
 	@echo "Clearing the Authentik SCIM source..."
 	@$(SYMFONY) app:scim:clear
 	@# Dropped rather than only purged, so migrations a branch of its own added leave nothing behind.

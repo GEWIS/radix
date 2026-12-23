@@ -17,14 +17,14 @@ use Symfony\Component\HttpClient\HttpClient;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-$publicUrl = getenv('AUTHENTIK_PUBLIC_URL');
+$internalUrl = getenv('AUTHENTIK_INTERNAL_URL');
 if (
-    !is_string($publicUrl)
-    || '' === $publicUrl
+    !is_string($internalUrl)
+    || '' === $internalUrl
 ) {
     fwrite(
         STDERR,
-        "AUTHENTIK_PUBLIC_URL is not set.\n",
+        "AUTHENTIK_INTERNAL_URL is not set.\n",
     );
     exit(1);
 }
@@ -46,7 +46,7 @@ $environment = is_string($environment)
     ? $environment
     : '';
 
-$endpoint = new AuthentikEndpoint($publicUrl);
+$endpoint = new AuthentikEndpoint($internalUrl);
 if (
     !in_array(
         $environment,
@@ -70,7 +70,7 @@ $client = new AuthentikScimClient(
     $endpoint,
     $token,
     $environment,
-    $endpoint->publicUrl() . '/source/scim/radix-test/v2',
+    $endpoint->baseUrl() . '/source/scim/radix-test/v2',
 );
 
 $userIds = [];

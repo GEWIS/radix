@@ -71,16 +71,16 @@ abstract class AuthentikIntegrationTestCase extends DatabaseTestCase
         $token = self::environment('SCIM_TEST_TOKEN');
 
         if ('' === $baseUrl) {
-            $publicUrl = rtrim(
-                self::environment('AUTHENTIK_PUBLIC_URL'),
+            $internalUrl = rtrim(
+                self::environment('AUTHENTIK_INTERNAL_URL'),
                 '/',
             );
             $token = self::environment('SCIM_AUTHENTIK_TEST_TOKEN');
             if (
-                '' !== $publicUrl
+                '' !== $internalUrl
                 && '' !== $token
             ) {
-                $baseUrl = $publicUrl . '/source/scim/radix-test/v2';
+                $baseUrl = $internalUrl . '/source/scim/radix-test/v2';
             }
         }
 
@@ -89,7 +89,7 @@ abstract class AuthentikIntegrationTestCase extends DatabaseTestCase
             || '' === $token
         ) {
             self::markTestSkipped(
-                'SCIM_TEST_BASE_URL and SCIM_TEST_TOKEN (or AUTHENTIK_PUBLIC_URL and '
+                'SCIM_TEST_BASE_URL and SCIM_TEST_TOKEN (or AUTHENTIK_INTERNAL_URL and '
                 . 'SCIM_AUTHENTIK_TEST_TOKEN) name a test source; without them there is nothing to run against.',
             );
         }

@@ -1542,7 +1542,7 @@ final class AuthentikScimClientTest extends TestCase
             self::fail('expected a LogicException');
         } catch (LogicException $exception) {
             self::assertStringContainsString(
-                'AUTHENTIK_PUBLIC_URL is empty',
+                'AUTHENTIK_INTERNAL_URL is empty',
                 $exception->getMessage(),
             );
         }
@@ -1597,6 +1597,18 @@ final class AuthentikScimClientTest extends TestCase
         yield 'no scheme' => [
             'scim.test/v2',
         ];
+    }
+
+    public function testItAcceptsTheComposeServiceNameInDevelopment(): void
+    {
+        $endpoint = new AuthentikEndpoint('http://authentik:9000');
+
+        $endpoint->assertSafe('dev');
+
+        self::assertSame(
+            'http://authentik:9000/source/scim/radix/v2',
+            $endpoint->scimBaseUrl(),
+        );
     }
 
     public function testItRefusesAPlainHttpEndpointOutsideTheDevelopmentStack(): void

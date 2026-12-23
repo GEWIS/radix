@@ -26,9 +26,11 @@ parameters:
     # The transport a message lands on once every retry is spent. Named here rather than in `messenger.yaml` alone
     # because the administration's queue page reads the same transport back, and the two must not differ.
     app.messenger.failure_transport: 'failed'
-    # The public address of Authentik. The SCIM source URL is derived from it, and the client
+    # The public address of Authentik, and the address the application uses to reach it. The SCIM
+    # source URL is derived from the internal one, which defaults to the public one; the client
     # refuses plain http outside dev/test. The token is the source's bearer token.
     env(AUTHENTIK_PUBLIC_URL): 'http://localhost:9000'
+    env(AUTHENTIK_INTERNAL_URL): 'http://localhost:9000'
     env(SCIM_AUTHENTIK_TOKEN): ''
     # The domain the pushed member alias (m<lidnr>@...) uses. The alias is the SCIM user's primary
     # address, because the legacy systems look members up by it; development points it at the test
