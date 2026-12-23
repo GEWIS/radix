@@ -7,11 +7,12 @@
     text-align: center;
 }
 
-// Font Awesome's own rules are imported after every component, and `.fas` sets `display: var(--fa-display,
-// inline-block)`, which beats a `display` declared here. Setting the variable is the way the icon font supports
-// overriding it. `aspect-ratio` keeps the box square whatever the glyph's own metrics are.
+// Font Awesome's own rules are imported after every component, and `.fas` sets `display` from
+// `--fa-display` and `width` from `--fa-width` (1.25em by default), which beat those declared here.
+// Setting both variables keeps the box at the intended square size.
 .empty-state-icon {
     --fa-display: inline-flex;
+    --fa-width: 2.25rem;
 
     display: inline-flex;
     align-items: center;
