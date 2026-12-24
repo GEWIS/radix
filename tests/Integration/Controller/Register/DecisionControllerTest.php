@@ -108,6 +108,57 @@ final class DecisionControllerTest extends DatabaseTestCase
         );
     }
 
+    public function testAnInvalidTranslationKeepsItsErrorOnTheRow(): void
+    {
+        $this->authenticateSecretary();
+        $this->pushRequest();
+
+        $service = self::getContainer()->get('App\Service\Register\Meeting');
+        $waiting = $service->getUntranslatedDecisions(
+            1,
+            1,
+        )['items'];
+
+        self::assertNotEmpty(
+            $waiting,
+            'The seed is expected to contain a free-text decision without an English text.',
+        );
+
+        $subdecision = $waiting[0];
+        $name = sprintf(
+            'translation_%s_%d_%d_%d_%d',
+            $subdecision->getMeetingType()->value,
+            $subdecision->getMeetingNumber(),
+            $subdecision->getDecisionPoint(),
+            $subdecision->getDecisionNumber(),
+            $subdecision->sequence,
+        );
+
+        $request = $this->translationRequest(
+            $name,
+            '',
+        );
+        $this->pushRequest($request);
+
+        $response = self::getContainer()->get(DecisionController::class)->translate(
+            $request,
+            $subdecision->getMeetingType(),
+            $subdecision->getMeetingNumber(),
+            $subdecision->getDecisionPoint(),
+            $subdecision->getDecisionNumber(),
+            $subdecision->sequence,
+        );
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+        self::assertStringContainsString(
+            'invalid-feedback',
+            (string) $response->getContent(),
+        );
+    }
+
     public function testTranslatingADecisionTakesItOffThePage(): void
     {
         $this->authenticateSecretary();

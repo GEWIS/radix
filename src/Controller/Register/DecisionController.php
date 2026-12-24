@@ -29,27 +29,20 @@ use App\Form\Register\Member\SuspensionType as MemberSuspensionType;
 use App\Form\Register\Member\WarningType as MemberWarningType;
 use App\Form\Register\MemberFunctionType;
 use App\Form\Register\MinutesType;
-use App\Form\Register\OtherTranslationType;
 use App\Form\Register\OtherType;
+use App\Service\Register\DecisionTranslationFormFactory;
 use App\Service\Register\Meeting as MeetingService;
-use App\Util\Pagination;
-use App\ViewModel\Register\TranslationQueueRow;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
-use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function array_key_exists;
 use function assert;
-use function ceil;
-use function max;
-use function sprintf;
 use function Symfony\Component\Translation\t;
 
 // Deliberately without a class-level prefix: the decision list has always been served from `/export`, which cannot be
@@ -86,7 +79,7 @@ final class DecisionController extends AbstractController
 
     public function __construct(
         private readonly MeetingService $meetingService,
-        private readonly FormFactoryInterface $formFactory,
+        private readonly DecisionTranslationFormFactory $translationForms,
     ) {
     }
 
@@ -320,16 +313,9 @@ final class DecisionController extends AbstractController
         methods: ['GET'],
     )]
     #[IsGranted(UserRoles::RegisterAdmin->value)]
-    public function translations(
-        #[MapQueryParameter]
-        int $page = 1,
-        #[MapQueryParameter]
-        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
-    ): Response {
-        return $this->renderTranslations(
-            $page,
-            $pageSize,
-        );
+    public function translations(): Response
+    {
+        return $this->renderTranslations();
     }
 
     #[Route(
@@ -352,10 +338,6 @@ final class DecisionController extends AbstractController
         int $point,
         int $decision,
         int $sequence,
-        #[MapQueryParameter]
-        int $page = 1,
-        #[MapQueryParameter]
-        int $pageSize = Pagination::DEFAULT_PAGE_SIZE,
     ): Response {
         $subdecision = $this->meetingService->getUntranslatedDecision(
             $type,
@@ -369,14 +351,13 @@ final class DecisionController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        $form = $this->translationForm(
+        $form = $this->translationForms->create(
             $subdecision->getMeetingType(),
             $subdecision->getMeetingNumber(),
             $subdecision->getDecisionPoint(),
             $subdecision->getDecisionNumber(),
             $subdecision->sequence,
-            $page,
-            $pageSize,
+            $request->getRequestUri(),
         );
         $form->handleRequest($request);
 
@@ -397,155 +378,26 @@ final class DecisionController extends AbstractController
 
             return $this->redirectToRoute(
                 'decision_decision_translations',
-                [
-                    'page' => $page,
-                    'pageSize' => $pageSize,
-                ],
+                $request->query->all(),
             );
         }
 
-        return $this->renderTranslations(
-            $page,
-            $pageSize,
-            $form,
-        );
+        return $this->renderTranslations($form);
     }
 
     /**
-     * The submitted form takes the place of the one built for its row, so its errors are shown on the field they were
-     * written in.
+     * The submitted form is passed to the queue component, so its errors stay on the row they were written in.
      *
      * @param ?FormInterface<array<string, mixed>|null> $submitted
      */
-    private function renderTranslations(
-        int $page,
-        int $pageSize,
-        ?FormInterface $submitted = null,
-    ): Response {
-        $pageSize = Pagination::pageSize($pageSize);
-        $page = Pagination::page($page);
-        $result = $this->meetingService->getUntranslatedDecisions(
-            $page,
-            $pageSize,
-        );
-        $totalPages = max(
-            1,
-            (int) ceil($result['total'] / $pageSize),
-        );
-
-        // Translating the last decision on a page empties it, as does asking for a page that is not there.
-        if (
-            [] === $result['items']
-            && $page > $totalPages
-        ) {
-            return $this->redirectToRoute(
-                'decision_decision_translations',
-                [
-                    'page' => $totalPages,
-                    'pageSize' => $pageSize,
-                ],
-            );
-        }
-
-        $rows = [];
-
-        foreach ($result['items'] as $subdecision) {
-            $name = self::translationFormName(
-                $subdecision->getMeetingType(),
-                $subdecision->getMeetingNumber(),
-                $subdecision->getDecisionPoint(),
-                $subdecision->getDecisionNumber(),
-                $subdecision->sequence,
-            );
-            $form = (
-                null !== $submitted
-                && $name === $submitted->getName()
-                    ? $submitted
-                    : $this->translationForm(
-                        $subdecision->getMeetingType(),
-                        $subdecision->getMeetingNumber(),
-                        $subdecision->getDecisionPoint(),
-                        $subdecision->getDecisionNumber(),
-                        $subdecision->sequence,
-                        $page,
-                        $pageSize,
-                    )
-            )->createView();
-            $rows[] = TranslationQueueRow::fromSubDecision(
-                $subdecision,
-                $form,
-                $name,
-            );
-        }
-
+    private function renderTranslations(?FormInterface $submitted = null): Response
+    {
         return $this->render(
             'register/decision/decision/translations.html.twig',
             [
-                'rows' => $rows,
-                'currentPage' => $page,
-                'pageSize' => $pageSize,
-                'totalPages' => $totalPages,
-                'totalCount' => $result['total'],
+                'submittedForm' => $submitted?->createView(),
+                'submittedFormName' => $submitted?->getName(),
             ],
-        );
-    }
-
-    /**
-     * Named after the decision: a page contains one of these per decision, and two forms of the same name would
-     * receive each other's fields.
-     *
-     * @return FormInterface<array<string, mixed>|null>
-     */
-    private function translationForm(
-        MeetingTypes $type,
-        int $number,
-        int $point,
-        int $decision,
-        int $sequence,
-        int $page,
-        int $pageSize,
-    ): FormInterface {
-        return $this->formFactory->createNamed(
-            self::translationFormName(
-                $type,
-                $number,
-                $point,
-                $decision,
-                $sequence,
-            ),
-            OtherTranslationType::class,
-            null,
-            [
-                'action' => $this->generateUrl(
-                    'decision_decision_translate',
-                    [
-                        'type' => $type->value,
-                        'number' => $number,
-                        'point' => $point,
-                        'decision' => $decision,
-                        'sequence' => $sequence,
-                        'page' => $page,
-                        'pageSize' => $pageSize,
-                    ],
-                ),
-            ],
-        );
-    }
-
-    private static function translationFormName(
-        MeetingTypes $type,
-        int $number,
-        int $point,
-        int $decision,
-        int $sequence,
-    ): string {
-        return sprintf(
-            'translation_%s_%d_%d_%d_%d',
-            $type->value,
-            $number,
-            $point,
-            $decision,
-            $sequence,
         );
     }
 
