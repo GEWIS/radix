@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Repository\Register;
+namespace App\Repository\Association;
 
-use App\Entity\Register\SavedQuery;
+use App\Entity\Association\SavedQuery;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Override;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Entity\Register;
+namespace App\Entity\Association;
 
-use App\Repository\Register\SavedQueryRepository;
+use App\Repository\Association\SavedQueryRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;

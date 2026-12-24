@@ -9,7 +9,7 @@ use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Form\Association\QueryExportType;
 use App\Form\Association\QuerySaveType;
-use App\Repository\Register\SavedQueryRepository;
+use App\Repository\Association\SavedQueryRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
