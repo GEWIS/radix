@@ -6,13 +6,11 @@ namespace App\Repository\Association;
 
 use App\Entity\Association\Authorization;
 use App\Entity\Association\Member;
-use App\Util\Pagination;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 use function mb_strtolower;
-use function min;
 use function sprintf;
 use function trim;
 
@@ -30,11 +28,10 @@ class AuthorizationRepository extends ServiceEntityRepository
     }
 
     /**
-     * One page of a meeting's authorizations, ordered by id so paging is stable, with the numbers the pagination
-     * controls need; an empty search means every authorization of that meeting, and a page past the end falls back
-     * to the last one that exists.
+     * One page of a meeting's authorizations, ordered by id so paging is stable; an empty search means every
+     * authorization of that meeting. The live overview clamps a page past the end to the last existing page.
      *
-     * @return array{items: list<Authorization>, total: int, page: int, totalPages: int}
+     * @return array{items: list<Authorization>, total: int}
      */
     public function findPageByType(
         int $meetingNumber,
@@ -47,14 +44,6 @@ class AuthorizationRepository extends ServiceEntityRepository
             $meetingNumber,
             $revoked,
             $search,
-        );
-        $totalPages = Pagination::totalPages(
-            $total,
-            $pageSize,
-        );
-        $page = min(
-            Pagination::page($page),
-            $totalPages,
         );
 
         /** @var list<Authorization> $items */
@@ -75,8 +64,6 @@ class AuthorizationRepository extends ServiceEntityRepository
         return [
             'items' => $items,
             'total' => $total,
-            'page' => $page,
-            'totalPages' => $totalPages,
         ];
     }
 

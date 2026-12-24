@@ -6,9 +6,6 @@ namespace App\Service\User;
 
 use App\Entity\User\ApiPrincipal;
 use App\Repository\User\ApiPrincipalRepository;
-use App\Util\Pagination;
-
-use function min;
 
 final readonly class ApiPrincipalService
 {
@@ -25,10 +22,9 @@ final readonly class ApiPrincipalService
     }
 
     /**
-     * One page of principals with the numbers the pagination controls need; a page past the end falls back to the
-     * last one that exists.
+     * One page of principals; the live overview clamps a page past the end to the last existing page.
      *
-     * @return array{items: ApiPrincipal[], total: int, page: int, totalPages: int}
+     * @return array{items: list<ApiPrincipal>, total: int}
      */
     public function paginate(
         int $page,
@@ -36,14 +32,6 @@ final readonly class ApiPrincipalService
         string $search = '',
     ): array {
         $total = $this->apiPrincipalRepository->countAll($search);
-        $totalPages = Pagination::totalPages(
-            $total,
-            $pageSize,
-        );
-        $page = min(
-            Pagination::page($page),
-            $totalPages,
-        );
 
         return [
             'items' => $this->apiPrincipalRepository->findPage(
@@ -52,8 +40,6 @@ final readonly class ApiPrincipalService
                 $search,
             ),
             'total' => $total,
-            'page' => $page,
-            'totalPages' => $totalPages,
         ];
     }
 

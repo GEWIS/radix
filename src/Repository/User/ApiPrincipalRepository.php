@@ -30,7 +30,7 @@ class ApiPrincipalRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return ApiPrincipal[]
+     * @return list<ApiPrincipal>
      */
     public function findPage(
         int $offset,
