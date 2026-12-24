@@ -135,7 +135,7 @@ final class DecisionControllerExtrasTest extends DatabaseTestCase
         );
     }
 
-    public function testExportingAMeetingProducesTheLatexDocument(): void
+    public function testExportingAMeetingProducesTheLaTeXDocument(): void
     {
         $this->authenticate();
         $request = Request::create(

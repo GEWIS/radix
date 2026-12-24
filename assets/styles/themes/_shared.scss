@@ -1,0 +1,630 @@
+@function palette($palette, $key, $fallback) {
+    @if map-has-key($palette, $key) {
+        @return map-get($palette, $key);
+    }
+
+    @return $fallback;
+}
+
+// `:where()` keeps the theme selector's specificity low: it sets component defaults, while modifiers such as
+// `.panel.panel-surface` keep winning without the theme having to list every variant.
+@mixin theme-scope($theme) {
+    :where([data-bs-theme="#{$theme}"]) {
+        @content;
+    }
+}
+
+@mixin toggler-icon($color) {
+    --#{$prefix}navbar-toggler-icon-bg: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke='#{$color}' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg>"))};
+}
+
+@mixin theme-root-tokens($palette) {
+    $body-bg: map-get($palette, body-bg);
+    $body-color: map-get($palette, body-color);
+    $emphasis-color: palette($palette, emphasis-color, $body-color);
+    $secondary-color: map-get($palette, secondary-color);
+    $secondary-bg: map-get($palette, secondary-bg);
+    $tertiary-color: map-get($palette, tertiary-color);
+    $tertiary-bg: map-get($palette, tertiary-bg);
+    $heading-color: palette($palette, heading-color, $emphasis-color);
+    $accent: map-get($palette, accent);
+    $link-color: palette($palette, link-color, $accent);
+    $link-hover-color: palette($palette, link-hover-color, tint-color($link-color, 20%));
+    $code-color: palette($palette, code-color, $accent);
+    $border-color: map-get($palette, border-color);
+    $border-color-translucent: palette($palette, border-color-translucent, rgba($border-color, 0.55));
+    $highlight-bg: palette($palette, highlight-bg, rgba($accent, 0.25));
+    $highlight-color: palette($palette, highlight-color, $body-color);
+    $focus-ring-color: palette($palette, focus-ring-color, rgba($accent, 0.4));
+    $scheme: palette($palette, scheme, light);
+
+    color-scheme: #{$scheme};
+
+    --#{$prefix}body-bg: #{$body-bg};
+    --#{$prefix}body-bg-rgb: #{to-rgb($body-bg)};
+    --#{$prefix}body-color: #{$body-color};
+    --#{$prefix}body-color-rgb: #{to-rgb($body-color)};
+    --#{$prefix}page-bg: #{palette($palette, page-bg, $body-bg)};
+    --#{$prefix}panel-header-color: #{$accent};
+
+    --#{$prefix}emphasis-color: #{$emphasis-color};
+    --#{$prefix}emphasis-color-rgb: #{to-rgb($emphasis-color)};
+    --#{$prefix}secondary-color: #{$secondary-color};
+    --#{$prefix}secondary-color-rgb: #{to-rgb($secondary-color)};
+    --#{$prefix}secondary-bg: #{$secondary-bg};
+    --#{$prefix}secondary-bg-rgb: #{to-rgb($secondary-bg)};
+    --#{$prefix}tertiary-color: #{$tertiary-color};
+    --#{$prefix}tertiary-color-rgb: #{to-rgb($tertiary-color)};
+    --#{$prefix}tertiary-bg: #{$tertiary-bg};
+    --#{$prefix}tertiary-bg-rgb: #{to-rgb($tertiary-bg)};
+
+    --#{$prefix}heading-color: #{$heading-color};
+    --#{$prefix}link-color: #{$link-color};
+    --#{$prefix}link-color-rgb: #{to-rgb($link-color)};
+    --#{$prefix}link-hover-color: #{$link-hover-color};
+    --#{$prefix}link-hover-color-rgb: #{to-rgb($link-hover-color)};
+    --#{$prefix}code-color: #{$code-color};
+    --#{$prefix}highlight-color: #{$highlight-color};
+    --#{$prefix}highlight-bg: #{$highlight-bg};
+
+    --#{$prefix}border-color: #{$border-color};
+    --#{$prefix}border-color-translucent: #{$border-color-translucent};
+    --#{$prefix}focus-ring-color: #{$focus-ring-color};
+
+    @if map-has-key($palette, font-family) {
+        --#{$prefix}body-font-family: #{inspect(map-get($palette, font-family))};
+    }
+
+    @if map-has-key($palette, border-radius) {
+        $radius: map-get($palette, border-radius);
+
+        --#{$prefix}border-radius: #{$radius};
+        --#{$prefix}border-radius-sm: #{$radius};
+        --#{$prefix}border-radius-lg: #{$radius};
+        --#{$prefix}border-radius-xl: #{$radius};
+        --#{$prefix}border-radius-xxl: #{$radius};
+        --#{$prefix}border-radius-pill: #{$radius};
+    }
+
+    @if $scheme == dark {
+        @each $color, $value in $theme-colors-text-dark {
+            --#{$prefix}#{$color}-text-emphasis: #{$value};
+        }
+
+        @each $color, $value in $theme-colors-bg-subtle-dark {
+            --#{$prefix}#{$color}-bg-subtle: #{$value};
+        }
+
+        @each $color, $value in $theme-colors-border-subtle-dark {
+            --#{$prefix}#{$color}-border-subtle: #{$value};
+        }
+
+        --#{$prefix}btn-close-filter: #{$btn-close-filter-dark};
+    }
+}
+
+@mixin dark-theme-surfaces($palette) {
+    $body-color: map-get($palette, body-color);
+    $arrow-color: palette($palette, select-arrow-color, $body-color);
+    $select-arrow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#{$arrow-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>");
+    $switch-thumb: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{rgba($body-color, 0.65)}'/></svg>");
+
+    select,
+    .form-select {
+        background-color: var(--#{$prefix}body-bg);
+        border-color: var(--#{$prefix}border-color);
+        color: var(--#{$prefix}body-color);
+
+        &:focus {
+            background-color: var(--#{$prefix}body-bg);
+            border-color: var(--#{$prefix}border-color);
+            color: var(--#{$prefix}body-color);
+        }
+
+        &:disabled {
+            background-color: var(--#{$prefix}secondary-bg);
+            color: var(--#{$prefix}secondary-color);
+        }
+    }
+
+    .form-select {
+        --#{$prefix}form-select-bg-img: #{escape-svg($select-arrow)};
+    }
+
+    .form-switch .form-check-input:not(:checked) {
+        --#{$prefix}form-switch-bg: #{escape-svg($switch-thumb)};
+    }
+
+    .link-row:hover,
+    .link-row:focus-visible {
+        background-color: var(--#{$prefix}secondary-bg);
+    }
+}
+
+@mixin theme-components($palette) {
+    $body-bg: map-get($palette, body-bg);
+    $body-color: map-get($palette, body-color);
+    $secondary-bg: map-get($palette, secondary-bg);
+    $accent: map-get($palette, accent);
+    $accent-contrast: palette($palette, accent-contrast, color-contrast($accent));
+    $accent-hover: shade-color($accent, 12%);
+    $accent-active: shade-color($accent, 22%);
+    $accent-soft: rgba($accent, 0.16);
+    $accent-faint: rgba($accent, 0.12);
+    $navbar-bg: map-get($palette, navbar-bg);
+    $navbar-color: map-get($palette, navbar-color);
+    $navbar-brand-color: palette($palette, navbar-brand-color, $navbar-color);
+    $navbar-hover-bg: rgba($navbar-color, 0.12);
+    $navbar-active-bg: rgba($navbar-color, 0.18);
+    $sidebar-toggler-color: color-contrast($body-bg);
+    $scheme: palette($palette, scheme, light);
+
+    $checkbox-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$accent-contrast}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/></svg>");
+    $radio-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='2' fill='#{$accent-contrast}'/></svg>");
+    $switch-check: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$accent-contrast}'/></svg>");
+
+    body {
+        accent-color: $accent;
+    }
+
+    .panel {
+        --#{$prefix}panel-bg: var(--#{$prefix}body-bg);
+        --#{$prefix}panel-border-color: var(--#{$prefix}border-color-translucent);
+        --#{$prefix}panel-header-color: #{$accent};
+
+        // Bootstrap removes the body's top padding after a heading because the heading usually has no edge. Themes
+        // whose heading draws a border or band set `panel-heading-edge` and need the gap back.
+        @if palette($palette, panel-heading-edge, false) {
+            .panel-heading + .panel-body {
+                padding-top: var(--#{$prefix}panel-spacer-y);
+            }
+        }
+
+        .panel-footer {
+            --#{$prefix}panel-footer-bg: var(--#{$prefix}secondary-bg);
+            --#{$prefix}panel-footer-link-color: var(--#{$prefix}secondary-color);
+        }
+
+        .list-group {
+            --#{$prefix}list-group-bg: var(--#{$prefix}body-bg);
+            --#{$prefix}list-group-action-hover-bg: var(--#{$prefix}body-bg);
+        }
+    }
+
+    details {
+        --#{$prefix}details-bg: var(--#{$prefix}body-bg);
+        --#{$prefix}details-border-color: var(--#{$prefix}border-color-translucent);
+        --#{$prefix}details-summary-color: var(--#{$prefix}body-color);
+        --#{$prefix}details-summary-hover-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}details-summary-active-bg: var(--#{$prefix}tertiary-bg);
+        --#{$prefix}details-marker-color: #{$accent};
+        --#{$prefix}details-body-color: var(--#{$prefix}body-color);
+    }
+
+    .navbar-breadcrumb,
+    .breadcrumb {
+        --#{$prefix}breadcrumb-bg: var(--#{$prefix}body-bg);
+        --#{$prefix}breadcrumb-item-active-color: var(--#{$prefix}secondary-color);
+    }
+
+    .sidebar {
+        --#{$prefix}sidebar-bg: var(--#{$prefix}body-bg);
+        --#{$prefix}sidebar-color: var(--#{$prefix}body-color);
+        --#{$prefix}sidebar-hover-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}sidebar-active-bg: #{$accent-soft};
+        --#{$prefix}sidebar-active-color: #{$accent};
+        --#{$prefix}sidebar-border-color: var(--#{$prefix}border-color);
+
+        @include toggler-icon($sidebar-toggler-color);
+    }
+
+    .sidebar-link.active .sidebar-count,
+    .sidebar-sublink.active .sidebar-count {
+        background-color: #{$accent-soft};
+        color: $accent;
+    }
+
+    .navbar-gewis {
+        --#{$prefix}navbar-active-color: #{$navbar-color};
+        --#{$prefix}navbar-color: #{$navbar-color};
+        --#{$prefix}navbar-bg: #{$navbar-bg};
+        --#{$prefix}navbar-bg-active: #{$navbar-active-bg};
+        --#{$prefix}navbar-bg-hover: #{$navbar-hover-bg};
+        --#{$prefix}navbar-brand-color: #{$navbar-brand-color};
+        --#{$prefix}navbar-brand-hover-color: #{$navbar-brand-color};
+        --#{$prefix}offcanvas-bg: #{$navbar-bg};
+
+        @include toggler-icon($navbar-color);
+
+        .nav-link {
+            --#{$prefix}nav-link-color: #{$navbar-color};
+            --#{$prefix}nav-link-hover-color: #{$navbar-color};
+            --#{$prefix}nav-link-hover-bg: #{$navbar-hover-bg};
+        }
+
+        .dropdown-menu {
+            --#{$prefix}dropdown-bg: var(--#{$prefix}body-bg);
+            --#{$prefix}dropdown-border-color: var(--#{$prefix}border-color-translucent);
+            --#{$prefix}dropdown-border-radius: var(--#{$prefix}border-radius);
+            --#{$prefix}dropdown-link-hover-bg: var(--#{$prefix}secondary-bg);
+            --#{$prefix}dropdown-link-hover-color: var(--#{$prefix}body-color);
+            --#{$prefix}dropdown-link-active-bg: #{$accent-soft};
+            --#{$prefix}dropdown-link-active-color: #{$accent};
+
+            .dropdown-item {
+                --#{$prefix}dropdown-link-hover-bg: var(--#{$prefix}secondary-bg);
+                --#{$prefix}dropdown-link-hover-color: var(--#{$prefix}body-color);
+                --#{$prefix}dropdown-link-active-bg: #{$accent-soft};
+                --#{$prefix}dropdown-link-active-color: #{$accent};
+
+                &:active,
+                &.active {
+                    --#{$prefix}dropdown-link-active-bg: #{$accent-soft};
+                    --#{$prefix}dropdown-link-active-color: #{$accent};
+
+                    background-color: $accent-soft;
+                    color: $accent;
+                }
+            }
+        }
+
+        .offcanvas-lg {
+            --#{$prefix}offcanvas-bg: #{$navbar-bg};
+        }
+    }
+
+    @include media-breakpoint-down(lg) {
+        #navbar-gewis-collapse {
+            --#{$prefix}offcanvas-bg: var(--#{$prefix}body-bg);
+
+            .nav-link {
+                --#{$prefix}nav-link-color: var(--#{$prefix}body-color);
+                --#{$prefix}nav-link-hover-color: var(--#{$prefix}body-color);
+                --#{$prefix}nav-link-hover-bg: var(--#{$prefix}secondary-bg);
+            }
+
+            .active > .nav-link {
+                background-color: #{$accent-soft};
+                color: $accent;
+            }
+
+            .dropdown-menu {
+                border-left-color: #{$accent-soft};
+            }
+        }
+    }
+
+    .dropdown-menu {
+        --#{$prefix}dropdown-bg: var(--#{$prefix}body-bg);
+        --#{$prefix}dropdown-border-color: var(--#{$prefix}border-color-translucent);
+        --#{$prefix}dropdown-link-color: var(--#{$prefix}body-color);
+        --#{$prefix}dropdown-link-hover-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}dropdown-link-hover-color: var(--#{$prefix}body-color);
+        --#{$prefix}dropdown-link-active-bg: #{$accent-soft};
+        --#{$prefix}dropdown-link-active-color: #{$accent};
+        --#{$prefix}dropdown-link-disabled-color: var(--#{$prefix}secondary-color);
+    }
+
+    .dropdown-menu .dropdown-item:active,
+    .dropdown-menu .dropdown-item.active {
+        background-color: $accent-soft;
+        color: $accent;
+    }
+
+    .nav-pills {
+        --#{$prefix}nav-pills-track-bg: var(--#{$prefix}tertiary-bg);
+        --#{$prefix}nav-pills-link-active-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}nav-pills-link-active-color: #{$accent};
+
+        .nav-link .badge {
+            background-color: var(--#{$prefix}tertiary-bg);
+            color: var(--#{$prefix}secondary-color);
+        }
+
+        .nav-link.active .badge {
+            background-color: #{$accent-soft};
+            color: $accent;
+        }
+    }
+
+    .nav-menu-count {
+        background-color: var(--#{$prefix}secondary-bg);
+    }
+
+    .nav-menu-sublist {
+        border-left-color: #{$accent-soft};
+    }
+
+    .nav-menu-action {
+        --#{$prefix}dropdown-link-color: #{$accent};
+        --#{$prefix}dropdown-link-hover-color: #{$accent};
+        --#{$prefix}dropdown-link-hover-bg: #{$accent-faint};
+        background-color: $accent-faint;
+    }
+
+    .nav-menu-avatar {
+        background-color: #{$accent-soft};
+        color: $accent;
+    }
+
+    .nav-menu-segmented .btn {
+        --#{$prefix}btn-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}btn-color: var(--#{$prefix}secondary-color);
+        --#{$prefix}btn-hover-bg: var(--#{$prefix}tertiary-bg);
+        --#{$prefix}btn-hover-color: var(--#{$prefix}body-color);
+        --#{$prefix}btn-active-bg: #{$accent-soft};
+        --#{$prefix}btn-active-color: #{$accent};
+        --#{$prefix}btn-active-border-color: #{rgba($accent, 0.3)};
+    }
+
+    .picker-group:hover,
+    .picker-item:hover {
+        background-color: var(--#{$prefix}secondary-bg);
+    }
+
+    .picker-item.active {
+        background-color: $accent-soft;
+        color: $accent;
+    }
+
+    .privacy-widget {
+        --#{$prefix}privacy-widget-bg: var(--#{$prefix}body-bg);
+    }
+
+    blockquote {
+        --#{$prefix}blockquote-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}blockquote-border-color: var(--#{$prefix}border-color);
+    }
+
+    .table {
+        --#{$prefix}table-color: var(--#{$prefix}body-color);
+        --#{$prefix}table-hover-color: var(--#{$prefix}body-color);
+    }
+
+    .activity-date-badge {
+        background-color: #{$accent-faint};
+
+        .activity-date-badge-month {
+            color: $accent;
+        }
+    }
+
+    .news-pinned__banner {
+        background-color: #{$accent-faint};
+        color: $accent;
+    }
+
+    .member-avatar-monogram {
+        background-color: rgba($accent, 0.1);
+        color: $accent;
+    }
+
+    .badge-gewis-primary {
+        --#{$prefix}badge-color: #{$accent};
+        background-color: #{$accent-soft};
+    }
+
+    .notification-unread {
+        background-color: #{$accent-faint};
+    }
+
+    .notification-dot {
+        background-color: $accent;
+    }
+
+    .toast-indicator {
+        background-color: $accent;
+    }
+
+    .btn-gewis-primary {
+        --#{$prefix}btn-color: #{$accent-contrast};
+        --#{$prefix}btn-bg: #{$accent};
+        --#{$prefix}btn-border-color: #{$accent};
+        --#{$prefix}btn-hover-color: #{$accent-contrast};
+        --#{$prefix}btn-hover-bg: #{$accent-hover};
+        --#{$prefix}btn-hover-border-color: #{$accent-hover};
+        --#{$prefix}btn-active-color: #{$accent-contrast};
+        --#{$prefix}btn-active-bg: #{$accent-active};
+        --#{$prefix}btn-active-border-color: #{$accent-active};
+    }
+
+    .btn-outline-secondary {
+        --#{$prefix}btn-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}btn-color: var(--#{$prefix}body-color);
+        --#{$prefix}btn-border-color: var(--#{$prefix}border-color);
+        --#{$prefix}btn-hover-color: var(--#{$prefix}body-color);
+        --#{$prefix}btn-hover-bg: var(--#{$prefix}tertiary-bg);
+        --#{$prefix}btn-hover-border-color: var(--#{$prefix}border-color);
+        --#{$prefix}btn-active-color: var(--#{$prefix}body-color);
+        --#{$prefix}btn-active-bg: var(--#{$prefix}tertiary-bg);
+        --#{$prefix}btn-active-border-color: var(--#{$prefix}border-color);
+        --#{$prefix}btn-disabled-color: var(--#{$prefix}secondary-color);
+        --#{$prefix}btn-disabled-bg: var(--#{$prefix}secondary-bg);
+        --#{$prefix}btn-disabled-border-color: var(--#{$prefix}border-color);
+    }
+
+    .btn-outline-gewis-primary {
+        --#{$prefix}btn-color: #{$accent};
+        --#{$prefix}btn-border-color: #{$accent};
+        --#{$prefix}btn-hover-color: #{$accent-contrast};
+        --#{$prefix}btn-hover-bg: #{$accent};
+        --#{$prefix}btn-hover-border-color: #{$accent};
+        --#{$prefix}btn-active-color: #{$accent-contrast};
+        --#{$prefix}btn-active-bg: #{$accent-active};
+        --#{$prefix}btn-active-border-color: #{$accent-active};
+        --#{$prefix}btn-disabled-color: #{$accent};
+        --#{$prefix}btn-disabled-border-color: #{$accent};
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: $accent;
+        box-shadow: 0 0 0 0.25rem rgba($accent, 0.25);
+    }
+
+    .form-check-input {
+        &:checked {
+            background-color: $accent;
+            border-color: $accent;
+        }
+
+        &:focus {
+            border-color: $accent;
+            box-shadow: 0 0 0 0.25rem rgba($accent, 0.25);
+        }
+    }
+
+    .colour-vision-tile {
+        border-color: var(--#{$prefix}border-color);
+    }
+
+    .btn-check:checked + .colour-vision-tile {
+        border-color: $accent;
+    }
+
+    .form-check-input:checked[type="checkbox"] {
+        --#{$prefix}form-check-bg-image: #{escape-svg($checkbox-check)};
+    }
+
+    .form-check-input:checked[type="radio"] {
+        --#{$prefix}form-check-bg-image: #{escape-svg($radio-check)};
+    }
+
+    .form-switch .form-check-input:checked {
+        --#{$prefix}form-switch-bg: #{escape-svg($switch-check)};
+    }
+
+    .form-stepper {
+        --#{$prefix}form-stepper-accent: #{$accent};
+        --#{$prefix}form-stepper-on-accent: #{$accent-contrast};
+        --#{$prefix}form-stepper-accent-subtle: #{rgba($accent, 0.14)};
+    }
+
+    .form-stepper-badge {
+        background-color: #{$accent-faint};
+        color: $accent;
+    }
+
+    label.required::after,
+    legend.required::after {
+        color: $accent;
+    }
+
+    .panel-pager-step {
+        &:hover,
+        &:focus-visible {
+            background-color: #{$accent-faint};
+            color: $accent;
+        }
+    }
+
+    .page-header-tab.active {
+        color: $accent;
+        border-bottom-color: $accent;
+
+        &:hover {
+            color: $accent;
+        }
+    }
+
+    .signup-list-step:hover {
+        color: $accent;
+    }
+
+    .signup-list-step.is-done::before {
+        border-color: var(--#{$prefix}success);
+        background-color: var(--#{$prefix}success);
+    }
+
+    .education-stat:hover,
+    .career-stat:hover {
+        border-color: $accent;
+    }
+
+    .progress {
+        --#{$prefix}progress-bar-bg: #{$accent};
+    }
+
+    .poll-result {
+        &__bar {
+            --#{$prefix}progress-bar-bg: #{rgba($accent, 0.32)};
+        }
+
+        &--chosen {
+            color: $accent;
+        }
+    }
+
+    .poll-result--leading .poll-result__bar,
+    .poll-result--chosen .poll-result__bar {
+        --#{$prefix}progress-bar-bg: #{$accent};
+    }
+
+    .poll-option {
+        &__fill {
+            background-color: rgba($accent, 0.1);
+        }
+
+        &--chosen {
+            border-color: $accent;
+
+            .poll-option__fill {
+                background-color: rgba($accent, 0.18);
+            }
+        }
+
+        &--leading .poll-option__fill {
+            background-color: rgba($accent, 0.16);
+        }
+    }
+
+    .breakdown-fill-ordinary {
+        --#{$prefix}progress-bar-bg: #{$accent};
+    }
+
+    .text-gewis-primary {
+        color: $accent !important;
+    }
+
+    .border-gewis-primary {
+        border-color: $accent !important;
+    }
+
+    .panel.panel-accent {
+        --#{$prefix}panel-bg: #{$accent};
+        --#{$prefix}panel-border-color: #{$accent};
+
+        color: $accent-contrast;
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: $accent-contrast;
+        }
+
+        p {
+            color: rgba($accent-contrast, 0.85);
+        }
+
+        a:not(.btn) {
+            color: inherit;
+        }
+
+        .btn {
+            --#{$prefix}btn-bg: #{$accent-contrast};
+            --#{$prefix}btn-border-color: #{$accent-contrast};
+            --#{$prefix}btn-color: #{$accent};
+            --#{$prefix}btn-hover-bg: #{shade-color($accent-contrast, 8%)};
+            --#{$prefix}btn-hover-border-color: #{shade-color($accent-contrast, 8%)};
+            --#{$prefix}btn-hover-color: #{$accent};
+            --#{$prefix}btn-font-weight: 600;
+        }
+    }
+
+    @if $scheme == dark {
+        @include dark-theme-surfaces($palette);
+    }
+}

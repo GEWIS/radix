@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity\User;
 
+use App\Entity\User\Enums\Theme;
 use App\Entity\User\User;
 use App\Entity\User\UserSettings;
 use PHPUnit\Framework\TestCase;
@@ -19,6 +20,8 @@ final class UserSettingsTest extends TestCase
         $settings = new UserSettings(self::createStub(User::class));
         $settings->photoTaggingOptOut = true;
         $settings->hideYearOfBirth = true;
+        $settings->theme = Theme::Retro;
+        $settings->unlockTheme(Theme::Retro);
 
         self::assertSame(
             [
@@ -29,8 +32,31 @@ final class UserSettingsTest extends TestCase
                 'hideYearOfBirth' => true,
                 'hideBirthdayOnFrontpage' => false,
                 'notificationsPaused' => false,
+                'theme' => 'gewis-retro',
+                'unlockedThemes' => ['gewis-retro'],
             ],
             $settings->toGdprArray(),
         );
+    }
+
+    public function testUnlockingASpecialThemeAddsOnlyThatThemeAndOnlyOnce(): void
+    {
+        $settings = new UserSettings(self::createStub(User::class));
+
+        $settings->unlockTheme(Theme::Retro);
+        $settings->unlockTheme(Theme::Day);
+        $settings->unlockTheme(Theme::Retro);
+        $settings->unlockTheme(Theme::Terminal);
+
+        self::assertSame(
+            [
+                'gewis-retro',
+                'gewis-terminal',
+            ],
+            $settings->getUnlockedThemeValues(),
+        );
+        self::assertTrue($settings->hasUnlockedTheme(Theme::Retro));
+        self::assertTrue($settings->hasUnlockedTheme(Theme::Terminal));
+        self::assertFalse($settings->hasUnlockedTheme(Theme::Cyberpunk));
     }
 }

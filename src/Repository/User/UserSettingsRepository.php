@@ -24,7 +24,7 @@ class UserSettingsRepository extends ServiceEntityRepository
 
     /**
      * The settings row for the given user, creating (and persisting, but not flushing) a defaults row when none exists
-     * yet. The caller flushes. Used by the write paths (settings form, cosmetics toggle).
+     * yet. The caller flushes. Used by the write paths (settings form, cosmetics toggle, theme toggle).
      */
     public function getOrCreateForUser(User $user): UserSettings
     {

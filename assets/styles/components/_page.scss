@@ -1,20 +1,12 @@
 // `--#{$prefix}body-bg` stays the surface colour: form controls, dropdowns, and modals derive their
-// background from it.
+// background from it. The canvas colour is a root token so every theme sets it with its other tokens.
 
 body {
-    --#{$prefix}page-bg: #{$page-bg};
-
     background-color: var(--#{$prefix}page-bg);
 }
 
 .footer {
     background-color: var(--#{$prefix}body-bg);
-}
-
-@include color-mode(gewis-night) {
-    body {
-        --#{$prefix}page-bg: #{$page-bg-dark};
-    }
 }
 
 // A panel has its own top margin, and the header band its own padding, so without this the two stack into a gap

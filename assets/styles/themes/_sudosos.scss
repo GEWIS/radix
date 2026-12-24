@@ -1,0 +1,119 @@
+$sudosos-palette: map-get($theme-palettes, gewis-sudosos);
+$sudosos-accent: map-get($sudosos-palette, accent);
+$sudosos-border: map-get($sudosos-palette, border-color);
+$sudosos-secondary-bg: map-get($sudosos-palette, secondary-bg);
+$sudosos-navbar-bg: map-get($sudosos-palette, navbar-bg);
+
+// A faint beer-mug watermark on the white page, matching the patterned background of bac.gewis.nl.
+$sudosos-watermark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 576 512'%3E%3Cpath fill='%23dbdbdb' d='M64 80c0-26.5 21.5-48 48-48l288 0c26.5 0 48 21.5 48 48l0 16 64 0c35.3 0 64 28.7 64 64l0 108.2c0 24.2-13.7 46.4-35.4 57.2L448 371.8 448 384c0 53-43 96-96 96l-192 0c-53 0-96-43-96-96L64 80zM448 300.2l64-32 0-108.2-64 0 0 140.2zM192 152c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 208c0 13.3 10.7 24 24 24s24-10.7 24-24l0-208zm88 0c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 208c0 13.3 10.7 24 24 24s24-10.7 24-24l0-208zm88 0c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 208c0 13.3 10.7 24 24 24s24-10.7 24-24l0-208z'/%3E%3C/svg%3E");
+
+@include theme-scope(gewis-sudosos) {
+    body {
+        background-image: $sudosos-watermark;
+        background-repeat: repeat;
+        background-size: 88px 88px;
+    }
+
+    ::selection {
+        background-color: #f6eb00;
+        color: #111111;
+    }
+
+    .panel {
+        --#{$prefix}panel-border-color: #{$sudosos-border};
+        --#{$prefix}panel-footer-bg: #{$sudosos-secondary-bg};
+        box-shadow: 0 2px 6px rgba($sudosos-border, 0.1);
+
+        .panel-heading {
+            --#{$prefix}panel-header-color: #ffffff;
+            --#{$prefix}secondary-color: rgba(255, 255, 255, 0.85);
+            --#{$prefix}secondary-color-rgb: 255, 255, 255;
+            background-color: $sudosos-accent;
+            background-image: linear-gradient(90deg, #2a7014, #34841a);
+            border-bottom: 1px solid $sudosos-border;
+            color: #ffffff;
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                color: #ffffff;
+            }
+
+            a:not(.btn) {
+                color: #ffffff;
+
+                &:hover {
+                    color: #fff3a8;
+                }
+            }
+
+            .panel-pager-step {
+                color: rgba(#ffffff, 0.85);
+
+                &:hover,
+                &:focus-visible {
+                    background-color: rgba(#ffffff, 0.18);
+                    color: #ffffff;
+                }
+            }
+
+            .panel-pager-position {
+                color: rgba(#ffffff, 0.85);
+            }
+
+            .badge-gewis-primary {
+                --#{$prefix}badge-color: #ffffff;
+                background-color: rgba(#ffffff, 0.2);
+            }
+        }
+
+        .panel-footer {
+            border-top: 1px solid rgba($sudosos-border, 0.35);
+        }
+    }
+
+    .btn-gewis-primary {
+        border-color: $sudosos-border;
+        font-weight: 600;
+    }
+
+    .navbar-gewis {
+        background-color: $sudosos-navbar-bg;
+        background-image: linear-gradient(180deg, #409d1f 0%, #023b1f 100%);
+        border-bottom: 2px solid $sudosos-border;
+        box-shadow: inset 0 0 0 1px rgba(#ffffff, 0.06);
+
+        .nav-link {
+            font-weight: 600;
+        }
+
+        &.navbar-rainbow {
+            background-image: linear-gradient(180deg, #409d1f 0%, #023b1f 100%);
+            background-size: auto;
+            animation: none;
+        }
+    }
+
+    .footer {
+        background-color: $sudosos-accent;
+        background-image: linear-gradient(180deg, #2f7d17, #195a16);
+        border-top-color: $sudosos-border !important;
+        color: #ffffff;
+
+        &.text-secondary {
+            color: rgba(#ffffff, 0.85) !important;
+        }
+
+        a {
+            color: #ffffff;
+            text-decoration: underline;
+
+            &:hover {
+                color: #fff3a8;
+            }
+        }
+    }
+}

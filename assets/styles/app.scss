@@ -131,3 +131,15 @@ $enable-negative-margins: true;
 
 // Icon fonts
 @import 'fontawesome';
+
+// Additional themes
+@import 'themes/palettes';
+@import 'themes/shared';
+@import 'themes/tokens';
+@import 'themes/retro';
+@import 'themes/terminal';
+@import 'themes/cyberpunk';
+@import 'themes/winter';
+@import 'themes/latex';
+@import 'themes/sudosos';
+@import 'themes/hubble';

@@ -1,11 +1,25 @@
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}" class="h-100"{{ cosmetics_disabled() ? ' data-cosmetics="off"' : '' }}>
+{% set user_theme = app.user is not null ? app.user.theme : null %}
+{% set user_unlocked_themes = app.user is not null ? app.user.unlockedThemeValues : [] %}
+<html lang="{{ app.request.locale }}" class="h-100"
+      {% if winter_season() %}data-winter-season="1"{% endif %}
+      {{ cosmetics_disabled() ? ' data-cosmetics="off"' : '' }}>
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="icon" type="image/x-icon" href="{{ asset('images/favicon.ico') }}">
         <title>{% block page_title %}{{ 'Study Association GEWIS'|trans }}{% endblock %}</title>
         <meta name="description" content="{% block meta_description %}{{ 'GEWIS is the study association of the department of Mathematics and Computer Science at Eindhoven University of Technology.'|trans }}{% endblock %}">
+        {% if user_theme is not null %}
+            <meta name="gewis-theme-preference" content="{{ user_theme.value }}">
+        {% endif %}
+        {% if user_unlocked_themes is not empty %}
+            <meta name="gewis-theme-unlocked" content="{{ user_unlocked_themes|join(',') }}">
+        {% endif %}
+        {% if app.user is not null %}
+            <meta name="gewis-theme-url" content="{{ path('user_theme') }}">
+            <meta name="gewis-theme-csrf" content="{{ csrf_token('theme') }}">
+        {% endif %}
         {# The output of a block is escaped already, so it is printed raw rather than escaped a second time. #}
         {% set site_name = 'Study Association GEWIS'|trans %}
         {% set title = block('page_title')|trim %}
@@ -97,7 +111,15 @@
         {% block head %}{% endblock %}
         {% block structured_data %}{% endblock %}
     </head>
-    <body class="d-flex flex-column min-vh-100"{% if colour_vision() is not null %} data-colour-vision="{{ colour_vision() }}"{% endif %}>
+    <body class="d-flex flex-column min-vh-100"
+          data-controller="theme-unlock"
+          data-theme-unlock-terminal-message-value="{{ 'Terminal theme unlocked'|trans }}"
+          data-theme-unlock-retro-message-value="{{ 'Retro PC theme unlocked'|trans }}"
+          data-theme-unlock-cyberpunk-message-value="{{ 'Cyberpunk theme unlocked'|trans }}"
+          data-theme-unlock-latex-message-value="{{ 'LaTeX theme unlocked'|trans }}"
+          data-theme-unlock-sudosos-message-value="{{ 'SudoSOS theme unlocked'|trans }}"
+          data-theme-unlock-hubble-message-value="{{ 'Hubble theme unlocked'|trans }}"
+          {% if colour_vision() is not null %}data-colour-vision="{{ colour_vision() }}"{% endif %}>
         {% block main_nav %}
             {% include 'partials/application/main-nav.html.twig' %}
         {% endblock %}
@@ -137,22 +159,17 @@
                         <script src="{{ asset('js/cosmetic/balloons.js') }}" nonce="{{ csp_nonce('script') }}" data-turbo-eval="false"></script>
                     {% endif %}
 
-                    {% if null !== app.user %}
-                        {% set nowU = 'now'|date('U') %}
-                        {% set startU = 'December 24 00:00:00'|date('U') %}
-                        {% set endU = 'December 31 23:59:59'|date('U') %}
-                        {% if nowU >= startU and nowU <= endU %}
-                            <script src="{{ asset('js/cosmetic/snowstorm.js') }}" nonce="{{ csp_nonce('script') }}" data-turbo-eval="false"></script>
-                        {% endif %}
+                    {% if winter_season() %}
+                        <script src="{{ asset('js/cosmetic/snowstorm.js') }}" nonce="{{ csp_nonce('script') }}" data-turbo-eval="false"></script>
+                    {% endif %}
 
-                        {% if '01-01' === today_md %}
-                            <div class="firework"></div>
-                            <div class="firework"></div>
-                            <div class="firework"></div>
-                            <div class="firework"></div>
-                            <div class="firework"></div>
-                            <div class="firework"></div>
-                        {% endif %}
+                    {% if null !== app.user and '01-01' === today_md %}
+                        <div class="firework"></div>
+                        <div class="firework"></div>
+                        <div class="firework"></div>
+                        <div class="firework"></div>
+                        <div class="firework"></div>
+                        <div class="firework"></div>
                     {% endif %}
                 {% endif %}
             </div>

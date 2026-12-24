@@ -1,0 +1,274 @@
+$hubble-palette: map-get($theme-palettes, gewis-hubble);
+$hubble-page-bg: map-get($hubble-palette, page-bg);
+$hubble-ink: map-get($hubble-palette, body-color);
+$hubble-secondary: map-get($hubble-palette, secondary-color);
+$hubble-link: map-get($hubble-palette, link-color);
+$hubble-deep: #092d3b;
+$hubble-footer: #0c3d50;
+$hubble-light: #e8f7f9;
+$hubble-cyan: #62cad3;
+$hubble-border: #bde8ec;
+$hubble-display-font: "Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+@include theme-scope(gewis-hubble) {
+    body {
+        background-color: $hubble-page-bg;
+        color: $hubble-light;
+        --#{$prefix}heading-color: #ffffff;
+        --#{$prefix}link-color: #{$hubble-cyan};
+        --#{$prefix}link-color-rgb: #{to-rgb($hubble-cyan)};
+        --#{$prefix}link-hover-color: #ffffff;
+        --#{$prefix}link-hover-color-rgb: 255, 255, 255;
+        --#{$prefix}secondary-color: #{$hubble-border};
+        --#{$prefix}secondary-color-rgb: #{to-rgb($hubble-border)};
+        --#{$prefix}panel-header-color: #{$hubble-border};
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: $hubble-display-font;
+        font-weight: 900;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+    }
+
+    ::selection {
+        background-color: #98dce3;
+        color: #061d27;
+    }
+
+    // White components keep the dark Hubble text colours; the body-level light overrides are only for content
+    // placed directly on the deep teal page.
+    .panel,
+    .card,
+    .career-hero,
+    .education-hero,
+    .review-cell__box,
+    .modal-content,
+    .dropdown-menu,
+    .offcanvas,
+    .popover,
+    .toast,
+    .accordion-item,
+    .list-group,
+    .pagination,
+    .privacy-widget,
+    .form-control,
+    .form-select {
+        color: $hubble-ink;
+        --#{$prefix}heading-color: #{$hubble-ink};
+        --#{$prefix}link-color: #{$hubble-link};
+        --#{$prefix}link-color-rgb: #{to-rgb($hubble-link)};
+        --#{$prefix}link-hover-color: #{$hubble-deep};
+        --#{$prefix}link-hover-color-rgb: #{to-rgb($hubble-deep)};
+        --#{$prefix}secondary-color: #{$hubble-secondary};
+        --#{$prefix}secondary-color-rgb: #{to-rgb($hubble-secondary)};
+        --#{$prefix}panel-header-color: #{$hubble-ink};
+    }
+
+    .sidebar,
+    .sidebar .offcanvas {
+        --#{$prefix}sidebar-bg: #{$hubble-footer};
+        --#{$prefix}sidebar-color: #{$hubble-light};
+        --#{$prefix}sidebar-hover-bg: #{rgba(#ffffff, 0.08)};
+        --#{$prefix}sidebar-active-bg: #{rgba($hubble-cyan, 0.22)};
+        --#{$prefix}sidebar-active-color: #ffffff;
+        --#{$prefix}sidebar-border-color: #2b7184;
+        --#{$prefix}offcanvas-bg: #{$hubble-footer};
+        --#{$prefix}secondary-color: #{$hubble-border};
+        --#{$prefix}secondary-color-rgb: #{to-rgb($hubble-border)};
+        --#{$prefix}secondary-bg: #{rgba(#ffffff, 0.12)};
+        --#{$prefix}border-color: #{rgba($hubble-border, 0.25)};
+        --#{$prefix}heading-color: #ffffff;
+        --#{$prefix}link-color: #{$hubble-cyan};
+        background-color: $hubble-footer;
+        color: $hubble-light;
+        @include toggler-icon($hubble-light);
+
+        .sidebar-link.active .sidebar-count,
+        .sidebar-sublink.active .sidebar-count {
+            background-color: rgba(#ffffff, 0.18);
+            color: #ffffff;
+        }
+    }
+
+    .navbar-breadcrumb,
+    .breadcrumb {
+        --#{$prefix}breadcrumb-bg: #{$hubble-footer};
+        --#{$prefix}breadcrumb-item-active-color: #{$hubble-border};
+        --#{$prefix}heading-color: #ffffff;
+        --#{$prefix}link-color: #{$hubble-cyan};
+        --#{$prefix}link-color-rgb: #{to-rgb($hubble-cyan)};
+        --#{$prefix}link-hover-color: #ffffff;
+        --#{$prefix}link-hover-color-rgb: 255, 255, 255;
+        --#{$prefix}secondary-color: #{$hubble-border};
+        --#{$prefix}secondary-color-rgb: #{to-rgb($hubble-border)};
+        border-bottom-color: #2b7184;
+        color: $hubble-light;
+    }
+
+    .page-header {
+        --#{$prefix}heading-color: #ffffff;
+        --#{$prefix}link-color: #{$hubble-cyan};
+        --#{$prefix}link-color-rgb: #{to-rgb($hubble-cyan)};
+        --#{$prefix}link-hover-color: #ffffff;
+        --#{$prefix}link-hover-color-rgb: 255, 255, 255;
+        --#{$prefix}secondary-color: #{$hubble-border};
+        --#{$prefix}secondary-color-rgb: #{to-rgb($hubble-border)};
+        background-color: $hubble-footer;
+        border-bottom-color: #2b7184;
+        color: $hubble-light;
+
+        .page-header-stats {
+            border-top-color: rgba($hubble-border, 0.25);
+        }
+
+        .page-header-tab {
+            &:hover {
+                color: #ffffff;
+            }
+
+            &.active {
+                color: $hubble-cyan;
+                border-bottom-color: $hubble-cyan;
+
+                &:hover {
+                    color: $hubble-border;
+                }
+            }
+        }
+
+        .btn-gewis-primary {
+            --#{$prefix}btn-border-color: #{$hubble-cyan};
+            --#{$prefix}btn-hover-border-color: #ffffff;
+        }
+
+        .btn-outline-gewis-primary {
+            --#{$prefix}btn-color: #{$hubble-light};
+            --#{$prefix}btn-border-color: #{rgba($hubble-light, 0.65)};
+            --#{$prefix}btn-hover-color: #{$hubble-link};
+            --#{$prefix}btn-hover-bg: #ffffff;
+            --#{$prefix}btn-hover-border-color: #ffffff;
+            --#{$prefix}btn-active-color: #{$hubble-link};
+            --#{$prefix}btn-active-bg: #{$hubble-light};
+            --#{$prefix}btn-active-border-color: #{$hubble-light};
+        }
+    }
+
+    .panel {
+        --#{$prefix}panel-border-color: transparent;
+        --#{$prefix}panel-border-radius: 1rem;
+        --#{$prefix}panel-inner-border-radius: calc(1rem - 1px);
+        --#{$prefix}panel-header-color: #{$hubble-ink};
+        box-shadow: 0 1rem 2rem rgba(#030f14, 0.22);
+        color: $hubble-ink;
+
+        .panel-heading {
+            background-color: transparent;
+            color: $hubble-ink;
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                color: $hubble-ink;
+            }
+        }
+
+        .panel-footer {
+            --#{$prefix}panel-footer-bg: #{$hubble-light};
+            --#{$prefix}panel-footer-link-color: #{$hubble-link};
+            border-top: 1px solid rgba($hubble-border, 0.8);
+        }
+    }
+
+    .panel.panel-accent .panel-heading {
+        color: #ffffff;
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: #ffffff;
+        }
+    }
+
+    .panel-title,
+    .panel .panel-heading > h3 {
+        font-family: $hubble-display-font;
+        font-weight: 900;
+        letter-spacing: 0.01em;
+    }
+
+    .card {
+        --#{$prefix}card-border-radius: 1rem;
+        --#{$prefix}card-inner-border-radius: calc(1rem - 1px);
+        border-color: $hubble-border;
+        border-radius: var(--#{$prefix}card-border-radius);
+        box-shadow: 0 1rem 2rem rgba(#030f14, 0.22);
+    }
+
+    .navbar-gewis {
+        background-color: #ffffff;
+        background-image: none;
+        border-bottom: 1px solid $hubble-border;
+        box-shadow: 0 1px 3px rgba(#030f14, 0.08);
+        color: $hubble-ink;
+
+        .nav-link {
+            font-weight: 600;
+        }
+
+        &.navbar-rainbow {
+            --#{$prefix}navbar-bg-active: #{rgba($hubble-link, 0.12)};
+            --#{$prefix}navbar-bg-hover: #{rgba($hubble-link, 0.08)};
+            background-color: #ffffff;
+            background-image: none;
+            animation: none;
+
+            .navbar-brand,
+            .nav-link,
+            .navbar-text {
+                text-shadow: none;
+            }
+
+            .nav-link {
+                --#{$prefix}nav-link-hover-bg: #{rgba($hubble-link, 0.08)};
+            }
+        }
+    }
+
+    .btn-gewis-primary,
+    .btn-outline-gewis-primary {
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+    }
+
+    .footer {
+        background-color: $hubble-footer;
+        border-top-color: $hubble-footer !important;
+        color: $hubble-light;
+
+        &.text-secondary {
+            color: rgba($hubble-light, 0.85) !important;
+        }
+
+        a {
+            color: #ffffff;
+            text-decoration: underline;
+
+            &:hover {
+                color: $hubble-cyan;
+            }
+        }
+    }
+}

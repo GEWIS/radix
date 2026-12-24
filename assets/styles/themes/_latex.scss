@@ -1,0 +1,65 @@
+$latex-palette: map-get($theme-palettes, gewis-latex);
+$latex-ink: map-get($latex-palette, body-color);
+$latex-accent: map-get($latex-palette, accent);
+$latex-navbar-bg: map-get($latex-palette, navbar-bg);
+
+@include theme-scope(gewis-latex) {
+    body {
+        background-image:
+            radial-gradient(circle at 18% 12%, rgba($latex-accent, 0.05), transparent 38%),
+            linear-gradient(180deg, rgba($latex-ink, 0.025) 0, transparent 30%);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: $font-family-latex;
+        letter-spacing: 0.01em;
+    }
+
+    .panel {
+        border-color: rgba($latex-ink, 0.24);
+        box-shadow:
+            0 1px 0 rgba($latex-ink, 0.12),
+            0 0.25rem 0.75rem rgba($latex-ink, 0.05);
+
+        .panel-heading {
+            border-bottom: 1px solid rgba($latex-ink, 0.14);
+        }
+    }
+
+    .panel .panel-heading h3 {
+        font-variant: small-caps;
+        letter-spacing: 0.04em;
+    }
+
+    .navbar-gewis {
+        background-image: linear-gradient(
+            90deg,
+            $latex-navbar-bg,
+            mix($latex-navbar-bg, $latex-accent, 25%)
+        );
+        border-bottom: 1px solid rgba($latex-accent, 0.45);
+
+        &.navbar-rainbow {
+            background-image: linear-gradient(
+                90deg,
+                $latex-navbar-bg,
+                mix($latex-navbar-bg, $latex-accent, 45%),
+                $latex-navbar-bg
+            );
+        }
+    }
+
+    blockquote {
+        font-style: italic;
+        border-left-color: $latex-accent;
+    }
+
+    ::selection {
+        background-color: rgba($latex-accent, 0.22);
+    }
+}

@@ -12,6 +12,7 @@ use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\ColourVision;
 use App\Entity\User\Enums\PhotoVisibility;
+use App\Entity\User\Enums\Theme;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Entity\User\UserRole;
@@ -242,6 +243,12 @@ final class UserTest extends TestCase
         self::assertNull($user->settings);
         self::assertFalse($user->hasDisabledCosmetics());
         self::assertFalse($user->hasHiddenYearOfBirth());
+        self::assertNull($user->getTheme());
+        self::assertSame(
+            [],
+            $user->getUnlockedThemeValues(),
+        );
+        self::assertFalse($user->hasUnlockedTheme(Theme::Retro));
         self::assertSame(
             ColourVision::Default,
             $user->getColourVision(),
@@ -259,6 +266,12 @@ final class UserTest extends TestCase
 
         self::assertFalse($user->hasDisabledCosmetics());
         self::assertFalse($user->hasHiddenYearOfBirth());
+        self::assertNull($user->getTheme());
+        self::assertSame(
+            [],
+            $user->getUnlockedThemeValues(),
+        );
+        self::assertFalse($user->hasUnlockedTheme(Theme::Retro));
         self::assertSame(
             ColourVision::Default,
             $user->getColourVision(),
@@ -272,9 +285,21 @@ final class UserTest extends TestCase
         $user->settings->hideYearOfBirth = true;
         $user->settings->colourVision = ColourVision::RedGreen;
         $user->settings->photoVisibility = PhotoVisibility::HideAll;
+        $user->settings->theme = Theme::Cyberpunk;
+        $user->settings->unlockTheme(Theme::Cyberpunk);
 
         self::assertTrue($user->hasDisabledCosmetics());
         self::assertTrue($user->hasHiddenYearOfBirth());
+        self::assertSame(
+            Theme::Cyberpunk,
+            $user->getTheme(),
+        );
+        self::assertSame(
+            ['gewis-cyberpunk'],
+            $user->getUnlockedThemeValues(),
+        );
+        self::assertTrue($user->hasUnlockedTheme(Theme::Cyberpunk));
+        self::assertFalse($user->hasUnlockedTheme(Theme::Retro));
         self::assertSame(
             ColourVision::RedGreen,
             $user->getColourVision(),

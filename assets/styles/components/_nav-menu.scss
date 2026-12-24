@@ -191,6 +191,23 @@
     }
 }
 
+.nav-menu-theme-icon {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+}
+
+// The additional themes sit in a two-column grid because their labels are longer than the three in the row above.
+.nav-menu-segmented.nav-menu-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    .btn {
+        padding-inline: 0.25rem;
+        font-size: 0.8125rem;
+    }
+}
+
 // These panels are wider than Bootstrap's default, and the toggles they hang from are well short of the right edge,
 // so on a phone they ran off the screen. Dropping the positioning off the nav item lets them resolve against the
 // navbar instead and span it: `right`/`left` rather than `inset-inline`, and repeated with the attribute Bootstrap

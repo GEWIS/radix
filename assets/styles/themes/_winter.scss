@@ -1,0 +1,45 @@
+@each $name in (gewis-winter-day, gewis-winter-night) {
+    $palette: map-get($theme-palettes, $name);
+    $page-bg: map-get($palette, page-bg);
+    $accent: map-get($palette, accent);
+    $navbar-bg: map-get($palette, navbar-bg);
+    $dark: palette($palette, scheme, light) == dark;
+    $middle-bg: if($dark, mix($page-bg, $accent, 88%), tint-color($page-bg, 55%));
+    $navbar-accent-mix: if($dark, 80%, 55%);
+
+    @include theme-scope($name) {
+        body {
+            background-image: linear-gradient(
+                180deg,
+                $page-bg 0%,
+                $middle-bg 55%,
+                $page-bg 100%
+            );
+            background-attachment: fixed;
+        }
+
+        .navbar-gewis {
+            background-image: linear-gradient(
+                135deg,
+                $navbar-bg 0%,
+                mix($navbar-bg, $accent, $navbar-accent-mix) 55%,
+                mix($navbar-bg, $accent, $navbar-accent-mix) 100%
+            );
+
+            &.navbar-rainbow {
+                background-image: linear-gradient(
+                    90deg,
+                    $navbar-bg,
+                    mix($navbar-bg, $accent, $navbar-accent-mix),
+                    $navbar-bg,
+                    mix($navbar-bg, $accent, $navbar-accent-mix),
+                    $navbar-bg
+                );
+            }
+        }
+
+        .panel {
+            box-shadow: 0 1px 2px rgba($navbar-bg, 0.06);
+        }
+    }
+}

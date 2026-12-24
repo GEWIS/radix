@@ -1,0 +1,146 @@
+$retro-palette: map-get($theme-palettes, gewis-retro);
+$retro-face: map-get($retro-palette, body-bg);
+$retro-ink: map-get($retro-palette, body-color);
+$retro-accent: map-get($retro-palette, accent);
+$retro-navbar-bg: map-get($retro-palette, navbar-bg);
+$retro-navbar-color: map-get($retro-palette, navbar-color);
+$retro-highlight: lighten($retro-face, 18%);
+$retro-shadow: darken($retro-face, 28%);
+
+@include theme-scope(gewis-retro) {
+    body {
+        background-image:
+            linear-gradient(
+                45deg,
+                rgba($retro-navbar-color, 0.04) 25%,
+                transparent 25%,
+                transparent 75%,
+                rgba($retro-navbar-color, 0.04) 75%
+            ),
+            linear-gradient(
+                45deg,
+                rgba($retro-navbar-color, 0.04) 25%,
+                transparent 25%,
+                transparent 75%,
+                rgba($retro-navbar-color, 0.04) 75%
+            );
+        background-position: 0 0, 4px 4px;
+        background-size: 8px 8px;
+    }
+
+    .panel {
+        border: 2px solid $retro-shadow;
+        box-shadow:
+            inset -1px -1px 0 $retro-ink,
+            inset 1px 1px 0 $retro-highlight;
+
+        .panel-heading {
+            background-color: $retro-navbar-bg;
+            color: $retro-navbar-color;
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6,
+            .panel-title {
+                color: $retro-navbar-color;
+            }
+
+            a:not(.btn) {
+                color: $retro-navbar-color;
+                text-decoration: none;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+        }
+    }
+
+    .btn {
+        box-shadow:
+            inset -2px -2px 0 $retro-shadow,
+            inset 2px 2px 0 $retro-highlight;
+
+        &:active {
+            box-shadow:
+                inset 2px 2px 0 $retro-shadow,
+                inset -2px -2px 0 $retro-highlight;
+        }
+    }
+
+    .form-control,
+    .form-select {
+        background-color: $white;
+        border: 2px solid $retro-shadow;
+        color: $retro-ink;
+
+        &:focus {
+            background-color: $white;
+            border-color: $retro-accent;
+            color: $retro-ink;
+        }
+    }
+
+    .form-check-input {
+        background-color: $white;
+        border-color: $retro-ink;
+    }
+
+    .navbar-gewis {
+        background-image: linear-gradient(
+            90deg,
+            $retro-navbar-bg 0%,
+            mix($retro-navbar-bg, $retro-navbar-color, 65%) 100%
+        );
+
+        .dropdown-menu {
+            --#{$prefix}dropdown-link-hover-bg: #{$retro-navbar-bg};
+            --#{$prefix}dropdown-link-hover-color: #{$retro-navbar-color};
+            --#{$prefix}dropdown-link-active-bg: #{$retro-navbar-bg};
+            --#{$prefix}dropdown-link-active-color: #{$retro-navbar-color};
+
+            .dropdown-item {
+                --#{$prefix}dropdown-link-hover-bg: #{$retro-navbar-bg};
+                --#{$prefix}dropdown-link-hover-color: #{$retro-navbar-color};
+                --#{$prefix}dropdown-link-active-bg: #{$retro-navbar-bg};
+                --#{$prefix}dropdown-link-active-color: #{$retro-navbar-color};
+
+                &:active,
+                &.active {
+                    --#{$prefix}dropdown-link-active-bg: #{$retro-navbar-bg};
+                    --#{$prefix}dropdown-link-active-color: #{$retro-navbar-color};
+
+                    background-color: $retro-navbar-bg;
+                    color: $retro-navbar-color;
+                }
+            }
+        }
+    }
+
+    .nav-menu-action {
+        --#{$prefix}dropdown-link-color: #{$retro-navbar-color};
+        --#{$prefix}dropdown-link-hover-color: #{$retro-navbar-color};
+        --#{$prefix}dropdown-link-hover-bg: #{$retro-navbar-bg};
+        background-color: $retro-navbar-bg;
+        color: $retro-navbar-color;
+    }
+
+    .nav-menu-avatar {
+        background-color: $retro-navbar-bg;
+        color: $retro-navbar-color;
+    }
+
+    .navbar-gewis.navbar-rainbow {
+        background-image: linear-gradient(
+            90deg,
+            $retro-navbar-bg,
+            mix($retro-navbar-bg, $retro-navbar-color, 65%),
+            $retro-navbar-bg
+        );
+        background-size: 100% 100%;
+        animation: none;
+    }
+}

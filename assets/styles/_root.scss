@@ -61,6 +61,8 @@
     --#{$prefix}body-color-rgb: #{to-rgb($body-color)};
     --#{$prefix}body-bg: #{$body-bg};
     --#{$prefix}body-bg-rgb: #{to-rgb($body-bg)};
+    --#{$prefix}page-bg: #{$page-bg};
+    --#{$prefix}panel-header-color: #{$panel-header-color};
 
     --#{$prefix}emphasis-color: #{$body-emphasis-color};
     --#{$prefix}emphasis-color-rgb: #{to-rgb($body-emphasis-color)};
@@ -128,9 +130,8 @@
     --#{$prefix}body-color-rgb: #{to-rgb($body-color-dark)};
     --#{$prefix}body-bg: #{$body-bg-dark};
     --#{$prefix}body-bg-rgb: #{to-rgb($body-bg-dark)};
-
-    //--#{$prefix}emphasis-color: #{$body-emphasis-color-dark};
-    //--#{$prefix}emphasis-color-rgb: #{to-rgb($body-emphasis-color-dark)};
+    --#{$prefix}page-bg: #{$page-bg-dark};
+    --#{$prefix}btn-close-filter: #{$btn-close-filter-dark};
 
     --#{$prefix}secondary-color: #{$body-secondary-color-dark};
     --#{$prefix}secondary-color-rgb: #{to-rgb($body-secondary-color-dark)};
@@ -157,14 +158,7 @@
     --#{$prefix}heading-color: #{$headings-color-dark};
 
     --#{$prefix}code-color: #{$code-color-dark};
-    //--#{$prefix}highlight-color: #{$mark-color-dark};
-    //--#{$prefix}highlight-bg: #{$mark-bg-dark};
 
     --#{$prefix}border-color: #{$border-color-dark};
     --#{$prefix}border-color-translucent: #{$border-color-translucent-dark};
-
-    //--#{$prefix}form-valid-color: #{$form-valid-color-dark};
-    //--#{$prefix}form-valid-border-color: #{$form-valid-border-color-dark};
-    //--#{$prefix}form-invalid-color: #{$form-invalid-color-dark};
-    //--#{$prefix}form-invalid-border-color: #{$form-invalid-border-color-dark};
 }

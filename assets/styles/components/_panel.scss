@@ -20,14 +20,13 @@
     margin-bottom: var(--#{$prefix}panel-spacer-y);
     margin-top: var(--#{$prefix}panel-spacer-y);
     position: relative;
-    // min-width: 0;
     word-wrap: break-word;
 
     .list-group {
-        --#{$prefix}list-group-bg: #{$panel-bg};
+        --#{$prefix}list-group-bg: var(--#{$prefix}panel-bg);
         --#{$prefix}list-group-item-padding-x: #{$panel-spacer-x};
         --#{$prefix}list-group-item-padding-y: #{$panel-list-group-item-spacer-y};
-        --#{$prefix}list-group-action-hover-bg: #{$panel-bg};
+        --#{$prefix}list-group-action-hover-bg: var(--#{$prefix}panel-bg);
 
         > .list-group-item {
             &:first-child {
@@ -160,11 +159,6 @@
         .panel-footer {
             --#{$prefix}panel-footer-bg: #{$panel-footer-bg-dark};
             --#{$prefix}panel-footer-link-color: #{$panel-footer-link-color-dark};
-        }
-
-        .list-group {
-            --#{$prefix}list-group-bg: #{$panel-bg-dark};
-            --#{$prefix}list-group-action-hover-bg: #{$panel-bg-dark};
         }
     }
 }

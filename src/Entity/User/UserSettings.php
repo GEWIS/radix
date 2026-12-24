@@ -6,6 +6,7 @@ namespace App\Entity\User;
 
 use App\Entity\User\Enums\ColourVision;
 use App\Entity\User\Enums\PhotoVisibility;
+use App\Entity\User\Enums\Theme;
 use App\Repository\User\UserSettingsRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
@@ -14,6 +15,8 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\OneToOne;
+
+use function in_array;
 
 /**
  * Per-member, app-owned settings and privacy preferences.
@@ -32,6 +35,8 @@ use Doctrine\ORM\Mapping\OneToOne;
  *     hideYearOfBirth: bool,
  *     hideBirthdayOnFrontpage: bool,
  *     notificationsPaused: bool,
+ *     theme: string|null,
+ *     unlockedThemes: list<string>,
  * }
  */
 #[Entity(repositoryClass: UserSettingsRepository::class)]
@@ -71,6 +76,27 @@ class UserSettings
         options: ['default' => ColourVision::Default->value],
     )]
     public ColourVision $colourVision = ColourVision::Default;
+
+    /**
+     * The theme this member last chose on a signed-in device. Null keeps the browser's own choice in charge.
+     */
+    #[Column(
+        type: Types::STRING,
+        enumType: Theme::class,
+        nullable: true,
+    )]
+    public ?Theme $theme = null;
+
+    /**
+     * Special themes this member has unlocked. The special-theme triggers add only their own theme here.
+     *
+     * @var list<string>|null
+     */
+    #[Column(
+        type: Types::JSON,
+        nullable: true,
+    )]
+    public ?array $unlockedThemes = null;
 
     /**
      * Whether this member has opted out of being tagged in photos.
@@ -149,6 +175,46 @@ class UserSettings
             'hideYearOfBirth' => $this->hideYearOfBirth,
             'hideBirthdayOnFrontpage' => $this->hideBirthdayOnFrontpage,
             'notificationsPaused' => $this->notificationsPaused,
+            'theme' => $this->theme?->value,
+            'unlockedThemes' => $this->getUnlockedThemeValues(),
         ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getUnlockedThemeValues(): array
+    {
+        return $this->unlockedThemes ?? [];
+    }
+
+    public function hasUnlockedTheme(Theme $theme): bool
+    {
+        return in_array(
+            $theme->value,
+            $this->getUnlockedThemeValues(),
+            true,
+        );
+    }
+
+    public function unlockTheme(Theme $theme): void
+    {
+        if (!$theme->isSpecial()) {
+            return;
+        }
+
+        $unlocked = $this->getUnlockedThemeValues();
+        if (
+            in_array(
+                $theme->value,
+                $unlocked,
+                true,
+            )
+        ) {
+            return;
+        }
+
+        $unlocked[] = $theme->value;
+        $this->unlockedThemes = $unlocked;
     }
 }

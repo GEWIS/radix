@@ -56,6 +56,8 @@ final class SudoEnforcementListenerTest extends TestCase
             ['/en/user/forgot-password'],
             // The navbar's cosmetics switch posts here from every page.
             ['/en/user/cosmetics'],
+            // The navbar's theme buttons post here from every page.
+            ['/en/user/theme'],
             // The segment has to be the area itself, not anything that starts the same way.
             ['/en/administration'],
             ['/en/adminfoo/bar'],
