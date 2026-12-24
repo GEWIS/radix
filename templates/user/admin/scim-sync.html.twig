@@ -1,0 +1,181 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ 'SCIM sync'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ 'SCIM sync'|trans }}
+    </li>
+{% endblock %}
+
+{% block contents %}
+    <div class="row g-3 align-items-start">
+        <div class="col-lg-6">
+            <div class="panel mb-3">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'State'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <table class="table align-middle mb-0">
+                        <tbody>
+                            {% if status.baseUrl is not empty %}
+                                <tr>
+                                    <th scope="row">{{ 'Source'|trans }}</th>
+                                    <td class="text-break"><code>{{ status.baseUrl }}</code></td>
+                                </tr>
+                            {% endif %}
+                            <tr>
+                                <th scope="row">{{ 'Last sync'|trans }}</th>
+                                <td>
+                                    {% if status.lastSyncedAt %}
+                                        <small>{{ status.lastSyncedAt|date('Y-m-d H:i') }}</small>
+                                    {% else %}
+                                        <small class="text-muted">{{ 'Never'|trans }}</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'Queue'|trans }}</th>
+                                <td>
+                                    {% if status.fullSyncRunning %}
+                                        <span class="badge badge-warning">{{ 'Full sync queued or running'|trans }}</span>
+                                    {% elseif status.queued > 0 %}
+                                        <span class="badge badge-info">{{ '%count% queued'|trans({'%count%': status.queued}) }}</span>
+                                    {% else %}
+                                        <small class="text-muted">{{ 'Idle'|trans }}</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'Failed messages'|trans }}</th>
+                                <td>
+                                    {% if status.failedCount > 0 %}
+                                        <span class="badge badge-danger">{{ status.failedCount }}</span>
+                                        <a href="{{ path('admin/queues') }}">{{ 'Open queues'|trans }}</a>
+                                        {% if status.lastError %}
+                                            <div class="small text-danger text-break mt-1">{{ status.lastError }}</div>
+                                        {% endif %}
+                                        {% if status.lastFailedAt %}
+                                            <div class="small text-muted">{{ status.lastFailedAt|date('Y-m-d H:i') }}</div>
+                                        {% endif %}
+                                    {% else %}
+                                        <small class="text-muted">0</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'Objects'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{{ 'Kind'|trans }}</th>
+                                <th class="text-end">{{ 'Total'|trans }}</th>
+                                <th class="text-end">{{ 'Synced'|trans }}</th>
+                                <th class="text-end">{{ 'Not yet synced'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ 'Member accounts'|trans }}</td>
+                                <td class="text-end">{{ status.memberTotal }}</td>
+                                <td class="text-end">{{ status.memberSynced }}</td>
+                                <td class="text-end">{{ status.memberNotYetSynced }}</td>
+                            </tr>
+                            <tr>
+                                <td>{{ 'Groups'|trans }}</td>
+                                <td class="text-end">{{ status.groupTotal }}</td>
+                                <td class="text-end">{{ status.groupSynced }}</td>
+                                <td class="text-end">{{ status.groupNotYetSynced }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'Push now'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <p class="text-muted">
+                        {{ 'A push is queued for the worker and contains the full state, so it repairs whatever the source changed out of band. The nightly reconciliation additionally deletes accounts of members the register no longer contains.'|trans }}
+                    </p>
+                    <p class="text-muted">
+                        {{ 'A failed push leaves the last sync timestamp stale; the worker records the error in the failed transport and the logs.'|trans }}
+                    </p>
+
+                    <form method="post" action="{{ path('admin/integrations/scim/sync-all') }}" class="mb-3">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_sync_all') }}">
+                        <twig:Application:Button type="submit" :disabled="status.fullSyncRunning">
+                            <span class="fas fa-sync" aria-hidden="true"></span>
+                            {{ 'Sync everything'|trans }}
+                        </twig:Application:Button>
+                    </form>
+
+                    <hr>
+
+                    <form method="post" action="{{ path('admin/integrations/scim/user') }}" class="row g-2 align-items-end mb-3">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_sync_user') }}">
+                        <div class="col-auto">
+                            <label for="scim-sync-lidnr" class="form-label mb-0">{{ 'Membership number'|trans }}</label>
+                            <input type="number" id="scim-sync-lidnr" name="lidnr" class="form-control" min="1" required>
+                        </div>
+                        <div class="col-auto">
+                            <twig:Application:Button variant="secondary" outline type="submit">
+                                <span class="fas fa-user" aria-hidden="true"></span>
+                                {{ 'Sync account'|trans }}
+                            </twig:Application:Button>
+                        </div>
+                    </form>
+
+                    <form method="post" action="{{ path('admin/integrations/scim/body') }}" class="row g-2 align-items-end">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_sync_body') }}">
+                        <div class="col-auto">
+                            <label for="scim-sync-body" class="form-label mb-0">{{ 'Body'|trans }}</label>
+                            <select id="scim-sync-body" name="body" class="form-select" required>
+                                <option value="" selected disabled>{{ 'Choose a body...'|trans }}</option>
+                                {% for body in bodies %}
+                                    <option value="{{ body.foundation.getHash() }}">
+                                        {{ body.name }} ({{ body.abbr }})
+                                        {% if body.abrogationDate %}
+                                            ({{ 'abrogated %year%'|trans({'%year%': body.abrogationDate|date('Y')}) }})
+                                        {% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <twig:Application:Button variant="secondary" outline type="submit">
+                                <span class="fas fa-sitemap" aria-hidden="true"></span>
+                                {{ 'Sync body'|trans }}
+                            </twig:Application:Button>
+                        </div>
+                    </form>
+
+                    <hr>
+
+                    <twig:Application:Button variant="secondary" outline href="{{ path('admin/bodies/groups') }}">
+                        <span class="fas fa-sitemap" aria-hidden="true"></span>
+                        {{ 'Manage a body\'s groups'|trans }}
+                    </twig:Application:Button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-muted">
+        {{ 'The board and status groups are derived from the register and read-only; their membership follows the projection.'|trans }}
+    </p>
+
+    {{ component('User:Admin:ScimSyncGroupsOverview') }}
+{% endblock %}

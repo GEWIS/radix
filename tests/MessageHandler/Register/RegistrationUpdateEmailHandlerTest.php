@@ -85,8 +85,8 @@ final class RegistrationUpdateEmailHandlerTest extends TestCase
         );
         self::assertNull($sent[0]->getContext()['restartUrl']);
         self::assertSame(
-            'https://gewis.nl/user_forgot_password',
-            $sent[0]->getContext()['passwordResetUrl'],
+            'https://gewis.nl/user_login',
+            $sent[0]->getContext()['loginUrl'],
         );
         self::assertSame(
             self::SECRETARY_ADDRESS,

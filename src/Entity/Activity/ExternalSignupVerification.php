@@ -17,7 +17,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 
 /**
- * A signed, single-purpose token tied to one {@see ExternalSignup}, modelled on {@see \App\Entity\User\PasswordReset}.
+ * A signed, single-purpose token tied to one {@see ExternalSignup}.
  *
  * Only the hash of the token is stored; the link contains `selector.verifier` and the verifier is checked with
  * `hash_equals` against {@see self::$hashedToken}. The {@see ExternalSignupVerificationPurpose} distinguishes the

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository\Association;
 
 use App\Entity\Association\Body;
+use App\Entity\Association\SubDecision\Foundation;
 use App\Entity\Register\Enums\BodyTypes;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -17,6 +18,7 @@ use SortDirection;
 
 use function array_map;
 use function mb_strtolower;
+use function preg_match;
 use function trim;
 
 /**
@@ -61,6 +63,9 @@ class BodyRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<int>|null $bodyIds when given, only these bodies are listed; an empty list
+     *                              lists nothing
+     *
      * @return Paginator<Body>
      */
     public function paginateBodies(
@@ -68,6 +73,8 @@ class BodyRepository extends ServiceEntityRepository
         bool $includeAbrogated,
         int $page,
         int $pageSize,
+        string $search = '',
+        ?array $bodyIds = null,
     ): Paginator {
         // `bodyInformation` is an inverse-side one-to-one, which Doctrine cannot proxy: without the join the
         // listing costs one SELECT per row on the page.
@@ -89,6 +96,23 @@ class BodyRepository extends ServiceEntityRepository
                     $type,
                 );
         }
+
+        if (null !== $bodyIds) {
+            if ([] === $bodyIds) {
+                $qb->andWhere('1 = 0');
+            } else {
+                $qb->andWhere('o.id IN (:bodyIds)')
+                    ->setParameter(
+                        'bodyIds',
+                        $bodyIds,
+                    );
+            }
+        }
+
+        $this->applySearch(
+            $qb,
+            $search,
+        );
 
         $qb->orderBy(
             'o.abbr',
@@ -140,17 +164,10 @@ class BodyRepository extends ServiceEntityRepository
             $this->applyNotAbrogated($qb);
         }
 
-        $search = trim($search);
-        if ('' !== $search) {
-            $qb->andWhere($qb->expr()->orX(
-                'LOWER(UNACCENT(o.abbr)) LIKE LOWER(UNACCENT(:search))',
-                'LOWER(UNACCENT(o.name)) LIKE LOWER(UNACCENT(:search))',
-            ))
-                ->setParameter(
-                    'search',
-                    '%' . mb_strtolower($search) . '%',
-                );
-        }
+        $this->applySearch(
+            $qb,
+            $search,
+        );
 
         // A subquery rather than a join, because a body with two of the labels would come back twice and the ids
         // feed both the count and the ordered list.
@@ -449,5 +466,145 @@ class BodyRepository extends ServiceEntityRepository
                 new DateTimeImmutable(),
                 Types::DATETIME_IMMUTABLE,
             );
+    }
+
+    /**
+     * Applies the accent-insensitive abbreviation and name search shared by the body overviews.
+     */
+    private function applySearch(
+        QueryBuilder $qb,
+        string $search,
+    ): void {
+        $search = trim($search);
+        if ('' === $search) {
+            return;
+        }
+
+        $qb->andWhere($qb->expr()->orX(
+            'LOWER(UNACCENT(o.abbr)) LIKE LOWER(UNACCENT(:search))',
+            'LOWER(UNACCENT(o.name)) LIKE LOWER(UNACCENT(:search))',
+        ))
+            ->setParameter(
+                'search',
+                '%' . mb_strtolower($search) . '%',
+            );
+    }
+
+    /**
+     * Every active body the SCIM sync page can push, in alphabetical order. The foundation is
+     * joined so a row needs no per-body lookup for the hash the select submits.
+     *
+     * @return list<Body>
+     */
+    public function findAllForSyncSelect(): array
+    {
+        $qb = $this->createQueryBuilder('o')
+            ->join(
+                'o.foundation',
+                'f',
+            )
+            ->addSelect('f')
+            ->orderBy(
+                'o.abbr',
+                SortDirection::Ascending,
+            )
+            ->addOrderBy(
+                'o.id',
+                SortDirection::Ascending,
+            );
+        $this->applyNotAbrogated($qb);
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Every active body's id mapped to its foundation hash, in one query for the member sync's
+     * group refs.
+     *
+     * @return array<int, string>
+     */
+    public function findFoundationHashes(): array
+    {
+        $qb = $this->createQueryBuilder('o')
+            ->select(
+                'o.id AS id',
+                'f.meeting_type AS meetingType',
+                'f.meeting_number AS meetingNumber',
+                'f.decision_point AS decisionPoint',
+                'f.decision_number AS decisionNumber',
+                'f.sequence AS sequence',
+            )
+            ->join(
+                'o.foundation',
+                'f',
+            );
+        $this->applyNotAbrogated($qb);
+        $rows = $qb->getQuery()->getScalarResult();
+
+        $hashes = [];
+        foreach ($rows as $row) {
+            $hashes[(int) $row['id']] = Foundation::hashFor(
+                (string) $row['meetingType'],
+                (int) $row['meetingNumber'],
+                (int) $row['decisionPoint'],
+                (int) $row['decisionNumber'],
+                (int) $row['sequence'],
+            );
+        }
+
+        return $hashes;
+    }
+
+    /**
+     * The body a foundation hash names. The hash is the projection foundation's own identity
+     * (`SubDecision\Foundation::getHash()`: `{meetingType}-{number}.{point}.{number}.{sequence}`),
+     * so it is stable across the nightly projection rebuild and survives a later body reusing the
+     * abbreviation. The foundation is a composite primary key, which DQL cannot compare as an
+     * association; the components are compared individually instead.
+     */
+    public function findByFoundationHash(string $hash): ?Body
+    {
+        if (
+            1 !== preg_match(
+                '/^([A-Za-z]+)-(\d+)\.(\d+)\.(\d+)\.(\d+)$/',
+                $hash,
+                $matches,
+            )
+        ) {
+            return null;
+        }
+
+        return $this->createQueryBuilder('o')
+            ->join(
+                'o.foundation',
+                'f',
+            )
+            ->where('f.meeting_type = :meetingType')
+            ->andWhere('f.meeting_number = :meetingNumber')
+            ->andWhere('f.decision_point = :decisionPoint')
+            ->andWhere('f.decision_number = :decisionNumber')
+            ->andWhere('f.sequence = :sequence')
+            ->setParameter(
+                'meetingType',
+                $matches[1],
+            )
+            ->setParameter(
+                'meetingNumber',
+                (int) $matches[2],
+            )
+            ->setParameter(
+                'decisionPoint',
+                (int) $matches[3],
+            )
+            ->setParameter(
+                'decisionNumber',
+                (int) $matches[4],
+            )
+            ->setParameter(
+                'sequence',
+                (int) $matches[5],
+            )
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }

@@ -10,7 +10,6 @@ use App\Entity\User\User;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Twig\Components\Notification\Bell;
 use DateTimeImmutable;
-use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorToken;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 use function array_column;
@@ -40,12 +39,12 @@ final class BellTest extends DatabaseTestCase
     {
         $this->addressed(
             8025,
-            'Chrome 124',
+            'Gala',
         );
         $this->entityManager->flush();
 
         self::assertSame(
-            ['Chrome 124'],
+            ['Gala'],
             array_column(
                 $this->bellFor(8025)->getEntries(),
                 'name',
@@ -57,7 +56,7 @@ final class BellTest extends DatabaseTestCase
     {
         $this->addressed(
             8000,
-            'Chrome 124',
+            'Gala',
         );
         $this->entityManager->flush();
 
@@ -68,14 +67,14 @@ final class BellTest extends DatabaseTestCase
     }
 
     /**
-     * A notification that has its own label is shown by that label rather than by its subject, which is what lets the
-     * account warnings that need it outlive whatever they describe.
+     * A notification that has its own label is shown by that label rather than by its subject, which is what lets
+     * notifications that outlive their subject stay readable.
      */
-    public function testTheDeviceIsPreferredOverLookingTheSubjectUp(): void
+    public function testTheContextNameIsPreferredOverLookingTheSubjectUp(): void
     {
         $this->addressed(
             8025,
-            'Chrome 124',
+            'Gala',
         );
         $this->entityManager->flush();
 
@@ -86,7 +85,7 @@ final class BellTest extends DatabaseTestCase
             $entries,
         );
         self::assertSame(
-            'Chrome 124',
+            'Gala',
             $entries[0]['name'],
         );
     }
@@ -97,9 +96,9 @@ final class BellTest extends DatabaseTestCase
      */
     public function testARunOfOneKindIsShownAsOneLine(): void
     {
-        $this->signIn('Chrome 124');
-        $this->signIn('Chrome 124');
-        $this->signIn('Chrome 124');
+        $this->signIn('Gala');
+        $this->signIn('Gala');
+        $this->signIn('Gala');
         $this->entityManager->flush();
 
         $entries = $this->bellFor(8025)->getEntries();
@@ -119,8 +118,8 @@ final class BellTest extends DatabaseTestCase
      */
     public function testTheBadgeCountsWhatIsBehindTheLines(): void
     {
-        $this->signIn('Chrome 124');
-        $this->signIn('Firefox 153');
+        $this->signIn('Gala');
+        $this->signIn('Borrel');
         $this->entityManager->flush();
 
         self::assertSame(
@@ -131,8 +130,8 @@ final class BellTest extends DatabaseTestCase
 
     public function testActingOnALineCoversEverythingBehindIt(): void
     {
-        $this->signIn('Chrome 124');
-        $this->signIn('Chrome 124');
+        $this->signIn('Gala');
+        $this->signIn('Gala');
         $this->entityManager->flush();
 
         $bell = $this->bellFor(8025);
@@ -152,57 +151,13 @@ final class BellTest extends DatabaseTestCase
      */
     public function testALineStandingForSeveralPointsAtTheList(): void
     {
-        $this->signIn('Chrome 124');
-        $this->signIn('Chrome 124');
+        $this->signIn('Gala');
+        $this->signIn('Gala');
         $this->entityManager->flush();
 
         self::assertStringContainsString(
-            'security',
+            'activities',
             $this->bellFor(8025)->getEntries()[0]['href'],
-        );
-    }
-
-    /**
-     * A sign-in waiting on its second factor already has the member on the token, so the centre has to check whether
-     * that sign-in finished. Otherwise the password on its own is enough to read the account's notifications.
-     */
-    public function testASignInWaitingOnItsSecondFactorIsShownNothing(): void
-    {
-        $this->signIn('Chrome 124');
-        $this->entityManager->flush();
-
-        self::assertSame(
-            [],
-            $this->bellMidTwoFactorFor(8025)->getEntries(),
-        );
-    }
-
-    /**
-     * Nor can it clear away what it is not allowed to read.
-     */
-    public function testASignInWaitingOnItsSecondFactorCannotMarkAnythingRead(): void
-    {
-        $this->signIn('Chrome 124');
-        $this->entityManager->flush();
-
-        $this->bellMidTwoFactorFor(8025)->markAllRead();
-
-        self::assertNull($this->member(8025)->settings?->notificationsReadAt);
-    }
-
-    /**
-     * Which device signed in is the fact the reader opened the centre to check, so folding two of them into "signed
-     * in twice" would answer the wrong question.
-     */
-    public function testSignInsFromDifferentDevicesStayApart(): void
-    {
-        $this->signIn('Chrome 124');
-        $this->signIn('Firefox 153');
-        $this->entityManager->flush();
-
-        self::assertCount(
-            2,
-            $this->bellFor(8025)->getEntries(),
         );
     }
 
@@ -211,9 +166,9 @@ final class BellTest extends DatabaseTestCase
      */
     public function testTheSameKindLongApartStaysApart(): void
     {
-        $this->signIn('Chrome 124');
+        $this->signIn('Gala');
         $this->signIn(
-            'Chrome 124',
+            'Gala',
             new DateTimeImmutable('-3 days'),
         );
         $this->entityManager->flush();
@@ -229,7 +184,7 @@ final class BellTest extends DatabaseTestCase
      */
     public function testDifferentKindsAreNotFoldedTogether(): void
     {
-        $this->signIn('Chrome 124');
+        $this->signIn('Gala');
         $this->broadcast();
         $this->entityManager->flush();
 
@@ -240,12 +195,15 @@ final class BellTest extends DatabaseTestCase
     }
 
     private function signIn(
-        string $browser,
+        string $name,
         ?DateTimeImmutable $at = null,
     ): Notification {
         $notification = new Notification();
-        $notification->type = NotificationType::SignIn;
-        $notification->context = ['browser' => $browser];
+        $notification->type = NotificationType::SignupClosing;
+        $notification->context = [
+            'activityName' => $name,
+            'activity' => '1',
+        ];
         $notification->setRecipient(
             $this->member(8025),
             null,
@@ -269,9 +227,9 @@ final class BellTest extends DatabaseTestCase
 
     private function addressed(
         int $userIdentifier,
-        string $browser,
+        string $name,
     ): Notification {
-        $notification = $this->signIn($browser);
+        $notification = $this->signIn($name);
         $notification->setRecipient(
             $this->member($userIdentifier),
             null,
@@ -353,25 +311,6 @@ final class BellTest extends DatabaseTestCase
             $this->member($lidnr),
             'main',
             ['ROLE_USER'],
-        ));
-
-        return self::getContainer()->get(Bell::class);
-    }
-
-    /**
-     * The same bell, read by a sign-in that has cleared its password but not yet its second factor.
-     */
-    private function bellMidTwoFactorFor(int $lidnr): Bell
-    {
-        self::getContainer()->get('security.token_storage')->setToken(new TwoFactorToken(
-            new UsernamePasswordToken(
-                $this->member($lidnr),
-                'main',
-                ['ROLE_USER'],
-            ),
-            null,
-            'main',
-            ['totp'],
         ));
 
         return self::getContainer()->get(Bell::class);

@@ -47,34 +47,21 @@
                         {{ 'This export covers the GEWIS website only. For any other personal data GEWIS stores, contact the privacy officers.'|trans }}
                     </p>
                     {% if hasDataExport %}
-                        {% if sudoActive %}
-                            <twig:Application:Button variant="primary" outline href="{{ path('user_settings_data_export_download') }}" data-turbo="false">
-                                <span class="fas fa-download"></span> {{ 'Download my latest export'|trans }}
-                            </twig:Application:Button>
-                        {% else %}
-                            {# Downloading the export needs sudo; re-authenticate first and return
-                               straight to the download. #}
-                            <twig:Application:Button variant="primary" outline href="{{ path('user_sudo_confirm', {'next': path('user_settings_data_export_download')}) }}">
-                                <span class="fas fa-download"></span> {{ 'Download my latest export'|trans }}
-                            </twig:Application:Button>
-                        {% endif %}
+                        <twig:Application:Button variant="primary" outline href="{{ path('user_settings_data_export_download') }}" data-turbo="false">
+                            <span class="fas fa-download"></span> {{ 'Download my latest export'|trans }}
+                        </twig:Application:Button>
                     {% elseif dataExportPending %}
                         <p class="mb-0">
                             <span class="fas fa-hourglass-half"></span>
                             {{ 'Your data export is being prepared. You will receive an email when it is ready.'|trans }}
                         </p>
-                    {% elseif sudoActive %}
+                    {% else %}
                         <form method="POST" action="{{ path('user_settings_data_export_request') }}">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token('data_export') }}">
                             <twig:Application:Button variant="primary" outline type="submit">
                                 <span class="fas fa-file-export"></span> {{ 'Request my data export'|trans }}
                             </twig:Application:Button>
                         </form>
-                    {% else %}
-                        {# Requesting the export needs sudo; re-authenticate first and return here. #}
-                        <twig:Application:Button variant="primary" outline href="{{ path('user_sudo_confirm', {'next': path('user_settings_privacy')}) }}">
-                            <span class="fas fa-file-export"></span> {{ 'Request my data export'|trans }}
-                        </twig:Application:Button>
                     {% endif %}
                 </div>
             </div>
@@ -93,16 +80,9 @@
                     <p class="text-muted mb-2">
                         {{ 'Opting out above stops new tags. To also remove tags of you that already exist, use the button below.'|trans }}
                     </p>
-                    {% if sudoActive %}
-                        <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#purge-tags-modal">
-                            <span class="fas fa-trash"></span> {{ 'Remove all tags of me'|trans }}
-                        </twig:Application:Button>
-                    {% else %}
-                        {# Removing tags needs sudo; re-authenticate first and return here to confirm. #}
-                        <twig:Application:Button variant="danger" outline href="{{ path('user_sudo_confirm', {'next': path('user_settings_privacy')}) }}">
-                            <span class="fas fa-trash"></span> {{ 'Remove all tags of me'|trans }}
-                        </twig:Application:Button>
-                    {% endif %}
+                    <twig:Application:Button variant="danger" outline data-bs-toggle="modal" data-bs-target="#purge-tags-modal">
+                        <span class="fas fa-trash"></span> {{ 'Remove all tags of me'|trans }}
+                    </twig:Application:Button>
                 </div>
             </div>
         </div>

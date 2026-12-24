@@ -19,7 +19,7 @@ $get = static function (string $url, int $timeout, array $header = []): string|f
     ]));
 };
 
-if (false === $get('http://localhost:2019/metrics', 5)) {
+if (false === $get('http://127.0.0.1:2019/metrics', 5)) {
     exit(1);
 }
 

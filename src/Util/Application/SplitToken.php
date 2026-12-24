@@ -13,8 +13,8 @@ use function max;
 use function random_bytes;
 
 /**
- * The shared "split token" scheme used for emailed, single-use links (external sign-up verify/manage, password reset):
- * a public token of the form {@code selector.verifier}, of which only the selector and a hash of the verifier are kept.
+ * The shared "split token" scheme used for emailed, single-use external sign-up verify and manage links: a public token
+ * of the form {@code selector.verifier}, of which only the selector and a hash of the verifier are kept.
  * The selector indexes the row; the verifier is hash-compared in constant time, so a leaked selector alone is useless
  * and the stored hash never reveals the token. The hash algorithm comes from each entity's own {@code HASH_ALGO}.
  */

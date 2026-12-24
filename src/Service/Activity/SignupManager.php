@@ -245,8 +245,8 @@ final readonly class SignupManager
 
     /**
      * Re-issue and email a fresh double-opt-in (Verify) token for a still-unverified external sign-up, for when the
-     * original email was lost. Mirrors the password-reset request: the sign-up existence lookup happens *here* so it
-     * can run inside a message handler, off the request thread: the calling controller dispatches unconditionally, so
+     * original email was lost. The sign-up existence lookup happens *here* so it can run inside a message handler, off
+     * the request thread: the calling controller dispatches unconditionally, so
      * response timing never reveals whether the address is signed up. Stays silent when there is no sign-up, or it is
      * already confirmed (no Verify token). The verifier plaintext is never stored, so the old token is dropped and a
      * fresh one issued; this also resets the expiry, giving the sign-up a fresh prune window.

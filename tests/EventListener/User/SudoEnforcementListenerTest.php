@@ -35,8 +35,6 @@ final class SudoEnforcementListenerTest extends TestCase
             ['/nl/admin/members/1234/edit'],
             ['/en/user/settings'],
             ['/nl/user/settings/privacy'],
-            ['/en/user/security'],
-            ['/nl/user/security/mfa/backup-codes'],
         ];
     }
 
@@ -52,8 +50,9 @@ final class SudoEnforcementListenerTest extends TestCase
             ['/api/members'],
             // A user with no grant has to be able to request one.
             ['/en/user/sudo'],
+            ['/en/user/sudo/reauth'],
+            ['/en/user/sudo/complete'],
             ['/en/user/login'],
-            ['/en/user/forgot-password'],
             // The navbar's cosmetics switch posts here from every page.
             ['/en/user/cosmetics'],
             // The segment has to be the area itself, not anything that starts the same way.

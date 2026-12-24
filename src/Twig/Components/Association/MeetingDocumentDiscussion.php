@@ -393,8 +393,8 @@ final class MeetingDocumentDiscussion
             return;
         }
 
-        // A user whose grant expired can resolve the refusal by confirming a password; the attribute marks that
-        // case for the re-authentication flow.
+        // A user whose grant expired can resolve the refusal by re-authenticating; the attribute marks that case for
+        // the re-authentication flow.
         $refused = new AccessDeniedException('This part of the site is behind sudo.');
         $refused->setAttributes(SudoVoter::ATTRIBUTE);
         $refused->setAccessDecision($accessDecision);

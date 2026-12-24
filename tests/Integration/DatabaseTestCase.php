@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
-use App\Security\User\MfaEnforcementSwitch;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -41,16 +40,6 @@ abstract class DatabaseTestCase extends KernelTestCase
     {
         self::bootKernel();
 
-        // MfaEnforcementSwitch is process-wide and is only assigned by the boot listener on a dispatched request, so
-        // its value here is whatever the last test left behind. Assigned from the parameter this environment
-        // configures (`false`, by `when@test:` in `config/services.yaml`), so that a test reading a member's roles
-        // without dispatching a request reads the same ones whatever ran before it. Enforcement removes the roles the
-        // fixtures grant from a member who has not enrolled, and the fixtures enrol no member.
-        //
-        // Here rather than in the tearDown of each test that changes it: one of those forgetting to restore it is
-        // the ordering dependency this prevents.
-        MfaEnforcementSwitch::setEnabled((bool) self::getContainer()->getParameter('app.mfa.enforcement_enabled'));
-
         $entityManager = self::getContainer()->get('doctrine')->getManager('application');
         self::assertInstanceOf(
             EntityManagerInterface::class,
@@ -58,6 +47,12 @@ abstract class DatabaseTestCase extends KernelTestCase
         );
 
         $this->entityManager = $entityManager;
+
+        // The second-level cache is not transactional: the rollback takes back what a test wrote
+        // to the database, but not the cache entry that write left, and the next run reads what
+        // no longer exists. Evicted before every test, so the seed, not the cache, is what tests
+        // start from.
+        $entityManager->getCache()?->evictEntityRegions();
     }
 
     /**

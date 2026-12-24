@@ -80,7 +80,7 @@ final class NotificationPublisherTest extends TestCase
             $channel,
         )->publishFor(
             $user,
-            NotificationType::PasswordChanged,
+            NotificationType::DataExportReady,
             ['key' => 'value'],
             AlertTypes::Warning,
         );
@@ -90,7 +90,7 @@ final class NotificationPublisherTest extends TestCase
             $notification,
         );
         self::assertSame(
-            NotificationType::PasswordChanged,
+            NotificationType::DataExportReady,
             $notification->type,
         );
         self::assertSame(

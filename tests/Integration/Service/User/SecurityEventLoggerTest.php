@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Service\User;
 
 use App\Entity\User\Enums\SecurityEventType;
-use App\Entity\User\KnownDevice;
+use App\Entity\User\SecurityLog;
 use App\Repository\User\SecurityLogRepository;
 use App\Service\User\SecurityEventLogger;
 use App\Tests\Integration\DatabaseTestCase;
@@ -25,10 +25,10 @@ final class SecurityEventLoggerTest extends DatabaseTestCase
     public function testAnEventIsRecordedWithWhereItCameFrom(): void
     {
         $this->logger()->record(
-            SecurityEventType::SessionEndedDeviceChanged,
+            SecurityEventType::SudoGranted,
             self::USER,
             self::FIREWALL,
-            ['series' => 'abc'],
+            ['mfa' => true],
             $this->request(),
         );
 
@@ -39,7 +39,7 @@ final class SecurityEventLoggerTest extends DatabaseTestCase
             $entries,
         );
         self::assertSame(
-            SecurityEventType::SessionEndedDeviceChanged,
+            SecurityEventType::SudoGranted,
             $entries[0]->event,
         );
         self::assertSame(
@@ -51,30 +51,10 @@ final class SecurityEventLoggerTest extends DatabaseTestCase
             $entries[0]->browser,
         );
         self::assertSame(
-            ['series' => 'abc'],
+            ['mfa' => true],
             $entries[0]->detail,
         );
         self::assertNotNull($entries[0]->requestId);
-    }
-
-    /**
-     * Every arrival from another site resumes a session, because the session cookie is `strict` and does not come
-     * with one. Those go to the log file and no further, or they would be most of the table inside a week.
-     */
-    public function testAResumedSessionIsNotGivenARow(): void
-    {
-        $this->logger()->record(
-            SecurityEventType::SessionResumed,
-            self::USER,
-            self::FIREWALL,
-            [],
-            $this->request(),
-        );
-
-        self::assertSame(
-            [],
-            $this->repository()->findAllByUser(self::USER),
-        );
     }
 
     /**
@@ -83,14 +63,13 @@ final class SecurityEventLoggerTest extends DatabaseTestCase
      */
     public function testRecordingDoesNotWriteOutTheCallersPendingWork(): void
     {
-        $device = new KnownDevice();
-        $device->userIdentifier = self::USER;
-        $device->firewallName = self::FIREWALL;
-        $device->fingerprint = 'unflushed-fingerprint';
-        $device->firstSeenAt = new DateTimeImmutable();
-        $device->lastSeenAt = new DateTimeImmutable();
+        $pending = new SecurityLog();
+        $pending->occurredAt = new DateTimeImmutable();
+        $pending->event = SecurityEventType::SignInSucceeded;
+        $pending->userIdentifier = 'unflushed-user';
+        $pending->detail = [];
 
-        $this->entityManager->persist($device);
+        $this->entityManager->persist($pending);
 
         $this->logger()->record(
             SecurityEventType::SignInSucceeded,
@@ -103,8 +82,8 @@ final class SecurityEventLoggerTest extends DatabaseTestCase
         // Queried on the connection rather than through the ORM, so the unit of work has no chance to write itself out
         // while the query runs.
         $written = $this->entityManager->getConnection()->fetchOne(
-            'SELECT COUNT(*) FROM KnownDevice WHERE fingerprint = ?',
-            ['unflushed-fingerprint'],
+            'SELECT COUNT(*) FROM SecurityLog WHERE userIdentifier = ?',
+            ['unflushed-user'],
         );
 
         self::assertSame(
@@ -126,7 +105,7 @@ final class SecurityEventLoggerTest extends DatabaseTestCase
     public function testAnEventWithoutAnActorNamesNobody(): void
     {
         $this->logger()->record(
-            SecurityEventType::SessionTerminated,
+            SecurityEventType::SignedOut,
             self::USER,
             self::FIREWALL,
             [],

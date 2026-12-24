@@ -227,21 +227,6 @@
                     </a>
                 </div>
 
-                {% if isSelf %}
-                    <div class="panel">
-                        <div class="panel-heading">
-                            <h3>{{ 'Security'|trans }}</h3>
-                        </div>
-                        <div class="panel-body">
-                            <p class="text-muted">
-                                {{ 'Manage your logins and see which external applications have accessed your account.'|trans }}
-                            </p>
-                            <twig:Application:Button variant="secondary" outline href="{{ path('user_security_index') }}">
-                                {{ 'Go to security'|trans }} <span class="fas fa-arrow-right ms-1"></span>
-                            </twig:Application:Button>
-                        </div>
-                    </div>
-                {% endif %}
             </div>
         </div>
     </div>

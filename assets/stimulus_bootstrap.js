@@ -29,6 +29,7 @@ loadControllers(
     },
     {
         // Application-wide, domain-agnostic controllers.
+        'auto-open-modal': () => import('./controllers/application/auto_open_modal_controller.ts'),
         'comment-permalink': () => import('./controllers/application/comment_permalink_controller.ts'),
         'confirm-modal': () => import('./controllers/application/confirm_modal_controller.ts'),
         'copy': () => import('./controllers/application/copy_controller.ts'),
@@ -52,6 +53,7 @@ loadControllers(
 
         // User-specific controllers.
         'external-app-signing': () => import('./controllers/user/external_app_signing_controller.ts'),
+        'scim-group-lookup': () => import('./controllers/user/scim_group_lookup_controller.ts'),
 
         // Activity-specific controllers.
         'activity-item': () => import('./controllers/activity/activity_item_controller.ts'),

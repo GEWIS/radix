@@ -10,6 +10,8 @@ use App\Entity\Association\Keyholder;
 use App\Entity\Association\Member;
 use App\Entity\Register\Enums\BoardFunctions;
 use App\Entity\Register\Enums\InstallationFunctions;
+use App\Entity\Register\Enums\MembershipTypes;
+use App\Entity\Register\Enums\Studies;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -183,6 +185,33 @@ final class MemberTest extends TestCase
         self::assertSame(
             'ROLE_USER_' . $member->lidnr,
             $member->getSelfRole(),
+        );
+    }
+
+    public function testTheGdprExportDoesNotContainScimSyncState(): void
+    {
+        $member = $this->member('2000-01-01');
+        $member->email = 'member@example.org';
+        $member->generation = 2020;
+        $member->type = MembershipTypes::Ordinary;
+        $member->study = Studies::Unknown;
+        $member->changedOn = new DateTimeImmutable('2024-01-02');
+        $member->scimId = 'remote-scim-id';
+        $member->scimSyncedAt = new DateTimeImmutable('2024-01-03');
+
+        $export = $member->toGdprArray();
+
+        self::assertArrayHasKey(
+            'lidnr',
+            $export,
+        );
+        self::assertArrayNotHasKey(
+            'scimId',
+            $export,
+        );
+        self::assertArrayNotHasKey(
+            'scimSyncedAt',
+            $export,
         );
     }
 

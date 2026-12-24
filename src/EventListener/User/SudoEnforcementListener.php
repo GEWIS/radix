@@ -17,8 +17,9 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * remembered to mark.
  *
  * It runs after the firewall, so `access_control` decides the roles first and a user who may not have access at all is
- * sent to the login page instead of a password prompt. The `SUDO` attribute on the exception lets Symfony's
- * `ExceptionListener` start the re-authentication through {@see \App\Security\User\SudoReAuthenticationEntryPoint}.
+ * sent to the login page instead of a step-up prompt. The `SUDO` attribute on the exception lets Symfony's
+ * `ExceptionListener` start the OIDC re-authentication through
+ * {@see \App\Security\User\SudoReAuthenticationEntryPoint}.
  *
  * Live components are served under `/_components` and declare `#[IsGranted(SudoVoter::ATTRIBUTE)]` themselves.
  */

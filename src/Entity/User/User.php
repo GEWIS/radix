@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 namespace App\Entity\User;
 
-use Ambta\DoctrineEncryptBundle\Configuration\Encrypted;
 use App\Entity\Association\Member as MemberModel;
 use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\ColourVision;
 use App\Entity\User\Enums\PhotoVisibility;
 use App\Entity\User\Enums\UserRoles;
-use App\Entity\User\Traits\BackupCodeAwareTrait;
 use App\Repository\User\UserRepository;
-use App\Security\User\MfaEnforcementSwitch;
-use DateTimeImmutable;
-use DateTimeInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -26,17 +21,10 @@ use Doctrine\ORM\Mapping\OneToMany;
 use Doctrine\ORM\Mapping\OneToOne;
 use Doctrine\ORM\Mapping\Table;
 use Override;
-use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
-use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
-use Scheb\TwoFactorBundle\Model\Totp\TwoFactorInterface;
-use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-use function array_filter;
 use function array_map;
 use function array_unique;
-use function array_values;
-use function in_array;
 
 /**
  * @phpstan-import-type UserRoleGdprArrayType from UserRole as ImportedUserRoleGdprArrayType
@@ -44,27 +32,18 @@ use function in_array;
  * @phpstan-type UserGdprArrayType = array{
  *     roles: ImportedUserRoleGdprArrayType[],
  *     settings: ImportedUserSettingsGdprArrayType|null,
- *     passwordChangedOn: ?string,
  * }
  */
 #[Entity(repositoryClass: UserRepository::class)]
 #[Table(name: '"User"')]
-class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface, BackupCodeAwareInterface
+class User implements UserInterface
 {
-    use BackupCodeAwareTrait;
-
     /**
      * The membership number.
      */
     #[Id]
     #[Column(type: Types::INTEGER)]
     public int $lidnr;
-
-    /**
-     * The user's password.
-     */
-    #[Column(type: Types::STRING)]
-    private string $password;
 
     /**
      * The corresponding member for this user. An account exists only for as long as the member does: it is fetched
@@ -94,34 +73,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         fetch: 'EAGER',
     )]
     private Collection $roles;
-
-    /**
-     * Timestamp when the password was last changed.
-     */
-    #[Column(
-        type: Types::DATETIME_IMMUTABLE,
-        nullable: true,
-    )]
-    private ?DateTimeImmutable $passwordChangedOn = null;
-
-    /**
-     * Timestamp after which remember-me logins must be refreshed.
-     */
-    #[Column(
-        type: Types::DATETIME_IMMUTABLE,
-        nullable: true,
-    )]
-    public ?DateTimeImmutable $forceReloginAt = null;
-
-    /**
-     * Base32-encoded TOTP shared secret. Null when TOTP MFA is disabled. Encrypted at rest via DoctrineEncryptBundle.
-     */
-    #[Column(
-        type: Types::TEXT,
-        nullable: true,
-    )]
-    #[Encrypted]
-    public ?string $totpSecret = null;
 
     /**
      * This member's settings and privacy preferences. As the inverse side of a one-to-one, Doctrine always loads this
@@ -161,36 +112,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     {
         return (string) $this->lidnr;
     }
-
-    /**
-     * @see PasswordAuthenticatedUserInterface
-     */
-    #[Override]
-    public function getPassword(): ?string
-    {
-        return $this->password;
-    }
-
-    public function setPassword(string $password): static
-    {
-        $this->password = $password;
-
-        return $this;
-    }
-
-    /**
-     * The roles that are withheld until multi-factor authentication is enrolled.
-     *
-     * Everything here opens something that is worth protecting: the website's administration, the board's own pages,
-     * and the register in either of its two shapes.
-     */
-    private const array MFA_PROTECTED_ROLES = [
-        UserRoles::Admin->value,
-        UserRoles::Board->value,
-        UserRoles::RegisterAdmin->value,
-        UserRoles::RegisterReadOnly->value,
-        UserRoles::RegisterMemberReadOnly->value,
-    ];
 
     /**
      * @see UserInterface
@@ -236,28 +157,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
             $roles[] = UserRoles::RegisterReadOnly->value;
         }
 
-        // When MFA enforcement is on and this user is in scope (admin, current board member, or having either of
-        // the register's roles) but has not enrolled, strip every role that opens something worth protecting, so that
-        // each existing `IsGranted` / `access_control` check fails. The exception is then converted into a redirect
-        // to enrolment by `MfaEnforcementListener`.
-        if (
-            MfaEnforcementSwitch::isEnabled()
-            && null === $this->totpSecret
-            && $this->isMfaRequiredScope(
-                $member,
-                $explicitRoles,
-            )
-        ) {
-            $roles = array_values(array_filter(
-                $roles,
-                static fn (string $role): bool => !in_array(
-                    $role,
-                    self::MFA_PROTECTED_ROLES,
-                    true,
-                ),
-            ));
-        }
-
         return array_unique($roles);
     }
 
@@ -270,85 +169,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     }
 
     /**
-     * @param string[] $explicitRoles
-     */
-    private function isMfaRequiredScope(
-        MemberModel $member,
-        array $explicitRoles,
-    ): bool {
-        if ($member->isBoardMember()) {
-            return true;
-        }
-
-        // The register is read and written through these two, so neither is granted to a user who has not enrolled: the
-        // same requirement that applies to the website's own administrator.
-        if (
-            $member->isServingSecretary()
-            || $member->isReleasedButUndischargedSecretary()
-        ) {
-            return true;
-        }
-
-        // Granted outright rather than derived from a function, these still open the same things, so the same
-        // requirement applies to them.
-        foreach (self::MFA_PROTECTED_ROLES as $role) {
-            if (
-                in_array(
-                    $role,
-                    $explicitRoles,
-                    true,
-                )
-            ) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * A human-readable name for this account.
      */
     public function getDisplayName(): string
     {
         return $this->member->getFullName();
-    }
-
-    public function getPasswordChangedOn(): ?DateTimeImmutable
-    {
-        return $this->passwordChangedOn;
-    }
-
-    public function setPasswordChangedOn(DateTimeImmutable $passwordChangedOn): void
-    {
-        $this->passwordChangedOn = $passwordChangedOn;
-    }
-
-    #[Override]
-    public function isTotpAuthenticationEnabled(): bool
-    {
-        return null !== $this->totpSecret;
-    }
-
-    #[Override]
-    public function getTotpAuthenticationUsername(): string
-    {
-        return $this->getUserIdentifier();
-    }
-
-    #[Override]
-    public function getTotpAuthenticationConfiguration(): ?TotpConfigurationInterface
-    {
-        if (null === $this->totpSecret) {
-            return null;
-        }
-
-        return new TotpConfiguration(
-            $this->totpSecret,
-            TotpConfiguration::ALGORITHM_SHA1,
-            30,
-            6,
-        );
     }
 
     /**
@@ -395,7 +220,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
                 $this->roles->getValues(),
             ),
             'settings' => $this->settings?->toGdprArray(),
-            'passwordChangedOn' => $this->getPasswordChangedOn()?->format(DateTimeInterface::ATOM),
         ];
     }
 }

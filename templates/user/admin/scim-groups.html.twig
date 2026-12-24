@@ -1,0 +1,23 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ 'Groups'|trans|page_title }}{{ 'SCIM sync'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin/bodies/index') }}">{{ 'Bodies'|trans }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ 'Groups'|trans }}
+    </li>
+{% endblock %}
+
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Groups'|trans }}{% endblock %}
+    {% endembed %}
+{% endblock %}
+
+{% block contents %}
+    {{ component('User:Admin:ScimGroupBodiesOverview') }}
+{% endblock %}

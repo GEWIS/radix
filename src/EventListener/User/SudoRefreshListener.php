@@ -15,7 +15,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 /**
  * Extends a sudo grant for a guarded write.
  *
- * A grant expires a fixed TTL after the confirmation, regardless of activity, which interrupts long edits: the
+ * A grant expires a fixed TTL after the step-up, regardless of activity, which interrupts long edits: the
  * expiration passes while the form is being filled in and the submission is then refused.
  *
  * Only a write extends it. A GET does not, unless it is a live component request that writes, and neither do the

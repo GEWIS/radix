@@ -51,8 +51,8 @@ class RegistrationUpdateEmailHandler
             return;
         }
 
-        // The templates need a name, the assigned number, a link back into an unfinished checkout, and a password
-        // reset route: a confirmed member has no account until they set a password.
+        // The templates need a name, the assigned number, a link back into an unfinished checkout, and the sign-in
+        // page: no local password is set from here.
         $paymentLink = $member instanceof ProspectiveMember
             ? $member->getPaymentLink()
             : null;
@@ -71,8 +71,8 @@ class RegistrationUpdateEmailHandler
                     ],
                     UrlGeneratorInterface::ABSOLUTE_URL,
                 ),
-            'passwordResetUrl' => $this->urlGenerator->generate(
-                'user_forgot_password',
+            'loginUrl' => $this->urlGenerator->generate(
+                'user_login',
                 [],
                 UrlGeneratorInterface::ABSOLUTE_URL,
             ),

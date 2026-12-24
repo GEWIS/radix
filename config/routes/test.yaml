@@ -1,0 +1,5 @@
+when@test:
+    test_login:
+        path: /_test/login
+        controller: App\Tests\Support\TestLoginController::login
+        methods: [GET]

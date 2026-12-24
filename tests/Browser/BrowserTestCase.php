@@ -34,8 +34,9 @@ use function sprintf;
  * as permanent. Signing in alone records security events that the rest of the suite counts, so `make test-browser`
  * loads the seed again when it finishes, passed or failed.
  *
- * The browser signs in through the real form, because {@see \App\Tests\Support\SignsInThroughTheKernel} authenticates
- * through container services in this process and none of that reaches the server.
+ * The browser signs in through the test-only `/_test/login` route, because
+ * {@see \App\Tests\Support\SignsInThroughTheKernel} authenticates through container services in this process and none
+ * of that reaches the server.
  */
 abstract class BrowserTestCase extends PantherTestCase
 {

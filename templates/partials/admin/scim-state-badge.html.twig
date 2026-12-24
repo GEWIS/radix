@@ -1,0 +1,7 @@
+{% if group.scimSyncedAt %}
+    <span class="badge badge-success">{{ 'Synced'|trans }}</span>
+{% elseif group.scimId %}
+    <span class="badge badge-danger">{{ 'Failed'|trans }}</span>
+{% else %}
+    <span class="badge badge-warning">{{ 'Pending'|trans }}</span>
+{% endif %}

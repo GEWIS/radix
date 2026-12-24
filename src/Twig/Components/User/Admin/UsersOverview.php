@@ -91,12 +91,6 @@ final class UsersOverview extends AbstractDoctrinePaginatedOverview
     )]
     public bool $activatedOnly = false;
 
-    #[LiveProp(
-        writable: true,
-        url: true,
-    )]
-    public bool $mfaOnly = false;
-
     public function __construct(
         private readonly MemberRepository $memberRepository,
         private readonly UserRepository $userRepository,
@@ -151,7 +145,6 @@ final class UsersOverview extends AbstractDoctrinePaginatedOverview
             $this->deletedOnly,
             $this->expiredOnly,
             $this->activatedOnly,
-            $this->mfaOnly,
         ];
     }
 
@@ -173,7 +166,6 @@ final class UsersOverview extends AbstractDoctrinePaginatedOverview
                 'deletedOnly' => $this->deletedOnly,
                 'expiredOnly' => $this->expiredOnly,
                 'activatedOnly' => $this->activatedOnly,
-                'mfaOnly' => $this->mfaOnly,
             ],
             page: $page,
             pageSize: $pageSize,

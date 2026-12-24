@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Security\User;
 
 use App\Security\User\SudoReAuthenticationEntryPoint;
-use App\Security\User\SudoVoter;
 use App\Tests\Support\BuildsSudoMode;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
@@ -16,25 +15,19 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
-use Symfony\Component\Security\Http\SecurityRequestAttributes;
 
-use function http_build_query;
 use function json_decode;
 use function strval;
 
 /**
- * The three shapes a refused request receives, and the page each one returns to.
- *
- * A navigation is redirected. A request the browser made for itself receives a 401 it can test, because `fetch`
- * follows a redirect and would report the confirmation page as a result. A live component is redirected again, but
- * for the opposite reason: it renders the body of anything it does not recognise into an overlay, and a redirect is
- * what it recognises.
+ * The three shapes a refused request receives, and the return address kept for after the identity provider sends the
+ * member back.
  */
 final class SudoReAuthenticationEntryPointTest extends TestCase
 {
     use BuildsSudoMode;
 
-    public function testANavigationIsRedirectedBackToTheAddressItWasRefusedAt(): void
+    public function testANavigationIsRedirectedToTheReauthenticationRoute(): void
     {
         $request = $this->request('/en/admin/pages/1/edit');
         $response = $this->refuse($request);
@@ -43,13 +36,13 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
             RedirectResponse::class,
             $response,
         );
-        self::assertStringContainsString(
-            'next=%2Fen%2Fadmin%2Fpages%2F1%2Fedit',
+        self::assertSame(
+            '/en/user/sudo/reauth',
             $response->getTargetUrl(),
         );
-        self::assertSame(
-            SudoVoter::ATTRIBUTE,
-            $request->getSession()->get(SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE),
+        $this->assertPending(
+            $request,
+            '/en/admin/pages/1/edit',
         );
     }
 
@@ -57,7 +50,7 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
      * A component address renders a component and not a page, so returning to it would leave the user looking at one
      * on its own. `X-Live-Url` is the page the component is on.
      */
-    public function testALiveComponentIsRedirectedBackToThePageItIsOn(): void
+    public function testALiveComponentIsRedirectedAndReturnsToThePageItIsOn(): void
     {
         $request = $this->request(
             '/en/_components/Activity:Admin:SignupOverview/sendTest',
@@ -74,15 +67,17 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
 
         $response = $this->refuse($request);
 
-        // A redirect rather than the 401 a background request would receive, because LiveComponentSubscriber turns
-        // one into the 204 the component acts on and renders anything else into an overlay.
         self::assertInstanceOf(
             RedirectResponse::class,
             $response,
         );
-        self::assertStringContainsString(
-            'next=%2Fen%2Fadmin%2Factivities%2F45%2Fsignups',
+        self::assertSame(
+            '/en/user/sudo/reauth',
             $response->getTargetUrl(),
+        );
+        $this->assertPending(
+            $request,
+            '/en/admin/activities/45/signups',
         );
     }
 
@@ -121,9 +116,13 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
             'sudo_required',
             $payload['error'],
         );
-        self::assertStringContainsString(
-            'next=%2Fen%2Fadmin%2Fmeetings%2FAV%2F42',
-            strval($payload['confirmUrl']),
+        self::assertSame(
+            '/en/user/sudo/reauth',
+            $payload['confirmUrl'],
+        );
+        $this->assertPending(
+            $request,
+            '/en/admin/meetings/AV/42',
         );
     }
 
@@ -142,11 +141,11 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
             'XMLHttpRequest',
         );
 
-        $response = $this->refuse($request);
+        $this->refuse($request);
 
-        self::assertStringContainsString(
-            'next=%2Fen%2Fadmin%2Fpages%2F1%2Fedit',
-            $this->confirmUrl($response),
+        $this->assertPending(
+            $request,
+            '/en/admin/pages/1/edit',
         );
     }
 
@@ -165,11 +164,11 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
             'XMLHttpRequest',
         );
 
-        $response = $this->refuse($request);
+        $this->refuse($request);
 
-        self::assertStringContainsString(
-            'next=%2Fen%2Fadmin%2Fpages%2F1%2Fedit',
-            $this->confirmUrl($response),
+        $this->assertPending(
+            $request,
+            '/en/admin/pages/1/edit',
         );
     }
 
@@ -190,9 +189,13 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
 
         $response = $this->refuse($request);
 
-        self::assertStringContainsString(
-            'next=%2Fen%2Fpages%3Ftab%3D2',
+        self::assertSame(
+            '/en/user/sudo/reauth',
             $this->confirmUrl($response),
+        );
+        $this->assertPending(
+            $request,
+            '/en/pages?tab=2',
         );
     }
 
@@ -205,12 +208,20 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
             $method,
         );
         $request->setSession($this->session());
-        $request->attributes->set(
-            SecurityRequestAttributes::RE_AUTHENTICATION_ATTRIBUTE,
-            SudoVoter::ATTRIBUTE,
-        );
 
         return $request;
+    }
+
+    private function assertPending(
+        Request $request,
+        string $next,
+    ): void {
+        $pending = $request->getSession()->get(SudoReAuthenticationEntryPoint::SESSION_KEY);
+        self::assertIsArray($pending);
+        self::assertSame(
+            $next,
+            $pending['next'],
+        );
     }
 
     private function confirmUrl(Response $response): string
@@ -239,11 +250,7 @@ final class SudoReAuthenticationEntryPointTest extends TestCase
         );
 
         $urlGenerator = self::createStub(UrlGeneratorInterface::class);
-        $urlGenerator->method('generate')->willReturnCallback(
-            static function (string $route, array $parameters = []): string {
-                return '/en/user/sudo?' . http_build_query($parameters);
-            },
-        );
+        $urlGenerator->method('generate')->willReturn('/en/user/sudo/reauth');
 
         $firewallMap = self::createStub(FirewallMap::class);
         $firewallMap->method('getFirewallConfig')->willReturn(new FirewallConfig(

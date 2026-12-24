@@ -41,20 +41,18 @@ use const PHP_URL_PORT;
 use const PHP_URL_SCHEME;
 
 /**
- * Keeps a write that was refused for want of a sudo grant, so that confirming the password does not cost the user
- * what they had written.
+ * Keeps a write that was refused for want of a sudo grant, so that re-authenticating does not cost the user what they
+ * had written.
  *
  * Keyed by an id of its own rather than by the session alone, because one account has several of these at once: two
- * tabs on one browser, and a phone and a desktop, each reach the prompt separately and each has to find its own
- * again. The id is part of the address of the prompt and of the submission back from it. The session and firewall
- * are part of the key as well
+ * tabs on one browser, and a phone and a desktop, each complete the step-up separately and each has to find its own
+ * again. The id is part of the address of the completion route. The session and firewall are part of the key as well
  * ({@see SudoSession}), and the account is checked on the way out, so a stash is unreachable from another browser
  * and from another account that is later given the same session.
  *
  * Nothing is kept for a request that did not come from this site. A refused request has not had its CSRF token
  * checked yet, because the grant is required before the controller runs, so a request that is only stashed because
- * an attacker's page caused the browser to make it would otherwise be re-run with the user's own confirmation behind
- * it.
+ * an attacker's page caused the browser to make it would otherwise be re-run with the user's own step-up behind it.
  *
  * The credential fields are dropped. Everything else is kept as it was received, including the CSRF token, which the
  * replay is validated on like any other submission.
@@ -68,10 +66,7 @@ final readonly class SudoStash
      * `_csrf_token` is deliberately absent: it is not a credential, and the replay is refused without it.
      */
     private const array CREDENTIAL_FIELDS = [
-        'mfacode',
-        'backupcode',
         'code',
-        'totp',
         'secret',
         'token',
         'apikey',

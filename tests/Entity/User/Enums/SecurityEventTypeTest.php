@@ -83,30 +83,10 @@ final class SecurityEventTypeTest extends TestCase
         );
     }
 
-    /**
-     * Only the resumption of a session goes to the file alone. It happens on every arrival from another site and
-     * would be most of the table inside a week; everything else is worth a row.
-     */
-    public function testOnlyResumedSessionsAreLeftOutOfTheTable(): void
+    public function testEveryEventIsRecorded(): void
     {
         foreach (SecurityEventType::cases() as $event) {
-            self::assertSame(
-                SecurityEventType::SessionResumed !== $event,
-                $event->isRecorded(),
-                $event->value . ' is recorded differently than expected.',
-            );
+            self::assertTrue($event->isRecorded());
         }
-    }
-
-    /**
-     * A token presented twice signs an account out on every device. It is the most severe thing this application does
-     * on its own, and if it is not recorded, there is no way to find out why an account was signed out everywhere.
-     */
-    public function testAReplayedTokenIsCritical(): void
-    {
-        self::assertSame(
-            LogLevel::CRITICAL,
-            SecurityEventType::RememberMeTokenReplayed->level(),
-        );
     }
 }

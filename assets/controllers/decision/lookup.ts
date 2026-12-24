@@ -35,6 +35,7 @@ export abstract class LookupController<T> extends Controller<HTMLElement> {
     disconnect(): void {
         document.removeEventListener('click', this.onDocumentClick);
         this.stopTimer();
+        this.token += 1;
     }
 
     search(): void {
@@ -71,6 +72,8 @@ export abstract class LookupController<T> extends Controller<HTMLElement> {
     }
 
     close(): void {
+        this.stopTimer();
+        this.token++;
         this.resultsTarget.replaceChildren();
         this.resultsTarget.classList.remove('show');
         this.matches = [];
@@ -102,15 +105,32 @@ export abstract class LookupController<T> extends Controller<HTMLElement> {
         }
 
         const query = new URLSearchParams({ q: term, ...this.parameters() });
-        const response = await fetch(`${this.urlValue}?${query.toString()}`, {
-            headers: { Accept: 'application/json' },
-        });
+        let response: Response;
+        try {
+            response = await fetch(`${this.urlValue}?${query.toString()}`, {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+        } catch {
+            if (token === this.token) {
+                this.close();
+            }
+
+            return;
+        }
 
         if (!response.ok || token !== this.token) {
             return;
         }
 
-        const matches = (await response.json()) as T[];
+        let matches: T[];
+        try {
+            matches = (await response.json()) as T[];
+        } catch {
+            return;
+        }
 
         if (token !== this.token) {
             return;

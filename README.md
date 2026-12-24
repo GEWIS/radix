@@ -87,10 +87,14 @@ To set up radix locally, follow these steps:
 1. [Fork the repository](https://github.com/GEWIS/radix/fork).
 2. Clone your fork (`git clone git@github.com:{username}/radix.git`).
 3. Run `make start` to build and serve the application (a `.env.local` will be created for you; alter it to your needs). The first build may take 5-10 minutes.
-4. Run `make seed` to get some test data (migrations will run automatically).
+4. Run `make seed` to get some test data (migrations will run automatically). It sets the password on every SCIM-synced development account.
 5. Go to [`http://localhost/`](http://localhost/) in your browser to see the GEWIS website.
-6. Log in with membership number `8000` and the password `gewiswebgewis`.
+6. Click **Sign in with GEWIS account** and sign in through the development Authentik as `m8000` with password `gewiswebgewis` (override `AUTHENTIK_DEFAULT_PASSWORD` in `.env.local` to change it). Authentik's mail, including password recovery, arrives in MailPit.
 7. The register is part of the administration, under [`http://localhost/en/admin/`](http://localhost/en/admin/); the same sign-in works there, and member `8000` has both the website's and the register's administrator roles.
+
+Development leaves the app-side MFA requirement off (`MFA_ENFORCEMENT=false`), so a fresh seed can sign in without configuring a second factor. Set `MFA_ENFORCEMENT=true` in `.env.local` to test MFA withholding and sudo step-up after enrolling a second factor in Authentik.
+
+Sign-in persists across browser restarts for at most 30 days. The development Authentik provider session lasts 7 days and remembers MFA validation for 16 hours; it is independent of the application session, so an expired Authentik session does not end an existing website sign-in. Revocation comes from the register through SCIM and is checked on every request. SUDO-protected actions always require a fresh OIDC authentication.
 
 #### Other Accessible Services
 During development, several other services are accessible on your local machine:
@@ -99,6 +103,7 @@ During development, several other services are accessible on your local machine:
 - **MailPit** - Email testing at [`http://localhost:8025/`](http://localhost:8025/).
 - **Listmonk** - Newsletter management at [`http://localhost:8022/`](http://localhost:8022/).
 - **RabbitMQ** - Message broker management at [`http://localhost:15672/`](http://localhost:15672/).
+- **Authentik** - Identity provider at [`http://localhost:9000/`](http://localhost:9000/) (port `AUTHENTIK_PUBLIC_PORT` in `.env.local`); the development administrator password is `AUTHENTIK_ADMIN_PASSWORD` in `.env.local`.
 
 ### Deployment
 Production runs the image `registry.net.gewis.nl/radix/app` through Docker, deployed with Portainer. That name serves
@@ -158,8 +163,8 @@ For a complete list of available commands, run `make help`.
 ### Testing
 The test suite runs with PHPUnit, inside the `app` container, against isolated copies of both databases:
 
-- `make test-prepare` - Build the test schemas and load the seed into them. Run this once, and again after a schema or fixture change; the tests roll back their own writes, so one seed serves the whole run.
-- `make test` - Run the suite in parallel with ParaTest, each worker against its own clone of the prepared test databases. Pass `c=` for PHPUnit options, for example `make test c="--stop-on-failure"`.
+- `make test-prepare` - Build the test schemas and load the seed into them, and clear the development Authentik's `radix-test` source. Run this once, and again after a schema or fixture change; the tests roll back their own writes, so one seed serves the whole run.
+- `make test` - Run the suite in parallel with ParaTest, each worker against its own clone of the prepared test databases. The SCIM integration tests run against the development Authentik's `radix-test` source, which the target clears before the run. Pass `c=` for PHPUnit options, for example `make test c="--stop-on-failure"`.
 - `make test-browser` - Run the browser tests, which drive a real Chromium against a server of their own (Symfony Panther). They are excluded from the ordinary run, and because that server writes outside the transaction the other tests roll back, the target re-seeds the databases when the run ends, passed or failed.
 
 Tests that need a database run against real PostgreSQL matching production rather than an in-memory substitute,

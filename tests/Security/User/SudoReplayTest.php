@@ -4,19 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Security\User;
 
-use App\Attribute\User\Replayable;
-use App\Controller\User\UserController;
-use App\Security\User\RefusedWrite;
 use App\Security\User\ReplayableAction;
 use App\Security\User\SudoArea;
 use App\Security\User\SudoReplay;
 use App\Security\User\SudoStash;
 use App\Service\Application\FileStorage;
 use App\Tests\Support\BuildsSudoMode;
-use App\Util\Application\ControllerAttribute;
 use League\Flysystem\Filesystem;
 use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -129,97 +124,6 @@ final class SudoReplayTest extends KernelTestCase
         self::assertNull($this->handled);
     }
 
-    /**
-     * What the prompt states before the user presses anything, which is the difference between a confirmation that
-     * completes their submission and one that returns them to it.
-     */
-    public function testThePromptStatesWhatConfirmingWillDo(): void
-    {
-        self::bootKernel();
-
-        $session = $this->session();
-        $stash = $this->stash($session);
-        $replay = $this->replay(
-            $stash,
-            $session,
-        );
-
-        $marked = $stash->stash($this->write('/en/admin/pages/create'));
-        self::assertNotNull($marked);
-        self::assertSame(
-            RefusedWrite::SentOnConfirmation,
-            $replay->outcomeFor($marked),
-        );
-
-        $unmarked = $stash->stash($this->write('/en/admin/pages/1/delete'));
-        self::assertNotNull($unmarked);
-        self::assertSame(
-            RefusedWrite::SubmittedByHand,
-            $replay->outcomeFor($unmarked),
-        );
-
-        // Reaching the prompt without having submitted anything, which is every arrival at a guarded page.
-        self::assertSame(
-            RefusedWrite::None,
-            $replay->outcomeFor(''),
-        );
-        self::assertSame(
-            RefusedWrite::None,
-            $replay->outcomeFor('0123456789abcdef0123456789abcdef'),
-        );
-    }
-
-    /**
-     * The credential fields are dropped on the way into the stash, so an action that needs one cannot be re-run from
-     * it: it would run with an empty password and refuse, which is worse than asking for the form again. These are
-     * the actions that would be, and none of them is marked.
-     *
-     * @param class-string $controller
-     */
-    #[DataProvider('actionsThatTakeCredentials')]
-    public function testAnActionThatTakesACredentialIsNotMarked(
-        string $controller,
-        string $method,
-    ): void {
-        self::assertFalse(
-            ControllerAttribute::isPresent(
-                $controller . '::' . $method,
-                Replayable::class,
-            ),
-        );
-    }
-
-    /**
-     * @return iterable<string, array{class-string, string}>
-     */
-    public static function actionsThatTakeCredentials(): iterable
-    {
-        yield 'changing a password' => [
-            UserController::class,
-            'security',
-        ];
-
-        yield 'enrolling a second factor' => [
-            UserController::class,
-            'mfaEnable',
-        ];
-
-        yield 'dropping a second factor' => [
-            UserController::class,
-            'mfaDisable',
-        ];
-
-        yield 'replacing the backup codes' => [
-            UserController::class,
-            'mfaRegenerateBackupCodes',
-        ];
-
-        yield 'confirming sudo itself' => [
-            UserController::class,
-            'confirmSudo',
-        ];
-    }
-
     private function stash(SessionInterface $session): SudoStash
     {
         return $this->sudoStash(
@@ -232,7 +136,7 @@ final class SudoReplayTest extends KernelTestCase
         SudoStash $stash,
         SessionInterface $session,
     ): SudoReplay {
-        $current = Request::create('/en/user/security/sudo');
+        $current = Request::create('/en/admin/pages');
         $current->setSession($session);
         $current->headers->set(
             'Sec-Fetch-Site',

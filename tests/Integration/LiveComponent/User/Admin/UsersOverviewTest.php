@@ -145,7 +145,6 @@ final class UsersOverviewTest extends DatabaseTestCase
             'deletedOnly' => 'deleted',
             'expiredOnly' => 'expired',
             'activatedOnly' => 'isActivated',
-            'mfaOnly' => 'mfaEnabled',
         ];
 
         foreach ($flags as $flag => $property) {

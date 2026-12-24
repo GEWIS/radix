@@ -20,7 +20,6 @@ use App\MessageHandler\User\ExportUserDataHandler;
 use App\Repository\User\DataExportRequestRepository;
 use App\Repository\User\NotificationEmailSubscriptionRepository;
 use App\Repository\User\UserSettingsRepository;
-use App\Security\User\SudoMode;
 use App\Service\Application\FileDownloadHelper;
 use App\Service\Application\FileStorage;
 use App\Service\Photo\MemberTagPurgeService;
@@ -85,7 +84,6 @@ class SettingsController extends AbstractController
     )]
     public function privacy(
         Request $request,
-        SudoMode $sudoMode,
         FileStorage $fileStorage,
         #[CurrentUser]
         User $user,
@@ -124,10 +122,6 @@ class SettingsController extends AbstractController
             'user/settings/privacy.html.twig',
             [
                 'form' => $form,
-                // Removing tags requires sudo. The template opens the confirmation modal when sudo is active, and
-                // otherwise the request goes through re-authentication (returning here), so the user is never left
-                // on the wrong page.
-                'sudoActive' => $sudoMode->isActive(),
                 'hasDataExport' => $hasDataExport,
                 'dataExportPending' => $dataExportPending,
             ],

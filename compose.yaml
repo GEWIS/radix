@@ -67,14 +67,25 @@ x-app-environment: &app_environment
     MERCURE_PUBLISHER_JWT_KEY: "${MERCURE_JWT_SECRET}"
     MERCURE_SUBSCRIBER_JWT_KEY: "${MERCURE_JWT_SECRET}"
 
-    # Signing key set for the external-application flow. It has no default anywhere, so an environment without it
-    # fails loudly rather than signing with an empty key set.
-    EXTERNAL_APP_JWKSET: "${EXTERNAL_APP_JWKSET:?EXTERNAL_APP_JWKSET must be set}"
-
     # Mailing lists (App\Service\Register\ListmonkService).
     LISTMONK_API_ENDPOINT: "${LISTMONK_API_ENDPOINT:?LISTMONK_API_ENDPOINT must be set}"
     LISTMONK_API_USERNAME: "${LISTMONK_API_USERNAME:?LISTMONK_API_USERNAME must be set}"
     LISTMONK_API_PASSWORD: "${LISTMONK_API_PASSWORD:?LISTMONK_API_PASSWORD must be set}"
+
+    # The public address of Authentik. The SCIM source is derived from the internal address, and both
+    # addresses and the source's bearer token must be present before the application starts: there is
+    # no switch to turn sync off. A deployment leaves the internal URL unset to use the public one.
+    AUTHENTIK_PUBLIC_URL: "${AUTHENTIK_PUBLIC_URL:?AUTHENTIK_PUBLIC_URL must be set}"
+    AUTHENTIK_INTERNAL_URL: "${AUTHENTIK_INTERNAL_URL:-${AUTHENTIK_PUBLIC_URL}}"
+    SCIM_AUTHENTIK_TOKEN: "${SCIM_AUTHENTIK_TOKEN:?SCIM_AUTHENTIK_TOKEN must be set}"
+    # The domain of the pushed member alias (m<lidnr>@...), the SCIM user's primary address. Defaults to the
+    # association's own domain; development points it at the test domain in `.env.local`.
+    SCIM_MEMBER_EMAIL_DOMAIN: "${SCIM_MEMBER_EMAIL_DOMAIN:-gewis.nl}"
+    # OIDC sign-in through Authentik. A deployment sets its issuer and client credentials in the
+    # stack environment; without an explicit issuer, it is derived from the public Authentik URL.
+    OIDC_ISSUER_URL: "${OIDC_ISSUER_URL:-${AUTHENTIK_PUBLIC_URL}/application/o/radix/}"
+    OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-radix}"
+    OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:-unused}"
 
     # Stripe, which settles the membership fee during sign-up. The secret key must be a restricted key; see
     # .env.local.dist for the permissions it needs. Development ships placeholders rather than leaving these empty, so
@@ -294,6 +305,17 @@ services:
         # `--limit=64` rather than the 16 this started at: every restart reboots a kernel, which is noise next to one
         # encode but real overhead against a queue of hundreds of thousands. `--memory-limit` is the actual guard.
         command: [ "bin/console", "messenger:consume", "images", "-vv", "--time-limit=600", "--limit=64", "--memory-limit=512M" ]
+    # Pushes accounts and groups through SCIM; one replica limits a full-sync burst, and its own
+    # queue keeps a stuck source from delaying mail. SCIM_WORKER_REPLICAS scales the consumers.
+    scim-sync-worker:
+        <<: *worker
+        environment:
+            <<: *app_environment
+            LOG_NAME: scim-sync-worker
+        deploy:
+            <<: *worker_deploy
+            replicas: ${SCIM_WORKER_REPLICAS:-1}
+        command: [ "bin/console", "messenger:consume", "scim", "-vv", "--time-limit=600", "--limit=32", "--memory-limit=256M" ]
     # Must stay at one replica: a schedule is generated rather than queued, and MainSchedule's lock lets only one
     # consumer advance it, so a second replica would do nothing. It only dispatches onto the queues below, so one
     # is also enough.

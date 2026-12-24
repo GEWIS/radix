@@ -7,7 +7,6 @@ namespace App\Tests\Integration\Controller\User;
 use App\Controller\User\SettingsController;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
-use App\Security\User\SudoMode;
 use App\Service\Application\FileStorage;
 use App\Tests\Integration\DatabaseTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -37,7 +36,6 @@ final class SettingsControllerTest extends DatabaseTestCase
 
         $response = self::getContainer()->get(SettingsController::class)->privacy(
             $request,
-            self::getContainer()->get(SudoMode::class),
             self::getContainer()->get(FileStorage::class),
             $user,
         );
@@ -61,9 +59,8 @@ final class SettingsControllerTest extends DatabaseTestCase
             'Festive effects',
             $html,
         );
-        // Sudo is not active for a fresh request, so the purge button links to re-authentication instead of the modal.
         self::assertStringContainsString(
-            '/user/sudo',
+            'id="purge-tags-modal"',
             $html,
         );
     }

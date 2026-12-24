@@ -14,8 +14,6 @@ use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 use Monolog\LogRecord;
 use PHPUnit\Framework\TestCase;
-use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
-use Scheb\TwoFactorBundle\Security\TwoFactor\Event\TwoFactorAuthenticationEvent;
 use Symfony\Bundle\SecurityBundle\Security\FirewallConfig;
 use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\Clock\MockClock;
@@ -23,19 +21,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
-use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
-use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
 use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
-use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordCredentials;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
-use Symfony\Component\Security\Http\Authenticator\RememberMeAuthenticator;
+use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
@@ -71,53 +66,7 @@ final class SecurityAuditListenerTest extends TestCase
             'main',
             $this->last()['firewall'],
         );
-        self::assertFalse($this->last()['detail']['secondFactorPending']);
-    }
-
-    /**
-     * A password that was accepted followed by a failed second factor is exactly the sequence worth reading back, so
-     * the first half is recorded too.
-     */
-    public function testASignInThatStillNeedsASecondFactorIsRecordedAsSuch(): void
-    {
-        $token = self::createStub(TwoFactorTokenInterface::class);
-        $token->method('getUserIdentifier')->willReturn('8000');
-
-        $this->listener()->onLoginSuccess($this->success($token));
-
-        self::assertTrue($this->last()['detail']['secondFactorPending']);
-    }
-
-    /**
-     * Resuming a session from a remembered device is not a sign-in, and is recorded by the remember-me handler instead.
-     */
-    public function testARememberedDeviceIsNotASignIn(): void
-    {
-        $this->listener()->onLoginSuccess($this->success(
-            authenticator: self::createStub(RememberMeAuthenticator::class),
-        ));
-
-        self::assertSame(
-            [],
-            $this->events(),
-        );
-    }
-
-    public function testAThrottledSignInIsRecordedAsThrottled(): void
-    {
-        $this->listener()->onLoginFailure($this->failure(
-            new TooManyLoginAttemptsAuthenticationException(5),
-        ));
-
-        self::assertSame(
-            [SecurityEventType::SignInThrottled->value],
-            $this->events(),
-        );
-        self::assertSame(
-            'TooManyLoginAttemptsAuthenticationException',
-            $this->last()['detail']['reason'],
-        );
-        self::assertFalse($this->last()['detail']['unknownAccount']);
+        self::assertFalse($this->last()['detail']['mfa']);
     }
 
     /**
@@ -136,7 +85,7 @@ final class SecurityAuditListenerTest extends TestCase
         );
     }
 
-    public function testAWrongPasswordIsRecordedAsAFailureAgainstTheAttemptedAccount(): void
+    public function testAFailedSignInIsRecordedAgainstTheAttemptedAccount(): void
     {
         $this->listener()->onLoginFailure($this->failure(
             new BadCredentialsException('wrong'),
@@ -325,44 +274,6 @@ final class SecurityAuditListenerTest extends TestCase
         );
     }
 
-    public function testAnAcceptedSecondFactorIsRecorded(): void
-    {
-        $this->listener()->onSecondFactorAccepted(new TwoFactorAuthenticationEvent(
-            $this->request(),
-            new UsernamePasswordToken(
-                new InMemoryUser(
-                    '8000',
-                    null,
-                ),
-                'main',
-            ),
-        ));
-
-        self::assertSame(
-            [SecurityEventType::MfaChallengeSucceeded->value],
-            $this->events(),
-        );
-    }
-
-    public function testARejectedSecondFactorIsRecorded(): void
-    {
-        $this->listener()->onSecondFactorRejected(new TwoFactorAuthenticationEvent(
-            $this->request(),
-            new UsernamePasswordToken(
-                new InMemoryUser(
-                    '8000',
-                    null,
-                ),
-                'main',
-            ),
-        ));
-
-        self::assertSame(
-            [SecurityEventType::MfaChallengeFailed->value],
-            $this->events(),
-        );
-    }
-
     private function listener(): SecurityAuditListener
     {
         $this->tokenStorage = new TokenStorage();
@@ -397,22 +308,18 @@ final class SecurityAuditListenerTest extends TestCase
         );
     }
 
-    private function success(
-        ?TokenInterface $token = null,
-        ?AuthenticatorInterface $authenticator = null,
-    ): LoginSuccessEvent {
-        $token ??= new UsernamePasswordToken(
-            new InMemoryUser(
-                '8000',
-                null,
-            ),
-            'main',
-        );
-
+    private function success(): LoginSuccessEvent
+    {
         return new LoginSuccessEvent(
-            $authenticator ?? self::createStub(AuthenticatorInterface::class),
+            self::createStub(AuthenticatorInterface::class),
             $this->passport('8000'),
-            $token,
+            new UsernamePasswordToken(
+                new InMemoryUser(
+                    '8000',
+                    null,
+                ),
+                'main',
+            ),
             $this->request(),
             null,
             'main',
@@ -435,16 +342,13 @@ final class SecurityAuditListenerTest extends TestCase
 
     private function passport(string $identifier): Passport
     {
-        return new Passport(
-            new UserBadge(
-                $identifier,
-                static fn (string $id): InMemoryUser => new InMemoryUser(
-                    $id,
-                    null,
-                ),
+        return new SelfValidatingPassport(new UserBadge(
+            $identifier,
+            static fn (string $id): InMemoryUser => new InMemoryUser(
+                $id,
+                null,
             ),
-            new PasswordCredentials('a password'),
-        );
+        ));
     }
 
     private function request(): Request

@@ -222,7 +222,7 @@ final class SudoReplayUploadsTest extends KernelTestCase
         ?Logger $logger = null,
     ): SudoReplay {
         if (null === $requestStack) {
-            $current = Request::create('/en/user/security/sudo');
+            $current = Request::create('/en/admin/pages');
             $current->setSession($session);
             $current->headers->set(
                 'Sec-Fetch-Site',

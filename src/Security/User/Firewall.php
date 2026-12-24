@@ -18,27 +18,6 @@ enum Firewall: string
         return 'user_login';
     }
 
-    public function sudoConfirmRoute(): string
-    {
-        return 'user_sudo_confirm';
-    }
-
-    /**
-     * Where a user who cannot sign in requests a password reset.
-     */
-    public function forgotPasswordRoute(): string
-    {
-        return 'user_forgot_password';
-    }
-
-    /**
-     * Where a user reviews their own sessions and security settings.
-     */
-    public function securityIndexRoute(): string
-    {
-        return 'user_security_index';
-    }
-
     /**
      * The route a subscribe cookie is fetched from, served inside the firewall's own pattern so the cookie is issued
      * to the account the visitor is signed in as.
@@ -46,21 +25,5 @@ enum Firewall: string
     public function realtimeGrantRoute(): string
     {
         return 'app_realtime_grant';
-    }
-
-    /**
-     * The multi-factor enrolment route.
-     */
-    public function mfaEnableRoute(): string
-    {
-        return 'user_mfa_enable';
-    }
-
-    /**
-     * Marks a browser as one this firewall's account has signed in from before.
-     */
-    public function deviceCookieName(): string
-    {
-        return 'GWS_USER_DEVICE';
     }
 }

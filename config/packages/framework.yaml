@@ -25,6 +25,8 @@ framework:
         enabled: true
         cookie_samesite: strict
         name: GWS_SESSION
+        # Keep the session cookie across browser restarts for the same 30-day maximum as the Valkey session.
+        cookie_lifetime: '%app.session_lifetime%'
         handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\RedisSessionHandler
         # The last-used timestamp otherwise changes every second, so a request that read the session still rewrites all
         # of it and can overwrite what another request wrote in the meantime. Nothing reads the timestamp, and the TTL
@@ -39,13 +41,6 @@ framework:
                     X-Api-Key: '%env(SUPREMUM_API_KEY)%'
                 timeout: 2
                 max_duration: 4
-            # The association's own pwned-passwords lookup, which takes the whole SHA-1 hash of a password (in
-            # capitals) as its path and returns a bare `0` or `1`. A user is waiting on the form that calls it,
-            # hence the short timeouts.
-            pwned_passwords.client:
-                base_uri: 'https://pwned-passwords.gewis.nl/api/'
-                timeout: 2
-                max_duration: 4
             # The association agenda the option calendar renders behind the days bodies request. Only the sync command
             # ever calls it, never a page render, so the timeouts are for a cron rather than for a user waiting.
             google_calendar.client:
@@ -54,6 +49,14 @@ framework:
                     key: '%env(GOOGLE_API_KEY)%'
                 timeout: 5
                 max_duration: 15
+            # The SCIM source radix pushes to. Every request is bounded: a source that accepts
+            # the connection and trickles bytes must not block a sync consumer or a CLI run
+            # indefinitely. The client builds absolute http(s) URLs, so the scope matches every
+            # request it makes.
+            scim.client:
+                scope: 'https?://'
+                timeout: 10
+                max_duration: 30
 
 when@test:
     framework:

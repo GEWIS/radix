@@ -288,6 +288,38 @@ class Member
     public bool $deleted = false;
 
     /**
+     * The identifier the SCIM source gave the member's account, null until the first successful
+     * push. Written by the SCIM sync through the application manager: the projection rebuild never
+     * assigns it, so it survives every `app:decision:generate` and every listener-driven rewrite.
+     */
+    #[Column(
+        type: Types::STRING,
+        nullable: true,
+    )]
+    public ?string $scimId = null;
+
+    /**
+     * The last successful SCIM push of this member's account. Only the SCIM sync writes it, and
+     * only sensible when a push just succeeded.
+     */
+    #[Column(
+        type: Types::DATETIME_IMMUTABLE,
+        nullable: true,
+    )]
+    public ?DateTimeImmutable $scimSyncedAt = null;
+
+    /**
+     * A hash of the last payload pushed for this account, so an unchanged account is not pushed
+     * again between full repair runs.
+     */
+    #[Column(
+        type: Types::STRING,
+        length: 64,
+        nullable: true,
+    )]
+    public ?string $scimHash = null;
+
+    /**
      * Member tags (photos this member appears in).
      *
      * @var Collection<array-key, MemberTagModel>

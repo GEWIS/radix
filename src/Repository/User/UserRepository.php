@@ -4,27 +4,20 @@ declare(strict_types=1);
 
 namespace App\Repository\User;
 
-use App\Entity\Association\Member;
 use App\Entity\User\User;
-use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 use Override;
 use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
-use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
-use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
-use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 
 use function is_numeric;
 use function preg_match;
-use function sprintf;
 use function strtolower;
 
 /**
  * @extends ServiceEntityRepository<User>
  */
-class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface, UserLoaderInterface
+class UserRepository extends ServiceEntityRepository implements UserLoaderInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -70,35 +63,17 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             $identifier = $matches[1];
         }
 
-        if (is_numeric($identifier)) {
-            $qb->where('u.lidnr = :login');
-        } else {
-            $qb->where('LOWER(m.email) = :login');
+        if (!is_numeric($identifier)) {
+            return null;
         }
 
-        $qb->setParameter(
-            'login',
-            strtolower($identifier),
-        );
+        $qb->where('u.lidnr = :login')
+            ->setParameter(
+                'login',
+                strtolower($identifier),
+            );
 
         return $qb->getQuery()->getOneOrNullResult();
-    }
-
-    /**
-     * Used to upgrade (rehash) the user's password automatically over time.
-     */
-    #[Override]
-    public function upgradePassword(
-        PasswordAuthenticatedUserInterface $user,
-        string $newHashedPassword,
-    ): void {
-        if (!$user instanceof User) {
-            throw new UnsupportedUserException(sprintf('Instances of "%s" are not supported.', $user::class));
-        }
-
-        $user->setPassword($newHashedPassword);
-        $this->getEntityManager()->persist($user);
-        $this->getEntityManager()->flush();
     }
 
     /**
@@ -137,47 +112,5 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getResult();
 
         return $users;
-    }
-
-    /**
-     * Used for password resets, does not include members who are hidden, expired, and/or deleted. These requirements
-     * are also used during the login process.
-     */
-    public function findForReset(
-        string $email,
-        int $lidnr,
-    ): ?User {
-        $qb = $this->createQueryBuilder('u');
-        $qb->innerJoin(
-            Member::class,
-            'm',
-            'ON',
-            'u.lidnr = m.lidnr',
-        )
-            ->where('u.lidnr = :lidnr')
-            ->andWhere('LOWER(m.email) = :email')
-            ->andWhere('m.deleted = :false')
-            ->andWhere('m.hidden = :false')
-            ->andWhere('m.expiration > :now');
-
-        $qb->setParameter(
-            'lidnr',
-            $lidnr,
-        )
-            ->setParameter(
-                'email',
-                strtolower($email),
-            )
-            ->setParameter(
-                'false',
-                false,
-            )
-            ->setParameter(
-                'now',
-                new DateTimeImmutable('now'),
-                Types::DATETIME_IMMUTABLE,
-            );
-
-        return $qb->getQuery()->getOneOrNullResult();
     }
 }

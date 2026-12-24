@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Service\Application;
 
-use App\Entity\Application\Enums\Languages;
 use App\Entity\Application\Enums\NotificationType;
 
 use function sprintf;
@@ -21,18 +20,12 @@ use function sprintf;
  */
 final readonly class NotificationContextResolver
 {
-    public function __construct(
-        private DeviceDescription $deviceDescription,
-    ) {
-    }
-
     /**
      * @param array<string, string> $context
      */
     public function resolve(
         NotificationType $type,
         array $context,
-        Languages $language,
     ): ?string {
         return match ($type) {
             NotificationType::AlbumPublished, NotificationType::ActivityPublished,
@@ -49,13 +42,6 @@ final readonly class NotificationContextResolver
             NotificationType::DataExportReady => '',
             NotificationType::SignupClosing,
             NotificationType::SignupClosingWithFields => $this->closingSignupList($context),
-            NotificationType::SignIn, NotificationType::PasswordChanged, NotificationType::MfaEnabled,
-            NotificationType::MfaDisabled, NotificationType::BackupCodesRegenerated => $this->deviceDescription->render(
-                $context['browser'] ?? null,
-                $context['system'] ?? null,
-                $context['address'] ?? null,
-                $language,
-            ),
         };
     }
 

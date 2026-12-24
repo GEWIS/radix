@@ -10,8 +10,8 @@ use Doctrine\ORM\Mapping\Column;
 
 /**
  * The claim an emailed link is exchanged for: a hash that is valid for one use and a short period, so the token
- * itself is not part of the address of the page behind it. Used by {@see \App\Entity\User\PasswordReset} and
- * {@see \App\Entity\Register\ActionLink}. The using class declares its own `#[Index]` on `tempHash`.
+ * itself is not part of the address of the page behind it. Used by {@see \App\Entity\Register\ActionLink}. The using
+ * class declares its own `#[Index]` on `tempHash`.
  */
 trait TempHashTrait
 {

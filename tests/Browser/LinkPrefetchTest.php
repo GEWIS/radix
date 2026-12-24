@@ -28,8 +28,8 @@ final class LinkPrefetchTest extends BrowserTestCase
         $this->crossProtectedLink($client);
 
         $client->executeScript('Turbo.visit("/en/user/login");');
-        $client->waitFor('input[name="_username"]');
-        $this->submitCredentials($client);
+        $client->waitFor('a[href="/oidc/start"]');
+        $this->completeTestLogin($client);
 
         self::assertSame(
             '/en/',
@@ -44,8 +44,8 @@ final class LinkPrefetchTest extends BrowserTestCase
         $this->crossProtectedLink($client);
 
         $client->getMouse()->clickTo('#probe');
-        $client->waitFor('input[name="_username"]');
-        $this->submitCredentials($client);
+        $client->waitFor('a[href="/oidc/start"]');
+        $this->completeTestLogin($client);
 
         self::assertSame(
             self::PROTECTED,
@@ -93,13 +93,13 @@ final class LinkPrefetchTest extends BrowserTestCase
             'The logout link is prefetched, so crossing it signs the user out.',
         );
 
-        $client->executeScript('Turbo.visit("/en/user/security");');
+        $client->executeScript('Turbo.visit("/en/user/settings/general");');
         $client->wait()->until(
             fn (): bool => '/en/' !== $this->path($client),
         );
 
         self::assertSame(
-            '/en/user/security',
+            '/en/user/settings/general',
             $this->path($client),
         );
     }
@@ -137,14 +137,11 @@ final class LinkPrefetchTest extends BrowserTestCase
         );
     }
 
-    private function submitCredentials(Client $client): void
+    private function completeTestLogin(Client $client): void
     {
-        $client->submitForm(
-            'Sign in',
-            [
-                '_username' => self::seededCredential('DEMO_CREDENTIALS_USERNAME'),
-                '_password' => self::seededCredential('DEMO_CREDENTIALS_PASSWORD'),
-            ],
+        $client->request(
+            'GET',
+            '/_test/login?lidnr=8000',
         );
         $client->waitFor('[href*="logout"]');
     }

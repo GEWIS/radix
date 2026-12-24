@@ -29,7 +29,6 @@ final class SudoAreaTest extends TestCase
         yield 'the administration' => ['/en/admin'];
         yield 'a page under the administration' => ['/en/admin/pages/create'];
         yield 'the settings' => ['/nl/user/settings'];
-        yield 'the security settings' => ['/en/user/security'];
     }
 
     #[DataProvider('uncoveredPaths')]
@@ -45,6 +44,7 @@ final class SudoAreaTest extends TestCase
     {
         yield 'signing in' => ['/en/user/login'];
         yield 'confirming sudo' => ['/en/user/sudo'];
+        yield 'sudo step-up' => ['/en/user/sudo/reauth'];
         yield 'the cosmetics every page fetches' => ['/en/user/cosmetics'];
         yield 'a live component' => ['/en/_components'];
         yield 'the front page' => ['/en'];

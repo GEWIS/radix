@@ -7,8 +7,6 @@ namespace App\Entity\Application\Enums;
 use App\Security\User\Firewall;
 use Symfony\Component\Translation\TranslatableMessage;
 
-use function sprintf;
-
 /**
  * The kind of event a persisted {@see \App\Entity\Application\Notification} records. Drives the icon
  * shown in the notification centre and, as a category, the per-member email opt-in. It also defines
@@ -19,11 +17,6 @@ enum NotificationType: string
 {
     case AlbumPublished = 'album_published';
     case ActivityPublished = 'activity_published';
-    case SignIn = 'sign_in';
-    case PasswordChanged = 'password_changed';
-    case MfaEnabled = 'mfa_enabled';
-    case MfaDisabled = 'mfa_disabled';
-    case BackupCodesRegenerated = 'backup_codes_regenerated';
     case DataExportReady = 'data_export_ready';
     case ActivityAwaitingReview = 'activity_awaiting_review';
     case SignupClosing = 'signup_closing';
@@ -43,11 +36,6 @@ enum NotificationType: string
         return match ($this) {
             self::AlbumPublished => 'fa-images',
             self::ActivityPublished => 'fa-calendar-day',
-            self::SignIn => 'fa-right-to-bracket',
-            self::PasswordChanged => 'fa-key',
-            self::MfaEnabled => 'fa-lock',
-            self::MfaDisabled => 'fa-unlock',
-            self::BackupCodesRegenerated => 'fa-rotate',
             self::DataExportReady => 'fa-file-arrow-down',
             self::ActivityAwaitingReview => 'fa-clipboard-check',
             self::SignupClosing, self::SignupClosingWithFields => 'fa-hourglass-half',
@@ -70,9 +58,6 @@ enum NotificationType: string
         return match ($this) {
             self::AlbumPublished => NotificationCategory::Albums,
             self::ActivityPublished => NotificationCategory::Activities,
-            self::SignIn => NotificationCategory::SignIns,
-            self::PasswordChanged, self::MfaEnabled,
-            self::MfaDisabled, self::BackupCodesRegenerated => NotificationCategory::AccountSecurity,
             self::DataExportReady => NotificationCategory::DataExports,
             self::ActivityAwaitingReview => NotificationCategory::ActivityReviews,
             self::SignupClosing, self::SignupClosingWithFields => NotificationCategory::SignupReminders,
@@ -86,34 +71,15 @@ enum NotificationType: string
         };
     }
 
-    /**
-     * Whether two of these may share a line when they are about different things.
-     *
-     * An album notification is about the album, and rolling several into "3 new photo albums are online" is what the
-     * summary is for. A sign-in is about the device it came from, so rolling two devices into "signed in twice" hides
-     * the one fact the reader opened the centre to check; those only share a line when they say the same thing.
-     */
     public function groupsAcrossSubjects(): bool
     {
-        return match ($this) {
-            self::SignIn, self::PasswordChanged, self::MfaEnabled,
-            self::MfaDisabled, self::BackupCodesRegenerated => false,
-            self::AlbumPublished, self::ActivityPublished, self::DataExportReady,
-            self::ActivityAwaitingReview, self::SignupClosing, self::SignupClosingWithFields,
-            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::BodyInformationRevisionAwaitingReview,
-            self::PollRevisionAwaitingReview, self::ActivityProposalAwaitingDecision,
-            self::ActivityProposalScheduled, self::ActivityProposalDeclined,
-            self::ActivityProposalBudgetDue, self::ActivityProposalLapsed => true,
-        };
+        return true;
     }
 
     public function addressing(): NotificationAddressing
     {
         return match ($this) {
             self::AlbumPublished, self::ActivityPublished => NotificationAddressing::Everyone,
-            self::SignIn, self::PasswordChanged, self::MfaEnabled,
-            self::MfaDisabled, self::BackupCodesRegenerated,
             self::DataExportReady => NotificationAddressing::Account,
             self::ActivityAwaitingReview => NotificationAddressing::Role,
             self::SignupClosing, self::SignupClosingWithFields => NotificationAddressing::Account,
@@ -130,17 +96,12 @@ enum NotificationType: string
     /**
      * The route a notification of this kind points at. Callers build the URL themselves, so the notification centre
      * links within the language being read instead of a language frozen when the notification was created.
-     *
-     * A kind that points at a page belonging to the recipient needs to know which firewall they are on, since the two
-     * have separate routes for it.
      */
     public function route(?Firewall $recipient = null): string
     {
         return match ($this) {
             self::AlbumPublished => 'photo/album',
             self::ActivityPublished => 'activity/view',
-            self::SignIn, self::PasswordChanged, self::MfaEnabled,
-            self::MfaDisabled, self::BackupCodesRegenerated => ($recipient ?? Firewall::Main)->securityIndexRoute(),
             self::DataExportReady => 'user_settings_data_export_download',
             self::ActivityAwaitingReview => 'admin/activities/approvals/review',
             self::SignupClosing, self::SignupClosingWithFields => 'activity/view',
@@ -166,8 +127,6 @@ enum NotificationType: string
             self::ActivityPublished => 'activity/index',
             self::ActivityAwaitingReview => 'admin/activities/approvals/index',
             self::SignupClosing, self::SignupClosingWithFields => 'activity/index',
-            self::SignIn, self::PasswordChanged, self::MfaEnabled,
-            self::MfaDisabled, self::BackupCodesRegenerated => ($recipient ?? Firewall::Main)->securityIndexRoute(),
             self::DataExportReady => 'user_settings_data_export_download',
             self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview
                 => 'admin/career/approvals/index',
@@ -180,9 +139,6 @@ enum NotificationType: string
         };
     }
 
-    /**
-     * What a run of these reads as when they are shown as one line.
-     */
     public function manyMessage(int $count): TranslatableMessage
     {
         return match ($this) {
@@ -196,15 +152,6 @@ enum NotificationType: string
             ),
             self::ActivityAwaitingReview => new TranslatableMessage(
                 '%count% activities have been submitted for review.',
-                ['%count%' => $count],
-            ),
-            self::SignIn => new TranslatableMessage(
-                'Your account was signed in %count% times from an unrecognised device or location.',
-                ['%count%' => $count],
-            ),
-            self::PasswordChanged, self::MfaEnabled,
-            self::MfaDisabled, self::BackupCodesRegenerated => new TranslatableMessage(
-                'The way you sign in changed %count% times.',
                 ['%count%' => $count],
             ),
             self::DataExportReady => new TranslatableMessage(
@@ -263,8 +210,6 @@ enum NotificationType: string
         ?int $subjectId,
         array $context = [],
     ): array {
-        // Several reminders are about the same activity, so they cannot key on a subject the way an announcement does.
-        // What they point at is in their context instead.
         if (
             self::SignupClosing === $this
             || self::SignupClosingWithFields === $this
@@ -274,8 +219,6 @@ enum NotificationType: string
                 : [];
         }
 
-        // A proposal can be given a day, lose it and be given one again, so these cannot key on a subject either: the
-        // unique index over (type, subjectId) would refuse the second one.
         if (
             self::ActivityProposalScheduled === $this
             || self::ActivityProposalDeclined === $this
@@ -287,7 +230,6 @@ enum NotificationType: string
                 : [];
         }
 
-        // A notification that stands on its own points at a page that needs no parameters.
         if (null === $subjectId) {
             return [];
         }
@@ -301,26 +243,15 @@ enum NotificationType: string
             self::ActivityAwaitingReview, self::CompanyRevisionAwaitingReview,
             self::VacancyRevisionAwaitingReview, self::BodyInformationRevisionAwaitingReview,
             self::PollRevisionAwaitingReview => ['revision' => $subjectId],
-            self::SignIn, self::PasswordChanged, self::MfaEnabled,
-            self::MfaDisabled, self::BackupCodesRegenerated, self::DataExportReady => [],
-            // The other four never reach here: they have the proposal in their context and returned above.
-            self::ActivityProposalAwaitingDecision => [],
+            default => [],
         };
     }
 
-    /**
-     * What the link to the subject reads.
-     */
     public function linkLabel(): TranslatableMessage
     {
         return match ($this) {
             self::AlbumPublished => new TranslatableMessage('View album'),
             self::ActivityPublished => new TranslatableMessage('View activity'),
-            self::SignIn => new TranslatableMessage('Review your sessions'),
-            self::PasswordChanged, self::MfaEnabled,
-            self::MfaDisabled, self::BackupCodesRegenerated => new TranslatableMessage(
-                'Review your account security',
-            ),
             self::DataExportReady => new TranslatableMessage('Download your data'),
             self::SignupClosing, self::SignupClosingWithFields => new TranslatableMessage('View the activity'),
             self::ActivityAwaitingReview, self::CompanyRevisionAwaitingReview,
@@ -333,9 +264,6 @@ enum NotificationType: string
         };
     }
 
-    /**
-     * The notification itself, with the subject's name filled in.
-     */
     public function message(string $name): TranslatableMessage
     {
         return match ($this) {
@@ -345,26 +273,6 @@ enum NotificationType: string
             ),
             self::ActivityPublished => new TranslatableMessage(
                 'A new activity "%name%" has been published.',
-                ['%name%' => $name],
-            ),
-            self::SignIn => new TranslatableMessage(
-                'Your account was signed in from an unrecognised device: %name%.',
-                ['%name%' => $name],
-            ),
-            self::PasswordChanged => new TranslatableMessage(
-                'Your password was changed from %name%.',
-                ['%name%' => $name],
-            ),
-            self::MfaEnabled => new TranslatableMessage(
-                'Two-factor authentication was enabled on your account from %name%.',
-                ['%name%' => $name],
-            ),
-            self::MfaDisabled => new TranslatableMessage(
-                'Two-factor authentication was disabled on your account from %name%.',
-                ['%name%' => $name],
-            ),
-            self::BackupCodesRegenerated => new TranslatableMessage(
-                'New backup codes were generated for your account from %name%.',
                 ['%name%' => $name],
             ),
             self::DataExportReady => new TranslatableMessage('The data export you asked for is ready.'),
@@ -420,67 +328,5 @@ enum NotificationType: string
                 ['%name%' => $name],
             ),
         };
-    }
-
-    /**
-     * The subject line when a security notice of this kind is emailed, or null for a kind that is not emailed from
-     * there: one that goes out in a digest, or one whose own handler already writes to the member.
-     *
-     * Plain English rather than a translatable message, because outgoing mail is always English.
-     */
-    public function emailSubject(): ?string
-    {
-        return match ($this) {
-            self::AlbumPublished, self::ActivityPublished, self::DataExportReady,
-            self::ActivityAwaitingReview, self::SignupClosing, self::SignupClosingWithFields,
-            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::BodyInformationRevisionAwaitingReview,
-            self::PollRevisionAwaitingReview, self::ActivityProposalAwaitingDecision,
-            self::ActivityProposalScheduled, self::ActivityProposalDeclined,
-            self::ActivityProposalBudgetDue, self::ActivityProposalLapsed => null,
-            self::SignIn => 'Sign-in to your GEWIS account from an unrecognised device',
-            self::PasswordChanged => 'Your GEWIS password was changed',
-            self::MfaEnabled => 'Two-factor authentication enabled on your GEWIS account',
-            self::MfaDisabled => 'Two-factor authentication disabled on your GEWIS account',
-            self::BackupCodesRegenerated => 'New backup codes for your GEWIS account',
-        };
-    }
-
-    /**
-     * The opening sentence of an emailed security notice, naming the account it is about. Null for the same kinds
-     * {@see self::emailSubject()} returns null for.
-     *
-     * Where {@see self::message()} names the device inline, this leaves it out: the email sets the same facts out
-     * below it as a labelled block, and a reader checking whether a sign-in was theirs should not have to find the
-     * browser and the address halfway through a sentence.
-     *
-     * Plain English rather than a translatable message, because outgoing mail is always English.
-     */
-    public function emailSummary(string $account): ?string
-    {
-        $sentence = match ($this) {
-            self::AlbumPublished, self::ActivityPublished, self::DataExportReady,
-            self::ActivityAwaitingReview, self::SignupClosing, self::SignupClosingWithFields,
-            self::CompanyRevisionAwaitingReview, self::VacancyRevisionAwaitingReview,
-            self::BodyInformationRevisionAwaitingReview,
-            self::PollRevisionAwaitingReview, self::ActivityProposalAwaitingDecision,
-            self::ActivityProposalScheduled, self::ActivityProposalDeclined,
-            self::ActivityProposalBudgetDue, self::ActivityProposalLapsed => null,
-            self::SignIn => 'Your GEWIS account (%s) was used to sign in to the GEWIS website from a device or'
-                . ' location it has not signed in from recently.',
-            self::PasswordChanged => 'The password of your GEWIS account (%s) was changed.',
-            self::MfaEnabled => 'Two-factor authentication was enabled on your GEWIS account (%s).',
-            self::MfaDisabled => 'Two-factor authentication was disabled on your GEWIS account (%s).',
-            self::BackupCodesRegenerated => 'New backup codes were generated for your GEWIS account (%s).',
-        };
-
-        if (null === $sentence) {
-            return null;
-        }
-
-        return sprintf(
-            $sentence,
-            $account,
-        );
     }
 }

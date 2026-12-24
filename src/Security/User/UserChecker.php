@@ -21,8 +21,8 @@ use function in_array;
 readonly class UserChecker implements UserCheckerInterface
 {
     /**
-     * Says nothing about which of the several reasons applies, so an attacker probing the login form learns nothing
-     * about an account they do not own.
+     * Says nothing about which of the several reasons applies, so an attacker probing sign-in learns nothing about an
+     * account they do not own.
      */
     public const string BLANKET_DENIAL =
         'You cannot sign in to this account at this moment. Contact the board for more information.';

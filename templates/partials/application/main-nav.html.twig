@@ -401,7 +401,7 @@
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             {{ menu.item(path('members/me'), 'fa-id-card', 'My Information'|trans) }}
-                            {{ menu.item(path('user_token', {app: 'sudosos'}), 'fa-beer-mug-empty', 'SudoSOS'|trans, null, false, false) }}
+                            {{ menu.item('https://sudosos.gewis.nl', 'fa-beer-mug-empty', 'SudoSOS'|trans) }}
                             {# The register's roles are named because they are granted on their own: a user who keeps
                                the register is not otherwise an active member of anything, and would have no way in. #}
                             {% if
@@ -420,10 +420,8 @@
                 <li class="nav-item py-4">
                     <div class="vr d-flex h-100 mx-2 text-white"></div>
                 </li>
-                {# A sign-in still waiting on its second factor already has the member on the token, so the bell has to
-                   check whether that sign-in finished rather than whether there is a user. #}
                 {% if
-                    is_granted('IS_AUTHENTICATED_REMEMBERED') and
+                    is_granted('IS_AUTHENTICATED_FULLY') and
                     null !== app.user
                 %}
                     {{ component('Notification:Bell') }}
@@ -439,18 +437,6 @@
         </div>
     </div>
 </nav>
-{% if mfa_enrolment_required() %}
-    <div class="special-notice mfa-enrolment-notice sticky-top">
-        <p class="text-center">
-            <strong>
-                {{ 'Multi-factor authentication is required for your role. Privileged actions are unavailable until you enable it.'|trans }}
-                <a href="{{ path('user_mfa_enable') }}">
-                    {{ 'Enable MFA now'|trans }}
-                </a>
-            </strong>
-        </p>
-    </div>
-{% endif %}
 {% if is_granted('ROLE_ADMIN') or is_granted('IS_IMPERSONATOR') %}
     {# Always show the impersonator notice first: the other notices are effects of the impersonation. #}
     {% if is_granted('IS_IMPERSONATOR') %}

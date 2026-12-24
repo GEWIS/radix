@@ -32,7 +32,7 @@ final class SecurityLogRepositoryTest extends DatabaseTestCase
         );
         $this->append(
             $repository,
-            SecurityEventType::SessionTerminated,
+            SecurityEventType::SignedOut,
             self::OTHER_USER,
             actor: self::USER,
         );
@@ -76,14 +76,14 @@ final class SecurityLogRepositoryTest extends DatabaseTestCase
         );
         $this->append(
             $repository,
-            SecurityEventType::PasswordChanged,
+            SecurityEventType::SudoGranted,
             self::USER,
         );
 
         $found = $this->search(
             $repository,
             self::USER,
-            SecurityEventCategory::Password,
+            SecurityEventCategory::Elevation,
         );
 
         self::assertCount(
@@ -91,7 +91,7 @@ final class SecurityLogRepositoryTest extends DatabaseTestCase
             $found,
         );
         self::assertSame(
-            SecurityEventType::PasswordChanged,
+            SecurityEventType::SudoGranted,
             $found[0]->event,
         );
     }
@@ -167,7 +167,7 @@ final class SecurityLogRepositoryTest extends DatabaseTestCase
         );
         $this->append(
             $repository,
-            SecurityEventType::SessionTerminated,
+            SecurityEventType::SignedOut,
             self::OTHER_USER,
             actor: self::USER,
         );

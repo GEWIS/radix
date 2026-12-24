@@ -36,9 +36,9 @@ use function strval;
  * (incl. the captcha) without a full-page reload, and the Altcha widget can be rendered here behind the container
  * `templates/form/altcha.html.twig` puts it in.
  *
- * Like the password-reset request, it dispatches {@see ExternalSignupResendVerificationEmail} unconditionally and the
- * existence check happens in the handler, off the request thread, so the response never reveals whether the address is
- * signed up. Not gated on the list being open (confirming a sign-up made while open is honoured after close).
+ * It dispatches {@see ExternalSignupResendVerificationEmail} unconditionally and the existence check happens in the
+ * handler, off the request thread, so the response never reveals whether the address is signed up. Not gated on the
+ * list being open (confirming a sign-up made while open is honoured after close).
  */
 #[AsLiveComponent(
     name: 'Activity:ExternalSignupResendForm',
@@ -119,7 +119,7 @@ final class ExternalSignupResendForm
         }
 
         // Dispatch unconditionally; the handler does the sign-up existence lookup off the request thread, so response
-        // timing never reveals whether this email is signed up (mirrors the password-reset request).
+        // timing never reveals whether this email is signed up.
         $this->messageBus->dispatch(
             new ExternalSignupResendVerificationEmail(
                 (int) $this->signupList->id,

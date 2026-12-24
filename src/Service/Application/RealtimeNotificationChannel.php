@@ -112,12 +112,10 @@ final readonly class RealtimeNotificationChannel implements NotificationChannelI
             $english = $this->contextResolver->resolve(
                 $type,
                 $context,
-                Languages::English,
             );
             $dutch = $this->contextResolver->resolve(
                 $type,
                 $context,
-                Languages::Dutch,
             );
 
             if (

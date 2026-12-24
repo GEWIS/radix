@@ -52,9 +52,8 @@ final readonly class MaintenanceListener
      */
     private const array AUTHENTICATION_ROUTES = [
         'user_login',
-        'user_mfa_challenge',
-        'user_mfa_challenge_check',
-        'user_sudo_confirm',
+        '_oidc_login_start_main',
+        '_oidc_login_callback_main',
     ];
 
     /** The container healthcheck, which reports on maintenance rather than being subject to it. */
@@ -98,8 +97,8 @@ final readonly class MaintenanceListener
 
         $request = $event->getRequest();
 
-        // The sudo form is a page of the application's own rather than one the firewall handles, so it must stay
-        // reachable in read-only mode as well, or confirming a password is refused as a write.
+        // Signing in and the OIDC start and callback routes are authentication plumbing rather than writes, so they
+        // stay reachable in read-only mode as well.
         if ($this->isAuthenticationRoute($request)) {
             return;
         }

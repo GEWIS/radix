@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Security\User;
 
-use App\Security\User\Firewall;
 use App\Tests\Support\BuildsSudoMode;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
@@ -14,52 +13,11 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use function time;
 
 /**
- * The edges of a grant: what an expired one does, what a value that is not a grant does, and what signing another
- * device out does to it.
+ * The edges of a grant: what an expired one does and what a value that is not a grant does.
  */
 final class SudoModeBranchesTest extends TestCase
 {
     use BuildsSudoMode;
-
-    public function testSigningAnotherDeviceOutDropsItsGrant(): void
-    {
-        $session = $this->session();
-        $tokenStorage = $this->tokenStorage('8025');
-        $valkey = $this->valkey();
-
-        $sudo = $this->sudoMode(
-            $session,
-            $tokenStorage,
-            valkey: $valkey,
-        );
-        $sudo->grant();
-
-        $sudo->revokeSession(
-            Firewall::Main,
-            $session->getId(),
-        );
-
-        self::assertFalse($sudo->isActive());
-    }
-
-    public function testSigningOutWithoutASessionIdDoesNothing(): void
-    {
-        $session = $this->session();
-        $tokenStorage = $this->tokenStorage('8025');
-
-        $sudo = $this->sudoMode(
-            $session,
-            $tokenStorage,
-        );
-        $sudo->grant();
-
-        $sudo->revokeSession(
-            Firewall::Main,
-            '',
-        );
-
-        self::assertTrue($sudo->isActive());
-    }
 
     public function testAnExpiredGrantIsNotRevived(): void
     {

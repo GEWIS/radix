@@ -10,7 +10,6 @@ use App\Entity\Register\Enums\BodyTypes;
 use App\Entity\Register\Enums\InstallationFunctions;
 use App\Entity\Register\Enums\MeetingTypes;
 use App\Entity\Register\Enums\MembershipTypes;
-use App\Entity\User\User;
 use App\Repository\Association\MemberRepository;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Tests\Support\RegisterBuilder;
@@ -24,7 +23,6 @@ use function array_column;
 use function iterator_to_array;
 use function mb_strtolower;
 use function mb_substr;
-use function strtoupper;
 
 use const PHP_INT_MAX;
 
@@ -74,51 +72,6 @@ final class MemberRepositoryTest extends DatabaseTestCase
 
         self::assertNull($this->repository->findByLidnr($registerMember->lidnr));
         self::assertNotNull($this->repository->findSimple($registerMember->lidnr));
-    }
-
-    public function testFindForResetRequiresAMatchingCurrentVisibleMember(): void
-    {
-        $member = $this->entityManager->find(
-            Member::class,
-            8030,
-        );
-        self::assertNotNull($member);
-        $email = $member->email;
-        self::assertNotNull($email);
-
-        self::assertSame(
-            8030,
-            $this->repository->findForReset(
-                $email,
-                8030,
-            )?->lidnr,
-        );
-        self::assertSame(
-            8030,
-            $this->repository->findForReset(
-                strtoupper($email),
-                8030,
-            )?->lidnr,
-        );
-        self::assertNull($this->repository->findForReset(
-            'wrong@example.org',
-            8030,
-        ));
-        self::assertNull($this->repository->findForReset(
-            $email,
-            8031,
-        ));
-
-        $registerMember = $this->build->member(
-            MembershipTypes::Ordinary,
-            '-2 years',
-            '-1 year',
-        );
-        $this->register->flush();
-        self::assertNull($this->repository->findForReset(
-            (string) $registerMember->email,
-            $registerMember->lidnr,
-        ));
     }
 
     public function testSearchByNameFindsACurrentMemberWithTheExpectedShape(): void
@@ -451,28 +404,6 @@ final class MemberRepositoryTest extends DatabaseTestCase
         self::assertNotContains(
             $hidden->lidnr,
             $activated,
-        );
-
-        // A second factor only exists on an account that has enrolled.
-        $user = $this->entityManager->find(
-            User::class,
-            8000,
-        );
-        self::assertNotNull($user);
-        $user->totpSecret = 'TESTSECRET';
-        $this->entityManager->flush();
-
-        $mfa = array_column(
-            iterator_to_array($this->adminPage(filters: ['mfaOnly' => true])),
-            'lidnr',
-        );
-        self::assertContains(
-            8000,
-            $mfa,
-        );
-        self::assertNotContains(
-            $deleted->lidnr,
-            $mfa,
         );
     }
 

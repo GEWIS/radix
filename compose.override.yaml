@@ -23,6 +23,9 @@ x-app-development: &app_development
             GIT_COMMIT: "${GIT_COMMIT:-abcabcabc}"
     environment:
         APP_ENV: "dev"
+    # Xdebug connects back to the host through the host gateway name.
+    extra_hosts:
+        - "host.docker.internal:host-gateway"
     depends_on:
         postgresql:
             condition: service_healthy
@@ -41,10 +44,40 @@ x-worker-dev-deploy: &worker_dev_deploy
             cpus: "${WORKER_CPU_LIMIT:-0}"
             memory: "${WORKER_MEMORY_LIMIT:-0}"
 
+# The bootstrap password is read on the first start only; a password changed later in the admin UI survives.
+x-authentik-environment: &authentik_environment
+    AUTHENTIK_POSTGRESQL__HOST: postgresql
+    AUTHENTIK_POSTGRESQL__NAME: "${AUTHENTIK_DATABASE:-radixdev_authentik}"
+    AUTHENTIK_POSTGRESQL__USER: "${POSTGRES_USER}"
+    AUTHENTIK_POSTGRESQL__PASSWORD: "${POSTGRES_PASSWORD}"
+    # Stable across restarts, or tokens and sessions stop validating.
+    AUTHENTIK_SECRET_KEY: "${AUTHENTIK_SECRET_KEY:-radix-development-only-secret-key}"
+    AUTHENTIK_BOOTSTRAP_PASSWORD: "${AUTHENTIK_ADMIN_PASSWORD:-gewisauthentik}"
+    AUTHENTIK_PUBLIC_URL: "${AUTHENTIK_PUBLIC_URL:-http://localhost:9000}"
+    # Authentik 2026.11 refuses to boot its workers without it.
+    AUTHENTIK_WEB__BASE_URL: "${AUTHENTIK_PUBLIC_URL:-http://localhost:9000}"
+    # Listen on the internal port; the host publishes it on AUTHENTIK_PUBLIC_PORT.
+    AUTHENTIK_LISTEN__HTTP: "[::]:${AUTHENTIK_INTERNAL_PORT:-9000}"
+    # All Authentik mail lands in Mailpit in development, including mail that does not name a stage address.
+    AUTHENTIK_EMAIL__HOST: mailer
+    AUTHENTIK_EMAIL__PORT: 25
+    AUTHENTIK_EMAIL__FROM: authentik@radix.dev
+    AUTHENTIK_EMAIL__USE_TLS: "false"
+    AUTHENTIK_EMAIL__USE_SSL: "false"
+    # Password that make seed sets on every SCIM-synced development account.
+    AUTHENTIK_DEFAULT_PASSWORD: "${AUTHENTIK_DEFAULT_PASSWORD:-gewiswebgewis}"
+
 services:
     app:
         <<: *app_development
         restart: always
+        depends_on:
+            postgresql:
+                condition: service_healthy
+            # The worker applies the blueprint that creates the SCIM source; the application waits
+            # until it has, so a started stack can be seeded immediately.
+            authentik-worker:
+                condition: service_healthy
         # Production's `cpus` would exceed a smaller host's core count and refuse to start.
         deploy:
             resources:
@@ -90,8 +123,6 @@ services:
             - target: 80
               published: "${APP_PORT:-80}"
               protocol: tcp
-        extra_hosts:
-            - "host.docker.internal:host-gateway"
         tty: true
     # Drops the opcache file cache production's workers run with: `var/` is bound from the checkout here, so the
     # directory the image creates for it is not there, and a cache of compiled code is the wrong thing next to hot
@@ -113,6 +144,7 @@ services:
                     cpus: "${IMAGE_WORKER_CPU_LIMIT:-0}"
                     memory: "${IMAGE_WORKER_MEMORY_LIMIT:-0}"
     scheduler-default: *worker_dev
+    scim-sync-worker: *worker_dev
     # One of each: a second consumer only makes the logs harder to follow. Production's counts are in compose.yaml.
     cron-worker:
         <<: *worker_dev
@@ -248,6 +280,85 @@ services:
             MP_SMTP_BIND_ADDR: "0.0.0.0:25"
             MP_SMTP_AUTH_ACCEPT_ANY: 1
             MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    # The identity provider radix pushes to. The entrypoint creates its database when missing
+    # (init_postgres_databases runs on a fresh volume only); the worker applies the blueprint that creates
+    # the SCIM source.
+    authentik:
+        image: ghcr.io/goauthentik/server:2026.11.1
+        restart: unless-stopped
+        # The image's healthcheck probes its own unix socket, so the built-in HEALTHCHECK is used as is.
+        shm_size: 512mb
+        depends_on:
+            postgresql:
+                condition: service_healthy
+        # The image's entrypoint is the `ak` wrapper, so a one-shot shell step has to replace it.
+        entrypoint:
+            - sh
+            - -c
+        command:
+            - |
+                python - <<'PY'
+                import os
+                import psycopg
+
+                name = os.environ['AUTHENTIK_POSTGRESQL__NAME']
+                with psycopg.connect(host=os.environ['AUTHENTIK_POSTGRESQL__HOST'],
+                                     user=os.environ['AUTHENTIK_POSTGRESQL__USER'],
+                                     password=os.environ['AUTHENTIK_POSTGRESQL__PASSWORD'], dbname='postgres',
+                                     autocommit=True) as conn:
+                    exists = conn.execute('SELECT 1 FROM pg_database WHERE datname = %s', (name,)).fetchone()
+                    if not exists:
+                        conn.execute(psycopg.sql.SQL('CREATE DATABASE {}').format(psycopg.sql.Identifier(name)))
+                PY
+                exec ak server
+        environment:
+            <<: *authentik_environment
+        volumes:
+            - authentik_data:/data:rw
+        networks:
+            - radix_network
+        ports:
+            - target: "${AUTHENTIK_INTERNAL_PORT:-9000}"
+              published: "${AUTHENTIK_PUBLIC_PORT:-9000}"
+              protocol: tcp
+    authentik-worker:
+        image: ghcr.io/goauthentik/server:2026.11.1
+        command: worker
+        restart: unless-stopped
+        shm_size: 512mb
+        # After the server, whose boot migrations run first; the worker applies the blueprints.
+        depends_on:
+            authentik:
+                condition: service_healthy
+        environment:
+            <<: *authentik_environment
+            # The blueprint pins the SCIM source's bearer token to this variable, which the application
+            # reads from `.env.local`.
+            SCIM_AUTHENTIK_TOKEN: "${SCIM_AUTHENTIK_TOKEN:-dev-scim-token}"
+            # The test source's bearer token, pinned by the blueprint; the Authentik integration tests push
+            # to it instead of the source the application syncs.
+            SCIM_AUTHENTIK_TEST_TOKEN: "${SCIM_AUTHENTIK_TEST_TOKEN:-dev-scim-test-token}"
+            OIDC_CLIENT_ID: "${OIDC_CLIENT_ID:-radix}"
+            OIDC_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:-radix-development-only-oidc-secret}"
+            OIDC_REDIRECT_URI: "${DEFAULT_URI}/oidc/callback"
+            WORKER_HEALTH_URL: "http://authentik:${AUTHENTIK_INTERNAL_PORT:-9000}"
+        # A healthy worker process alone does not prove the blueprint has run and created the source.
+        healthcheck:
+            test: ["CMD-SHELL", "ak healthcheck >/dev/null 2>&1 && /ak-root/.venv/bin/python /healthcheck.py"]
+            interval: 10s
+            timeout: 10s
+            retries: 30
+            start_period: 120s
+        volumes:
+            - authentik_data:/data:rw
+            - ./docker/authentik/blueprints/radix-source.yaml:/blueprints/radix-source.yaml:ro
+            - ./docker/authentik/blueprints/radix-password-recovery.yaml:/blueprints/radix-password-recovery.yaml:ro
+            - ./docker/authentik/blueprints/radix-oidc.yaml:/blueprints/radix-oidc.yaml:ro
+            - ./docker/authentik/blueprints/radix-sessions.yaml:/blueprints/radix-sessions.yaml:ro
+            - ./docker/authentik/seed-dev-passwords.py:/scripts/seed-dev-passwords.py:ro
+            - ./docker/authentik/worker-healthcheck.py:/healthcheck.py:ro
+        networks:
+            - radix_network
 
 ###> symfony/mercure-bundle ###
 ###< symfony/mercure-bundle ###
@@ -276,3 +387,5 @@ configs:
 volumes:
     listmonk_uploads:
     postgres_data:
+    # Media and secret state of the development Authentik; its database is stored on the shared PostgreSQL.
+    authentik_data:
