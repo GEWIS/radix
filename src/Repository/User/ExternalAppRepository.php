@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Repository\User;
 
 use App\Entity\User\ExternalApp;
-use App\Util\Pagination;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 use function mb_strtolower;
-use function min;
 use function trim;
 
 /**
@@ -28,10 +26,10 @@ class ExternalAppRepository extends ServiceEntityRepository
     }
 
     /**
-     * One page of the registered applications, ordered by app id so paging is stable, with the numbers the
-     * pagination controls need; an empty search means every application.
+     * One page of the registered applications, ordered by app id so paging is stable; an empty search means every
+     * application. The live overview clamps a page past the end to the last existing page.
      *
-     * @return array{items: ExternalApp[], total: int, page: int, totalPages: int}
+     * @return array{items: list<ExternalApp>, total: int}
      */
     public function findPage(
         string $search,
@@ -39,14 +37,6 @@ class ExternalAppRepository extends ServiceEntityRepository
         int $pageSize,
     ): array {
         $total = $this->countAll($search);
-        $totalPages = Pagination::totalPages(
-            $total,
-            $pageSize,
-        );
-        $page = min(
-            Pagination::page($page),
-            $totalPages,
-        );
 
         /** @var list<ExternalApp> $items */
         $items = $this->pageAll($search)
@@ -62,8 +52,6 @@ class ExternalAppRepository extends ServiceEntityRepository
         return [
             'items' => $items,
             'total' => $total,
-            'page' => $page,
-            'totalPages' => $totalPages,
         ];
     }
 
