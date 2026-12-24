@@ -1,49 +1,4 @@
-/*
- * Adapted from https://alvaromontoro.com/blog/68002/creating-a-firework-effect-with-css
- *
- * Here are some alternative colours for the fireworks (as red is more fitting for GEWIS):
- *  --color1: yellow;
- *  --color2: khaki;
- *  --color3: white;
- *  --color4: lime;
- *  --color5: gold;
- *  --color6: mediumseagreen;
- *
- *  --color1: pink;
- *  --color2: violet;
- *  --color3: fuchsia;
- *  --color4: orchid;
- *  --color5: plum;
- *  --color6: lavender;
- *
- *  --color1: cyan;
- *  --color2: lightcyan;
- *  --color3: lightblue;
- *  --color4: PaleTurquoise;
- *  --color5: SkyBlue;
- *  --color6: lavender;
- *
- *  --color1: coral;
- *  --color2: orange;
- *  --color3: darkorange;
- *  --color4: tomato;
- *  --color5: orangered;
- *  --color6: firebrick;
- *
- *  --color1: blue;
- *  --color2: dodgerblue;
- *  --color3: deepskyblue;
- *  --color4: steelblue;
- *  --color5: cornflowerblue;
- *  --color6: lightsteelblue;
- *
- *  --color1: red;
- *  --color2: crimson;
- *  --color3: darkred;
- *  --color4: firebrick;
- *  --color5: indianred;
- *  --color6: salmon;
- */
+// Adapted from https://alvaromontoro.com/blog/68002/creating-a-firework-effect-with-css
 
 @keyframes firework {
     0% {
@@ -243,4 +198,12 @@
     --finalSize: 55vmin;
     left: 65%;
     top: 55%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .firework,
+    .firework::before,
+    .firework::after {
+        display: none;
+    }
 }

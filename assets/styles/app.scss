@@ -57,7 +57,6 @@ $enable-negative-margins: true;
 @import '../../vendor/twbs/bootstrap/scss/transitions';
 @import '../../vendor/twbs/bootstrap/scss/type';
 
-// Magic
 @import '../../vendor/twbs/bootstrap/scss/utilities/api';
 
 // Inlined rather than linked, so the head requests one stylesheet. tom-select stays ahead of
@@ -75,7 +74,6 @@ $enable-negative-margins: true;
 @import 'components/buttons';
 @import 'components/badge';
 @import 'components/clamped-text';
-@import 'components/close';
 @import 'components/comment';
 @import 'components/dashboard';
 @import 'components/dropdown';

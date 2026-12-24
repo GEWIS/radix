@@ -1,8 +1,7 @@
-// Bootstrap assembles these maps inside its own `variables`, which is imported before `variables` here, so a value
-// this project overrides afterwards is already baked into them. Rebuilding them is what makes the override reach the
-// generated custom properties and utilities.
-//
-// The dark set has to be rebuilt anyway, because `$enable-dark-mode` is off and Bootstrap therefore never builds it.
+// Bootstrap builds these maps in its own `variables` file, which is imported before this project's `variables` file,
+// so overrides made afterwards do not reach them. Rebuilding them applies the overrides to the generated custom
+// properties and utilities. The dark maps are also rebuilt because `$enable-dark-mode: false` prevents Bootstrap from
+// building them.
 $theme-colors-text: (
     "primary": $primary-text-emphasis,
     "secondary": $secondary-text-emphasis,

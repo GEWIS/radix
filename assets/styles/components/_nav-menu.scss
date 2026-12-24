@@ -4,7 +4,7 @@
         --#{$prefix}dropdown-padding-y: 0.5rem;
         --#{$prefix}dropdown-item-padding-x: #{$nav-row-padding-x};
         --#{$prefix}dropdown-item-padding-y: #{$nav-row-padding-y};
-        --#{$prefix}dropdown-border-radius: 0.875rem;
+        --#{$prefix}dropdown-border-radius: var(--#{$prefix}border-radius-lg);
         --#{$prefix}dropdown-link-hover-bg: #{$nav-menu-hover-bg};
         --#{$prefix}dropdown-link-active-bg: #{$nav-menu-active-bg};
         --#{$prefix}dropdown-link-active-color: #{$nav-menu-active-color};
@@ -18,7 +18,7 @@
         display: flex;
         align-items: center;
         gap: 0.625rem;
-        border-radius: 0.5625rem;
+        border-radius: var(--#{$prefix}border-radius);
         font-weight: 500;
 
         &.active,
@@ -59,7 +59,7 @@
 .nav-menu-count {
     flex: none;
     padding: 0.0625rem 0.4375rem;
-    border-radius: 0.375rem;
+    border-radius: var(--#{$prefix}border-radius);
     background-color: #{$nav-menu-count-bg};
     color: var(--#{$prefix}secondary-color);
     font-size: 0.6875rem;
@@ -75,7 +75,7 @@
     flex: none;
     width: 1.375rem;
     height: 1.375rem;
-    border-radius: 0.4375rem;
+    border-radius: var(--#{$prefix}border-radius);
     font-size: 0.625rem;
 }
 
@@ -131,7 +131,7 @@
     justify-content: center;
     width: 2.375rem;
     height: 2.375rem;
-    border-radius: 50%;
+    border-radius: var(--#{$prefix}border-radius-pill);
     background-color: #{$nav-menu-active-bg};
     color: #{$nav-menu-active-color};
     font-size: 0.875rem;
@@ -172,7 +172,7 @@
         --#{$prefix}btn-active-bg: #{$nav-menu-active-bg};
         --#{$prefix}btn-active-color: #{$nav-menu-active-color};
         --#{$prefix}btn-active-border-color: #{rgba($gewis-red, 0.25)};
-        --#{$prefix}btn-border-radius: 0.5625rem;
+        --#{$prefix}btn-border-radius: var(--#{$prefix}border-radius);
         --#{$prefix}btn-font-size: #{$font-size-sm};
         --#{$prefix}btn-font-weight: 500;
         --#{$prefix}btn-padding-y: 0.5rem;
@@ -208,10 +208,10 @@
     }
 }
 
-// These panels are wider than Bootstrap's default, and the toggles they hang from are well short of the right edge,
-// so on a phone they ran off the screen. Dropping the positioning off the nav item lets them resolve against the
-// navbar instead and span it: `right`/`left` rather than `inset-inline`, and repeated with the attribute Bootstrap
-// stamps on a positioned menu, since its own `right: 0; left: auto` is more specific than a plain two-class selector.
+// These panels are wider than Bootstrap's default and their trigger buttons are far from the right edge, so on a
+// phone they extended past the screen. Removing the nav item's positioning lets them resolve against the navbar
+// instead and span it: `right`/`left` rather than `inset-inline`, repeated with the attribute Bootstrap stamps on a
+// positioned menu because its own `right: 0; left: auto` is more specific than a plain two-class selector.
 @include media-breakpoint-down(sm) {
     .navbar-gewis {
         .nav-item.dropdown {
@@ -248,7 +248,7 @@
             display: flex;
             align-items: center;
             gap: 0.625rem;
-            border-radius: 0.625rem;
+            border-radius: var(--#{$prefix}border-radius);
             font-weight: 500;
         }
 

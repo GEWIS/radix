@@ -7,7 +7,7 @@
     --#{$prefix}panel-border-color: #{$panel-border-color};
     --#{$prefix}panel-border-radius: #{$panel-border-radius};
     --#{$prefix}panel-inner-border-radius: #{$panel-inner-border-radius};
-    --#{$prefix}panel-bg: #{$panel-bg};
+    --#{$prefix}panel-bg: var(--#{$prefix}body-bg);
 
     background-color: var(--#{$prefix}panel-bg);
     background-clip: border-box;
@@ -35,8 +35,7 @@
         }
     }
 
-    // The tab you are on continues the panel underneath it, so it follows the panel's own background rather than the
-    // colour that background happens to have in the day theme.
+    // The active tab uses the panel background so it connects visually to the panel below it.
     .nav.nav-tabs {
         --#{$prefix}nav-tabs-link-active-bg: var(--#{$prefix}panel-bg);
 
@@ -102,8 +101,8 @@
     }
 }
 
-// Also a class of its own, for a heading that leads a section standing among panels. The custom properties are
-// declared on `.panel`, hence the fallbacks.
+// Also used on its own for a heading above a section that is not a panel. The custom properties are declared on
+// `.panel`, so these rules need fallbacks.
 .panel-title,
 .panel .panel-heading > h3 {
     color: var(--#{$prefix}panel-header-color, #{$panel-header-color});
@@ -153,7 +152,6 @@
 
 @include color-mode(gewis-night) {
     .panel {
-        --#{$prefix}panel-bg: #{$panel-bg-dark};
         --#{$prefix}panel-border-color: #{$border-color-translucent-dark};
 
         .panel-footer {

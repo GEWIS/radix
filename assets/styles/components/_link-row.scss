@@ -2,6 +2,8 @@
 // the rest of the panel body.
 
 .link-row {
+    --#{$prefix}link-row-hover-bg: var(--#{$prefix}tertiary-bg);
+
     display: block;
     padding: 0.5rem;
     margin: 0 -0.5rem;
@@ -12,7 +14,7 @@
 
     &:hover,
     &:focus-visible {
-        background-color: var(--#{$prefix}tertiary-bg);
+        background-color: var(--#{$prefix}link-row-hover-bg);
         color: var(--#{$prefix}body-color);
         text-decoration: none;
     }
@@ -30,8 +32,7 @@
 }
 
 @include color-mode(gewis-night) {
-    .link-row:hover,
-    .link-row:focus-visible {
-        background-color: var(--#{$prefix}secondary-bg);
+    .link-row {
+        --#{$prefix}link-row-hover-bg: var(--#{$prefix}secondary-bg);
     }
 }

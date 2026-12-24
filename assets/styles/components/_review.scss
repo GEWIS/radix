@@ -20,7 +20,7 @@
         block-size: 1.25rem;
         padding: 0 0.15rem;
         border: 2px solid var(--#{$prefix}body-bg);
-        border-radius: 999px;
+        border-radius: var(--#{$prefix}border-radius-pill);
         background-color: $gewis-red;
         color: $white;
         font-size: 0.6875rem;
@@ -44,22 +44,9 @@
     color: $white;
 }
 
-// Orange has no subtle and emphasis tokens of its own in Bootstrap; these use the same shades as the theme colours.
-:root {
-    --#{$prefix}orange-bg-subtle: #{$orange-100};
-    --#{$prefix}orange-border-subtle: #{$orange-200};
-    --#{$prefix}orange-text-emphasis: #{$orange-800};
-}
-
-@include color-mode(gewis-night) {
-    --#{$prefix}orange-bg-subtle: #{$orange-900};
-    --#{$prefix}orange-border-subtle: #{$orange-700};
-    --#{$prefix}orange-text-emphasis: #{$orange-300};
-}
-
 // The colours a review uses for added and removed. The attribute is set on the body from the member's setting, and
-// on each tile of that setting so the tile previews its own pair. Each palette is a pair the deficiency it is named
-// for can tell apart. Orange rather than the warning yellow, so a removal is not coloured like an edit.
+// on each tile of that setting so the tile previews its own pair. Each palette can be distinguished by the colour
+// vision deficiency it is named for. Orange rather than the warning yellow, so a removal is not coloured like an edit.
 :root,
 [data-colour-vision='default'] {
     --#{$prefix}review-added-bg: var(--#{$prefix}success-bg-subtle);
@@ -181,7 +168,7 @@
     &__box {
         padding: 0.4rem 0.6rem;
         border: 1px solid var(--#{$prefix}border-color);
-        border-radius: 0.5rem;
+        border-radius: var(--#{$prefix}border-radius-lg);
         background-color: var(--#{$prefix}body-bg);
         overflow-wrap: anywhere;
     }
@@ -227,7 +214,7 @@
     &__box .diff-wrapper.diff.diff-html .change del,
     &__box .diff-wrapper.diff.diff-html .change ins {
         padding: 0.05rem 0.15rem;
-        border-radius: 0.25rem;
+        border-radius: var(--#{$prefix}border-radius-sm);
         font-weight: inherit;
         text-decoration: none;
     }
@@ -263,7 +250,7 @@
     &__box--lines .diff-wrapper.diff td.old,
     &__box--lines .diff-wrapper.diff td.new {
         padding: 0.05rem 0.25rem;
-        border-radius: 0.25rem;
+        border-radius: var(--#{$prefix}border-radius-sm);
     }
 
     &__old {
@@ -288,7 +275,7 @@
         del,
         ins {
             padding: 0.05rem 0.25rem;
-            border-radius: 0.25rem;
+            border-radius: var(--#{$prefix}border-radius-sm);
             text-decoration: none;
         }
 

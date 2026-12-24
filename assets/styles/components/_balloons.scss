@@ -54,3 +54,9 @@
     margin: 0 auto;
     height: 100vh;
 }
+
+@media (prefers-reduced-motion: reduce) {
+    #balloon-container {
+        display: none;
+    }
+}

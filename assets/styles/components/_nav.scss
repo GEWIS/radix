@@ -4,9 +4,8 @@
     --#{$prefix}nav-link-font-size: #{$nav-font-size};
 }
 
-// Two colours have to be set explicitly for tabs on a panel: the one every nav link inherits, which is the white the
-// main navbar needs and no panel can use, and the one Bootstrap gives the tab you are on, which is its emphasis
-// colour and stays black on the night theme.
+// Tabs on a panel need two colours set explicitly: the inherited link colour is white for the main navbar, and
+// Bootstrap's active tab colour is the emphasis colour, which stays black on the night theme.
 .nav-tabs {
     --#{$prefix}nav-link-color: var(--#{$prefix}secondary-color);
     --#{$prefix}nav-link-hover-color: var(--#{$prefix}body-color);
@@ -15,7 +14,7 @@
 
 .nav-pills {
     --#{$prefix}nav-pills-track-bg: #{$nav-pills-track-bg};
-    --#{$prefix}nav-pills-border-radius: 0.5625rem;
+    --#{$prefix}nav-pills-border-radius: var(--#{$prefix}border-radius);
     --#{$prefix}nav-pills-link-active-color: var(--#{$prefix}body-color);
     --#{$prefix}nav-pills-link-active-bg: #{$nav-pills-link-active-bg};
     --#{$prefix}nav-link-padding-x: 0.9375rem;
@@ -56,8 +55,8 @@
         color: #{$nav-pills-badge-active-color};
     }
 
-    // The number in front of a pill is what the pill is, so it takes the square shape a sign-up list's own number
-    // has. A badge behind the label counts something on that pill and stays a pill itself.
+    // A leading badge shows the pill's step number and uses the square radius of the sign-up list dots. A trailing
+    // badge shows a count and keeps the pill radius.
     .nav-link .badge:first-child {
         display: inline-flex;
         align-items: center;
@@ -67,7 +66,7 @@
         margin-inline-start: 0;
         margin-inline-end: 0.3rem;
         padding: 0;
-        border-radius: 0.375rem;
+        border-radius: var(--#{$prefix}border-radius);
     }
 
     .nav-link.is-done .badge {

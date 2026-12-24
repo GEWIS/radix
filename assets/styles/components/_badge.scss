@@ -33,7 +33,7 @@
     border: var(--#{$prefix}border-width) var(--#{$prefix}border-style) currentcolor;
 }
 
-// Overrides the app-wide pill radius with the standard border-radius, for a calmer, boxier badge.
+// Overrides the app-wide pill radius with the standard border radius.
 .badge-squared {
     --#{$prefix}badge-border-radius: var(--#{$prefix}border-radius);
 }
@@ -62,7 +62,7 @@ label.badge {
     user-select: none;
 }
 
-// A link styled as a badge must not pick up the global hover underline. A ring in `currentcolor` replaces it and
+// A link styled as a badge must not pick up the global hover underline. An outline in `currentcolor` replaces it and
 // works for every variant in both themes without a hover token per fill.
 a.badge {
     text-decoration: none;

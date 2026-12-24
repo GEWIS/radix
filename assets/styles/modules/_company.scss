@@ -1,6 +1,5 @@
-// A flush list-group inside a card draws its dividers with `--bs-list-group-border-color` (a solid colour), which
-// reads darker and heavier than the card's own translucent border. Align the two so the dividers are flush with the
-// card edge instead of standing out.
+// A flush list-group inside a card uses a solid border colour, which reads darker and heavier than the card's
+// translucent border. Align the two so the dividers match the card edge.
 .company-card {
     .list-group {
         --#{$prefix}list-group-border-color: var(--#{$prefix}card-border-color);

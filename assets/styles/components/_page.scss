@@ -3,6 +3,7 @@
 
 body {
     background-color: var(--#{$prefix}page-bg);
+    accent-color: var(--#{$prefix}link-color);
 }
 
 .footer {

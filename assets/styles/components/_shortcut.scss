@@ -36,7 +36,7 @@
     align-items: center;
     justify-content: center;
     line-height: 1;
-    border-radius: 0.5rem;
+    border-radius: var(--#{$prefix}border-radius-lg);
     background-color: var(--#{$prefix}tertiary-bg);
     color: var(--#{$prefix}secondary-color);
     font-size: $font-size-sm;

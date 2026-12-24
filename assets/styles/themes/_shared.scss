@@ -38,6 +38,11 @@
     $focus-ring-color: palette($palette, focus-ring-color, rgba($accent, 0.4));
     $scheme: palette($palette, scheme, light);
 
+    // Bootstrap defines these tokens only for its own dark mode, which is disabled.
+    $orange-bg-subtle: if($scheme == dark, $orange-900, $orange-100);
+    $orange-border-subtle: if($scheme == dark, $orange-700, $orange-200);
+    $orange-text-emphasis: if($scheme == dark, $orange-300, $orange-800);
+
     color-scheme: #{$scheme};
 
     --#{$prefix}body-bg: #{$body-bg};
@@ -70,6 +75,10 @@
     --#{$prefix}border-color: #{$border-color};
     --#{$prefix}border-color-translucent: #{$border-color-translucent};
     --#{$prefix}focus-ring-color: #{$focus-ring-color};
+
+    --#{$prefix}orange-bg-subtle: #{$orange-bg-subtle};
+    --#{$prefix}orange-border-subtle: #{$orange-border-subtle};
+    --#{$prefix}orange-text-emphasis: #{$orange-text-emphasis};
 
     @if map-has-key($palette, font-family) {
         --#{$prefix}body-font-family: #{inspect(map-get($palette, font-family))};
@@ -135,9 +144,8 @@
         --#{$prefix}form-switch-bg: #{escape-svg($switch-thumb)};
     }
 
-    .link-row:hover,
-    .link-row:focus-visible {
-        background-color: var(--#{$prefix}secondary-bg);
+    .link-row {
+        --#{$prefix}link-row-hover-bg: var(--#{$prefix}secondary-bg);
     }
 }
 
@@ -172,8 +180,8 @@
         --#{$prefix}panel-border-color: var(--#{$prefix}border-color-translucent);
         --#{$prefix}panel-header-color: #{$accent};
 
-        // Bootstrap removes the body's top padding after a heading because the heading usually has no edge. Themes
-        // whose heading draws a border or band set `panel-heading-edge` and need the gap back.
+        // Bootstrap removes the body's top padding after a heading because headings usually have no visible edge.
+        // Themes whose heading has a border or band set `panel-heading-edge` and need the gap restored.
         @if palette($palette, panel-heading-edge, false) {
             .panel-heading + .panel-body {
                 padding-top: var(--#{$prefix}panel-spacer-y);

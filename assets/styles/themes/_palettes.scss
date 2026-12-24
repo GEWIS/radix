@@ -1,5 +1,5 @@
-// Colour palettes for the additional themes. Component mappings read these maps and derive tints, contrast colours
-// and translucent variants from them, so a theme's appearance is changed here rather than in several component rules.
+// Colour palettes for the additional themes. Theme components take colours from these maps and derive tints, contrast
+// colours and translucent variants, so a theme's appearance is changed here rather than in several component rules.
 $theme-palettes: (
     gewis-retro: (
         scheme: light,
