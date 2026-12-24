@@ -20,17 +20,7 @@
 {% endblock %}
 
 {% block contents %}
-    {% set table %}
-        {% include 'register/partials/translation-table.html.twig' with {
-            'rows': rows,
-        } only %}
-    {% endset %}
-
-    <twig:Application:OverviewTable :page="currentPage" :pageSize="pageSize"
-                                    :totalPages="totalPages" :totalCount="totalCount"
-                                    :table="table"
-                                    route="decision_decision_translations"
-                                    emptyIcon="fa-language"
-                                    :emptyTitle="'Every free-text decision reads in both languages.'|trans"
-                                    :emptyBody="'A decision recorded from now on is written in Dutch and English at once, so there is nothing left to catch up with.'|trans" />
+    <twig:Register:DecisionTranslationQueue
+        :submittedForm="submittedForm|default(null)"
+        :submittedFormName="submittedFormName|default(null)" />
 {% endblock %}

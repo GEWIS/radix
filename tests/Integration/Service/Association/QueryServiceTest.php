@@ -237,6 +237,28 @@ final class QueryServiceTest extends DatabaseTestCase
         $this->service->execute('UPDATE db:Member m SET m.hidden = true');
     }
 
+    public function testValidateAcceptsAValidQuery(): void
+    {
+        $this->service->validate('SELECT m.lidnr FROM db:Member m');
+
+        self::assertNotEmpty($this->service->execute('SELECT m.lidnr FROM db:Member m'));
+    }
+
+    public function testValidateRefusesAnInvalidQuery(): void
+    {
+        $this->expectException(ORMException::class);
+
+        $this->service->validate('SELECT FROM db:Member m');
+    }
+
+    public function testValidateRefusesAnEntityThatIsNotQueryable(): void
+    {
+        $this->expectException(ORMException::class);
+        $this->expectExceptionMessageIsOrContains('is not one of them');
+
+        $this->service->validate('SELECT d FROM App\Entity\Association\MeetingDocument d');
+    }
+
     /**
      * Only the entities the page lists beside the editor may be addressed; the manager maps the whole site.
      */

@@ -1,0 +1,14 @@
+{% set table %}
+    {% include 'register/partials/translation-table.html.twig' with {
+        'rows': this.rows,
+    } only %}
+{% endset %}
+
+<div {{ attributes }}>
+    <twig:Application:OverviewTable :page="this.page" :pageSize="this.pageSize"
+                                    :totalPages="this.totalPages" :totalCount="this.totalCount"
+                                    :table="table"
+                                    emptyIcon="fa-language"
+                                    :emptyTitle="'Every free-text decision reads in both languages.'|trans"
+                                    :emptyBody="'A decision recorded from now on is written in Dutch and English at once, so there is nothing left to catch up with.'|trans" />
+</div>

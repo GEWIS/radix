@@ -92,10 +92,7 @@
             <div class="panel">
                 <div class="panel-heading d-flex flex-wrap align-items-baseline gap-2">
                     <h3>{{ 'Results'|trans }}</h3>
-                    {% if result is defined and null is not same as(result) %}
-                        <span class="badge badge-success">
-                            {{ '%number% rows'|trans({'%number%': resultTotal}) }}
-                        </span>
+                    {% if null is not same as(query) %}
                         {# The response to this submission is the result as a file, and Turbo renders neither a
                            download nor any other response that is not HTML, so the browser submits this rather than
                            Turbo. Fetched, the submission succeeded and the file was discarded unread. #}
@@ -119,19 +116,8 @@
                         <span class="badge badge-secondary">{{ 'Not run'|trans }}</span>
                     {% endif %}
                 </div>
-                {% if result is defined and null is not same as(result) %}
-                    <div class="panel-body">
-                        {% include 'register/partials/query/result-table.html.twig' %}
-                    </div>
-
-                    {% include 'partials/application/pagination.html.twig' with {
-                        'page': currentPage,
-                        'totalPages': totalPages,
-                        'totalCount': resultTotal,
-                        'pageSize': pageSize,
-                        'route': paginationRoute,
-                        'routeParams': paginationRouteParams,
-                    } only %}
+                {% if null is not same as(query) %}
+                    <twig:Association:QueryResult :query="query" />
                 {% else %}
                     <div class="panel-body">
                         <twig:Application:EmptyState icon="fa-terminal"

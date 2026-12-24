@@ -267,6 +267,28 @@ final class QueryControllerTest extends DatabaseTestCase
         );
     }
 
+    public function testQueryPaginationRunsThroughTheLiveComponent(): void
+    {
+        $this->authenticateSecretary();
+        $request = $this->editorSubmission([
+            'name' => '',
+            'category' => '',
+            'query' => 'SELECT m.lidnr FROM db:Member m',
+            'submit' => '',
+        ]);
+
+        $response = self::getContainer()->get(QueryController::class)->index($request);
+
+        self::assertSame(
+            Response::HTTP_OK,
+            $response->getStatusCode(),
+        );
+        self::assertStringContainsString(
+            'data-live-action-param="gotoPage"',
+            (string) $response->getContent(),
+        );
+    }
+
     /**
      * The parser's objection is the only feedback about what is wrong with the query, so it is reported as a rejected
      * submission rather than a crash.

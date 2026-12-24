@@ -17,7 +17,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * The decision register's remaining actions: the lookups behind the pickers, the page that offers every decision form
- * for a place that is still free, the export, and the translation page's pagination boundaries.
+ * for a place that is still free, and the export.
  */
 final class DecisionControllerExtrasTest extends DatabaseTestCase
 {
@@ -163,39 +163,6 @@ final class DecisionControllerExtrasTest extends DatabaseTestCase
         self::assertStringContainsString(
             'Paste this into a LaTeX editor',
             (string) $response->getContent(),
-        );
-    }
-
-    public function testAPageSizeThatIsNotOfferedIsIgnored(): void
-    {
-        $this->authenticate();
-        $this->pushRequest();
-
-        $response = $this->controller()->translations(
-            1,
-            7,
-        );
-
-        self::assertSame(
-            Response::HTTP_OK,
-            $response->getStatusCode(),
-        );
-    }
-
-    public function testAPageBeyondTheLastOneIsBroughtBack(): void
-    {
-        $this->authenticate();
-        $this->pushRequest();
-
-        $response = $this->controller()->translations(9999);
-
-        self::assertSame(
-            Response::HTTP_FOUND,
-            $response->getStatusCode(),
-        );
-        self::assertStringContainsString(
-            '/meetings/decisions/translations',
-            self::redirectTarget($response),
         );
     }
 

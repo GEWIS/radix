@@ -1,0 +1,21 @@
+<div {{ attributes }}>
+    <div class="panel-body">
+        <div class="mb-2">
+            <span class="badge badge-success">
+                {{ '%number% rows'|trans({'%number%': this.totalCount}) }}
+            </span>
+        </div>
+        {% include 'register/partials/query/result-table.html.twig' with {
+            'result': this.rows,
+        } only %}
+    </div>
+
+    {% if this.totalCount > 0 %}
+        {% include 'partials/application/pagination.html.twig' with {
+            'page': this.page,
+            'pageSize': this.pageSize,
+            'totalPages': this.totalPages,
+            'totalCount': this.totalCount,
+        } only %}
+    {% endif %}
+</div>
