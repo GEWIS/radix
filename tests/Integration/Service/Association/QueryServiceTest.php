@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Association;
 
-use App\Entity\Register\SavedQuery;
+use App\Entity\Association\SavedQuery;
 use App\Service\Association\QueryService;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Tests\Support\RegisterBuilder;
@@ -25,7 +25,6 @@ use function strtolower;
 #[CoversClass(QueryService::class)]
 final class QueryServiceTest extends DatabaseTestCase
 {
-    private EntityManagerInterface $register;
     private QueryService $service;
     private RegisterBuilder $build;
 
@@ -40,7 +39,6 @@ final class QueryServiceTest extends DatabaseTestCase
             $register,
         );
 
-        $this->register = $register;
         $this->build = new RegisterBuilder($register);
         $this->service = self::getContainer()->get(QueryService::class);
     }
@@ -113,7 +111,7 @@ final class QueryServiceTest extends DatabaseTestCase
         );
         self::assertSame(
             1,
-            $this->registerCountByName('unit test query'),
+            $this->storedQueryCountByName('unit test query'),
         );
     }
 
@@ -288,8 +286,8 @@ final class QueryServiceTest extends DatabaseTestCase
         );
     }
 
-    private function registerCountByName(string $name): int
+    private function storedQueryCountByName(string $name): int
     {
-        return $this->register->getRepository(SavedQuery::class)->count(['name' => $name]);
+        return $this->entityManager->getRepository(SavedQuery::class)->count(['name' => $name]);
     }
 }

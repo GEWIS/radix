@@ -6,7 +6,7 @@ namespace App\Controller\Association;
 
 use App\Attribute\Application\RendersOnSuccess;
 use App\Controller\Application\RendersRejectedSubmissionTrait;
-use App\Entity\Register\SavedQuery;
+use App\Entity\Association\SavedQuery;
 use App\Form\Association\QueryExportType;
 use App\Form\Association\QuerySaveType;
 use App\Form\SubmitButtons;

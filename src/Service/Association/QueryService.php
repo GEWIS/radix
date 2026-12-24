@@ -6,8 +6,8 @@ namespace App\Service\Association;
 
 use App\Doctrine\Query\Queryable;
 use App\Doctrine\Query\QueryableWalker;
-use App\Entity\Register\SavedQuery;
-use App\Repository\Register\SavedQueryRepository;
+use App\Entity\Association\SavedQuery;
+use App\Repository\Association\SavedQueryRepository;
 use DateTimeInterface;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
