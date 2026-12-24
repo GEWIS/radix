@@ -37,6 +37,12 @@
     $highlight-color: palette($palette, highlight-color, $body-color);
     $focus-ring-color: palette($palette, focus-ring-color, rgba($accent, 0.4));
     $scheme: palette($palette, scheme, light);
+    // Snow follows the scheme and accent unless the palette overrides one of the snow-* keys.
+    $snow-flake: palette($palette, snow-flake, if($scheme == dark, tint-color($accent, 72%), $white));
+    $snow-flake-shadow: palette($palette, snow-flake-shadow, if($scheme == dark, rgba($accent, 0.55), rgba($heading-color, 0.35)));
+    $snow-ground: palette($palette, snow-ground, if($scheme == dark, tint-color($accent, 72%), $white));
+    $snow-ground-shade: palette($palette, snow-ground-shade, if($scheme == dark, tint-color($accent, 35%), tint-color($accent, 75%)));
+    $snow-ground-edge: palette($palette, snow-ground-edge, $snow-flake-shadow);
 
     // Bootstrap defines these tokens only for its own dark mode, which is disabled.
     $orange-bg-subtle: if($scheme == dark, $orange-900, $orange-100);
@@ -51,6 +57,11 @@
     --#{$prefix}body-color-rgb: #{to-rgb($body-color)};
     --#{$prefix}page-bg: #{palette($palette, page-bg, $body-bg)};
     --#{$prefix}panel-header-color: #{$accent};
+    --#{$prefix}snow-flake: #{$snow-flake};
+    --#{$prefix}snow-flake-shadow: #{$snow-flake-shadow};
+    --#{$prefix}snow-ground: #{$snow-ground};
+    --#{$prefix}snow-ground-shade: #{$snow-ground-shade};
+    --#{$prefix}snow-ground-edge: #{$snow-ground-edge};
 
     --#{$prefix}emphasis-color: #{$emphasis-color};
     --#{$prefix}emphasis-color-rgb: #{to-rgb($emphasis-color)};

@@ -142,9 +142,9 @@
 
                `data-turbo-permanent` keeps the node itself from one render to the next, so an effect that is
                running is not interrupted and, more importantly, the scripts below are not inserted a second time:
-               balloons.js declares its constants at the top level and would throw on a re-run, and snowstorm.js
-               would start a second storm on every navigation. `data-turbo-eval="false"` states the same for each
-               script, for a render where the node is not kept. Which effect applies depends on the
+               balloons.js declares its constants at the top level and would throw on a re-run, and snow.js
+               would attach a second animation loop and listeners. `data-turbo-eval="false"` states the same for
+               each script, for a render where the node is not kept. Which effect applies depends on the
                date and the member, neither of which changes within a session. #}
             <div id="gewis-festivities" data-turbo-permanent
                  style="position: fixed; width: 100vw; height: 100vh; pointer-events: none;">
@@ -160,7 +160,8 @@
                     {% endif %}
 
                     {% if winter_season() %}
-                        <script src="{{ asset('js/cosmetic/snowstorm.js') }}" nonce="{{ csp_nonce('script') }}" data-turbo-eval="false"></script>
+                        <canvas id="gewis-snow" class="gewis-snow" aria-hidden="true"></canvas>
+                        <script src="{{ asset('js/cosmetic/snow.js') }}" nonce="{{ csp_nonce('script') }}" data-turbo-eval="false"></script>
                     {% endif %}
 
                     {% if null !== app.user and '01-01' === today_md %}
