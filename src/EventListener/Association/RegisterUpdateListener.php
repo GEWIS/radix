@@ -90,6 +90,14 @@ final class RegisterUpdateListener
             return;
         }
 
+        /** @var array{deleteRemoteIds: list<string>, ancestorKeys: list<string>} $bodyRemovalPlan */
+        $bodyRemovalPlan = $entity instanceof SubDecision && !$this->state->isProjecting()
+            ? $this->scimSync->bodyRemovalPlanForAnnulment($entity)
+            : [
+                'deleteRemoteIds' => [],
+                'ancestorKeys' => [],
+            ];
+
         switch (true) {
             case $entity instanceof Address:
                 $this->memberService->generateAddress($entity);
@@ -183,6 +191,10 @@ final class RegisterUpdateListener
                 $entity instanceof SubDecision => $this->scimSync->subDecisionChanged($entity),
                 default => null,
             };
+
+            if ($entity instanceof SubDecision) {
+                $this->scimSync->bodyGroupsRemoved($bodyRemovalPlan);
+            }
         } catch (TransportException $exception) {
             $this->logger->warning(
                 'SCIM dispatch failed; the nightly reconciliation recovers: {reason}',

@@ -125,7 +125,8 @@
                                 'href': path('admin/bodies/index'),
                                 'label': 'Overview'|trans,
                                 'active': (route starts with 'admin/bodies' or route starts with 'decision_body_')
-                                    and not (route starts with 'admin/bodies/approvals'),
+                                    and not (route starts with 'admin/bodies/approvals')
+                                    and not (route starts with 'admin/bodies/groups'),
                             },
                             {
                                 'href': path('admin/bodies/approvals/index'),

@@ -96,13 +96,17 @@ final class RegisterDeletionListenerTest extends TestCase
             $this->createMock(KeyholderRepository::class),
             new ScimGroupCatalog($this->bodyRepository),
         );
+        $groupRepository = $this->createMock(GroupRepository::class);
         $this->scimSync = new ScimSyncDispatcher(
             $this->messageBus,
             $resolver,
             new ScimMemberGroups(
                 $resolver,
-                $this->createMock(GroupRepository::class),
+                $groupRepository,
             ),
+            $this->bodyRepository,
+            $this->bodyMemberRepository,
+            $groupRepository,
         );
     }
 

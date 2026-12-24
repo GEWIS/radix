@@ -16,9 +16,13 @@ use App\Entity\Register\SubDecision\Installation as RegisterInstallation;
 use App\Entity\Register\SubDecision\Key\Granting as RegisterKeyGranting;
 use App\Entity\Register\SubDecision\Key\Withdrawal as RegisterKeyWithdrawal;
 use App\Entity\User\Enums\ScimGroupStatus;
+use App\Entity\User\Group;
+use App\Message\Scim\DeleteGroupMessage;
 use App\Message\Scim\SyncGroupMessage;
+use App\Repository\Association\BodyMemberRepository;
 use App\Repository\Association\BodyRepository;
 use App\Repository\Association\MemberRepository;
+use App\Repository\User\GroupRepository;
 use App\Service\Scim\ScimGroupKey;
 use App\Service\Scim\ScimGroupResolver;
 use App\Service\Scim\ScimMemberGroups;
@@ -322,6 +326,107 @@ final class ScimSyncDispatcherTest extends DatabaseTestCase
         );
     }
 
+    public function testAnAbrogationDispatchesEveryHistoricalBodyFunctionGroup(): void
+    {
+        $build = new RegisterBuilder(self::register());
+        $meeting = $build->meeting();
+        $foundation = $build->foundBody(
+            $meeting,
+            'ABR',
+            'Afdelingscommissie',
+        );
+        $build->install(
+            $meeting,
+            $foundation,
+            $build->member(),
+            InstallationFunctions::Chair,
+        );
+        $abrogation = $build->abrogate(
+            $meeting,
+            $foundation,
+        );
+
+        $dispatched = $this->dispatchFor($abrogation);
+
+        $hash = DecisionFoundation::hashFor(
+            $foundation->getMeetingType()->value,
+            $foundation->getMeetingNumber(),
+            $foundation->getDecisionPoint(),
+            $foundation->getDecisionNumber(),
+            $foundation->sequence,
+        );
+
+        self::assertSame(
+            [
+                $hash,
+                $hash . ScimGroupKey::BODY_CHAIR_SECRETARY_SUFFIX,
+                ScimGroupKey::bodyFunctionKey(
+                    $hash,
+                    InstallationFunctions::Chair,
+                ),
+            ],
+            $this->sourceKeys($dispatched),
+        );
+    }
+
+    public function testRemovingABodyPlansRemoteGroupDeletionAndContainerResync(): void
+    {
+        $build = new RegisterBuilder(self::register());
+        $meeting = $build->meeting();
+        $foundation = $build->foundBody(
+            $meeting,
+            'DEL',
+            'Te verwijderen commissie',
+        );
+        $hash = DecisionFoundation::hashFor(
+            $foundation->getMeetingType()->value,
+            $foundation->getMeetingNumber(),
+            $foundation->getDecisionPoint(),
+            $foundation->getDecisionNumber(),
+            $foundation->sequence,
+        );
+
+        $body = self::getContainer()->get(BodyRepository::class)->findByFoundationHash($hash);
+        self::assertNotNull($body);
+        $bodyGroup = new Group('BODY_DEL');
+        $bodyGroup->sourceKey = $hash;
+        $bodyGroup->body = $body;
+        $bodyGroup->scimId = 'remote-body-deleted';
+        $this->entityManager->persist($bodyGroup);
+        $this->entityManager->flush();
+
+        $parent = $this->aCustomGroup(
+            null,
+            'GROUP_PARENT',
+        );
+        $parent->addNestedGroup($bodyGroup);
+        $this->entityManager->flush();
+
+        $bodyGroupId = $bodyGroup->id;
+        self::assertNotNull($bodyGroupId);
+        $dispatched = [];
+        $dispatcher = $this->dispatcher($dispatched);
+
+        $plan = $dispatcher->bodyRemovalPlanForDecision($foundation->decision);
+        $dispatcher->bodyGroupsRemoved($plan);
+
+        self::assertContains(
+            'remote-body-deleted',
+            $plan['deleteRemoteIds'],
+        );
+        self::assertContains(
+            (string) $parent->sourceKey,
+            $plan['ancestorKeys'],
+        );
+        self::assertEquals(
+            [
+                new DeleteGroupMessage('remote-body-deleted'),
+                new SyncGroupMessage((string) $parent->sourceKey),
+            ],
+            $dispatched,
+        );
+    }
+
     /**
      * The refs a member's user sync resyncs: the derived groups the projection places the member
      * in, the custom groups their stored memberships name, and the groups those compose.
@@ -422,6 +527,9 @@ final class ScimSyncDispatcherTest extends DatabaseTestCase
             $bus,
             $container->get(ScimGroupResolver::class),
             $container->get(ScimMemberGroups::class),
+            $container->get(BodyRepository::class),
+            $container->get(BodyMemberRepository::class),
+            $container->get(GroupRepository::class),
         );
     }
 

@@ -244,6 +244,28 @@ final class ScimGroupKeyTest extends TestCase
         );
     }
 
+    public function testCustomGroupNamesUseAReservedPrefix(): void
+    {
+        self::assertSame(
+            'BODY_SKB_STUDY',
+            ScimGroupKey::customDisplayName(
+                'SKB',
+                'study',
+            ),
+        );
+        self::assertSame(
+            'GROUP_STUDY',
+            ScimGroupKey::customDisplayName(
+                null,
+                'study',
+            ),
+        );
+        self::assertSame(
+            'GROUP_STUDY',
+            ScimGroupKey::customPrefix(null) . 'STUDY',
+        );
+    }
+
     public function testEveryFactoryProducesAnOursExternalId(): void
     {
         // The prefix list and the factories must not diverge: the commands delete or adopt by

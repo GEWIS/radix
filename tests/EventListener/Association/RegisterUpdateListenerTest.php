@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\EventListener\Association;
 
+use App\Entity\Association\Body;
 use App\Entity\Association\SubDecision\Abrogation as ProjectionAbrogation;
+use App\Entity\Association\SubDecision\Annulment as ProjectionAnnulment;
 use App\Entity\Register\Address;
 use App\Entity\Register\Decision;
 use App\Entity\Register\Enums\BodyTypes;
@@ -16,8 +18,11 @@ use App\Entity\Register\Meeting;
 use App\Entity\Register\Member;
 use App\Entity\Register\Membership;
 use App\Entity\Register\SubDecision\Abrogation as RegisterAbrogation;
+use App\Entity\Register\SubDecision\Annulment as RegisterAnnulment;
 use App\Entity\Register\SubDecision\Foundation;
+use App\Entity\User\Group;
 use App\EventListener\Association\RegisterUpdateListener;
+use App\Message\Scim\DeleteGroupMessage;
 use App\Message\Scim\SyncGroupMessage;
 use App\Message\Scim\SyncUserMessage;
 use App\Repository\Association\BoardMemberRepository;
@@ -35,6 +40,7 @@ use App\Service\Scim\ScimGroupCatalog;
 use App\Service\Scim\ScimGroupResolver;
 use App\Service\Scim\ScimMemberGroups;
 use App\Service\Scim\ScimSyncDispatcher;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\PostPersistEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
@@ -78,6 +84,12 @@ final class RegisterUpdateListenerTest extends TestCase
 
     private ScimSyncDispatcher $scimSync;
 
+    private BodyRepository&MockObject $bodyRepository;
+
+    private BodyMemberRepository&MockObject $bodyMemberRepository;
+
+    private GroupRepository&MockObject $groupRepository;
+
     protected function setUp(): void
     {
         $this->state = new ProjectionState();
@@ -90,22 +102,27 @@ final class RegisterUpdateListenerTest extends TestCase
         $this->logger = $this->createMock(LoggerInterface::class);
         $this->unitOfWork = $this->createMock(UnitOfWork::class);
         $this->emWeb->method('getUnitOfWork')->willReturn($this->unitOfWork);
-        $bodyRepository = $this->createMock(BodyRepository::class);
+        $this->bodyRepository = $this->createMock(BodyRepository::class);
+        $this->bodyMemberRepository = $this->createMock(BodyMemberRepository::class);
+        $this->groupRepository = $this->createMock(GroupRepository::class);
         $resolver = new ScimGroupResolver(
-            $bodyRepository,
-            $this->createMock(BodyMemberRepository::class),
+            $this->bodyRepository,
+            $this->bodyMemberRepository,
             $this->createMock(BoardMemberRepository::class),
             $this->createMock(MemberRepository::class),
             $this->createMock(KeyholderRepository::class),
-            new ScimGroupCatalog($bodyRepository),
+            new ScimGroupCatalog($this->bodyRepository),
         );
         $this->scimSync = new ScimSyncDispatcher(
             $this->messageBus,
             $resolver,
             new ScimMemberGroups(
                 $resolver,
-                $this->createMock(GroupRepository::class),
+                $this->groupRepository,
             ),
+            $this->bodyRepository,
+            $this->bodyMemberRepository,
+            $this->groupRepository,
         );
     }
 
@@ -200,6 +217,67 @@ final class RegisterUpdateListenerTest extends TestCase
                 'BV-1.1.1.1:ChairSecretary',
             ],
             $bodyHashes,
+        );
+    }
+
+    public function testAnnulmentOfAFoundationQueuesRemoteGroupDeletion(): void
+    {
+        $foundation = self::createStub(Foundation::class);
+        $foundation->method('getMeetingType')->willReturn(MeetingTypes::BV);
+        $foundation->method('getMeetingNumber')->willReturn(1);
+        $foundation->method('getDecisionPoint')->willReturn(1);
+        $foundation->method('getDecisionNumber')->willReturn(1);
+        $foundation->sequence = 1;
+        $foundation->bodyType = BodyTypes::Committee;
+
+        $targetDecision = self::createStub(Decision::class);
+        $targetDecision->method('getSubdecisions')->willReturn(new ArrayCollection([$foundation]));
+
+        $body = self::createStub(Body::class);
+        $this->bodyRepository->method('findByFoundationHash')->willReturn($body);
+        $this->bodyMemberRepository->method('findFunctionsByBody')->willReturn([]);
+
+        $group = new Group(
+            'BODY_FOUNDATION',
+            derived: true,
+        );
+        $group->sourceKey = 'BV-1.1.1.1';
+        $group->scimId = 'remote-body';
+        $this->groupRepository->method('findByBody')->willReturn([$group]);
+        $this->groupRepository->method('findAncestorSourceKeys')->willReturn([]);
+
+        $annulment = new RegisterAnnulment();
+        $annulment->target = $targetDecision;
+        $ownDecision = self::createStub(Decision::class);
+        $ownDecision->point = 1;
+        $ownDecision->number = 1;
+        $ownDecision->method('getMeetingType')->willReturn(MeetingTypes::BV);
+        $ownDecision->method('getMeetingNumber')->willReturn(1);
+        $annulment->setDecision($ownDecision);
+
+        $projection = self::createStub(ProjectionAnnulment::class);
+        $this->meetingService->method('generateSubDecision')->willReturn($projection);
+        $this->subDecisionService->expects(self::once())->method('generateRelated')->with($projection);
+        $this->emWeb->expects(self::once())->method('flush');
+
+        $messages = [];
+        $this->messageBus->method('dispatch')->willReturnCallback(
+            static function (object $message) use (&$messages): Envelope {
+                $messages[] = $message;
+
+                return new Envelope($message);
+            },
+        );
+
+        $this->persist($annulment);
+
+        $deleted = array_values(array_filter(
+            $messages,
+            static fn (object $message): bool => $message instanceof DeleteGroupMessage,
+        ));
+        self::assertEquals(
+            [new DeleteGroupMessage('remote-body')],
+            $deleted,
         );
     }
 

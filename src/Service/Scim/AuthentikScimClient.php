@@ -10,12 +10,15 @@ use App\Exception\Scim\ScimNotFoundException;
 use DateTimeImmutable;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
+use function array_diff;
 use function array_key_first;
 use function array_map;
+use function array_values;
 use function count;
 use function floor;
 use function in_array;
@@ -25,6 +28,7 @@ use function is_string;
 use function json_decode;
 use function json_encode;
 use function json_validate;
+use function ksort;
 use function max;
 use function mb_substr;
 use function preg_match;
@@ -90,32 +94,42 @@ final readonly class AuthentikScimClient implements ScimClientInterface
 
             return $created;
         } catch (ScimConflictException $conflict) {
-            // A duplicate userName means the source already manages a user with this name.
-            // The only recovery is to adopt it: put the full state on the existing
-            // object.
-            $existing = $this->findUserByName($user->userName);
-            if (
-                null === $existing
-                || null === $existing->remoteId
-            ) {
-                throw $conflict;
-            }
-
-            if (
-                null === $user->externalId
-                || $existing->externalId !== $user->externalId
-            ) {
-                throw new ScimConflictException(
-                    '/Users',
-                    'a user with this user name exists under a different externalId',
-                );
-            }
-
-            return $this->updateUser(
-                $existing->remoteId,
+            return $this->adoptExistingUser(
                 $user,
+                $conflict,
             );
         }
+    }
+
+    private function adoptExistingUser(
+        ScimUser $user,
+        ScimConflictException $conflict,
+    ): ScimUser {
+        // A duplicate userName means the source already manages a user with this name.
+        // The only recovery is to adopt it: put the full state on the existing
+        // object.
+        $existing = $this->findUserByName($user->userName);
+        if (
+            null === $existing
+            || null === $existing->remoteId
+        ) {
+            throw $conflict;
+        }
+
+        if (
+            null === $user->externalId
+            || $existing->externalId !== $user->externalId
+        ) {
+            throw new ScimConflictException(
+                '/Users',
+                'a user with this user name exists under a different externalId',
+            );
+        }
+
+        return $this->updateUser(
+            $existing->remoteId,
+            $user,
+        );
     }
 
     public function updateUser(
@@ -123,6 +137,91 @@ final readonly class AuthentikScimClient implements ScimClientInterface
         ScimUser $user,
     ): ScimUser {
         return $this->toScimUser($this->request('PUT', $this->userPath($remoteId), $user->toArray()));
+    }
+
+    /**
+     * @param array<int|string, ScimUser> $users
+     *
+     * @return array<int|string, ScimUser|ScimException>
+     */
+    public function createUsers(array $users): array
+    {
+        $requests = [];
+        foreach ($users as $key => $user) {
+            $requests[$key] = [
+                'method' => 'POST',
+                'path' => '/Users',
+                'payload' => $user->toArray(),
+            ];
+        }
+
+        $outcomes = $this->requestConcurrently($requests);
+        $results = [];
+        foreach ($users as $key => $user) {
+            $outcome = $outcomes[$key];
+            if ($outcome instanceof ScimConflictException) {
+                try {
+                    $results[$key] = $this->adoptExistingUser(
+                        $user,
+                        $outcome,
+                    );
+                } catch (ScimException $exception) {
+                    $results[$key] = $exception;
+                }
+
+                continue;
+            }
+
+            if ($outcome instanceof ScimException) {
+                $results[$key] = $outcome;
+
+                continue;
+            }
+
+            $created = $this->toScimUser($outcome);
+            if (null === $created->remoteId) {
+                $results[$key] = new ScimException(
+                    '/Users',
+                    null,
+                    false,
+                    'the create response carries no id',
+                );
+
+                continue;
+            }
+
+            $results[$key] = $created;
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param array<string, ScimUser> $users
+     *
+     * @return array<string, ScimUser|ScimException>
+     */
+    public function updateUsers(array $users): array
+    {
+        $requests = [];
+        foreach ($users as $remoteId => $user) {
+            $requests[$remoteId] = [
+                'method' => 'PUT',
+                'path' => $this->userPath($remoteId),
+                'payload' => $user->toArray(),
+            ];
+        }
+
+        $outcomes = $this->requestConcurrently($requests);
+        $results = [];
+        foreach ($users as $remoteId => $user) {
+            $outcome = $outcomes[$remoteId];
+            $results[$remoteId] = $outcome instanceof ScimException
+                ? $outcome
+                : $this->toScimUser($outcome);
+        }
+
+        return $results;
     }
 
     public function deleteUser(string $remoteId): void
@@ -163,7 +262,11 @@ final readonly class AuthentikScimClient implements ScimClientInterface
                 );
             }
 
-            return $created;
+            return $this->reconcileGroupMembers(
+                $created->remoteId,
+                $group,
+                $created,
+            );
         } catch (ScimConflictException $conflict) {
             // Groups correlate by displayName, the same recovery as for users.
             $existing = $this->findGroupByName($group->displayName);
@@ -195,7 +298,13 @@ final readonly class AuthentikScimClient implements ScimClientInterface
         string $remoteId,
         ScimGroup $group,
     ): ScimGroup {
-        return $this->toScimGroup($this->request('PUT', $this->groupPath($remoteId), $group->toArray()));
+        $updated = $this->toScimGroup($this->request('PUT', $this->groupPath($remoteId), $group->toArray()));
+
+        return $this->reconcileGroupMembers(
+            $remoteId,
+            $group,
+            $updated,
+        );
     }
 
     /**
@@ -237,6 +346,39 @@ final readonly class AuthentikScimClient implements ScimClientInterface
         );
 
         return $this->toScimGroup($data);
+    }
+
+    /**
+     * Authentik's update path leaves the existing members in place when the PUT carries an empty
+     * member list, and a create that adopts an existing group may return members the payload did
+     * not name. Reconcile the returned membership through PATCH so the caller records what the
+     * source actually holds.
+     */
+    private function reconcileGroupMembers(
+        string $remoteId,
+        ScimGroup $desired,
+        ScimGroup $actual,
+    ): ScimGroup {
+        $add = array_values(array_diff(
+            $desired->memberRemoteIds,
+            $actual->memberRemoteIds,
+        ));
+        $remove = array_values(array_diff(
+            $actual->memberRemoteIds,
+            $desired->memberRemoteIds,
+        ));
+        if (
+            [] === $add
+            && [] === $remove
+        ) {
+            return $actual;
+        }
+
+        return $this->patchGroupMembers(
+            $remoteId,
+            $add,
+            $remove,
+        );
     }
 
     public function deleteGroup(string $remoteId): void
@@ -283,23 +425,11 @@ final readonly class AuthentikScimClient implements ScimClientInterface
         string $path,
         ?array $payload = null,
     ): array {
-        $options = [
-            'auth_bearer' => $this->token,
-            'headers' => ['Accept' => 'application/scim+json'],
-        ];
-        if (null !== $payload) {
-            $options['body'] = (string) json_encode(
-                $payload,
-                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
-            );
-            $options['headers']['Content-Type'] = 'application/scim+json';
-        }
-
         try {
             $response = $this->httpClient->request(
                 $method,
                 $this->scimBaseUrl() . $path,
-                $options,
+                $this->requestOptions($payload),
             );
             $status = $response->getStatusCode();
             $body = $response->getContent(false);
@@ -314,6 +444,118 @@ final readonly class AuthentikScimClient implements ScimClientInterface
             );
         }
 
+        return $this->interpretResponse(
+            $path,
+            $status,
+            $body,
+            $response,
+        );
+    }
+
+    /**
+     * @param array<string, mixed>|null $payload
+     *
+     * @return array<string, mixed>
+     */
+    private function requestOptions(?array $payload): array
+    {
+        $options = [
+            'auth_bearer' => $this->token,
+            'headers' => ['Accept' => 'application/scim+json'],
+        ];
+        if (null !== $payload) {
+            $options['body'] = (string) json_encode(
+                $payload,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+            );
+            $options['headers']['Content-Type'] = 'application/scim+json';
+        }
+
+        return $options;
+    }
+
+    /**
+     * @param array<int|string, array{method: string, path: string, payload: array<string, mixed>}> $requests
+     *
+     * @return array<int|string, array<string, mixed>|ScimException>
+     */
+    private function requestConcurrently(array $requests): array
+    {
+        $pending = [];
+        $results = [];
+        foreach ($requests as $key => $spec) {
+            try {
+                $response = $this->httpClient->request(
+                    $spec['method'],
+                    $this->scimBaseUrl() . $spec['path'],
+                    $this->requestOptions($spec['payload']),
+                );
+                $pending[$key] = [
+                    $response,
+                    $spec['path'],
+                ];
+            } catch (TransportExceptionInterface $exception) {
+                $results[$key] = new ScimException(
+                    $spec['path'],
+                    null,
+                    true,
+                    $exception->getMessage(),
+                );
+            }
+        }
+
+        if ([] !== $pending) {
+            $responses = array_map(
+                static fn (array $entry): ResponseInterface => $entry[0],
+                array_values($pending),
+            );
+            try {
+                foreach ($this->httpClient->stream($responses) as $chunk) {
+                    if ($chunk->isTimeout()) {
+                        continue;
+                    }
+                }
+            } catch (ExceptionInterface) {
+                // The per-response read below turns the failure into that item's result.
+            }
+
+            foreach ($pending as $key => [$response, $path]) {
+                try {
+                    $status = $response->getStatusCode();
+                    $body = $response->getContent(false);
+                    $results[$key] = $this->interpretResponse(
+                        $path,
+                        $status,
+                        $body,
+                        $response,
+                    );
+                } catch (TransportExceptionInterface $exception) {
+                    $results[$key] = new ScimException(
+                        $path,
+                        null,
+                        true,
+                        $exception->getMessage(),
+                    );
+                } catch (ScimException $exception) {
+                    $results[$key] = $exception;
+                }
+            }
+        }
+
+        ksort($results);
+
+        return $results;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function interpretResponse(
+        string $path,
+        int $status,
+        string $body,
+        ResponseInterface $response,
+    ): array {
         if (
             $status >= 200
             && $status < 300

@@ -12,13 +12,9 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\Form\FormEvent;
-use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
-use function is_array;
-use function is_string;
 use function mb_strlen;
 use function mb_strtoupper;
 use function mb_substr;
@@ -43,46 +39,13 @@ class ScimCustomGroupType extends AbstractType
         array $options,
     ): void {
         // The name the sync pushes under is composed before validation, so the name checks see
-        // what the source correlates by: an association-wide new group is capitalized. A body's
-        // prefix is fixed in the field's transformer, on creation and editing alike, so the
-        // prefix cannot be edited away.
+        // what the source correlates by: the prefix is fixed in the field's transformer, on
+        // creation and editing alike, so the prefix cannot be edited away.
         $data = $options['data'] ?? null;
         $group = $data instanceof Group
             ? $data
             : null;
         $abbr = $group?->body?->abbr;
-        $compose = null;
-        if (
-            null !== $group
-            && null === $group->id
-            && null === $abbr
-        ) {
-            $compose = static fn (string $name): string => mb_strtoupper(
-                trim($name),
-            );
-        }
-
-        $builder->addEventListener(
-            FormEvents::PRE_SUBMIT,
-            static function (FormEvent $event) use ($compose): void {
-                if (null === $compose) {
-                    return;
-                }
-
-                $data = $event->getData();
-                if (
-                    !is_array($data)
-                    || !isset($data['displayName'])
-                    || !is_string($data['displayName'])
-                    || '' === trim($data['displayName'])
-                ) {
-                    return;
-                }
-
-                $data['displayName'] = $compose($data['displayName']);
-                $event->setData($data);
-            },
-        );
 
         $builder->add(
             'displayName',
@@ -100,11 +63,7 @@ class ScimCustomGroupType extends AbstractType
             ],
         );
 
-        if (null === $abbr) {
-            return;
-        }
-
-        $prefix = ScimGroupKey::bodyPrefix($abbr);
+        $prefix = ScimGroupKey::customPrefix($abbr);
         $builder->get('displayName')->addModelTransformer(
             new CallbackTransformer(
                 static function (?string $value) use ($prefix): string {

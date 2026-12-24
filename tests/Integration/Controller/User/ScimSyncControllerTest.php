@@ -11,8 +11,10 @@ use App\Entity\User\Group;
 use App\Message\Scim\SyncAllMessage;
 use App\Message\Scim\SyncGroupMessage;
 use App\Message\Scim\SyncUserMessage;
+use App\Repository\Association\BodyMemberRepository;
 use App\Repository\Association\BodyRepository;
 use App\Repository\Association\MemberRepository;
+use App\Repository\User\GroupRepository;
 use App\Service\Scim\ScimGroupResolver;
 use App\Service\Scim\ScimMemberGroups;
 use App\Service\Scim\ScimSyncDispatcher;
@@ -135,6 +137,12 @@ final class ScimSyncControllerTest extends DatabaseTestCase
                 SyncAllMessage::class,
                 $this->dispatched[0],
             );
+            self::assertTrue(
+                $this->dispatched[0]->isFullRepair(),
+            );
+            self::assertTrue(
+                $lock->isRunning(),
+            );
             $key = $this->dispatched[0]->lockKey();
             self::assertInstanceOf(
                 Key::class,
@@ -165,6 +173,10 @@ final class ScimSyncControllerTest extends DatabaseTestCase
             if (isset($key)) {
                 $lock->release($key);
             }
+
+            self::assertFalse(
+                $lock->isRunning(),
+            );
         }
     }
 
@@ -330,6 +342,9 @@ final class ScimSyncControllerTest extends DatabaseTestCase
                 $this->bus,
                 $container->get(ScimGroupResolver::class),
                 $container->get(ScimMemberGroups::class),
+                $container->get(BodyRepository::class),
+                $container->get(BodyMemberRepository::class),
+                $container->get(GroupRepository::class),
             ),
             $container->get(ScimSyncStatusProvider::class),
             $container->get(ScimSyncLock::class),

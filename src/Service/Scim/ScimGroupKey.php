@@ -65,6 +65,14 @@ final readonly class ScimGroupKey
      */
     public const string CUSTOM_SOURCE_KEY_PREFIX = 'GROUP:';
 
+    /**
+     * The display-name prefix of association-wide custom groups. Authentik correlates groups by
+     * displayName tenant-wide and adopts an existing native group with the same name on create;
+     * every custom group therefore lives under a reserved prefix, the body prefix for body
+     * groups and this one for association-wide groups.
+     */
+    public const string UNLINKED_CUSTOM_PREFIX = 'GROUP_';
+
     private function __construct(
         public string $displayName,
         public string $externalId,
@@ -395,15 +403,23 @@ final readonly class ScimGroupKey
         return 'BODY_' . $abbr . '_';
     }
 
+    public static function customPrefix(?string $abbr): string
+    {
+        return null === $abbr
+            ? self::UNLINKED_CUSTOM_PREFIX
+            : self::bodyPrefix($abbr);
+    }
+
     /**
-     * The display name of a custom group: the body's prefix and the group's name in capitals,
-     * so a custom group uses the same prefix as the body's derived groups.
+     * The display name of a custom group: the body's prefix, or the unlinked custom namespace,
+     * and the group's name in capitals, so a custom group stays inside a namespace derived
+     * groups and native groups do not share.
      */
     public static function customDisplayName(
-        string $abbr,
+        ?string $abbr,
         string $name,
     ): string {
-        $prefix = self::bodyPrefix($abbr);
+        $prefix = self::customPrefix($abbr);
         $name = trim($name);
         if (
             str_starts_with(

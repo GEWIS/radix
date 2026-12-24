@@ -20,13 +20,18 @@ use App\Entity\Register\SubDecision\Installation;
 use App\Entity\Register\SubDecision\Key\Granting as KeyGranting;
 use App\Entity\Register\SubDecision\Key\Withdrawal as KeyWithdrawal;
 use App\Entity\User\Enums\ScimGroupStatus;
+use App\Message\Scim\DeleteGroupMessage;
 use App\Message\Scim\DeleteUserMessage;
 use App\Message\Scim\SyncAllMessage;
 use App\Message\Scim\SyncGroupMessage;
 use App\Message\Scim\SyncUserMessage;
+use App\Repository\Association\BodyMemberRepository;
+use App\Repository\Association\BodyRepository;
+use App\Repository\User\GroupRepository;
 use Symfony\Component\Lock\Key;
 use Symfony\Component\Messenger\MessageBusInterface;
 
+use function array_keys;
 use function array_unique;
 use function array_values;
 
@@ -51,6 +56,9 @@ final readonly class ScimSyncDispatcher
         private MessageBusInterface $messageBus,
         private ScimGroupResolver $groupResolver,
         private ScimMemberGroups $memberGroups,
+        private BodyRepository $bodyRepository,
+        private BodyMemberRepository $bodyMemberRepository,
+        private GroupRepository $groupRepository,
     ) {
     }
 
@@ -152,12 +160,89 @@ final readonly class ScimSyncDispatcher
     }
 
     /**
+     * The remote deletions and container resyncs needed when an annulment removes the body its
+     * target decision founded, captured while the body and its group rows still exist.
+     *
+     * @return array{deleteRemoteIds: list<string>, ancestorKeys: list<string>}
+     */
+    public function bodyRemovalPlanForAnnulment(SubDecision $subDecision): array
+    {
+        if (!$subDecision instanceof Annulment) {
+            return $this->emptyBodyRemovalPlan();
+        }
+
+        return $this->bodyRemovalPlanForDecision($subDecision->target);
+    }
+
+    /**
+     * The remote deletions and container resyncs needed when deleting a decision removes a body
+     * its foundation subdecision founded. Only direct Foundation subdecisions remove a body:
+     * deleting an annulment restores one.
+     *
+     * @return array{deleteRemoteIds: list<string>, ancestorKeys: list<string>}
+     */
+    public function bodyRemovalPlanForDecision(RegisterDecision $decision): array
+    {
+        $hashes = [];
+        foreach ($decision->getSubdecisions() as $subDecision) {
+            if (!$subDecision instanceof Foundation) {
+                continue;
+            }
+
+            $hashes[$this->projectionHash($subDecision)] = true;
+        }
+
+        $deleteRemoteIds = [];
+        $ancestorKeys = [];
+        foreach (array_keys($hashes) as $hash) {
+            $body = $this->bodyRepository->findByFoundationHash($hash);
+            if (null === $body) {
+                continue;
+            }
+
+            foreach ($this->groupRepository->findByBody($body) as $group) {
+                if (null !== $group->scimId) {
+                    $deleteRemoteIds[] = $group->scimId;
+                }
+
+                if (null === $group->id) {
+                    continue;
+                }
+
+                $ancestorKeys = [
+                    ...$ancestorKeys,
+                    ...$this->groupRepository->findAncestorSourceKeys((int) $group->id),
+                ];
+            }
+        }
+
+        return [
+            'deleteRemoteIds' => array_values(array_unique($deleteRemoteIds)),
+            'ancestorKeys' => array_values(array_unique($ancestorKeys)),
+        ];
+    }
+
+    /**
+     * @param array{deleteRemoteIds: list<string>, ancestorKeys: list<string>} $plan
+     */
+    public function bodyGroupsRemoved(array $plan): void
+    {
+        foreach ($plan['deleteRemoteIds'] ?? [] as $remoteId) {
+            $this->messageBus->dispatch(new DeleteGroupMessage($remoteId));
+        }
+
+        $this->groupRefsChanged($plan['ancestorKeys'] ?? []);
+    }
+
+    /**
      * The full sweep an administrator asks for, queued as one message: the worker creates the
-     * missing accounts first and then pushes each group once.
+     * missing accounts first and then pushes each group once. It repairs out-of-band changes, so
+     * it ignores the content hashes.
      */
     public function syncAll(?Key $lockKey = null): void
     {
         $this->messageBus->dispatch(new SyncAllMessage(
+            fullRepair: true,
             lockKey: $lockKey,
         ));
     }
@@ -226,6 +311,21 @@ final readonly class ScimSyncDispatcher
                     if ($fraternity) {
                         $add($hash . ScimGroupKey::BODY_ACTIVE_SUFFIX);
                         $add($hash . ScimGroupKey::BODY_INACTIVE_SUFFIX);
+                    }
+
+                    $body = $this->bodyRepository->findByFoundationHash($hash);
+                    if (null !== $body) {
+                        $functions = $this->bodyMemberRepository->findFunctionsByBody((int) $body->id);
+                        foreach ($functions as $historicalFunction) {
+                            if ($historicalFunction->isAdministrative()) {
+                                continue;
+                            }
+
+                            $add(ScimGroupKey::bodyFunctionKey(
+                                $hash,
+                                $historicalFunction,
+                            ));
+                        }
                     }
                 } else {
                     if (InstallationFunctions::InactiveMember === $function) {
@@ -371,5 +471,16 @@ final readonly class ScimSyncDispatcher
             $foundation->getDecisionNumber(),
             $foundation->sequence,
         );
+    }
+
+    /**
+     * @return array{deleteRemoteIds: list<string>, ancestorKeys: list<string>}
+     */
+    private function emptyBodyRemovalPlan(): array
+    {
+        return [
+            'deleteRemoteIds' => [],
+            'ancestorKeys' => [],
+        ];
     }
 }

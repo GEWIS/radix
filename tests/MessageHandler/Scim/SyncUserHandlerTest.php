@@ -22,6 +22,7 @@ use App\Service\Scim\ScimGroupCatalog;
 use App\Service\Scim\ScimGroupMembership;
 use App\Service\Scim\ScimGroupResolver;
 use App\Service\Scim\ScimMemberGroups;
+use App\Service\Scim\ScimObjectLock;
 use App\Service\Scim\ScimSyncCoordinator;
 use App\Service\Scim\UserScimMapper;
 use App\Tests\Integration\DatabaseTestCase;
@@ -201,6 +202,29 @@ final class SyncUserHandlerTest extends DatabaseTestCase
         );
     }
 
+    public function testItResyncsGroupsOfAnExpiredMember(): void
+    {
+        // An ordinary member update after expiry changes the account's active flag but not its
+        // scimId; the groups must still be resynced or the expiry sweep skips the member because
+        // scimSyncedAt is now newer than the expiration.
+        $member = $this->member();
+        $member->expiration = new DateTimeImmutable('-1 day');
+        $member->scimId = 'user-remote-old';
+        $this->entityManager->flush();
+
+        $this->handler()->__invoke(new SyncUserMessage(self::MEMBER));
+
+        self::assertContains(
+            'updateUser',
+            $this->client->calls,
+        );
+        self::assertNotSame(
+            [],
+            $this->client->createdGroups,
+            'The expired member must be removed from the derived groups.',
+        );
+    }
+
     public function testItDoesNotResyncGroupsWhenThePushLeftTheIdAsItWas(): void
     {
         // The group resync runs only when the push established or changed the member's SCIM id:
@@ -345,6 +369,7 @@ final class SyncUserHandlerTest extends DatabaseTestCase
                 $container->get(GroupRepository::class),
                 $container->get(MemberRepository::class),
                 $this->entityManager,
+                $container->get(ScimObjectLock::class),
                 self::createStub(LoggerInterface::class),
             ),
         );

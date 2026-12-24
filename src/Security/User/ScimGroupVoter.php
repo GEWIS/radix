@@ -37,6 +37,7 @@ final class ScimGroupVoter extends Voter
     public function __construct(
         private readonly Security $security,
         private readonly GroupPermissionRepository $groupPermissionRepository,
+        private readonly MfaPolicy $mfaPolicy,
     ) {
     }
 
@@ -67,12 +68,20 @@ final class ScimGroupVoter extends Voter
         TokenInterface $token,
         ?Vote $vote = null,
     ): bool {
+        $user = $token->getUser();
+        if (
+            $user instanceof User
+            && $this->mfaPolicy->isRequiredFor($user)
+            && !$this->mfaPolicy->hasEnrolled($user)
+        ) {
+            return false;
+        }
+
         if (self::VIEW === $attribute) {
             if ($this->security->isGranted(UserRoles::Board->value)) {
                 return true;
             }
 
-            $user = $token->getUser();
             if (!$user instanceof User) {
                 return false;
             }
@@ -104,13 +113,12 @@ final class ScimGroupVoter extends Voter
             return true;
         }
 
-        if (UserRoles::GroupAdmin->value === $attribute) {
-            return $this->isGroupAdmin($token->getUser());
-        }
-
-        $user = $token->getUser();
         if (!$user instanceof User) {
             return false;
+        }
+
+        if (UserRoles::GroupAdmin->value === $attribute) {
+            return $this->isGroupAdmin($user);
         }
 
         if (null === $subject) {

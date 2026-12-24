@@ -24,6 +24,7 @@ use App\Service\Scim\ScimGroupMembership;
 use App\Service\Scim\ScimGroupResolver;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Tests\Support\BuildsScimAdministration;
+use DateTimeImmutable;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -317,6 +318,30 @@ final class ScimGroupControllerTest extends DatabaseTestCase
         self::assertSame(
             [],
             $this->dispatched,
+        );
+    }
+
+    public function testAFutureAbrogationDoesNotBlockCreatingACustomGroup(): void
+    {
+        $chair = $this->aBodyChair();
+        $chair->body->abrogationDate = new DateTimeImmutable('+1 month');
+        $this->entityManager->flush();
+        $this->authenticate($chair->member->lidnr);
+        $this->pushRequestWithSession();
+        $this->grantSudo();
+
+        $response = $this->controller()->body(
+            $this->aRequest(),
+            $chair->body,
+        );
+
+        self::assertSame(
+            200,
+            $response->getStatusCode(),
+        );
+        self::assertStringContainsString(
+            'create-body-group-modal',
+            (string) $response->getContent(),
         );
     }
 
@@ -745,6 +770,7 @@ final class ScimGroupControllerTest extends DatabaseTestCase
         $this->controller()->addMember(
             $addRequest,
             $group,
+            $group->body,
         );
 
         self::assertTrue($group->isMember($member->lidnr));
@@ -763,6 +789,7 @@ final class ScimGroupControllerTest extends DatabaseTestCase
         $this->controller()->removeMember(
             $stored,
             $member->lidnr,
+            $stored->body,
         );
 
         // The removal is stored too: without it the member would be back on the next read.
@@ -794,7 +821,10 @@ final class ScimGroupControllerTest extends DatabaseTestCase
         $this->grantSudo();
 
         $groupId = $group->id;
-        $this->controller()->delete($group);
+        $this->controller()->delete(
+            $group,
+            null,
+        );
 
         self::assertNull(self::getContainer()->get(GroupRepository::class)->find($groupId));
         self::assertEqualsCanonicalizing(
@@ -836,6 +866,7 @@ final class ScimGroupControllerTest extends DatabaseTestCase
         $this->controller()->addMember(
             $request,
             $group,
+            $group->body,
         );
 
         self::assertFalse($group->isMember($member->lidnr));

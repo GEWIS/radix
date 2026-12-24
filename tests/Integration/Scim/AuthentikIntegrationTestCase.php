@@ -16,14 +16,21 @@ use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use function bin2hex;
+use function fclose;
+use function flock;
+use function fopen;
 use function getenv;
 use function in_array;
+use function is_resource;
 use function is_string;
 use function parse_url;
 use function random_bytes;
 use function rtrim;
 use function sprintf;
+use function sys_get_temp_dir;
 
+use const LOCK_EX;
+use const LOCK_UN;
 use const PHP_URL_HOST;
 use const PHP_URL_PORT;
 use const PHP_URL_SCHEME;
@@ -56,6 +63,9 @@ abstract class AuthentikIntegrationTestCase extends DatabaseTestCase
     protected AuthentikEndpoint $endpoint;
 
     protected HttpClientInterface $httpClient;
+
+    /** @var resource|null */
+    private mixed $sourceLock = null;
 
     /** @var list<string> */
     protected array $createdUserIds = [];
@@ -127,6 +137,20 @@ abstract class AuthentikIntegrationTestCase extends DatabaseTestCase
             null !== $port ? ':' . $port : '',
         );
 
+        $handle = fopen(
+            sys_get_temp_dir() . '/radix-scim-test-source.lock',
+            'c',
+        );
+        if (false === $handle) {
+            self::fail('Could not open the SCIM test source lock.');
+        }
+
+        $this->sourceLock = $handle;
+        flock(
+            $this->sourceLock,
+            LOCK_EX,
+        );
+
         $this->endpoint = new AuthentikEndpoint($root);
         $this->httpClient = HttpClient::create();
         $this->client = new AuthentikScimClient(
@@ -148,6 +172,15 @@ abstract class AuthentikIntegrationTestCase extends DatabaseTestCase
             foreach ($this->createdUserIds as $remoteId) {
                 $this->client->deleteUser($remoteId);
             }
+        }
+
+        if (is_resource($this->sourceLock)) {
+            flock(
+                $this->sourceLock,
+                LOCK_UN,
+            );
+            fclose($this->sourceLock);
+            $this->sourceLock = null;
         }
 
         parent::tearDown();
@@ -202,7 +235,7 @@ abstract class AuthentikIntegrationTestCase extends DatabaseTestCase
         );
     }
 
-    protected function uniqueUserName(string $prefix = 'm'): string
+    protected function uniqueUserName(string $prefix = 'lifecycle-'): string
     {
         return $prefix . bin2hex(random_bytes(6));
     }

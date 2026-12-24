@@ -158,7 +158,7 @@ final class AdminGroupsControllerTest extends DatabaseTestCase
             ->getRepository(Group::class)
             ->findOneBy(
                 [
-                    'displayName' => 'LINUX_USERS',
+                    'displayName' => 'GROUP_LINUX_USERS',
                 ],
             );
         self::assertNotNull($group);

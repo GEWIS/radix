@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\MessageHandler\Scim;
 
+use App\Exception\Scim\ScimException;
 use App\Service\Scim\ScimClientInterface;
 use App\Service\Scim\ScimGroup;
 use App\Service\Scim\ScimUser;
@@ -148,6 +149,47 @@ final class FakeScimClient implements ScimClientInterface
             active: $user->active,
             remoteId: $remoteId,
         );
+    }
+
+    /**
+     * @param array<int|string, ScimUser> $users
+     *
+     * @return array<int|string, ScimUser|ScimException>
+     */
+    public function createUsers(array $users): array
+    {
+        $results = [];
+        foreach ($users as $key => $user) {
+            try {
+                $results[$key] = $this->createUser($user);
+            } catch (ScimException $exception) {
+                $results[$key] = $exception;
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param array<string, ScimUser> $users
+     *
+     * @return array<string, ScimUser|ScimException>
+     */
+    public function updateUsers(array $users): array
+    {
+        $results = [];
+        foreach ($users as $remoteId => $user) {
+            try {
+                $results[$remoteId] = $this->updateUser(
+                    $remoteId,
+                    $user,
+                );
+            } catch (ScimException $exception) {
+                $results[$remoteId] = $exception;
+            }
+        }
+
+        return $results;
     }
 
     public function deleteUser(string $remoteId): void

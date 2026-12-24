@@ -57,6 +57,10 @@ final class RegisterDeletionListener
 
         $entity = $args->getObject();
         $scimGroupRefs = [];
+        $bodyRemovalPlan = [
+            'deleteRemoteIds' => [],
+            'ancestorKeys' => [],
+        ];
         $memberScimId = null;
 
         switch (true) {
@@ -84,6 +88,7 @@ final class RegisterDeletionListener
 
             case $entity instanceof Decision:
                 $scimGroupRefs = $this->scimSync->refsForDecision($entity);
+                $bodyRemovalPlan = $this->scimSync->bodyRemovalPlanForDecision($entity);
                 $this->meetingService->deleteDecision($entity);
                 break;
 
@@ -117,8 +122,12 @@ final class RegisterDeletionListener
                     $memberScimId,
                     $entity->lidnr,
                 );
-            } elseif ([] !== $scimGroupRefs) {
-                $this->scimSync->groupRefsChanged($scimGroupRefs);
+            } else {
+                if ([] !== $scimGroupRefs) {
+                    $this->scimSync->groupRefsChanged($scimGroupRefs);
+                }
+
+                $this->scimSync->bodyGroupsRemoved($bodyRemovalPlan);
             }
         } catch (TransportException $exception) {
             $this->logger->warning(

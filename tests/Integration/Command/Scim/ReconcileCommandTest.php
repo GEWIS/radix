@@ -15,13 +15,16 @@ use App\Repository\User\GroupRepository;
 use App\Service\Scim\GroupScimMapper;
 use App\Service\Scim\ScimGroup;
 use App\Service\Scim\ScimGroupCatalog;
+use App\Service\Scim\ScimGroupKey;
 use App\Service\Scim\ScimGroupMembership;
 use App\Service\Scim\ScimGroupOrphans;
 use App\Service\Scim\ScimGroupResolver;
 use App\Service\Scim\ScimMemberGroups;
+use App\Service\Scim\ScimObjectLock;
 use App\Service\Scim\ScimSyncCoordinator;
 use App\Service\Scim\ScimUser;
 use App\Service\Scim\UserScimMapper;
+use App\Service\Scim\UserScimSource;
 use App\Tests\Integration\DatabaseTestCase;
 use App\Tests\MessageHandler\Scim\FakeScimClient;
 use App\Tests\Support\BuildsScimAdministration;
@@ -33,13 +36,16 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
 use function array_filter;
+use function array_map;
+use function array_pop;
 use function array_unique;
 use function count;
+use function is_array;
 
 /**
- * `app:scim:reconcile` pushes every user and group unconditionally, deletes the accounts of
- * members the register deleted or no longer contains from the source's own listing, and reports
- * group orphans it never deletes.
+ * `app:scim:reconcile` reconciles every user and group against the source listing, deletes the
+ * accounts of members the register deleted or no longer contains, and reports group orphans it
+ * never deletes.
  */
 #[CoversClass(ReconcileCommand::class)]
 final class ReconcileCommandTest extends DatabaseTestCase
@@ -93,6 +99,95 @@ final class ReconcileCommandTest extends DatabaseTestCase
         self::assertStringContainsString(
             'Synced ' . count($members) . ' users',
             $this->display,
+        );
+    }
+
+    public function testAnUnchangedSourceCausesNoWrites(): void
+    {
+        $this->invoke();
+        $this->seedRemoteFromLocal();
+        $this->client->reset();
+
+        $this->invoke();
+
+        self::assertSame(
+            [],
+            $this->client->createdUsers,
+        );
+        self::assertSame(
+            [],
+            $this->client->updatedUsers,
+        );
+        self::assertSame(
+            [],
+            $this->client->deletedUsers,
+        );
+        self::assertSame(
+            [],
+            $this->client->createdGroups,
+        );
+        self::assertSame(
+            [],
+            $this->client->updatedGroups,
+        );
+        self::assertSame(
+            [],
+            $this->client->patches,
+        );
+        self::assertSame(
+            [],
+            $this->client->deletedGroups,
+        );
+    }
+
+    public function testChangedRemoteGroupMembershipIsPatched(): void
+    {
+        $this->invoke();
+        $this->seedRemoteFromLocal();
+
+        $changed = false;
+        foreach ($this->client->listedGroups as $remoteGroup) {
+            if ([] === $remoteGroup->memberRemoteIds) {
+                continue;
+            }
+
+            $memberRemoteIds = $remoteGroup->memberRemoteIds;
+            array_pop($memberRemoteIds);
+            $this->client->listedGroups = array_map(
+                static fn (ScimGroup $group): ScimGroup => $group === $remoteGroup
+                    ? new ScimGroup(
+                        displayName: $group->displayName,
+                        externalId: $group->externalId,
+                        memberRemoteIds: $memberRemoteIds,
+                        remoteId: $group->remoteId,
+                    )
+                    : $group,
+                $this->client->listedGroups,
+            );
+            $changed = true;
+
+            break;
+        }
+
+        self::assertTrue(
+            $changed,
+            'The seed must produce a non-empty group.',
+        );
+        $this->client->reset();
+
+        $this->invoke();
+
+        self::assertSame(
+            [],
+            $this->client->createdGroups,
+        );
+        self::assertSame(
+            [],
+            $this->client->updatedGroups,
+        );
+        self::assertCount(
+            1,
+            $this->client->patches,
         );
     }
 
@@ -406,6 +501,61 @@ final class ReconcileCommandTest extends DatabaseTestCase
         );
     }
 
+    private function seedRemoteFromLocal(): void
+    {
+        $mapper = self::getContainer()->get(UserScimMapper::class);
+        $remoteUsers = [];
+        foreach (self::getContainer()->get(MemberRepository::class)->findAll() as $member) {
+            if (
+                $member->deleted
+                || null === $member->scimId
+            ) {
+                continue;
+            }
+
+            $desired = $mapper->map(UserScimSource::fromMember($member));
+            $remoteUsers[] = new ScimUser(
+                userName: $desired->userName,
+                externalId: $desired->externalId,
+                givenName: $desired->givenName,
+                familyName: $desired->familyName,
+                formattedName: $desired->formattedName,
+                emails: $desired->emails,
+                active: $desired->active,
+                remoteId: $member->scimId,
+            );
+        }
+
+        $remoteGroups = [];
+        foreach (self::getContainer()->get(GroupRepository::class)->findAll() as $group) {
+            if (
+                null === $group->scimId
+                || null === $group->sourceKey
+            ) {
+                continue;
+            }
+
+            $externalId = $group->derived
+                ? $this->groupResolver->externalId((string) $group->sourceKey)
+                : ScimGroupKey::customExternalId((int) $group->id);
+            if (null === $externalId) {
+                continue;
+            }
+
+            $remoteGroups[] = new ScimGroup(
+                displayName: $group->displayName,
+                externalId: $externalId,
+                memberRemoteIds: is_array($group->scimMembers)
+                    ? $group->scimMembers
+                    : [],
+                remoteId: $group->scimId,
+            );
+        }
+
+        $this->client->listedUsers = $remoteUsers;
+        $this->client->listedGroups = $remoteGroups;
+    }
+
     /**
      * @param array<string, mixed> $input
      */
@@ -442,6 +592,7 @@ final class ReconcileCommandTest extends DatabaseTestCase
                 $container->get(GroupRepository::class),
                 $container->get(MemberRepository::class),
                 $this->entityManager,
+                $container->get(ScimObjectLock::class),
                 $logger,
             ),
             $logger,

@@ -20,6 +20,7 @@ use App\Service\Scim\ScimGroupCatalog;
 use App\Service\Scim\ScimGroupMembership;
 use App\Service\Scim\ScimGroupResolver;
 use App\Service\Scim\ScimMemberGroups;
+use App\Service\Scim\ScimObjectLock;
 use App\Service\Scim\ScimSyncCoordinator;
 use App\Service\Scim\UserScimMapper;
 use App\Tests\Integration\DatabaseTestCase;
@@ -617,6 +618,7 @@ final class SyncGroupHandlerTest extends DatabaseTestCase
                 $container->get(GroupRepository::class),
                 $container->get(MemberRepository::class),
                 $this->entityManager,
+                $container->get(ScimObjectLock::class),
                 self::createStub(LoggerInterface::class),
             ),
         );

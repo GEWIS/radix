@@ -139,6 +139,150 @@ final class AuthentikScimClientTest extends TestCase
         self::assertTrue($payload['active']);
     }
 
+    public function testCreatingUsersRunsOneRequestPerKeyAndReturnsPerItemIds(): void
+    {
+        $first = new MockResponse(
+            self::json(self::userResource('user-1')),
+            ['http_code' => 201],
+        );
+        $second = new MockResponse(
+            self::json(self::userResource('user-2')),
+            ['http_code' => 201],
+        );
+
+        $results = $this->client([$first, $second])->createUsers([
+            90001 => self::probeUser(),
+            90002 => self::probeUser(),
+        ]);
+
+        self::assertInstanceOf(
+            ScimUser::class,
+            $results[90001],
+        );
+        self::assertInstanceOf(
+            ScimUser::class,
+            $results[90002],
+        );
+        self::assertSame(
+            'user-1',
+            $results[90001]->remoteId,
+        );
+        self::assertSame(
+            'user-2',
+            $results[90002]->remoteId,
+        );
+        self::assertSame(
+            'POST',
+            $first->getRequestMethod(),
+        );
+        self::assertSame(
+            'POST',
+            $second->getRequestMethod(),
+        );
+        self::assertSame(
+            self::BASE_URL . '/Users',
+            $first->getRequestUrl(),
+        );
+        self::assertSame(
+            self::BASE_URL . '/Users',
+            $second->getRequestUrl(),
+        );
+    }
+
+    public function testCreatingUsersAdoptsAConflictWithoutStoppingTheBatch(): void
+    {
+        $conflict = new MockResponse(
+            self::errorBody(
+                409,
+                'User with this value already exists.',
+            ),
+            ['http_code' => 409],
+        );
+        $created = new MockResponse(
+            self::json(self::userResource('user-2')),
+            ['http_code' => 201],
+        );
+        $lookup = new MockResponse(
+            self::json(self::listEnvelope([self::userResource(self::USER_ID)], 1)),
+            ['http_code' => 200],
+        );
+        $update = new MockResponse(
+            self::json(self::userResource(self::USER_ID)),
+            ['http_code' => 200],
+        );
+
+        $results = $this->client([$conflict, $created, $lookup, $update])->createUsers([
+            90001 => self::probeUser(),
+            90002 => self::probeUser(),
+        ]);
+
+        self::assertInstanceOf(
+            ScimUser::class,
+            $results[90001],
+        );
+        self::assertInstanceOf(
+            ScimUser::class,
+            $results[90002],
+        );
+        self::assertSame(
+            self::USER_ID,
+            $results[90001]->remoteId,
+        );
+        self::assertSame(
+            'user-2',
+            $results[90002]->remoteId,
+        );
+    }
+
+    public function testUpdatingUsersReturnsPerItemFailuresWithoutAbortingTheBatch(): void
+    {
+        $found = new MockResponse(
+            self::json(self::userResource(self::USER_ID)),
+            ['http_code' => 200],
+        );
+        $missing = new MockResponse(
+            self::errorBody(
+                404,
+                'User not found.',
+            ),
+            ['http_code' => 404],
+        );
+
+        $results = $this->client([$found, $missing])->updateUsers([
+            self::USER_ID => self::probeUser(),
+            'missing-id' => self::probeUser(),
+        ]);
+
+        self::assertInstanceOf(
+            ScimUser::class,
+            $results[self::USER_ID],
+        );
+        self::assertSame(
+            self::USER_ID,
+            $results[self::USER_ID]->remoteId,
+        );
+        self::assertInstanceOf(
+            ScimNotFoundException::class,
+            $results['missing-id'],
+        );
+        self::assertSame(
+            'PUT',
+            $found->getRequestMethod(),
+        );
+        self::assertSame(
+            self::BASE_URL . '/Users/' . self::USER_ID,
+            $found->getRequestUrl(),
+        );
+        self::assertSame(
+            'PUT',
+            $missing->getRequestMethod(),
+        );
+        self::assertSame(
+            self::BASE_URL . '/Users/missing-id',
+            $missing->getRequestUrl(),
+        );
+    }
+
     public function testCreateAdoptsAnExistingUserOnConflict(): void
     {
         $conflict = new MockResponse(
@@ -464,7 +608,11 @@ final class AuthentikScimClientTest extends TestCase
             self::json(self::groupResource(self::GROUP_ID, 'SCIM Probe Group', ['member-1'])),
             ['http_code' => 200],
         );
-        $group = $this->client([$put])->updateGroup(
+        $patch = new MockResponse(
+            self::json(self::groupResource(self::GROUP_ID, 'SCIM Probe Group')),
+            ['http_code' => 200],
+        );
+        $group = $this->client([$put, $patch])->updateGroup(
             self::GROUP_ID,
             self::probeGroup(),
         );
@@ -493,8 +641,19 @@ final class AuthentikScimClientTest extends TestCase
             'committee:probe',
             $payload['externalId'],
         );
+
+        // Authentik leaves existing members in place when the PUT names none, so the client
+        // removes them with a PATCH and returns the reconciled state.
         self::assertSame(
-            ['member-1'],
+            'PATCH',
+            $patch->getRequestMethod(),
+        );
+        self::assertSame(
+            self::BASE_URL . '/Groups/' . self::GROUP_ID,
+            $patch->getRequestUrl(),
+        );
+        self::assertSame(
+            [],
             $group->memberRemoteIds,
         );
     }

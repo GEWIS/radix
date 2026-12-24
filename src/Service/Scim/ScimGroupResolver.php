@@ -269,6 +269,49 @@ final class ScimGroupResolver
     }
 
     /**
+     * The external identifier of a derived source key, without resolving its members. The
+     * reconciliation's orphan check needs only identifiers; resolving membership for every
+     * derived group there is a large, pointless database scan at scale.
+     */
+    public function externalId(string $sourceKey): ?string
+    {
+        $link = $this->catalog->parseSourceKey($sourceKey);
+        if (null === $link) {
+            return null;
+        }
+
+        if ('body' === $link['kind']) {
+            return 'BODY:' . $link['id'];
+        }
+
+        if ('body-active' === $link['kind']) {
+            return 'BODY:' . $link['id'] . ScimGroupKey::BODY_ACTIVE_SUFFIX;
+        }
+
+        if ('body-inactive' === $link['kind']) {
+            return 'BODY:' . $link['id'] . ScimGroupKey::BODY_INACTIVE_SUFFIX;
+        }
+
+        if ('body-chair-secretary' === $link['kind']) {
+            return 'BODY:' . $link['id'] . ScimGroupKey::BODY_CHAIR_SECRETARY_SUFFIX;
+        }
+
+        if ('body-function' === $link['kind']) {
+            return 'BODY:' . $link['id'];
+        }
+
+        $group = $this->groupFor(
+            $sourceKey,
+            null,
+            false,
+        );
+
+        return null === $group
+            ? null
+            : $group['key']->externalId;
+    }
+
+    /**
      * Whether a board installation is in the released-but-not-yet-discharged transition: the
      * same rule {@see \App\Entity\Association\Member::isReleasedButUndischargedSecretary()} applies,
      * generalized to any function.

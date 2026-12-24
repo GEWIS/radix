@@ -52,12 +52,38 @@ final readonly class ScimSyncLock
         $lock->release();
     }
 
+    /**
+     * Probes the lock by trying to take it and releasing it again. A fresh Key cannot use
+     * Lock::isAcquired() with RedisStore: existence depends on the token stored in the acquired
+     * Key, which a fresh Key does not carry.
+     */
     public function isRunning(): bool
     {
-        return $this->lockFactory->createLockFromKey(
-            new Key(self::KEY),
+        $lock = $this->lockFactory->createLock(
+            self::KEY,
             self::TTL,
             false,
-        )->isAcquired();
+        );
+        if ($lock->acquire()) {
+            $lock->release();
+
+            return false;
+        }
+
+        return true;
+    }
+
+    public function refresh(Key $key): void
+    {
+        $lock = $this->lockFactory->createLockFromKey(
+            $key,
+            self::TTL,
+            false,
+        );
+        if (!$lock->isAcquired()) {
+            return;
+        }
+
+        $lock->refresh();
     }
 }

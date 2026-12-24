@@ -83,6 +83,8 @@ class ScimGroupController extends AbstractController
     )]
     public function index(): Response
     {
+        $this->denyAccessUnlessGranted(ScimGroupVoter::VIEW);
+
         return $this->render('user/admin/scim-groups.html.twig');
     }
 
@@ -115,7 +117,7 @@ class ScimGroupController extends AbstractController
         // not synced.
         if (
             $mayManage
-            && null === $body->abrogationDate
+            && !$body->isAbrogated()
             && $this->isGranted(SudoVoter::ATTRIBUTE)
         ) {
             $group = new Group(
@@ -213,23 +215,10 @@ class ScimGroupController extends AbstractController
             $group,
         );
         $this->denyAccessUnlessGranted(SudoVoter::ATTRIBUTE);
-
-        if (
-            null !== $group->body
-            && (
-                null === $body
-                || $group->body->id !== $body->id
-            )
-        ) {
-            throw $this->createNotFoundException();
-        }
-
-        if (
-            null === $group->body
-            && null !== $body
-        ) {
-            throw $this->createNotFoundException();
-        }
+        $this->assertGroupMatchesBody(
+            $group,
+            $body,
+        );
 
         $originalDisplayName = $group->displayName;
 
@@ -265,9 +254,7 @@ class ScimGroupController extends AbstractController
                 'originalDisplayName' => $originalDisplayName,
                 'form' => $form,
                 'maySync' => $this->maySync($group),
-                'prefix' => null !== $group->body
-                    ? ScimGroupKey::bodyPrefix($group->body->abbr)
-                    : null,
+                'prefix' => ScimGroupKey::customPrefix($group->body?->abbr),
             ],
         );
     }
@@ -340,12 +327,17 @@ class ScimGroupController extends AbstractController
     public function addMember(
         Request $request,
         Group $group,
+        ?Body $body = null,
     ): Response {
         $this->denyAccessUnlessGranted(
             ScimGroupVoter::MANAGE,
             $group,
         );
         $this->denyAccessUnlessGranted(SudoVoter::ATTRIBUTE);
+        $this->assertGroupMatchesBody(
+            $group,
+            $body,
+        );
 
         $form = $this->createForm(MemberLookupType::class);
         $form->handleRequest($request);
@@ -446,12 +438,17 @@ class ScimGroupController extends AbstractController
     public function removeMember(
         Group $group,
         int $lidnr,
+        ?Body $body = null,
     ): Response {
         $this->denyAccessUnlessGranted(
             ScimGroupVoter::MANAGE,
             $group,
         );
         $this->denyAccessUnlessGranted(SudoVoter::ATTRIBUTE);
+        $this->assertGroupMatchesBody(
+            $group,
+            $body,
+        );
 
         $member = $this->memberRepository->findSimple($lidnr);
         if (
@@ -503,13 +500,19 @@ class ScimGroupController extends AbstractController
         ),
         tokenKey: '_csrf_token',
     )]
-    public function delete(Group $group): Response
-    {
+    public function delete(
+        Group $group,
+        ?Body $body = null,
+    ): Response {
         $this->denyAccessUnlessGranted(
             ScimGroupVoter::MANAGE,
             $group,
         );
         $this->denyAccessUnlessGranted(SudoVoter::ATTRIBUTE);
+        $this->assertGroupMatchesBody(
+            $group,
+            $body,
+        );
 
         $body = $group->body;
         $scimId = $group->scimId;
@@ -774,22 +777,10 @@ class ScimGroupController extends AbstractController
         ?Body $body = null,
     ): Response {
         if (null !== $group) {
-            if (
-                null !== $group->body
-                && (
-                    null === $body
-                    || $group->body->id !== $body->id
-                )
-            ) {
-                throw $this->createNotFoundException();
-            }
-
-            if (
-                null === $group->body
-                && null !== $body
-            ) {
-                throw $this->createNotFoundException();
-            }
+            $this->assertGroupMatchesBody(
+                $group,
+                $body,
+            );
         }
 
         $sourceKey = null !== $group
@@ -873,6 +864,28 @@ class ScimGroupController extends AbstractController
         }
 
         return $this->redirectToRoute('admin/integrations/scim');
+    }
+
+    private function assertGroupMatchesBody(
+        Group $group,
+        ?Body $body,
+    ): void {
+        if (
+            null !== $group->body
+            && (
+                null === $body
+                || $group->body->id !== $body->id
+            )
+        ) {
+            throw $this->createNotFoundException();
+        }
+
+        if (
+            null === $group->body
+            && null !== $body
+        ) {
+            throw $this->createNotFoundException();
+        }
     }
 
     private function editRouteName(Group $group): string

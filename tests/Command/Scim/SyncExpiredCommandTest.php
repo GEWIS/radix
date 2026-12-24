@@ -7,7 +7,10 @@ namespace App\Tests\Command\Scim;
 use App\Command\Scim\SyncExpiredCommand;
 use App\Entity\Association\Member;
 use App\Message\Scim\SyncUserMessage;
+use App\Repository\Association\BodyMemberRepository;
+use App\Repository\Association\BodyRepository;
 use App\Repository\Association\MemberRepository;
+use App\Repository\User\GroupRepository;
 use App\Service\Scim\ScimGroupResolver;
 use App\Service\Scim\ScimMemberGroups;
 use App\Service\Scim\ScimSyncDispatcher;
@@ -54,6 +57,9 @@ final class SyncExpiredCommandTest extends DatabaseTestCase
                 $bus,
                 $container->get(ScimGroupResolver::class),
                 $container->get(ScimMemberGroups::class),
+                $container->get(BodyRepository::class),
+                $container->get(BodyMemberRepository::class),
+                $container->get(GroupRepository::class),
             ),
         );
         $this->command->setRunLockFactory(new LockFactory(new InMemoryStore()));

@@ -26,12 +26,12 @@ final readonly class ScimGroupOrphans
     {
         $localExternalIds = [];
         foreach ($this->groupResolver->allSourceKeys() as $sourceKey) {
-            $resolved = $this->groupResolver->resolve($sourceKey);
-            if (null === $resolved) {
+            $externalId = $this->groupResolver->externalId($sourceKey);
+            if (null === $externalId) {
                 continue;
             }
 
-            $localExternalIds[$resolved->externalId] = true;
+            $localExternalIds[$externalId] = true;
         }
 
         foreach ($this->groupRepository->findAll() as $group) {

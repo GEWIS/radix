@@ -37,6 +37,21 @@ class GroupRepository extends ServiceEntityRepository
     }
 
     /**
+     * Every group whose body link points at the given body, derived and custom, before the body
+     * deletion removes them through the foreign key.
+     *
+     * @return list<Group>
+     */
+    public function findByBody(Body $body): array
+    {
+        return $this->findBy(
+            [
+                'body' => $body,
+            ],
+        );
+    }
+
+    /**
      * The custom groups of a body, by display name. Derived groups are not looked up here:
      * their membership comes from the register, and the administration lists them through the resolver.
      *

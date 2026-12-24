@@ -6,15 +6,15 @@ namespace App\Command\Scim;
 
 use App\Command\LockingCommand;
 use App\Entity\Association\Member;
-use App\Exception\Scim\ScimException;
 use App\Repository\Association\MemberRepository;
 use App\Repository\User\GroupRepository;
 use App\Service\Scim\ScimClientInterface;
+use App\Service\Scim\ScimGroup;
 use App\Service\Scim\ScimGroupOrphans;
 use App\Service\Scim\ScimGroupResolver;
 use App\Service\Scim\ScimSyncCoordinator;
-use App\Service\Scim\UserScimMapper;
 use App\Util\ConsoleText;
+use Override;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -34,10 +34,10 @@ use function in_array;
 use function sprintf;
 
 /**
- * Brings the SCIM source in line with the local state, unconditionally: every projected member
- * and every group is pushed, and accounts of deleted members are removed. The full push ignores
- * the content hashes, because no hash can see a change made in Authentik. It runs nightly as the
- * recovery path.
+ * Brings the SCIM source in line with the local state and removes accounts of deleted members.
+ * Both listings are read once and compared against the desired state: unchanged objects cause
+ * no HTTP write or local database update, while out-of-band changes in Authentik are still
+ * repaired. It runs nightly as the recovery path.
  *
  * Accounts whose member is deleted or gone are removed from the source's own listing, because a
  * hard-deleted member leaves no projection row to carry the SCIM id. An object that is ours by
@@ -87,6 +87,14 @@ final class ReconcileCommand extends LockingCommand
             );
     }
 
+    #[Override]
+    protected function runLockTtl(): float
+    {
+        // A full reconciliation can run for hours at association scale; the default console
+        // lock TTL would expire while the command is still working.
+        return 21_600.0;
+    }
+
     protected function executeExclusively(
         InputInterface $input,
         OutputInterface $output,
@@ -124,15 +132,30 @@ final class ReconcileCommand extends LockingCommand
                 $members,
                 static fn (Member $member): bool => !$member->deleted,
             ));
-            if (!$dryRun) {
-                $this->coordinator->sweepUsers(true);
+            $remoteUsers = [];
+            foreach ($this->client->listUsers() as $user) {
+                $remoteUsers[] = $user;
             }
 
-            $deleted = $this->reconcileUsers(
+            $userResult = $this->coordinator->reconcileUsers(
                 $members,
+                $remoteUsers,
                 $dryRun,
-                $output,
             );
+            $this->reportGoneAccounts(
+                $output,
+                $userResult['goneAccounts'],
+                $dryRun,
+            );
+            $deleted = $userResult['deleted'];
+            if (0 !== $deleted) {
+                $this->logger->info(
+                    'SCIM reconciliation deleted {count} account(s) of members the register no longer contains.',
+                    ['count' => $deleted],
+                );
+            }
+
+            unset($members, $remoteUsers);
         }
 
         if (
@@ -142,13 +165,25 @@ final class ReconcileCommand extends LockingCommand
                 true,
             )
         ) {
+            $remoteGroups = [];
+            foreach ($this->client->listGroups() as $group) {
+                $remoteGroups[] = $group;
+            }
+
             $sourceKeys = $this->groupSourceKeys();
             $pushedGroups = count($sourceKeys);
             if (!$dryRun) {
-                $this->coordinator->sweepGroups(true);
+                $this->coordinator->reconcileGroups(
+                    $remoteGroups,
+                    true,
+                );
             }
 
-            $orphans = $this->reconcileGroups($output);
+            $orphans = $this->reconcileGroups(
+                $output,
+                $remoteGroups,
+            );
+            unset($remoteGroups);
         }
 
         $this->reportOrphans(
@@ -167,79 +202,20 @@ final class ReconcileCommand extends LockingCommand
     }
 
     /**
-     * Deletes the accounts of members the register deleted or no longer contains, from the
-     * source's own listing: the user name follows the sync scheme and the membership number is
-     * not a non-deleted member. Every such account is deleted regardless of its active flag,
-     * because an inactive account of a former member may still carry data from when it expired.
-     *
-     * @param list<Member> $members
+     * @param list<string> $goneAccounts
      */
-    private function reconcileUsers(
-        array $members,
-        bool $dryRun,
+    private function reportGoneAccounts(
         OutputInterface $output,
-    ): int {
-        $localLidnrs = [];
-        foreach ($members as $member) {
-            if ($member->deleted) {
-                continue;
-            }
-
-            $localLidnrs[$member->lidnr] = true;
-        }
-
-        $deleted = 0;
-        foreach ($this->client->listUsers() as $user) {
-            $lidnr = UserScimMapper::lidnrForUserName((string) $user->userName);
-            if (
-                null === $user->remoteId
-                || null === $lidnr
-                || isset($localLidnrs[$lidnr])
-            ) {
-                continue;
-            }
-
+        array $goneAccounts,
+        bool $dryRun,
+    ): void {
+        foreach ($goneAccounts as $userName) {
             $output->writeln(sprintf(
                 '    account %s: the member is no longer in the register; %s',
-                (string) $user->userName,
+                $userName,
                 $dryRun ? 'the account would be deleted' : 'the account is deleted',
             ));
-            if ($dryRun) {
-                ++$deleted;
-
-                continue;
-            }
-
-            try {
-                $this->coordinator->deleteUser(
-                    $lidnr,
-                    $user->remoteId,
-                );
-            } catch (ScimException $exception) {
-                // One unreachable account does not stop the run; the next nightly run retries,
-                // because the listing check is the idempotent marker.
-                $this->logger->warning(
-                    'SCIM reconciliation could not delete {userName}: {reason}',
-                    [
-                        'userName' => (string) $user->userName,
-                        'reason' => $exception->getMessage(),
-                    ],
-                );
-
-                continue;
-            }
-
-            ++$deleted;
         }
-
-        if (0 !== $deleted) {
-            $this->logger->info(
-                'SCIM reconciliation deleted {count} account(s) of members the register no longer contains.',
-                ['count' => $deleted],
-            );
-        }
-
-        return $deleted;
     }
 
     /**
@@ -249,12 +225,16 @@ final class ReconcileCommand extends LockingCommand
      * They are left untouched: a SCIM DELETE removes the underlying Authentik object, and group
      * correlation is tenant-wide, so a delete can destroy a group radix does not own.
      *
+     * @param list<ScimGroup> $remoteGroups
+     *
      * @return list<string> the orphaned external identifiers
      */
-    private function reconcileGroups(OutputInterface $output): array
-    {
+    private function reconcileGroups(
+        OutputInterface $output,
+        array $remoteGroups,
+    ): array {
         $orphans = [];
-        foreach ($this->groupOrphans->find($this->client->listGroups()) as $group) {
+        foreach ($this->groupOrphans->find($remoteGroups) as $group) {
             $orphans[] = ConsoleText::printable((string) $group->externalId);
         }
 

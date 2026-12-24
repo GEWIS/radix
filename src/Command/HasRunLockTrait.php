@@ -36,13 +36,28 @@ trait HasRunLockTrait
     }
 
     /**
+     * The maximum expected run duration for the command lock. Long-running commands override
+     * this, because the default only protects a short console command.
+     */
+    protected function runLockTtl(): ?float
+    {
+        return 300.0;
+    }
+
+    /**
      * @param callable(): int $run
      */
     private function runExclusively(
         OutputInterface $output,
         callable $run,
     ): int {
-        if (!$this->lock()) {
+        if (
+            !$this->lock(
+                null,
+                false,
+                $this->runLockTtl(),
+            )
+        ) {
             $output->writeln('Another run of this command is still in flight, standing down.');
 
             return Command::SUCCESS;

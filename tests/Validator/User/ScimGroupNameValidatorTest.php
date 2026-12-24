@@ -201,31 +201,47 @@ final class ScimGroupNameValidatorTest extends DatabaseTestCase
         self::assertSame(
             [],
             $this->codesFor(
-                'Étude_2026',
+                'GROUP_Étude_2026',
+            ),
+        );
+    }
+
+    public function testItRequiresTheGroupPrefixForAnAssociationWideCustomGroup(): void
+    {
+        self::assertSame(
+            [ScimGroupName::PREFIX_ERROR],
+            $this->codesFor(
+                'Study_group',
+            ),
+        );
+        self::assertSame(
+            [],
+            $this->codesFor(
+                'GROUP_Study_group',
             ),
         );
     }
 
     public function testItRefusesANameAnotherGroupAlreadyCarries(): void
     {
-        $this->aCustomGroup('Taken_name');
+        $this->aCustomGroup('GROUP_Taken_name');
 
         self::assertSame(
             [ScimGroupName::TAKEN_NAME_ERROR],
             $this->codesFor(
-                'Taken_name',
+                'GROUP_Taken_name',
             ),
         );
     }
 
     public function testItLetsAGroupKeepItsOwnName(): void
     {
-        $group = $this->aCustomGroup('Study_group');
+        $group = $this->aCustomGroup('GROUP_Study_group');
 
         self::assertSame(
             [],
             $this->codesFor(
-                'Study_group',
+                'GROUP_Study_group',
                 $group,
             ),
         );
@@ -236,7 +252,7 @@ final class ScimGroupNameValidatorTest extends DatabaseTestCase
         self::assertSame(
             [],
             $this->codesFor(
-                'Study_group',
+                'GROUP_Study_group',
             ),
         );
     }

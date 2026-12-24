@@ -13,6 +13,7 @@ use App\Form\User\ScimCustomGroupType;
 use App\Repository\User\GroupPermissionRepository;
 use App\Security\User\SudoVoter;
 use App\Service\Scim\ScimCustomGroupService;
+use App\Service\Scim\ScimGroupKey;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -66,6 +67,7 @@ class AdminGroupsController extends AbstractController
             'user/admin/groups.html.twig',
             [
                 'form' => $form,
+                'prefix' => ScimGroupKey::UNLINKED_CUSTOM_PREFIX,
             ],
         );
     }
@@ -124,6 +126,7 @@ class AdminGroupsController extends AbstractController
             'user/admin/groups.html.twig',
             [
                 'form' => $form,
+                'prefix' => ScimGroupKey::UNLINKED_CUSTOM_PREFIX,
             ],
             new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY),
         );

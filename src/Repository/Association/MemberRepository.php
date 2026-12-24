@@ -124,6 +124,32 @@ class MemberRepository extends ServiceEntityRepository
     }
 
     /**
+     * Every member's SCIM id, in one query, for a group sweep that resolves many overlapping
+     * memberships. Loading this map once avoids re-querying and parameterizing thousands of
+     * ids for every status or body group.
+     *
+     * @return array<int, string> lidnr to SCIM id
+     */
+    public function findAllScimIds(): array
+    {
+        $rows = $this->createQueryBuilder('m')
+            ->select(
+                'm.lidnr AS lidnr',
+                'm.scimId AS scimId',
+            )
+            ->where('m.scimId IS NOT NULL')
+            ->getQuery()
+            ->getScalarResult();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $ids[(int) $row['lidnr']] = (string) $row['scimId'];
+        }
+
+        return $ids;
+    }
+
+    /**
      * The SCIM ids of the given members that have one. A group's membership is only resolvable
      * once every member has an id; the caller dispatches the user syncs of the missing members,
      * and the group is synced again once they have ids.

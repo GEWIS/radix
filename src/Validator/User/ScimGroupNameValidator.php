@@ -60,33 +60,17 @@ final class ScimGroupNameValidator extends ConstraintValidator
         }
 
         $group = $this->groupFromContext();
-        $characters = $value;
-        if (null !== $group?->body) {
-            $prefix = ScimGroupKey::bodyPrefix($group->body->abbr);
-            if (
-                !str_starts_with(
-                    mb_strtoupper($value),
-                    mb_strtoupper($prefix),
-                )
-            ) {
-                $this->context->buildViolation(
-                    t(
-                        'The name must start with %prefix%.',
-                        ['%prefix%' => $prefix],
-                        'validators',
-                    )->getMessage(),
-                )
-                    ->setCode(ScimGroupName::PREFIX_ERROR)
-                    ->addViolation();
-
-                return;
-            }
-
-            $characters = mb_substr(
+        $prefix = ScimGroupKey::customPrefix($group?->body?->abbr);
+        $hasPrefix = str_starts_with(
+            mb_strtoupper($value),
+            mb_strtoupper($prefix),
+        );
+        $characters = $hasPrefix
+            ? mb_substr(
                 $value,
                 mb_strlen($prefix),
-            );
-        }
+            )
+            : $value;
 
         if (
             1 !== preg_match(
@@ -121,6 +105,20 @@ final class ScimGroupNameValidator extends ConstraintValidator
                 )->getMessage(),
             )
                 ->setCode(ScimGroupName::DERIVED_NAME_ERROR)
+                ->addViolation();
+
+            return;
+        }
+
+        if (!$hasPrefix) {
+            $this->context->buildViolation(
+                t(
+                    'The name must start with %prefix%.',
+                    ['%prefix%' => $prefix],
+                    'validators',
+                )->getMessage(),
+            )
+                ->setCode(ScimGroupName::PREFIX_ERROR)
                 ->addViolation();
 
             return;
