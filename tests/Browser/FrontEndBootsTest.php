@@ -32,6 +32,8 @@ final class FrontEndBootsTest extends BrowserTestCase
             [
                 'gewis-day',
                 'gewis-night',
+                'gewis-winter-day',
+                'gewis-winter-night',
             ],
         );
     }
@@ -52,5 +54,56 @@ final class FrontEndBootsTest extends BrowserTestCase
         $client->waitFor('[data-bs-theme-value][aria-pressed="true"]');
 
         self::assertSelectorExists('[data-bs-theme-value][aria-pressed="true"]');
+    }
+
+    /**
+     * The special themes are hidden until the Konami code unlocks them. The test clears the browser's storage first so
+     * a previous run cannot leave them unlocked, and clears it again so the next test starts with the default.
+     */
+    public function testTheKonamiCodeUnlocksTheSpecialThemes(): void
+    {
+        $client = static::createPantherClient();
+        $client->request(
+            'GET',
+            '/en/',
+        );
+        $client->executeScript('window.localStorage.clear();');
+        $client->reload();
+        $client->waitFor('nav.navbar-gewis');
+
+        self::assertTrue(
+            $client->executeScript('return document.querySelector("[data-theme-unlocked-section]").hidden;'),
+        );
+
+        $client->executeScript(<<<'JS'
+            document.activeElement?.blur();
+            const keys = [
+                'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+                'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
+                'b', 'a',
+            ];
+            for (const key of keys) {
+                window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+            }
+            JS);
+
+        $client->waitFor('[data-theme-unlocked-section]:not([hidden])');
+        self::assertSame(
+            'gewis-terminal',
+            $client->executeScript('return document.documentElement.getAttribute("data-bs-theme");'),
+        );
+        self::assertFalse(
+            $client->executeScript('return document.querySelector("[data-theme-unlocked-section]").hidden;'),
+        );
+        self::assertSame(
+            ['gewis-terminal'],
+            $client->executeScript(<<<'JS'
+                return Array.from(document.querySelectorAll('[data-theme-unlocked]'))
+                    .filter((button) => !button.hidden)
+                    .map((button) => button.getAttribute('data-bs-theme-value'));
+                JS),
+        );
+
+        $client->executeScript('window.localStorage.clear();');
     }
 }

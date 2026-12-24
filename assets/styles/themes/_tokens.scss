@@ -1,0 +1,9 @@
+@each $name, $palette in $theme-palettes {
+    @include color-mode($name) {
+        @include theme-root-tokens($palette);
+    }
+
+    @include theme-scope($name) {
+        @include theme-components($palette);
+    }
+}

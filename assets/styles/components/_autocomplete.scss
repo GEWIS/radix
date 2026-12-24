@@ -30,13 +30,11 @@
     box-shadow: 0 0 0 0.25rem #{rgba($gewis-red, 0.25)};
 }
 
-// Bootstrap floats the label over the wrapper and reserves room for it there, but the box that draws the content is
-// the control inside, which knows nothing about that and lays its chips over the label. Move the reserved space onto
-// the control, and drop the wrapper's fixed height so it can grow as chips wrap onto a second row. The bottom padding
-// is smaller than Bootstrap's so an empty control still lines up with the plain inputs above it.
+// Bootstrap floats the label over the wrapper and reserves space for it there, but the inner control lays its chips
+// over the label. Move the reserved space to the control and drop the wrapper's fixed height so it grows as chips
+// wrap. The bottom padding is smaller than Bootstrap's so an empty control aligns with plain inputs above it.
 //
-// The second selector repeats the one the vendor theme uses to pad a control that has items, which is more
-// specific than the first.
+// The second selector repeats the vendor theme's selector for a control with items, which is more specific.
 .form-floating > .ts-wrapper {
     height: auto;
 }

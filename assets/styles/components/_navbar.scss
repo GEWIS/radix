@@ -24,11 +24,6 @@
         align-items: center;
     }
 
-    // Disable box-shadow if special notice is present.
-    //&:not(:has(+ .special-notice)) {
-    //    box-shadow: none;
-    //}
-
     .navbar-nav > .active > a,
     .navbar-nav > .active > button {
         background-color: var(--#{$prefix}navbar-bg-active);
@@ -53,7 +48,7 @@
             &:active,
             &.active {
                 --#{$prefix}dropdown-link-active-bg: #{$dropdown-link-active-bg};
-                --#{$prefix}dropdown-link-active-color: --#{$prefix}dropdown-link-color;
+                --#{$prefix}dropdown-link-active-color: var(--#{$prefix}dropdown-link-color);
             }
         }
     }

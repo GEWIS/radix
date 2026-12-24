@@ -1,0 +1,60 @@
+$cyberpunk-palette: map-get($theme-palettes, gewis-cyberpunk);
+$cyberpunk-accent: map-get($cyberpunk-palette, accent);
+$cyberpunk-heading: map-get($cyberpunk-palette, heading-color);
+$cyberpunk-navbar-bg: map-get($cyberpunk-palette, navbar-bg);
+
+@include theme-scope(gewis-cyberpunk) {
+    body {
+        background-image:
+            radial-gradient(circle at 15% 0, rgba($cyberpunk-accent, 0.16), transparent 42%),
+            radial-gradient(circle at 85% 12%, rgba($cyberpunk-heading, 0.12), transparent 40%);
+        background-attachment: fixed;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        text-shadow: 0 0 0.65rem rgba($cyberpunk-heading, 0.28);
+        letter-spacing: 0.03em;
+    }
+
+    ::selection {
+        background-color: $cyberpunk-heading;
+        color: color-contrast($cyberpunk-heading);
+    }
+
+    .panel {
+        box-shadow: 0 0 1rem rgba($cyberpunk-accent, 0.12);
+    }
+
+    .btn-gewis-primary,
+    .panel.panel-accent .btn {
+        box-shadow: 0 0 0.75rem rgba($cyberpunk-accent, 0.35);
+    }
+
+    .navbar-gewis {
+        background-image: linear-gradient(
+            90deg,
+            $cyberpunk-navbar-bg,
+            mix($cyberpunk-navbar-bg, $cyberpunk-accent, 8%)
+        );
+        border-bottom: 1px solid rgba($cyberpunk-accent, 0.45);
+
+        &.navbar-rainbow {
+            --#{$prefix}navbar-bg: #{$cyberpunk-navbar-bg};
+            background-image: linear-gradient(
+                90deg,
+                $cyberpunk-navbar-bg,
+                mix($cyberpunk-navbar-bg, $cyberpunk-accent, 12%),
+                $cyberpunk-navbar-bg
+            );
+            background-size: 100% 100%;
+            border-bottom-color: rgba($cyberpunk-accent, 0.75);
+            box-shadow: 0 0 1.25rem rgba($cyberpunk-heading, 0.25);
+            animation: none;
+        }
+    }
+}

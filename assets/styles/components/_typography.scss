@@ -1,5 +1,5 @@
 blockquote {
-    --#{$prefix}blockquote-bg: #{$panel-bg};
+    --#{$prefix}blockquote-bg: var(--#{$prefix}body-bg);
     --#{$prefix}blockquote-border-color: #{$panel-border-color};
 
     background: var(--#{$prefix}blockquote-bg);
@@ -16,7 +16,7 @@ blockquote {
     }
 }
 
-// Bootstrap's `primary` is its own blue here, so the brand red is a colour of its own.
+// Bootstrap's `primary` is its blue, so the brand red is defined as a separate colour.
 .text-gewis-primary {
     color: #{$gewis-red} !important;
 }

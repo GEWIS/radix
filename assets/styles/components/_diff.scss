@@ -13,7 +13,7 @@ $diff-background-old: #FBE1E1;
         width: 100%;
         word-break: break-all;
         border: 1px solid #DDDDDD;
-        border-radius: 3px;
+        border-radius: var(--#{$prefix}border-radius-sm);
 
         &.diff-combined {
             width: auto;
@@ -39,7 +39,7 @@ $diff-background-old: #FBE1E1;
                 del,
                 ins {
                     text-decoration: none;
-                    border-radius: 3px;
+                    border-radius: var(--#{$prefix}border-radius-sm);
                     padding: 0 0.1875em;
                 }
 
@@ -59,10 +59,6 @@ $diff-background-old: #FBE1E1;
                     background: $diff-background-old;
                 }
 
-                /* .rep {
-                    background: #FDF2D0;
-                } */
-
                 .new.none,
                 .old.none,
                 .rep.none {
@@ -79,13 +75,6 @@ $diff-background-old: #FBE1E1;
             padding: 1px 2px;
             background: #FFFFFF;
         }
-
-        /* Disabled to enable selecting empty rows using `<br>` */
-        /* td:empty:after,
-        th:empty:after {
-            content: " ";
-            visibility: hidden;
-        } */
 
         td a,
         th a {

@@ -8,7 +8,7 @@
     >
         <span class="fas fa-gear"></span>
     </button>
-    <ul class="dropdown-menu dropdown-menu-end">
+    <ul class="dropdown-menu dropdown-menu-end" data-controller="theme-switcher">
         <li>
             <h6 class="dropdown-header">{{ 'Language'|trans }}</h6>
         </li>
@@ -41,7 +41,7 @@
             <h6 class="dropdown-header">{{ 'Theme'|trans }}</h6>
         </li>
         <li>
-            <div class="nav-menu-segmented" data-controller="theme-switcher">
+            <div class="nav-menu-segmented">
                 <twig:Application:Button variant="" data-bs-theme-value="gewis-day" aria-pressed="false"
                         data-action="theme-switcher#select">
                     <span class="fas fa-sun" aria-hidden="true"></span>
@@ -56,6 +56,49 @@
                         data-action="theme-switcher#select">
                     <span class="fas fa-star-half-stroke" aria-hidden="true"></span>
                     {{ 'Auto'|trans }}
+                </twig:Application:Button>
+            </div>
+        </li>
+        <li data-theme-unlocked-section hidden><hr class="dropdown-divider"></li>
+        <li data-theme-unlocked-section hidden>
+            <h6 class="dropdown-header">{{ 'Special themes'|trans }}</h6>
+        </li>
+        <li data-theme-unlocked-section hidden>
+            <div class="nav-menu-segmented nav-menu-theme-grid">
+                <twig:Application:Button variant="" data-bs-theme-value="gewis-retro" aria-pressed="false"
+                        data-action="theme-switcher#select" data-theme-unlocked="gewis-retro" hidden>
+                    <span class="fas fa-desktop" aria-hidden="true"></span>
+                    {{ 'Retro PC'|trans }}
+                </twig:Application:Button>
+                <twig:Application:Button variant="" data-bs-theme-value="gewis-cyberpunk" aria-pressed="false"
+                        data-action="theme-switcher#select" data-theme-unlocked="gewis-cyberpunk" hidden>
+                    <span class="fas fa-bolt" aria-hidden="true"></span>
+                    {{ 'Cyberpunk'|trans }}
+                </twig:Application:Button>
+                <twig:Application:Button variant="" data-bs-theme-value="gewis-terminal" aria-pressed="false"
+                        data-action="theme-switcher#select" data-theme-unlocked="gewis-terminal" hidden>
+                    <span class="fas fa-terminal" aria-hidden="true"></span>
+                    {{ 'Terminal'|trans }}
+                </twig:Application:Button>
+                <twig:Application:Button variant="" data-bs-theme-value="gewis-latex" aria-pressed="false"
+                        data-action="theme-switcher#select" data-theme-unlocked="gewis-latex" hidden>
+                    <span class="fas fa-square-root-variable" aria-hidden="true"></span>
+                    {{ 'LaTeX'|trans }}
+                </twig:Application:Button>
+                <twig:Application:Button variant="" data-bs-theme-value="gewis-sudosos" aria-pressed="false"
+                        data-action="theme-switcher#select" data-theme-unlocked="gewis-sudosos" hidden>
+                    <span class="fas fa-beer-mug-empty" aria-hidden="true"></span>
+                    {{ 'SudoSOS'|trans }}
+                </twig:Application:Button>
+                <twig:Application:Button variant="" data-bs-theme-value="gewis-hubble" aria-pressed="false"
+                        data-action="theme-switcher#select" data-theme-unlocked="gewis-hubble" hidden>
+                    <svg class="nav-menu-theme-icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none"
+                         aria-hidden="true" focusable="false">
+                        <path fill="currentColor" d="M2.84 16.36C2.8 15.68 2.96 15.2 3.4 14.84C3.92 15.36 5.12 16 6.44 16.28C8.08 16.32 9.68 16.24 10.92 16.12C12.32 16 13.52 15.52 14.36 14.92C15.04 14.24 15.36 13.6 15.88 13.32C16.64 13.12 17.6 12.72 18.36 12.44C19.2 12 19.92 11.12 20.84 10.76C21.44 10.56 22.4 11.04 22.6 12.28C22.56 14 22.16 16.8 21.08 18.36C20.4 19.36 19.68 20.16 19 20.84C18 21.12 16.8 21.28 15.72 21.24C13.6 21.24 11.68 21.24 10.04 21.24C8.24 21.2 6.56 21.16 5.56 21.08C4.56 20.88 2.96 19.76 2.84 17.96C2.8 17.44 2.84 16.88 2.84 16.36Z"/>
+                        <path fill="currentColor" d="M5.16 13.16C4.88 12.56 3.84 11.76 3.08 11.16C2.92 10.56 3.36 10 4.12 9.8C3.52 8.96 3.04 7.52 3.84 6.32C4.24 5.84 5.28 6.08 6.6 7.4C7.52 6.48 8.96 5.48 10.8 5.48C12.8 5.48 14.56 7.04 15.12 9.36C15.52 11.12 14.88 12.4 14.28 13.16L15.32 13.4L13.96 14.6C12.8 15.2 11.6 15.68 10.24 15.8C8.48 15.92 6.4 15.84 4.96 15.2C4.32 14.96 3.92 14.56 3.8 14.28C4 13.68 4.48 13.36 5.16 13.16Z"/>
+                        <ellipse cx="8.96" cy="9.49" rx="7.18" ry="6.54" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width=".62"/>
+                    </svg>
+                    {{ 'Hubble'|trans }}
                 </twig:Application:Button>
             </div>
         </li>

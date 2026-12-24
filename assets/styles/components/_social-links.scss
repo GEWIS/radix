@@ -8,7 +8,7 @@
     .social-links-icon {
         width: 1.125rem;
         text-align: center;
-        color: var(--bs-secondary-color);
+        color: var(--#{$prefix}secondary-color);
     }
 }
 
@@ -20,12 +20,12 @@
     font-size: 1.125rem;
 
     a {
-        color: var(--bs-secondary-color);
+        color: var(--#{$prefix}secondary-color);
         text-decoration: none;
 
         &:hover,
         &:focus {
-            color: var(--bs-link-hover-color);
+            color: var(--#{$prefix}link-hover-color);
         }
     }
 }

@@ -1,5 +1,4 @@
-// One comment and its replies, as the comment-thread component renders them: the poll discussion and the meeting
-// document discussion share these.
+// One comment and its replies. The poll discussion and the meeting document discussion share these styles.
 .comment {
     padding-top: 0.75rem;
     scroll-margin-top: 6rem;
@@ -47,7 +46,7 @@
     }
 }
 
-// Added to the write buttons while their request is in flight: pointer-events: none keeps a double click from
+// Added to the write buttons while their request is pending. pointer-events: none prevents a double click from
 // posting the same comment twice.
 .comment-btn-busy {
     pointer-events: none;

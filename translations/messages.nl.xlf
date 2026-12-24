@@ -2527,7 +2527,7 @@
       </trans-unit>
       <trans-unit id="bCyP.6D" resname="Cosmetics">
         <source>Cosmetics</source>
-        <target>Opsmuk</target>
+        <target>Cosmetica</target>
       </trans-unit>
       <trans-unit id="LTGw.px" resname="Costs">
         <source>Costs</source>
@@ -2676,6 +2676,14 @@
       <trans-unit id="ql421nq" resname="Custom">
         <source>Custom</source>
         <target>Aangepast</target>
+      </trans-unit>
+      <trans-unit id="NyQAmOE" resname="Cyberpunk">
+        <source>Cyberpunk</source>
+        <target>Cyberpunk</target>
+      </trans-unit>
+      <trans-unit id="vdk9OsE" resname="Cyberpunk theme unlocked">
+        <source>Cyberpunk theme unlocked</source>
+        <target>Cyberpunkthema ontgrendeld</target>
       </trans-unit>
       <trans-unit id="845OMMC" resname="DQL documentation">
         <source>DQL documentation</source>
@@ -4445,6 +4453,14 @@
         <source>How versions work</source>
         <target state="translated">Hoe versies werken</target>
       </trans-unit>
+      <trans-unit id="awAZOUu" resname="Hubble">
+        <source>Hubble</source>
+        <target state="translated">Hubble</target>
+      </trans-unit>
+      <trans-unit id="J2pJQu_" resname="Hubble theme unlocked">
+        <source>Hubble theme unlocked</source>
+        <target state="translated">Hubble-thema ontgrendeld</target>
+      </trans-unit>
       <trans-unit id="a7nK6J2" resname="I agree to the">
         <source>I agree to the</source>
         <target>Ik ga akkoord met het</target>
@@ -4904,6 +4920,14 @@
       <trans-unit id="FHllCNm" resname="LEGACY Onderwijscommissaris">
         <source>LEGACY Onderwijscommissaris</source>
         <target state="translated">Onderwijscommissaris</target>
+      </trans-unit>
+      <trans-unit id="l57skSj" resname="LaTeX">
+        <source>LaTeX</source>
+        <target>LaTeX</target>
+      </trans-unit>
+      <trans-unit id="6rgS5Pv" resname="LaTeX theme unlocked">
+        <source>LaTeX theme unlocked</source>
+        <target>LaTeX-thema ontgrendeld</target>
       </trans-unit>
       <trans-unit id="YqI5TFM" resname="Labels">
         <source>Labels</source>
@@ -7933,6 +7957,14 @@
         <source>Retired fraternities</source>
         <target state="translated">Disputen met pensioen</target>
       </trans-unit>
+      <trans-unit id="_HH6pb4" resname="Retro PC">
+        <source>Retro PC</source>
+        <target>Retro-pc</target>
+      </trans-unit>
+      <trans-unit id="z2xLtp5" resname="Retro PC theme unlocked">
+        <source>Retro PC theme unlocked</source>
+        <target>Retro-pcthema ontgrendeld</target>
+      </trans-unit>
       <trans-unit id="gpKdPTJ" resname="Return to registration form">
         <source>Return to registration form</source>
         <target state="translated">Terug naar inschrijfformulier</target>
@@ -8793,6 +8825,10 @@
         <source>Special cases (secretary use only)</source>
         <target state="translated">Bijzondere gevallen (alleen voor de secretaris)</target>
       </trans-unit>
+      <trans-unit id="P.BznWg" resname="Special themes">
+        <source>Special themes</source>
+        <target>Speciale thema's</target>
+      </trans-unit>
       <trans-unit id="U_RKQ4r" resname="Sports">
         <source>Sports</source>
         <target>Sport</target>
@@ -8985,6 +9021,10 @@
         <source>SudoSOS</source>
         <target>SudoSOS</target>
       </trans-unit>
+      <trans-unit id="NJbTNpK" resname="SudoSOS theme unlocked">
+        <source>SudoSOS theme unlocked</source>
+        <target>SudoSOS-thema ontgrendeld</target>
+      </trans-unit>
       <trans-unit id="vXPwdnW" resname="Summaries">
         <source>Summaries</source>
         <target state="translated">Samenvattingen</target>
@@ -9088,6 +9128,14 @@
       <trans-unit id="0Na.CeY" resname="Taking proposals">
         <source>Taking proposals</source>
         <target state="translated">Neemt voorstellen aan</target>
+      </trans-unit>
+      <trans-unit id="w4PcUT2" resname="Terminal">
+        <source>Terminal</source>
+        <target>Terminal</target>
+      </trans-unit>
+      <trans-unit id="MSwckN8" resname="Terminal theme unlocked">
+        <source>Terminal theme unlocked</source>
+        <target>Terminalthema ontgrendeld</target>
       </trans-unit>
       <trans-unit id="OyEm9xf" resname="Terminate">
         <source>Terminate</source>

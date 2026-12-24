@@ -57,7 +57,7 @@
         inline-size: var(--#{$prefix}form-stepper-num-size);
         block-size: var(--#{$prefix}form-stepper-num-size);
         border: 2px solid var(--#{$prefix}border-color);
-        border-radius: 50%;
+        border-radius: var(--#{$prefix}border-radius-pill);
         background-color: var(--#{$prefix}body-bg);
         font-weight: 600;
         line-height: 1;
@@ -119,7 +119,7 @@ $form-switch-bg-image-night: url("data:image/svg+xml,<svg xmlns='http://www.w3.o
 }
 
 // A focused off-switch keeps its neutral thumb instead of Bootstrap's blue focus circle; the red focus ring above is
-// signal enough. The night theme's own light thumb (below) still wins there.
+// sufficient. The night theme's light thumb (below) still wins there.
 .form-switch .form-check-input:focus:not(:checked) {
     --#{$prefix}form-switch-bg: #{escape-svg($form-switch-bg-image)};
 }
@@ -137,7 +137,7 @@ $form-switch-bg-image-night: url("data:image/svg+xml,<svg xmlns='http://www.w3.o
     flex: none;
     inline-size: 1.5rem;
     block-size: 1.5rem;
-    border-radius: 0.45rem;
+    border-radius: var(--#{$prefix}border-radius);
     background-color: var(--#{$prefix}form-stepper-accent-subtle, #{rgba($gewis-red, 0.12)});
     color: $gewis-red;
     font-size: 0.7rem;
@@ -146,7 +146,7 @@ $form-switch-bg-image-night: url("data:image/svg+xml,<svg xmlns='http://www.w3.o
     &--muted {
         inline-size: 1.25rem;
         block-size: 1.25rem;
-        border-radius: 0.4rem;
+        border-radius: var(--#{$prefix}border-radius-sm);
         background-color: var(--#{$prefix}secondary-bg);
         color: var(--#{$prefix}secondary-color);
         font-size: 0.65rem;

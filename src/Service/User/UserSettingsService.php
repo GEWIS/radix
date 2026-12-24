@@ -6,6 +6,7 @@ namespace App\Service\User;
 
 use App\Entity\Application\Enums\NotificationEmailFrequency;
 use App\Entity\User\DataExportRequest;
+use App\Entity\User\Enums\Theme;
 use App\Entity\User\User;
 use App\Entity\User\UserSettings;
 use App\Repository\User\NotificationEmailSubscriptionRepository;
@@ -57,6 +58,18 @@ final readonly class UserSettingsService
         bool $disabled,
     ): void {
         $settings->disableCosmetics = $disabled;
+
+        $this->entityManager->flush();
+    }
+
+    public function saveTheme(
+        UserSettings $settings,
+        Theme $theme,
+    ): void {
+        $settings->theme = $theme;
+        if ($theme->isSpecial()) {
+            $settings->unlockTheme($theme);
+        }
 
         $this->entityManager->flush();
     }

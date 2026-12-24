@@ -1,10 +1,6 @@
 :root,
 [data-bs-theme="gewis-day"] {
-    // Note: Custom variable values only support SassScript inside `#{}`.
-
-    // Colors
-    //
-    // Generate palettes for full colors, grays, and theme colors.
+    color-scheme: light;
 
     @each $color, $value in $colors {
         --#{$prefix}#{$color}: #{$value};
@@ -34,18 +30,18 @@
         --#{$prefix}#{$color}-border-subtle: #{$value};
     }
 
+    --#{$prefix}orange-bg-subtle: #{$orange-100};
+    --#{$prefix}orange-border-subtle: #{$orange-200};
+    --#{$prefix}orange-text-emphasis: #{$orange-800};
+
     --#{$prefix}white-rgb: #{to-rgb($white)};
     --#{$prefix}black-rgb: #{to-rgb($black)};
 
-    // Fonts
-
-    // Note: Use `inspect` for lists so that quoted items keep the quotes.
-    // See https://github.com/sass/sass/issues/2383#issuecomment-336349172
+    // Use inspect for lists so quoted items keep their quotes.
     --#{$prefix}font-sans-serif: #{inspect($font-family-sans-serif)};
     --#{$prefix}font-monospace: #{inspect($font-family-monospace)};
     --#{$prefix}gradient: #{$gradient};
 
-    // Root and body
     @if $font-size-root != null {
         --#{$prefix}root-font-size: #{$font-size-root};
     }
@@ -61,6 +57,8 @@
     --#{$prefix}body-color-rgb: #{to-rgb($body-color)};
     --#{$prefix}body-bg: #{$body-bg};
     --#{$prefix}body-bg-rgb: #{to-rgb($body-bg)};
+    --#{$prefix}page-bg: #{$page-bg};
+    --#{$prefix}panel-header-color: #{$panel-header-color};
 
     --#{$prefix}emphasis-color: #{$body-emphasis-color};
     --#{$prefix}emphasis-color-rgb: #{to-rgb($body-emphasis-color)};
@@ -110,7 +108,6 @@
     --#{$prefix}box-shadow-lg: #{$box-shadow-lg};
     --#{$prefix}box-shadow-inset: #{$box-shadow-inset};
 
-    // Focus styles
     --#{$prefix}focus-ring-width: #{$focus-ring-width};
     --#{$prefix}focus-ring-opacity: #{$focus-ring-opacity};
     --#{$prefix}focus-ring-color: #{$focus-ring-color};
@@ -128,9 +125,8 @@
     --#{$prefix}body-color-rgb: #{to-rgb($body-color-dark)};
     --#{$prefix}body-bg: #{$body-bg-dark};
     --#{$prefix}body-bg-rgb: #{to-rgb($body-bg-dark)};
-
-    //--#{$prefix}emphasis-color: #{$body-emphasis-color-dark};
-    //--#{$prefix}emphasis-color-rgb: #{to-rgb($body-emphasis-color-dark)};
+    --#{$prefix}page-bg: #{$page-bg-dark};
+    --#{$prefix}btn-close-filter: #{$btn-close-filter-dark};
 
     --#{$prefix}secondary-color: #{$body-secondary-color-dark};
     --#{$prefix}secondary-color-rgb: #{to-rgb($body-secondary-color-dark)};
@@ -154,17 +150,14 @@
         --#{$prefix}#{$color}-border-subtle: #{$value};
     }
 
+    --#{$prefix}orange-bg-subtle: #{$orange-900};
+    --#{$prefix}orange-border-subtle: #{$orange-700};
+    --#{$prefix}orange-text-emphasis: #{$orange-300};
+
     --#{$prefix}heading-color: #{$headings-color-dark};
 
     --#{$prefix}code-color: #{$code-color-dark};
-    //--#{$prefix}highlight-color: #{$mark-color-dark};
-    //--#{$prefix}highlight-bg: #{$mark-bg-dark};
 
     --#{$prefix}border-color: #{$border-color-dark};
     --#{$prefix}border-color-translucent: #{$border-color-translucent-dark};
-
-    //--#{$prefix}form-valid-color: #{$form-valid-color-dark};
-    //--#{$prefix}form-valid-border-color: #{$form-valid-border-color-dark};
-    //--#{$prefix}form-invalid-color: #{$form-invalid-color-dark};
-    //--#{$prefix}form-invalid-border-color: #{$form-invalid-border-color-dark};
 }

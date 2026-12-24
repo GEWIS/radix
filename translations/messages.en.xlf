@@ -2677,6 +2677,14 @@
         <source>Custom</source>
         <target>Custom</target>
       </trans-unit>
+      <trans-unit id="NyQAmOE" resname="Cyberpunk">
+        <source>Cyberpunk</source>
+        <target>Cyberpunk</target>
+      </trans-unit>
+      <trans-unit id="vdk9OsE" resname="Cyberpunk theme unlocked">
+        <source>Cyberpunk theme unlocked</source>
+        <target>Cyberpunk theme unlocked</target>
+      </trans-unit>
       <trans-unit id="845OMMC" resname="DQL documentation">
         <source>DQL documentation</source>
         <target state="translated">DQL documentation</target>
@@ -4445,6 +4453,14 @@
         <source>How versions work</source>
         <target state="translated">How versions work</target>
       </trans-unit>
+      <trans-unit id="awAZOUu" resname="Hubble">
+        <source>Hubble</source>
+        <target state="translated">Hubble</target>
+      </trans-unit>
+      <trans-unit id="J2pJQu_" resname="Hubble theme unlocked">
+        <source>Hubble theme unlocked</source>
+        <target state="translated">Hubble theme unlocked</target>
+      </trans-unit>
       <trans-unit id="a7nK6J2" resname="I agree to the">
         <source>I agree to the</source>
         <target>I agree to the</target>
@@ -4904,6 +4920,14 @@
       <trans-unit id="FHllCNm" resname="LEGACY Onderwijscommissaris">
         <source>LEGACY Onderwijscommissaris</source>
         <target state="translated">Education Officer</target>
+      </trans-unit>
+      <trans-unit id="l57skSj" resname="LaTeX">
+        <source>LaTeX</source>
+        <target>LaTeX</target>
+      </trans-unit>
+      <trans-unit id="6rgS5Pv" resname="LaTeX theme unlocked">
+        <source>LaTeX theme unlocked</source>
+        <target>LaTeX theme unlocked</target>
       </trans-unit>
       <trans-unit id="YqI5TFM" resname="Labels">
         <source>Labels</source>
@@ -7933,6 +7957,14 @@
         <source>Retired fraternities</source>
         <target state="translated">Retired fraternities</target>
       </trans-unit>
+      <trans-unit id="_HH6pb4" resname="Retro PC">
+        <source>Retro PC</source>
+        <target>Retro PC</target>
+      </trans-unit>
+      <trans-unit id="z2xLtp5" resname="Retro PC theme unlocked">
+        <source>Retro PC theme unlocked</source>
+        <target>Retro PC theme unlocked</target>
+      </trans-unit>
       <trans-unit id="gpKdPTJ" resname="Return to registration form">
         <source>Return to registration form</source>
         <target state="translated">Return to registration form</target>
@@ -8793,6 +8825,10 @@
         <source>Special cases (secretary use only)</source>
         <target state="translated">Special cases (secretary use only)</target>
       </trans-unit>
+      <trans-unit id="P.BznWg" resname="Special themes">
+        <source>Special themes</source>
+        <target>Special themes</target>
+      </trans-unit>
       <trans-unit id="U_RKQ4r" resname="Sports">
         <source>Sports</source>
         <target>Sports</target>
@@ -8985,6 +9021,10 @@
         <source>SudoSOS</source>
         <target state="translated">SudoSOS</target>
       </trans-unit>
+      <trans-unit id="NJbTNpK" resname="SudoSOS theme unlocked">
+        <source>SudoSOS theme unlocked</source>
+        <target>SudoSOS theme unlocked</target>
+      </trans-unit>
       <trans-unit id="vXPwdnW" resname="Summaries">
         <source>Summaries</source>
         <target state="translated">Summaries</target>
@@ -9088,6 +9128,14 @@
       <trans-unit id="0Na.CeY" resname="Taking proposals">
         <source>Taking proposals</source>
         <target state="translated">Taking proposals</target>
+      </trans-unit>
+      <trans-unit id="w4PcUT2" resname="Terminal">
+        <source>Terminal</source>
+        <target>Terminal</target>
+      </trans-unit>
+      <trans-unit id="MSwckN8" resname="Terminal theme unlocked">
+        <source>Terminal theme unlocked</source>
+        <target>Terminal theme unlocked</target>
       </trans-unit>
       <trans-unit id="OyEm9xf" resname="Terminate">
         <source>Terminate</source>

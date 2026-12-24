@@ -115,7 +115,7 @@
 
     &:hover,
     &.is-dragging {
-        border-color: $brand-primary;
+        border-color: $gewis-red;
         background-color: var(--#{$prefix}secondary-bg);
     }
 }

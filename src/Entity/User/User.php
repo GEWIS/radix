@@ -9,6 +9,7 @@ use App\Entity\Association\Member as MemberModel;
 use App\Entity\Register\Enums\MembershipTypes;
 use App\Entity\User\Enums\ColourVision;
 use App\Entity\User\Enums\PhotoVisibility;
+use App\Entity\User\Enums\Theme;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\Traits\BackupCodeAwareTrait;
 use App\Repository\User\UserRepository;
@@ -365,6 +366,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public function getColourVision(): ColourVision
     {
         return $this->settings->colourVision ?? ColourVision::Default;
+    }
+
+    /**
+     * The theme this member last chose on a signed-in device, or null when only the browser has a choice stored.
+     */
+    public function getTheme(): ?Theme
+    {
+        return $this->settings->theme ?? null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getUnlockedThemeValues(): array
+    {
+        return $this->settings?->getUnlockedThemeValues() ?? [];
+    }
+
+    public function hasUnlockedTheme(Theme $theme): bool
+    {
+        return null !== $this->settings
+            && $this->settings->hasUnlockedTheme($theme);
     }
 
     /**

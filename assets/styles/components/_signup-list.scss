@@ -1,4 +1,4 @@
-// A list's steps on the inventory: a small link per step, with a dot that fills once the step is filled in.
+// A step of the sign-up list on the inventory: a small link with a dot that fills once the step is filled in.
 .signup-list-step {
     display: inline-flex;
     align-items: center;
@@ -21,7 +21,7 @@
         inline-size: 0.55rem;
         block-size: 0.55rem;
         border: 1px solid currentcolor;
-        border-radius: 50%;
+        border-radius: var(--#{$prefix}border-radius-pill);
     }
 
     &.is-done::before {

@@ -46,6 +46,7 @@ final class SudoAreaTest extends TestCase
         yield 'signing in' => ['/en/user/login'];
         yield 'confirming sudo' => ['/en/user/sudo'];
         yield 'the cosmetics every page fetches' => ['/en/user/cosmetics'];
+        yield 'the theme every page saves' => ['/en/user/theme'];
         yield 'a live component' => ['/en/_components'];
         yield 'the front page' => ['/en'];
         yield 'an unknown locale' => ['/de/admin'];

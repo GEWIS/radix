@@ -6,7 +6,7 @@
 
 .admin-approvable-overview {
     .overview-header,
-    .overview-sidebar, {
+    .overview-sidebar {
         @include media-breakpoint-down(sm) {
             display: none !important;
         }

@@ -1,5 +1,3 @@
-@import '../_variables.scss';
-
 .decision-reference {
     color: $gewis-red;
     font-weight: 600;
@@ -8,14 +6,11 @@
 .decision-meeting {
     display: inline-block;
     width: 100%;
-    color: $brand-primary;
+    color: $gewis-red;
 
     @include media-breakpoint-up(md) {
-        & {
-            display: inline-block;
-            text-align: right;
-            width: 130px;
-        }
+        width: 130px;
+        text-align: right;
     }
 }
 
@@ -23,11 +18,9 @@
 // as its own paragraph.
 .decision-meeting + .decision-content {
     @include media-breakpoint-up(md) {
-        & {
-            display: inline-block;
-            vertical-align: top;
-            width: calc(100% - 135px);
-        }
+        display: inline-block;
+        width: calc(100% - 135px);
+        vertical-align: top;
     }
 }
 

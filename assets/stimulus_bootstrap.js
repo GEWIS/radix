@@ -7,6 +7,7 @@ import FlashToastsController from './controllers/application/flash_toasts_contro
 import NavDropdownController from './controllers/application/nav_dropdown_controller.ts';
 import NotificationsController from './controllers/application/notifications_controller.ts';
 import ThemeSwitcherController from './controllers/application/theme_switcher_controller.ts';
+import ThemeUnlockController from './controllers/application/theme_unlock_controller.ts';
 
 const app = startStimulusApp();
 
@@ -26,6 +27,7 @@ loadControllers(
         'nav-dropdown': NavDropdownController,
         'notifications': NotificationsController,
         'theme-switcher': ThemeSwitcherController,
+        'theme-unlock': ThemeUnlockController,
     },
     {
         // Application-wide, domain-agnostic controllers.

@@ -1,15 +1,15 @@
 .option-calendar {
-    // A tint rather than `--bs-tertiary-bg`, which is one flat token where the grid needs two steps of shade.
-    --option-calendar-shade-weak: rgba(var(--bs-body-color-rgb), 0.04);
-    --option-calendar-shade: rgba(var(--bs-body-color-rgb), 0.08);
+    // Bootstrap's tertiary background is not enough for two levels of shading.
+    --option-calendar-shade-weak: rgba(var(--#{$prefix}body-color-rgb), 0.04);
+    --option-calendar-shade: rgba(var(--#{$prefix}body-color-rgb), 0.08);
 
     &__grid {
         --option-calendar-day-min-height: 7rem;
 
         display: flex;
         flex-direction: column;
-        border: 1px solid var(--bs-border-color);
-        border-radius: var(--bs-border-radius);
+        border: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+        border-radius: var(--#{$prefix}border-radius);
         overflow: hidden;
     }
 
@@ -24,16 +24,16 @@
         font-size: 0.75rem;
         font-weight: 600;
         text-transform: uppercase;
-        color: var(--bs-secondary-color);
-        background-color: var(--bs-secondary-bg);
-        border-bottom: 1px solid var(--bs-border-color);
+        color: var(--#{$prefix}secondary-color);
+        background-color: var(--#{$prefix}secondary-bg);
+        border-bottom: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
     }
 
     &__day {
         min-height: var(--option-calendar-day-min-height);
         padding: 0.35rem;
-        border-top: 1px solid var(--bs-border-color);
-        border-left: 1px solid var(--bs-border-color);
+        border-top: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
+        border-left: var(--#{$prefix}border-width) solid var(--#{$prefix}border-color);
         overflow: hidden;
 
         &:first-child {
@@ -41,12 +41,12 @@
         }
 
         // A day of a neighbouring month still shows its blocks: a week runs across the turn of a month, and a body
-        // requesting the 31st has to see it from both sides.
+        // that requests the 31st sees it in both months.
         &--outside {
             background-color: var(--option-calendar-shade-weak);
 
             .option-calendar__daynumber {
-                color: var(--bs-secondary-color);
+                color: var(--#{$prefix}secondary-color);
             }
         }
 
@@ -55,10 +55,10 @@
         }
 
         &--today {
-            box-shadow: inset 0 0 0 2px var(--bs-primary);
+            box-shadow: inset 0 0 0 2px var(--#{$prefix}primary);
 
             .option-calendar__daynumber {
-                color: var(--bs-primary);
+                color: var(--#{$prefix}primary);
                 font-weight: 700;
             }
         }
@@ -74,8 +74,8 @@
     // `border-color` alone and would lose to this shorthand on source order.
     &__entry,
     &__swatch {
-        border: 1px solid transparent;
-        border-radius: var(--bs-border-radius-sm);
+        border: var(--#{$prefix}border-width) solid transparent;
+        border-radius: var(--#{$prefix}border-radius-sm);
     }
 
     &__entry {
@@ -108,20 +108,20 @@
         &--fixed {
             --option-calendar-rank-bg: rgba(255, 255, 255, 0.25);
 
-            background-color: var(--bs-success);
+            background-color: var(--#{$prefix}success);
             color: #FFFFFF;
         }
 
         &--reserved {
-            background-color: var(--bs-info-bg-subtle);
-            color: var(--bs-info-text-emphasis);
-            border-color: var(--bs-info-border-subtle);
+            background-color: var(--#{$prefix}info-bg-subtle);
+            color: var(--#{$prefix}info-text-emphasis);
+            border-color: var(--#{$prefix}info-border-subtle);
         }
 
         &--requested {
-            background-color: var(--bs-warning-bg-subtle);
-            color: var(--bs-warning-text-emphasis);
-            border-color: var(--bs-warning-border-subtle);
+            background-color: var(--#{$prefix}warning-bg-subtle);
+            color: var(--#{$prefix}warning-text-emphasis);
+            border-color: var(--#{$prefix}warning-border-subtle);
         }
     }
 
@@ -129,14 +129,14 @@
         flex: 0 0 auto;
         min-width: 1rem;
         text-align: center;
-        border-radius: var(--bs-border-radius-sm);
+        border-radius: var(--#{$prefix}border-radius-sm);
         background-color: var(--option-calendar-rank-bg);
         font-variant-numeric: tabular-nums;
     }
 
     &__more {
         font-size: 0.7rem;
-        color: var(--bs-secondary-color);
+        color: var(--#{$prefix}secondary-color);
     }
 
     &__legend {
@@ -144,7 +144,7 @@
         flex-wrap: wrap;
         gap: 0.75rem;
         font-size: 0.75rem;
-        color: var(--bs-secondary-color);
+        color: var(--#{$prefix}secondary-color);
 
         li {
             display: flex;

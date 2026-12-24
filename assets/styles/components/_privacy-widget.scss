@@ -1,5 +1,5 @@
 .privacy-widget {
-    --#{$prefix}privacy-widget-bg: #{$body-bg};
+    --#{$prefix}privacy-widget-bg: var(--#{$prefix}body-bg);
 
     left: 0;
     bottom: 0;
@@ -21,7 +21,7 @@
         height: 3rem;
         cursor: pointer;
         opacity: 0.25;
-        transition: all 0.5s ease-in-out;
+        transition: opacity 0.5s ease-in-out, filter 0.5s ease-in-out;
 
         &:hover {
             opacity: 1;
@@ -40,7 +40,7 @@
         position: absolute;
         bottom: 3rem;
         left: -1rem;
-        border-radius: 0.375rem;
+        border-radius: var(--#{$prefix}border-radius);
 
         &:after {
             top: 100%;
@@ -70,7 +70,7 @@
         left: 0;
         bottom: 0;
         position: absolute;
-        border-radius: 1rem;
+        border-radius: var(--#{$prefix}border-radius-xl);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -92,11 +92,5 @@
     &[data-status="dnt"] .widget-popout strong > .status-dnt,
     &[data-status="unavailable"] .widget-popout strong > .status-unavailable {
         display: inline;
-    }
-}
-
-@include color-mode(gewis-night) {
-    .privacy-widget {
-        --#{$prefix}privacy-widget-bg: #{$body-bg-dark};
     }
 }
