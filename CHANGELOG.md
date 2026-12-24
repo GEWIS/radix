@@ -8,6 +8,18 @@ were made by separate applications on separate schedules and reading them as one
 
 The releases of the merged application. Tags and links point at this repository.
 
+### [v5.11.0](https://github.com/GEWIS/radix/tree/v5.11.0) (2026-12-24)
+* Added winter themes for December 24 to 31, which replace the day and night themes with winter colours.
+* Added the student number to the member projection and a stored query to list expiring studying members for renewal verification.
+* Changed the admin activity overview to always be scoped to the member and the bodies they are installed in.
+* Moved saved queries out of the register, which requires a manual data migration when deploying.
+* Fixed an issue where the empty state icon was not square.
+* Improved the snow effect, which now settles on panels and at the bottom of the viewport, pauses when the page is hidden or unfocused, and can be brushed away with the pointer.
+* Improved the festive effects to respect the reduced motion setting.
+* Improved the pagination of saved-query results and the untranslated-decision queue, which now updates without reloading the page.
+* Removed the Mailman integration.
+* Updated dependencies.
+
 ### [v5.10.0](https://github.com/GEWIS/radix/tree/v5.10.0) (2026-12-18)
 * Added discussions to meeting documents, with tags, a deadline and Agree/Disagree reactions.
 * Added videos and images to company and vacancy descriptions.
