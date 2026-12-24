@@ -20,6 +20,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use SortDirection;
 
 use function array_map;
+use function array_values;
 use function ctype_digit;
 use function mb_strtolower;
 use function strtolower;
@@ -30,12 +31,211 @@ use function trim;
  */
 class MemberRepository extends ServiceEntityRepository
 {
+    use ActiveMemberTrait;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct(
             $registry,
             Member::class,
         );
+    }
+
+    /**
+     * The lidnrs of the active members of one type. Active means the membership has not expired,
+     * the account is not hidden and not deleted, so a lapsed graduate drops out of the graduate
+     * like any other lapsed membership. `$type` null selects every active member.
+     *
+     * @return list<int>
+     */
+    public function findActiveLidnrsByType(?MembershipTypes $type): array
+    {
+        $qb = $this->createQueryBuilder('m')
+            ->select('m.lidnr')
+            ->where($this->activeMemberDql('m'));
+
+        if (null !== $type) {
+            $qb->andWhere('m.type = :type')
+                ->setParameter(
+                    'type',
+                    $type,
+                );
+        }
+
+        return array_values(array_map(
+            static fn (array $row): int => (int) $row['lidnr'],
+            $qb->getQuery()->getScalarResult(),
+        ));
+    }
+
+    /**
+     * The subset of the given lidnrs whose members are active: not deleted, not hidden and not
+     * expired. The custom groups push this subset, so a member who is no longer active in the
+     * register leaves the groups it is stored in.
+     *
+     * @param list<int> $lidnrs
+     *
+     * @return list<int>
+     */
+    public function findActiveLidnrs(array $lidnrs): array
+    {
+        if ([] === $lidnrs) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('m')
+            ->select('m.lidnr')
+            ->where('m.lidnr IN (:lidnrs)')
+            ->andWhere($this->activeMemberDql('m'))
+            ->setParameter(
+                'lidnrs',
+                array_values($lidnrs),
+            )
+            ->getQuery()
+            ->getScalarResult();
+
+        return array_values(array_map(
+            static fn (array $row): int => (int) $row['lidnr'],
+            $rows,
+        ));
+    }
+
+    /**
+     * The non-deleted members with a SCIM account whose expiration passed after their last push.
+     * The scheduled expiry sync uses this to push the transition without sweeping every member.
+     * The condition compares the expiration date with the last push rather than selecting a single
+     * day, so a run after downtime catches every expiry missed since the last successful push.
+     *
+     * @return list<Member>
+     */
+    public function findExpiredSinceLastSync(): array
+    {
+        return $this->createQueryBuilder('m')
+            ->where('m.deleted = false')
+            ->andWhere('m.scimId IS NOT NULL')
+            ->andWhere('m.expiration < :now')
+            ->andWhere('m.scimSyncedAt IS NULL OR m.scimSyncedAt < m.expiration')
+            ->setParameter(
+                'now',
+                new DateTimeImmutable(),
+            )
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Every member's SCIM id, in one query, for a group sweep that resolves many overlapping
+     * memberships. Loading this map once avoids re-querying and parameterizing thousands of
+     * ids for every status or body group.
+     *
+     * @return array<int, string> lidnr to SCIM id
+     */
+    public function findAllScimIds(): array
+    {
+        $rows = $this->createQueryBuilder('m')
+            ->select(
+                'm.lidnr AS lidnr',
+                'm.scimId AS scimId',
+            )
+            ->where('m.scimId IS NOT NULL')
+            ->getQuery()
+            ->getScalarResult();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $ids[(int) $row['lidnr']] = (string) $row['scimId'];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The SCIM ids of the given members that have one. A group's membership is only resolvable
+     * once every member has an id; the caller dispatches the user syncs of the missing members,
+     * and the group is synced again once they have ids.
+     *
+     * @param list<int> $lidnrs
+     *
+     * @return array<int, string> lidnr to SCIM id
+     */
+    public function findScimIds(array $lidnrs): array
+    {
+        if ([] === $lidnrs) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('m')
+            ->select(
+                'm.lidnr AS lidnr',
+                'm.scimId AS scimId',
+            )
+            ->where('m.scimId IS NOT NULL')
+            ->andWhere('m.lidnr IN (:lidnrs)')
+            ->setParameter(
+                'lidnrs',
+                array_values($lidnrs),
+            )
+            ->getQuery()
+            ->getScalarResult();
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $ids[(int) $row['lidnr']] = (string) $row['scimId'];
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The number of projected members, excluding deleted members.
+     */
+    public function countAllMembers(): int
+    {
+        return (int) $this->createQueryBuilder('m')
+            ->select('COUNT(m.lidnr)')
+            ->where('m.deleted = :false')
+            ->setParameter(
+                'false',
+                false,
+            )
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * The members with a recorded SCIM id and a completed push, excluding deleted members.
+     */
+    public function countSynced(): int
+    {
+        return (int) $this->createQueryBuilder('m')
+            ->select('COUNT(m.lidnr)')
+            ->where('m.scimId IS NOT NULL')
+            ->andWhere('m.scimSyncedAt IS NOT NULL')
+            ->andWhere('m.deleted = :false')
+            ->setParameter(
+                'false',
+                false,
+            )
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * The timestamp of the newest successful member push, or null when no member ever synced.
+     */
+    public function maxScimSyncedAt(): ?DateTimeImmutable
+    {
+        $row = $this->createQueryBuilder('m')
+            ->select('MAX(m.scimSyncedAt) AS lastSyncedAt')
+            ->getQuery()
+            ->getSingleResult();
+
+        // An aggregate loses the column's type mapping and comes back as a string.
+        if (null === $row['lastSyncedAt']) {
+            return null;
+        }
+
+        return new DateTimeImmutable($row['lastSyncedAt']);
     }
 
     /**

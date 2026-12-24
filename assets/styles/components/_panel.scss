@@ -66,6 +66,12 @@
     .panel-heading {
         padding: var(--#{$prefix}panel-spacer-y) var(--#{$prefix}panel-spacer-x);
 
+        // A heading with an action button is taller than one with only its title; reserving the
+        // default button height keeps the content of paired panels aligned.
+        &.panel-heading-aligned {
+            min-height: calc(2 * var(--#{$prefix}panel-spacer-y) + 2.375rem);
+        }
+
         + .panel-body {
             padding-top: 0;
         }

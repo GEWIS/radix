@@ -21,6 +21,7 @@ jobs:
     phpunit:
         name: PHPUnit
         runs-on: ubuntu-latest
+        timeout-minutes: 45
         permissions:
             contents: read
             # Reads the coverage artifact of the last successful run on main. The comparison only parses a JSON file
@@ -72,6 +73,23 @@ jobs:
                     APP_DEBUG: '0'
                 run: php scripts/test-databases.php 4
 
+            -   name: Build the lightweight SCIM server
+                run: docker build -t radix/scim-server:ci docker/scim-server
+
+            -   name: Start the lightweight SCIM server
+                run: docker run -d --name radix-scim-test -p 127.0.0.1:8000:8000 radix/scim-server:ci
+
+            -   name: Wait for the SCIM server
+                run: |
+                    for i in $(seq 1 30); do
+                      if curl --fail --silent http://127.0.0.1:8000/scim/v2/ServiceProviderConfig >/dev/null; then
+                        exit 0
+                      fi
+                      sleep 1
+                    done
+                    docker logs radix-scim-test
+                    exit 1
+
             # The default branch records the baseline a pull request is compared against. A missing artifact is not a
             # failure: the first run has nothing to compare against, and a fork cannot read one.
             -   name: Restore the coverage baseline
@@ -93,6 +111,8 @@ jobs:
                 env:
                     APP_ENV: test
                     APP_DEBUG: '0'
+                    SCIM_TEST_BASE_URL: http://127.0.0.1:8000/scim/v2
+                    SCIM_TEST_TOKEN: test-token
                 run: |
                     mkdir -p var/coverage
                     php -d pcov.enabled=1 -d memory_limit=-1 -d opcache.enable_cli=1 vendor/bin/paratest \
@@ -118,3 +138,15 @@ jobs:
                 env:
                     APP_ENV: test
                 run: php tests/Coverage/check.php
+
+            -   name: Collect the SCIM server logs
+                if: failure()
+                run: docker logs radix-scim-test > scim-server.log 2>&1 || true
+
+            -   name: Upload the SCIM server logs
+                if: failure()
+                uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+                with:
+                    name: scim-server-logs
+                    path: scim-server.log
+                    retention-days: 7

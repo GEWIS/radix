@@ -9,6 +9,7 @@ use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\EventListener\User\MfaEnforcementListener;
 use App\Security\User\MfaPolicy;
+use App\Security\User\ScimGroupVoter;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -71,6 +72,23 @@ final class MfaEnforcementListenerTest extends TestCase
         $event = $this->event(
             $request,
             $this->denial(UserRoles::Board->value),
+        );
+
+        $this->listener(
+            $request,
+            $this->inScopeUser(),
+            'main',
+        )($event);
+
+        self::assertNotNull($event->getResponse());
+    }
+
+    public function testAScimGroupDenialIsSentToEnrol(): void
+    {
+        $request = $this->request();
+        $event = $this->event(
+            $request,
+            $this->denial(ScimGroupVoter::MANAGE),
         );
 
         $this->listener(

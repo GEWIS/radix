@@ -1,0 +1,136 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ body.abbr|page_title }}{{ 'Groups'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin/bodies/index') }}">{{ 'Bodies'|trans }}</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ path('admin/bodies/groups') }}">{{ 'Groups'|trans }}</a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ body.abbr }}
+    </li>
+{% endblock %}
+
+{% block contents %}
+    <div class="row g-3 align-items-start">
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-heading panel-heading-aligned d-flex align-items-center justify-content-between gap-2">
+                    <h3 class="mb-0">{{ 'Custom groups'|trans }}</h3>
+                    {% if mayManage and form is not null %}
+                        <twig:Application:Button data-bs-toggle="modal" data-bs-target="#create-body-group-modal">
+                            <span class="fas fa-plus" aria-hidden="true"></span> {{ 'Add'|trans }}
+                        </twig:Application:Button>
+                    {% endif %}
+                </div>
+                <div class="panel-body">
+                    <p class="text-muted">
+                        {{ 'Custom groups store their membership and are pushed as it stands. Member counts include active members of contained groups.'|trans }}
+                    </p>
+                    {% if customGroups is empty %}
+                        <twig:Application:EmptyState icon="fa-users" :title="'This body has no custom groups yet.'|trans" />
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>{{ 'Group'|trans }}</th>
+                                        <th class="text-end">{{ 'Members'|trans }}</th>
+                                        <th>{{ 'State'|trans }}</th>
+                                        <th>{{ 'Last sync'|trans }}</th>
+                                        {% if mayManage %}<th class="text-end">{{ 'Actions'|trans }}</th>{% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for group in customGroups %}
+                                        <tr>
+                                            <td><code>{{ group.displayName }}</code></td>
+                                            <td class="text-end">{{ memberCounts[group.id] ?? 0 }}</td>
+                                            {% include 'partials/admin/scim-group-state-cells.html.twig' with {'group': group} only %}
+                                            {% if mayManage %}
+                                                <td class="text-end">
+                                                    <twig:Application:Button variant="secondary" outline size="sm"
+                                                                             href="{{ path('admin/bodies/groups/edit', {body: body.id, group: group.id}) }}">
+                                                        {{ 'Edit'|trans }}
+                                                    </twig:Application:Button>
+                                                </td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-heading panel-heading-aligned d-flex align-items-center justify-content-between gap-2">
+                    <h3 class="mb-0">{{ 'Derived groups'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <p class="text-muted">
+                        {{ 'Derived groups take their membership from the register on every push and cannot be edited here.'|trans }}
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'Group'|trans }}</th>
+                                    <th class="text-end">{{ 'Members'|trans }}</th>
+                                    <th>{{ 'State'|trans }}</th>
+                                    <th>{{ 'Last sync'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for group in derivedGroups %}
+                                    <tr>
+                                        <td><code>{{ group.displayName }}</code></td>
+                                        <td class="text-end">{{ group.memberCount }}</td>
+                                        {% include 'partials/admin/scim-group-state-cells.html.twig' with {'group': group} only %}
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4">
+                                            <twig:Application:EmptyState icon="fa-users" :title="'This body has no groups yet.'|trans" />
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if mayManage and form is not null %}
+        <twig:Application:Modal id="create-body-group-modal" :title="'New custom group'|trans" centered
+            data-controller="auto-open-modal"
+            data-auto-open-modal-open-value="{{ form.vars.submitted and not form.vars.valid ? 'true' : 'false' }}">
+            <twig:block name="content">
+                {{ form_start(form) }}
+                    <div class="modal-body">
+                        <p class="text-muted">
+                            {{ 'The group is named with the body prefix, in capitals, for example:'|trans }}
+                            <code>BODY_{{ body.abbr }}_POWER</code>
+                        </p>
+                        {% include 'partials/admin/scim-group-name-field.html.twig' with {'form': form, 'prefix': prefix} only %}
+                    </div>
+                    <div class="modal-footer">
+                        <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+                        <twig:Application:Button type="submit">
+                            <span class="fas fa-plus" aria-hidden="true"></span>
+                            {{ 'Create group'|trans }}
+                        </twig:Application:Button>
+                    </div>
+                {{ form_end(form) }}
+            </twig:block>
+        </twig:Application:Modal>
+    {% endif %}
+{% endblock %}

@@ -5,11 +5,17 @@ PHPUnit runs inside the `app` container against isolated copies of both database
 ## Commands
 
 ```
-make test-prepare      # (re)build both schemas from the mapping and load the seed; once, and after schema/fixture changes
-make test              # the ordinary suite in parallel; excludes Browser/
+make test-prepare      # (re)build both schemas, load the seed and clear the SCIM test source; once, and after schema/fixture changes
+make test              # the ordinary suite in parallel, including the SCIM integration tests; excludes Browser/
 make test-browser      # the Panther e2e suite in parallel; re-seeds when the run ends
 make test-coverage     # the ordinary suite's coverage of src/, as CI measures it
 ```
+The SCIM integration tests in `tests/Integration/Scim/` run locally against the development Authentik's
+dedicated `radix-test` source, which the development stack already runs. `make test-prepare`, `make test`
+and `make test-coverage` clear that source first, so leftovers from an interrupted run cannot reach the
+next one. CI has no Authentik and runs the same group against the lightweight server from
+`docker/scim-server` through `SCIM_TEST_BASE_URL` and `SCIM_TEST_TOKEN`. Without a configured source the
+group skips itself.
 
 `make test`, `make test-browser` and `make test-coverage` run ParaTest with one worker per CPU (capped at 8 for the
 ordinary suite and 4 for the browser suite). Each worker gets its own clone of the prepared `_test` databases and its

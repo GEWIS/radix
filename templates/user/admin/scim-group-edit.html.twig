@@ -1,0 +1,105 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ originalDisplayName|page_title }}{{ 'Groups'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    {% if group.body %}
+        <li class="breadcrumb-item">
+            <a href="{{ path('admin/bodies/index') }}">{{ 'Bodies'|trans }}</a>
+        </li>
+    {% endif %}
+    <li class="breadcrumb-item">
+        <a href="{{ group.body ? path('admin/bodies/groups') : path('admin/groups') }}">{{ 'Groups'|trans }}</a>
+    </li>
+    {% if group.body %}
+        <li class="breadcrumb-item">
+            <a href="{{ path('admin/bodies/groups/body', {body: group.body.id}) }}">{{ group.body.abbr }}</a>
+        </li>
+    {% endif %}
+    <li class="breadcrumb-item active" aria-current="page">{{ originalDisplayName }}</li>
+{% endblock %}
+
+{% block contents %}
+    {% set groupPrefix = group.body ? 'admin/bodies/groups' : 'admin/groups' %}
+    {% set groupParams = group.body ? {'body': group.body.id, 'group': group.id} : {'group': group.id} %}
+    <div class="row g-3 align-items-start">
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3 class="mb-0">{{ 'Details'|trans }}</h3>
+                </div>
+                <div class="panel-body">
+                    <table class="table align-middle mb-3">
+                        <tbody>
+                            <tr>
+                                <th scope="row">{{ form_label(form.displayName) }}</th>
+                                <td>
+                                    {{ form_start(form, {'attr': {'id': 'scim-group-name-form'}}) }}
+                                        {% if prefix %}
+                                            <div class="input-group flex-nowrap">
+                                                <span class="input-group-text">{{ prefix }}</span>
+                                                {{ form_widget(form.displayName) }}
+                                            </div>
+                                        {% else %}
+                                            {{ form_widget(form.displayName) }}
+                                        {% endif %}
+                                        {{ form_errors(form.displayName) }}
+                                    {{ form_end(form) }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'Last sync'|trans }}</th>
+                                <td>{% include 'partials/admin/scim-last-sync.html.twig' with {'group': group} only %}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'SCIM id'|trans }}</th>
+                                <td>{% include 'partials/admin/scim-id.html.twig' with {'group': group} only %}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ 'State'|trans }}</th>
+                                <td>{% include 'partials/admin/scim-state-badge.html.twig' with {'group': group} only %}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <twig:Application:Button type="submit" form="scim-group-name-form">
+                            <span class="fas fa-save" aria-hidden="true"></span>
+                            {{ 'Save'|trans }}
+                        </twig:Application:Button>
+                        {% if maySync %}
+                            <form method="post" action="{{ path(groupPrefix ~ '/sync', groupParams) }}" class="flex-shrink-0">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_sync_group') }}">
+                                <input type="hidden" name="sourceKey" value="{{ group.sourceKey }}">
+                                <input type="hidden" name="redirectGroup" value="{{ group.id }}">
+                                <twig:Application:Button variant="secondary" outline type="submit">
+                                    <span class="fas fa-sync" aria-hidden="true"></span>
+                                    {{ 'Sync now'|trans }}
+                                </twig:Application:Button>
+                            </form>
+                        {% endif %}
+                        <twig:Application:Button variant="primary" outline
+                                data-bs-toggle="modal" data-bs-target="#scim-group-delete-{{ group.id }}">
+                            <span class="fas fa-trash" aria-hidden="true"></span>
+                            {{ 'Delete group'|trans }}
+                        </twig:Application:Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <twig:User:Admin:ScimGroupContentsOverview :group="group" />
+        </div>
+    </div>
+
+    <twig:Application:ConfirmPostModal
+        :id="'scim-group-delete-' ~ group.id"
+        :action="path(groupPrefix ~ '/delete', groupParams)"
+        :token="csrf_token('scim_group_delete-' ~ group.id)"
+        :title="'Delete this group?'|trans"
+        :body="'Deleting the group also removes its membership and deletes the group from the SCIM source.'|trans"
+        :label="'Delete'|trans"
+        variant="danger"
+    />
+{% endblock %}

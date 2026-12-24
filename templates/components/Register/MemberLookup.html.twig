@@ -1,5 +1,5 @@
-<div class="mb-2" data-controller="member-lookup"
-     data-member-lookup-url-value="{{ path('member_search_filtered') }}">
+<div class="{{ wrapperClass }}" data-controller="member-lookup"
+     data-member-lookup-url-value="{{ searchUrl ?? path('member_search_filtered') }}">
     {% include 'register/partials/decision/lookup-input.html.twig' with {
         'controller': 'member-lookup',
         'field': field.name,

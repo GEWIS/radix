@@ -1,0 +1,52 @@
+{% set allowedBodyIds = this.allowedBodyIds %}
+<div {{ attributes }}>
+    <div class="panel">
+        <div class="panel-heading">
+            <h3 class="mb-0">{{ 'Bodies'|trans }}</h3>
+        </div>
+        <div class="panel-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>{{ 'Abbreviation'|trans }}</th>
+                            <th>{{ 'Name'|trans }}</th>
+                            <th class="text-end">{{ 'Allowed'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for body in this.rows %}
+                            <tr>
+                                <td><code>{{ body.abbr }}</code></td>
+                                <td>{{ body.name }}</td>
+                                <td class="text-end">
+                                    <form method="post" action="{{ path('admin/groups/permission', {body: body.id}) }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_group_permission-' ~ body.id) }}">
+                                        <twig:Application:Button type="submit" size="sm"
+                                                :variant="body.id in allowedBodyIds ? 'primary' : 'secondary'"
+                                                outline>
+                                            {{ body.id in allowedBodyIds ? 'Revoke'|trans : 'Allow'|trans }}
+                                        </twig:Application:Button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3">
+                                    <twig:Application:EmptyState icon="fa-sitemap" :title="'No bodies in the register.'|trans" />
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': this.page,
+                'totalPages': this.totalPages,
+                'totalCount': this.totalCount,
+                'pageSize': this.pageSize,
+            } only %}
+        </div>
+    </div>
+</div>

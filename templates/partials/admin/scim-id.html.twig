@@ -1,0 +1,5 @@
+{% if group.scimId %}
+    <code>{{ group.scimId }}</code>
+{% else %}
+    <small class="text-muted">{{ 'Not yet'|trans }}</small>
+{% endif %}

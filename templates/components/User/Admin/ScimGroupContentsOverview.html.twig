@@ -1,0 +1,152 @@
+{% set groupPrefix = this.group.body ? 'admin/bodies/groups' : 'admin/groups' %}
+{% set groupParams = this.group.body ? {'body': this.group.body.id, 'group': this.group.id} : {'group': this.group.id} %}
+
+<div {{ attributes }}>
+    <div class="panel mb-3">
+        <div class="panel-heading">
+            <h3 class="mb-0">{{ 'Members'|trans }}</h3>
+        </div>
+        <div class="panel-body">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>{{ 'Member'|trans }}</th>
+                            <th class="text-end">{{ 'Actions'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for membership in this.rows %}
+                            <tr>
+                                <td><code>{{ membership.member.lidnr }}</code></td>
+                                <td>{{ membership.member.fullName }}</td>
+                                <td class="text-end">
+                                    <form method="post" action="{{ path(groupPrefix ~ '/member-remove', groupParams|merge({lidnr: membership.member.lidnr})) }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_group_member_remove-' ~ this.group.id ~ '-' ~ membership.member.lidnr) }}">
+                                        <twig:Application:Button variant="secondary" outline size="sm" type="submit">
+                                            {{ 'Remove'|trans }}
+                                        </twig:Application:Button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3">
+                                    <twig:Application:EmptyState icon="fa-users" :title="'No members yet.'|trans" />
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% include 'partials/application/pagination.html.twig' with {
+                'page': this.page,
+                'totalPages': this.totalPages,
+                'totalCount': this.totalCount,
+                'pageSize': this.pageSize,
+            } only %}
+
+            <hr>
+
+            {% set memberForm = this.memberForm %}
+            {{ form_start(memberForm, {'action': path(groupPrefix ~ '/member-add', groupParams)}) }}
+                <div class="d-flex flex-wrap align-items-end gap-2">
+                    <div class="flex-grow-1">
+                        {# The register search requires sudo and the register roles a group manager
+                           does not have; the directory search requires only membership. #}
+                        {{ component('Register:MemberLookup', {
+                            field: memberForm,
+                            label: 'Member'|trans,
+                            searchUrl: path('members/find/results'),
+                            wrapperClass: 'mb-0',
+                        }) }}
+                    </div>
+                    <twig:Application:Button type="submit">
+                        <span class="fas fa-user-plus" aria-hidden="true"></span>
+                        {{ 'Add member'|trans }}
+                    </twig:Application:Button>
+                </div>
+            {{ form_end(memberForm) }}
+        </div>
+    </div>
+
+    {% if this.group.body is null %}
+        <div class="panel">
+            <div class="panel-heading">
+                <h3 class="mb-0">{{ 'Nested groups'|trans }}</h3>
+            </div>
+            <div class="panel-body">
+                <p class="text-muted">
+                    {{ 'The source contains users only, so it includes the members of nested groups as well.'|trans }}
+                </p>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{{ 'Group'|trans }}</th>
+                                <th class="text-end">{{ 'Actions'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for membership in this.containedRows %}
+                                <tr>
+                                    <td><code>{{ membership.childGroup.displayName }}</code></td>
+                                    <td class="text-end">
+                                        <form method="post" action="{{ path('admin/groups/nested-remove', {group: this.group.id, child: membership.childGroup.id}) }}">
+                                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_group_nested_remove-' ~ this.group.id ~ '-' ~ membership.childGroup.id) }}">
+                                            <twig:Application:Button variant="secondary" outline size="sm" type="submit">
+                                                {{ 'Remove'|trans }}
+                                            </twig:Application:Button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="2">
+                                        <twig:Application:EmptyState icon="fa-users" :title="'No nested groups yet.'|trans" />
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% include 'partials/application/pagination.html.twig' with {
+                    'page': this.getPageOf('nested'),
+                    'totalPages': this.getTotalPages('nested'),
+                    'totalCount': this.getTotalCount('nested'),
+                    'pageSize': this.pageSize,
+                    'table': 'nested',
+                } only %}
+
+                <hr>
+
+                <form method="post" action="{{ path('admin/groups/nested-add', {group: this.group.id}) }}"
+                      data-controller="scim-group-lookup"
+                      data-scim-group-lookup-url-value="{{ path('admin/groups/nested-search', {group: this.group.id}) }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('scim_group_nested_add-' ~ this.group.id) }}">
+                    <div class="d-flex flex-wrap align-items-end gap-2">
+                        <div class="position-relative flex-grow-1">
+                            <div class="form-floating">
+                                <input type="search" id="scim-group-nested-search" class="form-control" autocomplete="off"
+                                       placeholder="{{ 'Group'|trans }}"
+                                       data-scim-group-lookup-target="input"
+                                       data-action="input->scim-group-lookup#search keydown->scim-group-lookup#navigate">
+                                <label for="scim-group-nested-search">{{ 'Group'|trans }}</label>
+                            </div>
+                            <div class="dropdown-menu w-100" role="listbox"
+                                 data-scim-group-lookup-target="results"></div>
+                            <input type="hidden" name="child" data-scim-group-lookup-target="sourceKey">
+                        </div>
+                        <twig:Application:Button type="submit">
+                            <span class="fas fa-plus" aria-hidden="true"></span>
+                            {{ 'Add group'|trans }}
+                        </twig:Application:Button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+</div>

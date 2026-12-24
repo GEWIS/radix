@@ -9,6 +9,7 @@ use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Security\User\Firewall;
 use App\Security\User\MfaPolicy;
+use App\Security\User\ScimGroupVoter;
 use App\Util\Application\ThrowableChain;
 use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -42,6 +43,9 @@ final class MfaEnforcementListener
     private const array MFA_GATED_ATTRIBUTES = [
         UserRoles::Admin->value,
         UserRoles::Board->value,
+        UserRoles::GroupAdmin->value,
+        ScimGroupVoter::VIEW,
+        ScimGroupVoter::MANAGE,
     ];
 
     public function __construct(

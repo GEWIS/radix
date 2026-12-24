@@ -65,6 +65,10 @@
         <source>Another company already uses this slug.</source>
         <target state="translated">Een ander bedrijf gebruikt deze slug al.</target>
       </trans-unit>
+      <trans-unit id="XpIE3Ck" resname="Another group already has this name.">
+        <source>Another group already has this name.</source>
+        <target state="translated">Een andere groep heeft deze naam al.</target>
+      </trans-unit>
       <trans-unit id="IiV6tg8" resname="Another page already answers to this address.">
         <source>Another page already answers to this address.</source>
         <target state="translated">Een andere pagina staat al op dit adres.</target>
@@ -441,6 +445,14 @@
         <source>The limit is %maximum% and %used% have been used.</source>
         <target state="translated">De grens is %maximum% en er zijn er %used% gebruikt.</target>
       </trans-unit>
+      <trans-unit id="4KiMkZx" resname="The name may contain only letters, numbers, and underscores.">
+        <source>The name may contain only letters, numbers, and underscores.</source>
+        <target state="translated">De naam mag alleen letters, cijfers en liggende streepjes bevatten.</target>
+      </trans-unit>
+      <trans-unit id="unagKXQ" resname="The name must start with %prefix%.">
+        <source>The name must start with %prefix%.</source>
+        <target state="translated">De naam moet beginnen met %prefix%.</target>
+      </trans-unit>
       <trans-unit id="SVFtOlO" resname="The name should be at least {{ limit }} characters.">
         <source>The name should be at least {{ limit }} characters.</source>
         <target state="translated">De naam moet minstens {{ limit }} tekens lang zijn.</target>
@@ -508,6 +520,10 @@
       <trans-unit id="2l0C8FY" resname="This is not a valid username.">
         <source>This is not a valid username.</source>
         <target state="translated">Dit is geen geldige gebruikersnaam.</target>
+      </trans-unit>
+      <trans-unit id="j81g9gf" resname="This name belongs to a group the sync derives from the register; choose another.">
+        <source>This name belongs to a group the sync derives from the register; choose another.</source>
+        <target state="translated">Deze naam hoort bij een groep die de synchronisatie uit het register afleidt; kies een andere.</target>
       </trans-unit>
       <trans-unit id="8hBQEk2" resname="This name is too similar to the category &quot;%category%&quot;. A label must not be a category.">
         <source>This name is too similar to the category "%category%". A label must not be a category.</source>

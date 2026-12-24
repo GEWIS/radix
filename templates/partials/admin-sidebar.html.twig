@@ -117,6 +117,7 @@
                         ]|filter(child => child is not null)) }}
                     {% endif %}
 
+                    {% set mayViewGroups = is_granted('SCIM_GROUP_VIEW') %}
                     {% set bodiesRoute = route starts with 'admin/bodies' or route starts with 'decision_body' %}
                     {% if is_granted('ROLE_BOARD') %}
                         {{ sidebar.section('bodies', 'fa-sitemap', 'Bodies'|trans, bodiesRoute, [
@@ -124,7 +125,8 @@
                                 'href': path('admin/bodies/index'),
                                 'label': 'Overview'|trans,
                                 'active': (route starts with 'admin/bodies' or route starts with 'decision_body_')
-                                    and not (route starts with 'admin/bodies/approvals'),
+                                    and not (route starts with 'admin/bodies/approvals')
+                                    and not (route starts with 'admin/bodies/groups'),
                             },
                             {
                                 'href': path('admin/bodies/approvals/index'),
@@ -135,6 +137,25 @@
                                 'href': path('admin/bodies/labels/index'),
                                 'label': 'Labels'|trans,
                                 'active': route starts with 'admin/bodies/labels',
+                            },
+                            mayViewGroups ? {
+                                'href': path('admin/bodies/groups'),
+                                'label': 'Groups'|trans,
+                                'active': route starts with 'admin/bodies/groups',
+                            } : null,
+                        ]|filter(child => child is not null)) }}
+                    {% elseif mayViewGroups %}
+                        {{ sidebar.section('bodies', 'fa-sitemap', 'Bodies'|trans, bodiesRoute, [
+                            {
+                                'href': path('admin/bodies/index'),
+                                'label': 'Overview'|trans,
+                                'active': (route starts with 'admin/bodies' or route starts with 'decision_body_')
+                                    and not (route starts with 'admin/bodies/groups'),
+                            },
+                            {
+                                'href': path('admin/bodies/groups'),
+                                'label': 'Groups'|trans,
+                                'active': route starts with 'admin/bodies/groups',
                             },
                         ]) }}
                     {% else %}
@@ -255,10 +276,27 @@
             </div>
         {% endif %}
 
-        {% if is_granted('ROLE_ADMIN') %}
+        {% if is_granted('ROLE_ADMIN') or is_granted('ROLE_GROUP_ADMIN') %}
             <div>
                 {{ sidebar.group('System'|trans) }}
                 <ul class="sidebar-list">
+                    {% if is_granted('ROLE_GROUP_ADMIN') %}
+                    {% set customGroups = route starts with 'admin/groups' and not route starts with 'admin/groups/permissions' %}
+                    {% set allowedBodies = route starts with 'admin/groups/permissions' %}
+                    {{ sidebar.section('groups', 'fa-users', 'Groups'|trans, customGroups or allowedBodies, [
+                        {
+                            'href': path('admin/groups'),
+                            'label': 'Overview'|trans,
+                            'active': customGroups,
+                        },
+                        is_granted('ROLE_ADMIN') ? {
+                            'href': path('admin/groups/permissions'),
+                            'label': 'Permissions'|trans,
+                            'active': allowedBodies,
+                        } : null,
+                    ]|filter(child => child is not null)) }}
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') %}
                     {# Every row here matches the action it belongs to. Matching the controller alone and then excluding
                        the other rows lit the wrong one as soon as a page was added. #}
                     {% set memberAccounts = is_module_active(['user', 'admin', 'index'])
@@ -268,8 +306,9 @@
                     {# Accounts that sign in without being a person. #}
                     {% set apiPrincipals = route starts with 'user_api_principal' %}
                     {% set externalApps = is_module_active(['user', 'adminexternalapp']) %}
+                    {% set scimSync = is_module_active(['user', 'scimsync']) %}
                     {{ sidebar.section('integrations', 'fa-plug', 'Integrations'|trans,
-                        apiPrincipals or externalApps, [
+                        apiPrincipals or externalApps or scimSync, [
                         {
                             'href': path('user_api_principal_index'),
                             'label': 'API principals'|trans,
@@ -279,6 +318,11 @@
                             'href': path('admin/users/apps/index'),
                             'label': 'External apps'|trans,
                             'active': externalApps,
+                        },
+                        {
+                            'href': path('admin/integrations/scim'),
+                            'label': 'SCIM'|trans,
+                            'active': scimSync,
                         },
                     ]) }}
 
@@ -316,6 +360,7 @@
                             'active': maintenance,
                         },
                     ]) }}
+                    {% endif %}
                 </ul>
             </div>
         {% endif %}

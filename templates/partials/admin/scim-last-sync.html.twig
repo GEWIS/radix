@@ -1,0 +1,5 @@
+{% if group.scimSyncedAt %}
+    <small>{{ group.scimSyncedAt|date('Y-m-d H:i') }}</small>
+{% else %}
+    <small class="text-muted">{{ 'Never'|trans }}</small>
+{% endif %}

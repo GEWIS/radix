@@ -1,0 +1,48 @@
+{% extends 'layout-admin.html.twig' %}
+
+{% block page_title %}{{ 'Custom groups'|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block admin_breadcrumbs %}
+    <li class="breadcrumb-item active" aria-current="page">
+        {{ 'Custom groups'|trans }}
+    </li>
+{% endblock %}
+
+{% block page_header %}
+    {% embed 'partials/application/page-header.html.twig' %}
+        {% block header_container_class %}container-fluid px-3{% endblock %}
+        {% block header_title %}{{ 'Custom groups'|trans }}{% endblock %}
+    {% endembed %}
+{% endblock %}
+
+{% block contents %}
+    <div class="row">
+        <div class="col-md-12">
+            {{ component('User:Admin:GroupsOverview', {mayCreate: form is not null}) }}
+        </div>
+    </div>
+
+    {% if form is not null %}
+        {# The modal is rendered once per page, outside the live component, so a component re-render cannot orphan it. #}
+        <twig:Application:Modal id="create-group-modal" :title="'Create a group'|trans" centered
+            data-controller="auto-open-modal"
+            data-auto-open-modal-open-value="{{ form.vars.submitted and not form.vars.valid ? 'true' : 'false' }}">
+            <twig:block name="content">
+                {{ form_start(form, {'action': path('admin/groups/create')}) }}
+                    <div class="modal-body">
+                        <p class="text-muted">
+                            {{ 'The group is linked to no body: it is the replacement for the directories\' groups. The source contains its members and those of the groups it contains.'|trans }}
+                        </p>
+                        {% include 'partials/admin/scim-group-name-field.html.twig' with {'form': form, 'prefix': prefix} only %}
+                    </div>
+                    <div class="modal-footer">
+                        <twig:Application:Button variant="secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</twig:Application:Button>
+                        <twig:Application:Button type="submit">
+                            <span class="fas fa-plus" aria-hidden="true"></span> {{ 'Create'|trans }}
+                        </twig:Application:Button>
+                    </div>
+                {{ form_end(form) }}
+            </twig:block>
+        </twig:Application:Modal>
+    {% endif %}
+{% endblock %}

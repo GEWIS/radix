@@ -158,8 +158,8 @@ For a complete list of available commands, run `make help`.
 ### Testing
 The test suite runs with PHPUnit, inside the `app` container, against isolated copies of both databases:
 
-- `make test-prepare` - Build the test schemas and load the seed into them. Run this once, and again after a schema or fixture change; the tests roll back their own writes, so one seed serves the whole run.
-- `make test` - Run the suite in parallel with ParaTest, each worker against its own clone of the prepared test databases. Pass `c=` for PHPUnit options, for example `make test c="--stop-on-failure"`.
+- `make test-prepare` - Build the test schemas and load the seed into them, and clear the development Authentik's `radix-test` source. Run this once, and again after a schema or fixture change; the tests roll back their own writes, so one seed serves the whole run.
+- `make test` - Run the suite in parallel with ParaTest, each worker against its own clone of the prepared test databases. The SCIM integration tests run against the development Authentik's `radix-test` source, which the target clears before the run. Pass `c=` for PHPUnit options, for example `make test c="--stop-on-failure"`.
 - `make test-browser` - Run the browser tests, which drive a real Chromium against a server of their own (Symfony Panther). They are excluded from the ordinary run, and because that server writes outside the transaction the other tests roll back, the target re-seeds the databases when the run ends, passed or failed.
 
 Tests that need a database run against real PostgreSQL matching production rather than an in-memory substitute,
