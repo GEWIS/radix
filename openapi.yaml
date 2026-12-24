@@ -206,7 +206,7 @@ paths:
           required: true
           deprecated: false
           schema:
-            type: string
+            type: integer
           style: simple
           explode: false
         -
@@ -287,7 +287,7 @@ paths:
           required: true
           deprecated: false
           schema:
-            type: string
+            type: integer
           style: simple
           explode: false
         -
@@ -604,7 +604,7 @@ paths:
           required: true
           deprecated: false
           schema:
-            type: string
+            type: integer
           style: simple
           explode: false
         -
@@ -696,7 +696,7 @@ paths:
           required: true
           deprecated: false
           schema:
-            type: string
+            type: integer
           style: simple
           explode: false
         -
@@ -1663,7 +1663,7 @@ paths:
           required: true
           deprecated: false
           schema:
-            type: string
+            type: integer
           style: simple
           explode: false
   '/api/members/{lidnr}/bodies':
@@ -1743,7 +1743,7 @@ paths:
           required: true
           deprecated: false
           schema:
-            type: string
+            type: integer
           style: simple
           explode: false
         -
@@ -2003,7 +2003,7 @@ paths:
           required: true
           deprecated: false
           schema:
-            type: string
+            type: integer
           style: simple
           explode: false
         -
