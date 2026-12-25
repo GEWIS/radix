@@ -8,6 +8,12 @@ were made by separate applications on separate schedules and reading them as one
 
 The releases of the merged application. Tags and links point at this repository.
 
+### [v5.11.1](https://github.com/GEWIS/radix/tree/v5.11.1) (2026-12-25)
+* Improved the snow effect, which now accumulates with more variation across desktop and mobile, wraps over panel corners, and includes periodic snowstorms.
+* Improved the fireworks, which now use a canvas and offers more burst shapes, including the GEWIS logo.
+* Fixed an issue where settled snow detached from panels when the page was overscrolled.
+* Fixed an issue where the snow edge appeared too dark in the light winter theme.
+
 ### [v5.11.0](https://github.com/GEWIS/radix/tree/v5.11.0) (2026-12-24)
 * Added winter themes for December 24 to 31, which replace the day and night themes with winter colours.
 * Added the student number to the member projection and a stored query to list expiring studying members for renewal verification.
