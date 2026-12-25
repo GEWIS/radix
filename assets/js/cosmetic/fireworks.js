@@ -30,13 +30,19 @@
     const MAX_PARTICLES = 1400
     const LOW_POWER_PARTICLES = 520
     const TRAIL_RATE = 30
-    const FADE_RATE = 10
     const MIN_LAUNCH_DELAY = 0.45
     const MAX_LAUNCH_DELAY = 1.1
     const FALLBACK_COLORS = {
         dark: ['#ffd166', '#ff7b8a', '#7ae7ff', '#b39dff', '#8ef0a4', '#ff9f1c'],
         light: ['#b45309', '#be123c', '#1d4ed8', '#7c3aed', '#0f766e', '#15803d'],
     }
+    const GEWIS_LOGO_PATHS = [
+        'M179.2 631.7h30.1l65.2 44.1c.8-4.8 1.3-9.7 1.3-14.8 0-49.4-40-89.4-89.4-89.4-38.1 0-70.5 23.8-83.4 57.3l90.8 61.4h-30.1l-65.4-44.2c-.8 4.9-1.3 9.8-1.3 14.9 0 49.4 40 89.4 89.4 89.4 38.1 0 70.5-23.9 83.4-57.4zM201.1 558.2l54.3-176.3H117.5l54.2 176.3zM259.8 367.2l54.4-176.3h-69L215.8 279l-29.3-66-29.4 66-29.4-88.1H58.8l54.1 176.3h44.2l29.4-66.1 29.3 66.1z',
+        'M201.1 367.2v-14.7h-29.4v14.7zM318.6 176.3l11.4-36.7h-77.5v-36.9h88.8l9-29.3h-97.8V36.7h109L372.9 0H193.8v176.3zM179.2 176.3V88.1h-58.9v36.7h22v14.8h-31.8L76.3 36.7h66V44h36.9V0H0l54.2 176.3z',
+    ]
+    const GEWIS_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372.9 750.4" fill-rule="evenodd"><path d="${GEWIS_LOGO_PATHS[0]}"/><path d="${GEWIS_LOGO_PATHS[1]}"/></svg>`
+    const GEWIS_LOGO_STRETCH_X = 1.45
+    const GEWIS_LOGO_STRETCH_Y = 0.75
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const hardwareConcurrency = navigator.hardwareConcurrency || 0
     const deviceMemory = navigator.deviceMemory || 0
@@ -77,6 +83,7 @@
     let particles = []
     let rockets = []
     let flashes = []
+    let gewisLogoPoints = null
     let palette = readPalette()
     let time = 0
     let nextLaunch = 0.15
@@ -163,8 +170,6 @@
             for (const particle of particles) {
                 particle.x *= ratioX
                 particle.y *= ratioY
-                particle.prevX *= ratioX
-                particle.prevY *= ratioY
                 particle.vx *= ratioX
                 particle.vy *= ratioY
             }
@@ -192,8 +197,6 @@
         return {
             x,
             y,
-            prevX: x - vx * 0.016,
-            prevY: y - vy * 0.016,
             vx,
             vy,
             life,
@@ -203,6 +206,7 @@
             size: options.size,
             color: options.color,
             twinkle: Boolean(options.twinkle),
+            splitAt: options.splitAt ?? 0,
             phase: Math.random() * Math.PI * 2,
             twinkleRate: random(9, 23),
         }
@@ -218,20 +222,81 @@
         return true
     }
 
+    const logoImage = new Image()
+    logoImage.onload = () => {
+        const logoHeight = 240
+        const logoWidth = Math.round(logoHeight * 0.497)
+        const canvas = document.createElement('canvas')
+        canvas.width = logoWidth
+        canvas.height = logoHeight
+        const logoContext = canvas.getContext('2d')
+        if (null === logoContext) {
+            gewisLogoPoints = []
+
+            return
+        }
+
+        logoContext.drawImage(logoImage, 0, 0, logoWidth, logoHeight)
+        const data = logoContext.getImageData(0, 0, logoWidth, logoHeight).data
+        const points = []
+        for (let y = 0; y < logoHeight; y++) {
+            for (let x = 0; x < logoWidth; x++) {
+                if (data[(y * logoWidth + x) * 4 + 3] > 128) {
+                    points.push([
+                        ((x - logoWidth / 2) / (logoHeight / 2)) * GEWIS_LOGO_STRETCH_X,
+                        ((y - logoHeight / 2) / (logoHeight / 2)) * GEWIS_LOGO_STRETCH_Y,
+                    ])
+                }
+            }
+        }
+
+        gewisLogoPoints = points
+    }
+    logoImage.src = `data:image/svg+xml,${encodeURIComponent(GEWIS_LOGO_SVG)}`
+
+    const getGewisLogoPoints = () => gewisLogoPoints ?? []
+
     const pickBurstType = () => {
         const roll = Math.random()
 
-        if (roll < 0.32) {
+        if (roll < 0.10) {
             return 'peony'
         }
-        if (roll < 0.58) {
+        if (roll < 0.18) {
             return 'chrysanthemum'
         }
-        if (roll < 0.80) {
+        if (roll < 0.26) {
             return 'ring'
         }
+        if (roll < 0.33) {
+            return 'willow'
+        }
+        if (roll < 0.41) {
+            return 'palm'
+        }
+        if (roll < 0.48) {
+            return 'heart'
+        }
+        if (roll < 0.54) {
+            return 'crackle'
+        }
+        if (roll < 0.60) {
+            return 'crossette'
+        }
+        if (roll < 0.69) {
+            return 'infinity'
+        }
+        if (roll < 0.78) {
+            return 'spiral'
+        }
+        if (roll < 0.87) {
+            return 'star'
+        }
+        if (roll < 0.95) {
+            return 'sierpinski'
+        }
 
-        return 'willow'
+        return 'gewis'
     }
 
     const launchRocket = () => {
@@ -244,6 +309,10 @@
         const color = pick(palette.colors)
         const secondary = Math.random() < 0.45 ? pick(palette.colors) : color
         const trailColor = palette.colors[0]
+        const type = pickBurstType()
+        const targetY = 'gewis' === type
+            ? random(height * 0.3, height * 0.52)
+            : random(height * 0.14, height * 0.46)
 
         rockets.push({
             x: startX,
@@ -253,12 +322,12 @@
             startX,
             startY: height + 12,
             targetX,
-            targetY: random(height * 0.14, height * 0.46),
+            targetY,
             duration: random(0.72, 1.15),
             progress: 0,
             trail: 0,
             sway: random(-1, 1) * width * 0.018,
-            type: pickBurstType(),
+            type,
             color,
             secondary,
             trailColor,
@@ -297,11 +366,309 @@
         flashes.push({
             x: rocket.x,
             y: rocket.y,
-            life: 0.32,
-            maxLife: 0.32,
-            radius: unit * 0.07,
+            life: 0.24,
+            maxLife: 0.24,
+            radius: unit * 0.03,
             color: rocket.color,
         })
+
+        if ('infinity' === rocket.type) {
+            const count = Math.min(Math.round(baseCount * 0.95), remaining)
+            const speed = unit * random(0.3, 0.36)
+
+            for (let i = 0; i < count; i++) {
+                const t = (i / count) * Math.PI * 2 + random(-0.01, 0.01)
+                const x = Math.cos(t)
+                const y = Math.sin(2 * t) * 0.55
+                const velocity = speed * random(0.96, 1.03)
+                const twinkle = Math.random() < 0.12
+
+                addParticle(createParticle(
+                    rocket.x,
+                    rocket.y,
+                    x * velocity,
+                    y * velocity,
+                    {
+                        life: random(1.15, 1.45) * (twinkle ? 1.12 : 1),
+                        gravity: random(34, 44),
+                        drag: random(1.15, 1.28),
+                        size: random(1.2, 1.9),
+                        color: pickBurstColor(0.15),
+                        twinkle,
+                    },
+                ))
+            }
+
+            return
+        }
+
+        if ('spiral' === rocket.type) {
+            const count = Math.min(Math.round(baseCount * 1.15), remaining)
+            const speed = unit * random(0.32, 0.38)
+            const perArm = Math.max(1, Math.round(count / 2))
+            const life = random(1.3, 1.6)
+
+            for (let arm = 0; arm < 2; arm++) {
+                const color = 0 === arm ? rocket.color : rocket.secondary
+
+                for (let i = 0; i < perArm; i++) {
+                    const progress = (i + Math.random()) / perArm
+                    const radius = 0.16 + 0.84 * progress
+                    const angle = progress * Math.PI * 2 * 1.6 + arm * Math.PI
+                    const velocity = speed * radius * random(0.97, 1.03)
+                    const twinkle = Math.random() < 0.1
+
+                    addParticle(createParticle(
+                        rocket.x,
+                        rocket.y,
+                        Math.cos(angle) * velocity,
+                        Math.sin(angle) * velocity,
+                        {
+                            life: life * random(0.9, 1.08) * (twinkle ? 1.1 : 1),
+                            gravity: random(32, 46),
+                            drag: random(1.15, 1.3),
+                            size: random(1.1, 1.9),
+                            color,
+                            twinkle,
+                        },
+                    ))
+                }
+            }
+
+            return
+        }
+
+        if ('star' === rocket.type) {
+            const count = Math.min(Math.round(baseCount * 0.9), remaining)
+            const speed = unit * random(0.3, 0.36)
+            const vertices = []
+            const life = random(1.15, 1.45)
+
+            for (let i = 0; i < 10; i++) {
+                const radius = 0 === i % 2 ? 1 : 0.42
+                const angle = -Math.PI / 2 + i * Math.PI / 5
+                vertices.push({
+                    x: Math.cos(angle) * radius,
+                    y: Math.sin(angle) * radius,
+                })
+            }
+
+            for (let i = 0; i < count; i++) {
+                const position = (i / count) * vertices.length
+                const segment = Math.floor(position)
+                const mix = position - segment
+                const start = vertices[segment]
+                const end = vertices[(segment + 1) % vertices.length]
+                const x = start.x + (end.x - start.x) * mix
+                const y = start.y + (end.y - start.y) * mix
+                const velocity = speed * random(0.97, 1.03)
+                const twinkle = Math.random() < 0.12
+
+                addParticle(createParticle(
+                    rocket.x,
+                    rocket.y,
+                    x * velocity,
+                    y * velocity,
+                    {
+                        life: life * (twinkle ? 1.1 : 1),
+                        gravity: random(34, 46),
+                        drag: random(1.15, 1.28),
+                        size: random(1.2, 1.9),
+                        color: pickBurstColor(0.12),
+                        twinkle,
+                    },
+                ))
+            }
+
+            return
+        }
+
+        if ('sierpinski' === rocket.type) {
+            const count = Math.min(Math.round(baseCount * 1.3), remaining)
+            const speed = unit * random(0.3, 0.36)
+            const vertices = [
+                { x: 0, y: -1 },
+                { x: -0.866, y: 0.5 },
+                { x: 0.866, y: 0.5 },
+            ]
+            const settle = count * 4
+            let x = 0
+            let y = 0
+
+            for (let i = 0; i < settle + count; i++) {
+                const vertex = vertices[Math.floor(Math.random() * 3)]
+                x = (x + vertex.x) / 2
+                y = (y + vertex.y) / 2
+                if (i < settle) {
+                    continue
+                }
+
+                const velocity = speed * random(0.98, 1.02)
+                addParticle(createParticle(
+                    rocket.x,
+                    rocket.y,
+                    x * velocity,
+                    y * velocity,
+                    {
+                        life: random(1.2, 1.5),
+                        gravity: random(26, 36),
+                        drag: random(1.15, 1.25),
+                        size: random(1, 1.7),
+                        color: pickBurstColor(0.25),
+                        twinkle: Math.random() < 0.15,
+                    },
+                ))
+            }
+
+            return
+        }
+
+        if ('gewis' === rocket.type) {
+            const points = getGewisLogoPoints()
+            if (0 === points.length) {
+                return
+            }
+
+            const count = Math.min(Math.round(baseCount * 3), remaining)
+            const speed = unit * random(0.29, 0.35)
+            const drag = random(0.85, 1)
+            const gravity = random(10, 18)
+            const life = random(1.6, 1.9)
+
+            for (let i = 0; i < count; i++) {
+                const point = points[Math.floor(((i + Math.random()) * points.length) / count)]
+                const velocity = speed * random(0.98, 1.02)
+                const twinkle = Math.random() < 0.08
+
+                addParticle(createParticle(
+                    rocket.x,
+                    rocket.y,
+                    point[0] * velocity,
+                    point[1] * velocity,
+                    {
+                        life: life * (twinkle ? 1.08 : random(0.94, 1.04)),
+                        gravity,
+                        drag,
+                        size: random(1.1, 1.9),
+                        color: pickBurstColor(0.08),
+                        twinkle,
+                    },
+                ))
+            }
+
+            return
+        }
+
+        if ('palm' === rocket.type) {
+            const count = Math.min(Math.round(baseCount * 0.55), remaining)
+            const speed = unit * random(0.24, 0.31)
+
+            for (let i = 0; i < count; i++) {
+                const angle = random(-Math.PI * 0.88, -Math.PI * 0.12)
+                const velocity = speed * random(0.7, 1.05)
+
+                addParticle(createParticle(
+                    rocket.x,
+                    rocket.y,
+                    Math.cos(angle) * velocity,
+                    Math.sin(angle) * velocity,
+                    {
+                        life: random(1.6, 2.05),
+                        gravity: random(105, 145),
+                        drag: random(0.6, 0.8),
+                        size: random(1.7, 2.8),
+                        color: pickBurstColor(0.12),
+                    },
+                ))
+            }
+
+            return
+        }
+
+        if ('heart' === rocket.type) {
+            const count = Math.min(Math.round(baseCount * 0.9), remaining)
+            const speed = unit * random(0.28, 0.34)
+
+            for (let i = 0; i < count; i++) {
+                const t = (i / count) * Math.PI * 2 + random(-0.015, 0.015)
+                const hx = Math.sin(t) ** 3
+                const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17
+                const velocity = speed * random(0.94, 1.03)
+                const twinkle = Math.random() < 0.1
+
+                addParticle(createParticle(
+                    rocket.x,
+                    rocket.y,
+                    hx * velocity,
+                    hy * velocity,
+                    {
+                        life: random(1.25, 1.55) * (twinkle ? 1.1 : 1),
+                        gravity: random(36, 48),
+                        drag: random(1.2, 1.3),
+                        size: random(1.3, 2.1),
+                        color: pickBurstColor(0.12),
+                        twinkle,
+                    },
+                ))
+            }
+
+            return
+        }
+
+        if ('crackle' === rocket.type) {
+            const count = Math.min(Math.round(baseCount * 1.2), remaining)
+            const speed = unit * random(0.26, 0.33)
+
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2
+                const velocity = speed * (0.35 + 0.65 * Math.sqrt(Math.random()))
+
+                addParticle(createParticle(
+                    rocket.x,
+                    rocket.y,
+                    Math.cos(angle) * velocity,
+                    Math.sin(angle) * velocity,
+                    {
+                        life: random(0.75, 1.1),
+                        gravity: random(40, 60),
+                        drag: random(1.1, 1.35),
+                        size: random(0.9, 1.6),
+                        color: pickBurstColor(0.3),
+                        twinkle: true,
+                    },
+                ))
+            }
+
+            return
+        }
+
+        if ('crossette' === rocket.type) {
+            const count = Math.min(Math.round(baseCount * 0.55), remaining)
+            const speed = unit * random(0.28, 0.34)
+
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2
+                const velocity = speed * random(0.88, 1.04)
+                const life = random(1, 1.25)
+
+                addParticle(createParticle(
+                    rocket.x,
+                    rocket.y,
+                    Math.cos(angle) * velocity,
+                    Math.sin(angle) * velocity,
+                    {
+                        life,
+                        gravity: random(48, 64),
+                        drag: random(1.05, 1.25),
+                        size: random(1.5, 2.3),
+                        color: pickBurstColor(0.18),
+                        splitAt: life * random(0.4, 0.55),
+                    },
+                ))
+            }
+
+            return
+        }
 
         if ('ring' === rocket.type) {
             const count = Math.min(Math.round(baseCount * 0.75), remaining)
@@ -448,14 +815,37 @@
             return true
         })
 
+        const born = []
         particles = particles.filter(particle => {
             particle.life -= dt
             if (particle.life <= 0) {
                 return false
             }
 
-            particle.prevX = particle.x
-            particle.prevY = particle.y
+            if (particle.splitAt > 0 && particle.life <= particle.splitAt) {
+                const speed = Math.max(40, Math.hypot(particle.vx, particle.vy) * 0.8)
+                const baseAngle = Math.atan2(particle.vy, particle.vx)
+                for (let i = 0; i < 4; i++) {
+                    const angle = baseAngle + i * Math.PI / 2 + random(-0.15, 0.15)
+                    born.push(createParticle(
+                        particle.x,
+                        particle.y,
+                        Math.cos(angle) * speed,
+                        Math.sin(angle) * speed,
+                        {
+                            life: random(0.55, 0.85),
+                            gravity: random(48, 68),
+                            drag: random(1.2, 1.45),
+                            size: random(0.9, 1.5),
+                            color: particle.color,
+                            twinkle: Math.random() < 0.2,
+                        },
+                    ))
+                }
+
+                return false
+            }
+
             const damping = Math.exp(-particle.drag * dt)
             particle.vx *= damping
             particle.vy = (particle.vy + particle.gravity * dt) * damping
@@ -466,6 +856,9 @@
                 && particle.x < width + 100
                 && particle.y < height + 100
         })
+        for (const particle of born) {
+            addParticle(particle)
+        }
 
         flashes = flashes.filter(flash => {
             flash.life -= dt
@@ -474,21 +867,18 @@
         })
     }
 
-    const render = (dt) => {
-        context.globalCompositeOperation = 'destination-out'
+    const render = () => {
+        context.globalCompositeOperation = 'source-over'
         context.globalAlpha = 1
-        context.fillStyle = `rgba(0, 0, 0, ${1 - Math.exp(-FADE_RATE * dt)})`
-        context.fillRect(0, 0, width, height)
-
-        context.globalCompositeOperation = palette.dark ? 'lighter' : 'source-over'
+        context.clearRect(0, 0, width, height)
 
         for (const flash of flashes) {
             const ratio = flash.life / flash.maxLife
-            const radius = flash.radius * (1 + (1 - ratio) * 2.4)
+            const radius = flash.radius * (1 + (1 - ratio) * 1.6)
             const gradient = context.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, radius)
             gradient.addColorStop(0, flash.color)
             gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
-            context.globalAlpha = ratio * 0.55
+            context.globalAlpha = ratio * 0.18
             context.fillStyle = gradient
             context.beginPath()
             context.arc(flash.x, flash.y, radius, 0, Math.PI * 2)
@@ -508,11 +898,11 @@
                     continue
                 }
 
-                context.globalAlpha = alpha * 0.22
+                context.globalAlpha = alpha * 0.09
                 context.strokeStyle = particle.color
-                context.lineWidth = particle.size * (1.4 + 0.9 * ratio)
+                context.lineWidth = particle.size * (1.1 + 0.7 * ratio)
                 context.beginPath()
-                context.moveTo(particle.prevX, particle.prevY)
+                context.moveTo(particle.x - particle.vx * 0.028, particle.y - particle.vy * 0.028)
                 context.lineTo(particle.x, particle.y)
                 context.stroke()
             }
@@ -534,7 +924,7 @@
             context.strokeStyle = particle.color
             context.lineWidth = particle.size * (0.55 + 0.45 * ratio)
             context.beginPath()
-            context.moveTo(particle.prevX, particle.prevY)
+            context.moveTo(particle.x - particle.vx * 0.028, particle.y - particle.vy * 0.028)
             context.lineTo(particle.x, particle.y)
             context.stroke()
         }
@@ -572,7 +962,7 @@
 
         const renderStarted = window.performance.now()
         update(dt)
-        render(dt)
+        render()
         if (0 === frameCap) {
             const renderMs = window.performance.now() - renderStarted
             averageRenderMs = 0 === sampledFrames
