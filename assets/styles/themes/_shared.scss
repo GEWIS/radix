@@ -43,6 +43,13 @@
     $snow-ground: palette($palette, snow-ground, if($scheme == dark, tint-color($accent, 72%), $white));
     $snow-ground-shade: palette($palette, snow-ground-shade, if($scheme == dark, tint-color($accent, 35%), tint-color($accent, 75%)));
     $snow-ground-edge: palette($palette, snow-ground-edge, if($scheme == dark, $snow-flake-shadow, rgba($accent, 0.3)));
+    // Fireworks use six shared accent colours so a burst, its inner core and its trail stay distinct within a theme.
+    $firework-color-1: palette($palette, firework-color-1, if($scheme == dark, #ffd166, #b45309));
+    $firework-color-2: palette($palette, firework-color-2, if($scheme == dark, #ff7b8a, #be123c));
+    $firework-color-3: palette($palette, firework-color-3, if($scheme == dark, tint-color($accent, 35%), $accent));
+    $firework-color-4: palette($palette, firework-color-4, if($scheme == dark, complement($accent), shade-color($accent, 20%)));
+    $firework-color-5: palette($palette, firework-color-5, if($scheme == dark, #7ae7ff, #1d4ed8));
+    $firework-color-6: palette($palette, firework-color-6, if($scheme == dark, #8ef0a4, #15803d));
 
     // Bootstrap defines these tokens only for its own dark mode, which is disabled.
     $orange-bg-subtle: if($scheme == dark, $orange-900, $orange-100);
@@ -62,6 +69,12 @@
     --#{$prefix}snow-ground: #{$snow-ground};
     --#{$prefix}snow-ground-shade: #{$snow-ground-shade};
     --#{$prefix}snow-ground-edge: #{$snow-ground-edge};
+    --#{$prefix}firework-color-1: #{$firework-color-1};
+    --#{$prefix}firework-color-2: #{$firework-color-2};
+    --#{$prefix}firework-color-3: #{$firework-color-3};
+    --#{$prefix}firework-color-4: #{$firework-color-4};
+    --#{$prefix}firework-color-5: #{$firework-color-5};
+    --#{$prefix}firework-color-6: #{$firework-color-6};
 
     --#{$prefix}emphasis-color: #{$emphasis-color};
     --#{$prefix}emphasis-color-rgb: #{to-rgb($emphasis-color)};

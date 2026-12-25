@@ -116,6 +116,13 @@
     --#{$prefix}form-valid-border-color: #{$form-valid-border-color};
     --#{$prefix}form-invalid-color: #{$form-invalid-color};
     --#{$prefix}form-invalid-border-color: #{$form-invalid-border-color};
+
+    --#{$prefix}firework-color-1: #b45309;
+    --#{$prefix}firework-color-2: #be123c;
+    --#{$prefix}firework-color-3: #1d4ed8;
+    --#{$prefix}firework-color-4: #7c3aed;
+    --#{$prefix}firework-color-5: #0f766e;
+    --#{$prefix}firework-color-6: #15803d;
 }
 
 @include color-mode(gewis-night, true) {
@@ -160,4 +167,11 @@
 
     --#{$prefix}border-color: #{$border-color-dark};
     --#{$prefix}border-color-translucent: #{$border-color-translucent-dark};
+
+    --#{$prefix}firework-color-1: #ffd166;
+    --#{$prefix}firework-color-2: #ff7b8a;
+    --#{$prefix}firework-color-3: #7ae7ff;
+    --#{$prefix}firework-color-4: #b39dff;
+    --#{$prefix}firework-color-5: #8ef0a4;
+    --#{$prefix}firework-color-6: #ff9f1c;
 }
