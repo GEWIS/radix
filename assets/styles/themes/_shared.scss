@@ -42,7 +42,7 @@
     $snow-flake-shadow: palette($palette, snow-flake-shadow, if($scheme == dark, rgba($accent, 0.55), rgba($heading-color, 0.35)));
     $snow-ground: palette($palette, snow-ground, if($scheme == dark, tint-color($accent, 72%), $white));
     $snow-ground-shade: palette($palette, snow-ground-shade, if($scheme == dark, tint-color($accent, 35%), tint-color($accent, 75%)));
-    $snow-ground-edge: palette($palette, snow-ground-edge, $snow-flake-shadow);
+    $snow-ground-edge: palette($palette, snow-ground-edge, if($scheme == dark, $snow-flake-shadow, rgba($accent, 0.3)));
 
     // Bootstrap defines these tokens only for its own dark mode, which is disabled.
     $orange-bg-subtle: if($scheme == dark, $orange-900, $orange-100);
