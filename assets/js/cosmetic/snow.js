@@ -29,16 +29,55 @@
     const COLUMN_WIDTH = 8
     const MAX_DPR = 2
     const MAX_PIXELS = 4_000_000
-    const FLAKES_PER_AREA = 1 / 22_000
-    const MIN_FLAKES = 24
-    const MAX_FLAKES = 64
     const SPREAD = 4
     const SPREAD_SIGMA = 1.8
-    const MIN_PILE = 20
-    const MAX_PILE = 44
-    const PILE_RATIO = 0.045
     const SURFACE_MIN_WIDTH = 80
-    const MAX_SURFACE_PILE = 12
+    const SURFACE_OVERLAP = 5
+    const SURFACE_OVERLAP_START = 5
+    const SURFACE_OVERLAP_RAMP = 10
+    const SURFACE_EDGE_FLOOR = 0.4
+    const SURFACE_END = 5
+    const SURFACE_GAP = 2
+    const MOBILE_BREAKPOINT = 768
+    const STORM_MIN_GAP = 22
+    const STORM_MAX_GAP = 48
+    const STORM_MIN_DURATION = 4
+    const STORM_MAX_DURATION = 8
+    const STORM_RAMP_SECONDS = 1.5
+    const DESKTOP_LAYOUT = {
+        groundRatio: 0.075,
+        minGroundPile: 24,
+        maxGroundPile: 80,
+        groundFloor: 0.28,
+        surfacePile: 26,
+        surfaceFloor: 0.28,
+        edgeBoost: 1.7,
+        edgeWidthRatio: 0.24,
+        edgeWidthMin: 140,
+        edgeWidthMax: 280,
+        panelTaper: 32,
+        flakeDensity: 1 / 16_000,
+        minFlakes: 32,
+        maxFlakes: 110,
+        stormFactor: 1.4,
+    }
+    const MOBILE_LAYOUT = {
+        groundRatio: 0.06,
+        minGroundPile: 18,
+        maxGroundPile: 54,
+        groundFloor: 0.32,
+        surfacePile: 18,
+        surfaceFloor: 0.32,
+        edgeBoost: 1.4,
+        edgeWidthRatio: 0.3,
+        edgeWidthMin: 80,
+        edgeWidthMax: 140,
+        panelTaper: 22,
+        flakeDensity: 1 / 13_000,
+        minFlakes: 20,
+        maxFlakes: 52,
+        stormFactor: 1.5,
+    }
     const SURFACE_SCAN_SECONDS = 0.5
     const BRUSH_RADIUS = 32
     const BRUSH_RATE = 28
@@ -73,7 +112,15 @@
     let height = 0
     let scale = 1
     let heights = new Float32Array(0)
-    let maxPile = MIN_PILE
+    let groundCaps = new Float32Array(0)
+    let layout = DESKTOP_LAYOUT
+    let maxPile = DESKTOP_LAYOUT.minGroundPile
+    let groundReach = maxPile
+    let baseFlakeCount = 0
+    let storm = 0
+    let stormStartedAt = -1
+    let stormEndsAt = 0
+    let nextStormAt = 14 + Math.random() * 18
     let flakes = []
     let palette = FALLBACK_PALETTE
     let flakeSprite = null
@@ -96,6 +143,7 @@
     const visibleSurfaces = []
 
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+    const randomBetween = (min, max) => min + Math.random() * (max - min)
 
     const isPageActive = () => focused
         && 'visible' === document.visibilityState
@@ -155,7 +203,45 @@
         return sprite
     }
 
-    const remapHeights = (previous, count, limit) => {
+    const createCaps = (count, maximum, span, options = {}) => {
+        const {
+            floor = 0.28,
+            edgeBoost = 1,
+            edgeWidth = 0,
+            edgeTaper = 0,
+        } = options
+        const caps = new Float32Array(count)
+        const phaseA = Math.random() * Math.PI * 2
+        const phaseB = Math.random() * Math.PI * 2
+        const phaseC = Math.random() * Math.PI * 2
+
+        for (let i = 0; i < count; i++) {
+            const position = count > 1 ? i / (count - 1) : 0.5
+            const wave = 0.56
+                + 0.24 * Math.sin(position * Math.PI * 3.2 + phaseA)
+                + 0.14 * Math.sin(position * Math.PI * 8.7 + phaseB)
+                + 0.1 * Math.sin(position * Math.PI * 15.3 + phaseC)
+            const normalized = clamp((wave - 0.14) / 0.86, 0, 1)
+            let factor = floor + (1 - floor) * normalized
+
+            const x = Math.min(span, i * COLUMN_WIDTH)
+            const edgeDistance = Math.max(0, Math.min(x, span - x))
+            if (edgeWidth > 0 && edgeBoost > 1) {
+                const edge = 1 - clamp(edgeDistance / edgeWidth, 0, 1)
+                factor *= 1 + (edgeBoost - 1) * edge * edge
+            }
+            if (edgeTaper > 0) {
+                const taper = clamp(edgeDistance / edgeTaper, 0, 1)
+                const rounded = taper * taper * (3 - 2 * taper)
+                factor *= SURFACE_EDGE_FLOOR + (1 - SURFACE_EDGE_FLOOR) * rounded
+            }
+            caps[i] = maximum * factor
+        }
+
+        return caps
+    }
+
+    const remapHeights = (previous, count, caps) => {
         const next = new Float32Array(count)
         if (0 === previous.length) {
             return next
@@ -168,13 +254,13 @@
             const right = Math.min(lastPrevious, left + 1)
             const mix = position - left
             const value = previous[left] * (1 - mix) + previous[right] * mix
-            next[i] = clamp(value, 0, limit)
+            next[i] = clamp(value, 0, caps[i])
         }
 
         return next
     }
 
-    const seedHeights = (count) => {
+    const seedHeights = (count, caps) => {
         const base = Math.min(10, maxPile * 0.22)
         const phaseA = Math.random() * Math.PI * 2
         const phaseB = Math.random() * Math.PI * 2
@@ -185,13 +271,13 @@
             const drift = 0.72
                 + 0.2 * Math.sin(position * Math.PI * 3 + phaseA)
                 + 0.12 * Math.sin(position * Math.PI * 10 + phaseB)
-            seeded[i] = Math.max(1, base * drift)
+            seeded[i] = Math.min(caps[i], Math.max(1, base * drift))
         }
 
         return seeded
     }
 
-    const seedSurfaceHeights = (count) => {
+    const seedSurfaceHeights = (count, caps) => {
         const base = 2.2 + Math.random() * 2.2
         const phaseA = Math.random() * Math.PI * 2
         const phaseB = Math.random() * Math.PI * 2
@@ -202,7 +288,7 @@
             const drift = 0.65
                 + 0.28 * Math.sin(position * Math.PI * 4 + phaseA)
                 + 0.12 * Math.sin(position * Math.PI * 13 + phaseB)
-            seeded[i] = clamp(base * drift, 0.4, MAX_SURFACE_PILE)
+            seeded[i] = clamp(base * drift, 0.4, caps[i])
         }
 
         return seeded
@@ -243,18 +329,34 @@
         canvas.height = Math.round(height * scale)
         context.setTransform(scale, 0, 0, scale, 0, 0)
         context.imageSmoothingEnabled = true
-        maxPile = clamp(height * PILE_RATIO, MIN_PILE, MAX_PILE)
+        layout = width < MOBILE_BREAKPOINT ? MOBILE_LAYOUT : DESKTOP_LAYOUT
+        maxPile = clamp(height * layout.groundRatio, layout.minGroundPile, layout.maxGroundPile)
 
         const count = Math.max(2, Math.ceil(width / COLUMN_WIDTH) + 1)
+        groundCaps = createCaps(count, maxPile, width, {
+            floor: layout.groundFloor,
+            edgeBoost: layout.edgeBoost,
+            edgeWidth: Math.min(
+                layout.edgeWidthMax,
+                Math.max(layout.edgeWidthMin, width * layout.edgeWidthRatio),
+            ),
+        })
+        groundReach = 0
+        for (const cap of groundCaps) {
+            if (cap > groundReach) {
+                groundReach = cap
+            }
+        }
         heights = 0 === previousHeights.length
-            ? seedHeights(count)
-            : remapHeights(previousHeights, count, maxPile)
+            ? seedHeights(count, groundCaps)
+            : remapHeights(previousHeights, count, groundCaps)
 
-        const targetCount = clamp(
-            Math.round(width * height * FLAKES_PER_AREA),
-            MIN_FLAKES,
-            MAX_FLAKES,
+        baseFlakeCount = clamp(
+            Math.round(width * height * layout.flakeDensity),
+            layout.minFlakes,
+            layout.maxFlakes,
         )
+        const targetCount = baseFlakeCount
         const fresh = 0 === previousHeights.length
         while (flakes.length < targetCount) {
             flakes.push(createFlake(fresh))
@@ -266,7 +368,7 @@
             if (flake.x < 0 || flake.x > width) {
                 flake.x = Math.random() * width
             }
-            if (flake.y > height - maxPile) {
+            if (flake.y > height - groundReach) {
                 flake.y = -flake.radius * 3 - Math.random() * Math.min(height * 0.2, 120)
             }
         }
@@ -279,13 +381,16 @@
         flake.y = -flake.radius * 3 - Math.random() * Math.min(height * 0.2, 120)
     }
 
-    const addToHeights = (values, column, amount, limit) => {
+    const addToHeights = (values, column, amount, caps, ceilings = null) => {
         for (let offset = -SPREAD; offset <= SPREAD; offset++) {
             const target = column + offset
             if (target < 0 || target >= values.length) {
                 continue
             }
 
+            const limit = null === ceilings
+                ? caps[target]
+                : Math.min(caps[target], ceilings[target])
             values[target] = Math.min(
                 limit,
                 values[target] + amount * spreadWeights[offset + SPREAD],
@@ -294,21 +399,27 @@
     }
 
     const settleGround = (column, flake) => {
-        addToHeights(heights, column, 9 + flake.depth * 9, maxPile)
+        addToHeights(heights, column, 9 + flake.depth * 9, groundCaps)
     }
 
     const settleSurface = (state, column, flake) => {
-        addToHeights(state.heights, column, 6 + flake.depth * 6, MAX_SURFACE_PILE)
+        addToHeights(state.heights, column, 6 + flake.depth * 6, state.caps, state.ceilings)
     }
 
-    const diffuseHeights = (values, dt) => {
+    const diffuseHeights = (values, dt, caps, ceilings = null) => {
         if (values.length < 3) {
             return
         }
 
-        const factor = Math.min(0.15, dt * 0.55)
+        const factor = Math.min(0.03, dt * 0.12)
         for (let i = 1; i < values.length - 1; i++) {
-            values[i] += (values[i - 1] + values[i + 1] - 2 * values[i]) * factor
+            const limit = null === ceilings
+                ? caps[i]
+                : Math.min(caps[i], ceilings[i])
+            values[i] = Math.min(
+                limit,
+                values[i] + (values[i - 1] + values[i + 1] - 2 * values[i]) * factor,
+            )
         }
     }
 
@@ -342,7 +453,7 @@
         }
 
         let changed = false
-        if (pointer.y >= height - maxPile - 12) {
+        if (pointer.y >= height - groundReach - 12) {
             changed = brushHeights(heights, pointer.x, dt) || changed
         }
         for (const state of visibleSurfaces) {
@@ -355,8 +466,8 @@
                 0,
                 state.heights.length - 1,
             )
-            const baseline = state.top + state.corners[column]
-            if (pointer.y < baseline - MAX_SURFACE_PILE - 10 || pointer.y > baseline + 6) {
+            const baseline = state.top + state.corners[column] + SURFACE_OVERLAP
+            if (pointer.y < baseline - layout.surfacePile - 10 || pointer.y > baseline + 6) {
                 continue
             }
 
@@ -364,6 +475,18 @@
         }
 
         return changed
+    }
+
+    const surfaceTaper = surfaceWidth => Math.min(layout.panelTaper, surfaceWidth * 0.18)
+
+    const surfaceOverlap = (state, column) => {
+        const t = clamp(
+            (state.heights[column] - SURFACE_OVERLAP_START) / SURFACE_OVERLAP_RAMP,
+            0,
+            1,
+        )
+
+        return SURFACE_OVERLAP * t * t * (3 - 2 * t)
     }
 
     const parseCornerRadius = value => {
@@ -409,17 +532,71 @@
         const [leftRadius, rightRadius] = readCornerRadii(element)
         const clampedLeft = Math.min(rect.width / 2, leftRadius)
         const clampedRight = Math.min(rect.width / 2, rightRadius)
+        const caps = createCaps(count, layout.surfacePile, rect.width, {
+            floor: layout.surfaceFloor,
+            edgeTaper: surfaceTaper(rect.width),
+        })
 
         return {
             element,
-            heights: seedSurfaceHeights(count),
+            heights: seedSurfaceHeights(count, caps),
+            caps,
+            ceilings: new Float32Array(count).fill(Number.POSITIVE_INFINITY),
             corners: buildCornerOffsets(count, rect.width, clampedLeft, clampedRight),
             left: rect.left,
             top: rect.top,
+            right: rect.right,
+            bottom: rect.bottom,
             width: rect.width,
             leftRadius: clampedLeft,
             rightRadius: clampedRight,
             visible: false,
+        }
+    }
+
+    const updateCeilings = () => {
+        for (const state of visibleSurfaces) {
+            state.ceilings.fill(Number.POSITIVE_INFINITY)
+        }
+
+        for (const state of visibleSurfaces) {
+            for (const other of visibleSurfaces) {
+                if (other === state || other.top >= state.top) {
+                    continue
+                }
+
+                const overlapLeft = Math.max(state.left, other.left)
+                const overlapRight = Math.min(state.right, other.right)
+                if (overlapRight <= overlapLeft) {
+                    continue
+                }
+
+                const first = clamp(
+                    Math.floor((overlapLeft - state.left) / COLUMN_WIDTH),
+                    0,
+                    state.ceilings.length - 1,
+                )
+                const lastColumn = clamp(
+                    Math.ceil((overlapRight - state.left) / COLUMN_WIDTH),
+                    0,
+                    state.ceilings.length - 1,
+                )
+                for (let i = first; i <= lastColumn; i++) {
+                    const clearHeight = Math.max(
+                        0,
+                        state.top + state.corners[i] - other.bottom - SURFACE_GAP,
+                    )
+                    if (clearHeight < state.ceilings[i]) {
+                        state.ceilings[i] = clearHeight
+                    }
+                }
+            }
+        }
+
+        for (const state of visibleSurfaces) {
+            for (let i = 0; i < state.heights.length; i++) {
+                state.heights[i] = Math.min(state.heights[i], state.caps[i], state.ceilings[i])
+            }
         }
     }
 
@@ -452,7 +629,12 @@
             if (widthChanged || radiusChanged) {
                 const count = Math.max(2, Math.ceil(rect.width / COLUMN_WIDTH) + 1)
                 if (widthChanged) {
-                    state.heights = remapHeights(state.heights, count, MAX_SURFACE_PILE)
+                    state.caps = createCaps(count, layout.surfacePile, rect.width, {
+                        floor: layout.surfaceFloor,
+                        edgeTaper: surfaceTaper(rect.width),
+                    })
+                    state.ceilings = new Float32Array(count).fill(Number.POSITIVE_INFINITY)
+                    state.heights = remapHeights(state.heights, count, state.caps)
                 }
                 state.corners = buildCornerOffsets(count, rect.width, leftRadius, rightRadius)
                 state.leftRadius = leftRadius
@@ -460,6 +642,8 @@
             }
             state.left = rect.left
             state.top = rect.top
+            state.right = rect.right
+            state.bottom = rect.bottom
             state.width = rect.width
             state.visible = rect.right > 0
                 && rect.left < width
@@ -471,6 +655,7 @@
             }
         }
 
+        updateCeilings()
         rectsDirty = false
     }
 
@@ -501,13 +686,47 @@
         surfacesNeedScan = false
     }
 
+    const updateStorm = () => {
+        if (stormStartedAt >= 0) {
+            if (time >= stormEndsAt) {
+                stormStartedAt = -1
+                storm = 0
+                nextStormAt = time + randomBetween(STORM_MIN_GAP, STORM_MAX_GAP)
+            } else {
+                const rampIn = clamp((time - stormStartedAt) / STORM_RAMP_SECONDS, 0, 1)
+                const rampOut = clamp((stormEndsAt - time) / STORM_RAMP_SECONDS, 0, 1)
+                storm = Math.min(rampIn, rampOut)
+            }
+        } else if (time >= nextStormAt) {
+            stormStartedAt = time
+            stormEndsAt = time + randomBetween(STORM_MIN_DURATION, STORM_MAX_DURATION)
+            storm = 0
+        }
+
+        const targetCount = Math.min(
+            layout.maxFlakes * 2,
+            baseFlakeCount + Math.round(storm * baseFlakeCount * layout.stormFactor),
+        )
+        while (flakes.length < targetCount) {
+            flakes.push(createFlake(false))
+        }
+        if (flakes.length > targetCount) {
+            flakes.length = targetCount
+        }
+    }
+
     const update = (dt) => {
         time += dt
-        const wind = Math.sin(time * 0.17) * 11 + Math.sin(time * 0.07 + 1.4) * 5
+        updateStorm()
+        const stormWind = storm * (14 + Math.sin(time * 0.9) * 18)
+        const wind = Math.sin(time * 0.17) * 11
+            + Math.sin(time * 0.07 + 1.4) * 5
+            + stormWind
+        const fallSpeed = 1 + storm * 0.55
 
         for (const flake of flakes) {
             const previousBottom = flake.y + flake.radius
-            flake.y += flake.speed * dt
+            flake.y += flake.speed * fallSpeed * dt
             flake.x += (
                 wind * (0.35 + flake.depth * 0.65)
                 + Math.cos(time * flake.swayFrequency + flake.phase) * flake.sway
@@ -541,6 +760,10 @@
                     0,
                     state.heights.length - 1,
                 )
+                const limit = Math.min(state.caps[column], state.ceilings[column])
+                if (state.heights[column] >= limit - 0.05) {
+                    continue
+                }
                 const surfaceY = state.top + state.corners[column] - state.heights[column]
                 if (surfaceY < 0) {
                     continue
@@ -563,9 +786,9 @@
             }
         }
 
-        diffuseHeights(heights, dt)
+        diffuseHeights(heights, dt, groundCaps)
         for (const state of visibleSurfaces) {
-            diffuseHeights(state.heights, dt)
+            diffuseHeights(state.heights, dt, state.caps, state.ceilings)
         }
         brushAtPointer(dt)
     }
@@ -620,42 +843,54 @@
 
         const last = state.heights.length - 1
         const left = state.left
-        const right = left + state.width
+        const right = state.right
         const top = state.top
         const corners = state.corners
-        let highest = top
-        let lowest = top
+        const surfaceAt = i => top + corners[i] - state.heights[i]
+        const baselineAt = i => top + corners[i] + surfaceOverlap(state, i)
+        let highest = surfaceAt(0)
+        let lowest = baselineAt(0)
         for (let i = 0; i <= last; i++) {
-            const baseline = top + corners[i]
-            if (baseline > lowest) {
-                lowest = baseline
-            }
-            const surface = baseline - state.heights[i]
+            const surface = surfaceAt(i)
+            const baseline = baselineAt(i)
             if (surface < highest) {
                 highest = surface
+            }
+            if (baseline > lowest) {
+                lowest = baseline
             }
         }
 
         context.beginPath()
-        context.moveTo(left, top + corners[0])
-        context.lineTo(left, top + corners[0] - state.heights[0])
+        context.moveTo(left, baselineAt(0))
+        context.quadraticCurveTo(
+            left - SURFACE_END,
+            (baselineAt(0) + surfaceAt(0)) / 2,
+            left,
+            surfaceAt(0),
+        )
         for (let i = 1; i < last; i++) {
             const x = left + i * COLUMN_WIDTH
-            const y = top + corners[i] - state.heights[i]
+            const y = surfaceAt(i)
             const nextX = i + 1 === last ? right : left + (i + 1) * COLUMN_WIDTH
-            const nextY = top + corners[i + 1] - state.heights[i + 1]
+            const nextY = surfaceAt(i + 1)
             context.quadraticCurveTo(x, y, (x + nextX) / 2, (y + nextY) / 2)
         }
-        context.lineTo(right, top + corners[last] - state.heights[last])
-        context.lineTo(right, top + corners[last])
+        context.lineTo(right, surfaceAt(last))
+        context.quadraticCurveTo(
+            right + SURFACE_END,
+            (surfaceAt(last) + baselineAt(last)) / 2,
+            right,
+            baselineAt(last),
+        )
         for (let i = last - 1; i >= 1; i--) {
             const x = left + i * COLUMN_WIDTH
-            const y = top + corners[i]
+            const y = baselineAt(i)
             const nextX = 1 === i ? left : left + (i - 1) * COLUMN_WIDTH
-            const nextY = top + corners[i - 1]
+            const nextY = baselineAt(i - 1)
             context.quadraticCurveTo(x, y, (x + nextX) / 2, (y + nextY) / 2)
         }
-        context.lineTo(left, top + corners[0])
+        context.lineTo(left, baselineAt(0))
         context.closePath()
 
         const gradient = context.createLinearGradient(0, highest, 0, lowest)
@@ -694,10 +929,10 @@
 
     const render = () => {
         context.clearRect(0, 0, width, height)
-        drawGround()
         for (const state of visibleSurfaces) {
             drawSurface(state)
         }
+        drawGround()
         if (!reducedMotion) {
             drawFlakes()
         }
