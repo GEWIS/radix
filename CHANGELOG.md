@@ -8,6 +8,9 @@ were made by separate applications on separate schedules and reading them as one
 
 The releases of the merged application. Tags and links point at this repository.
 
+### [v5.11.2](https://github.com/GEWIS/radix/tree/v5.11.2) (2026-12-25
+* Fixed an issue where the 2FA code field was not recognised as such by password managers for autofill.
+
 ### [v5.11.1](https://github.com/GEWIS/radix/tree/v5.11.1) (2026-12-25)
 * Improved the snow effect, which now accumulates with more variation across desktop and mobile, wraps over panel corners, and includes periodic snowstorms.
 * Improved the fireworks, which now use a canvas and offers more burst shapes, including the GEWIS logo.
