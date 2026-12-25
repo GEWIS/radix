@@ -146,8 +146,7 @@
                would attach a second animation loop and listeners. `data-turbo-eval="false"` states the same for
                each script, for a render where the node is not kept. Which effect applies depends on the
                date and the member, neither of which changes within a session. #}
-            <div id="gewis-festivities" data-turbo-permanent
-                 style="position: fixed; width: 100vw; height: 100vh; pointer-events: none;">
+            <div id="gewis-festivities" data-turbo-permanent>
                 {% if not cosmetics_disabled() %}
                     {% set today_md = 'now'|date('m-d') %}
                     {% set today_yd = 'now'|date('j n') %}

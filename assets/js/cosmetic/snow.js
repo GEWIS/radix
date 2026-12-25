@@ -6,7 +6,8 @@
  * events, so links stay clickable, and moving the pointer over a drift clears it. The animation stops while the
  * window is unfocused, the document is hidden, or festive cosmetics are off. With reduced motion only the settled
  * snow is drawn, without falling flakes. Frames run at the display refresh rate, falling back to 30 fps on
- * low-power devices or when rendering takes too long.
+ * low-power devices or when rendering takes too long. The canvas follows the page scroll so snow stays attached to
+ * panels while the page overscrolls its bounds.
  */
 (() => {
     'use strict'
@@ -85,6 +86,7 @@
     let sampledFrames = 0
     let focused = 'visible' === document.visibilityState && document.hasFocus()
     let reducedMotion = motionQuery.matches
+    let canvasOffset = Number.NaN
     let paletteDirty = true
     let resizeDirty = true
     let surfacesNeedScan = true
@@ -101,6 +103,16 @@
         && canvas.isConnected
 
     const shouldAnimate = () => isPageActive() && !reducedMotion
+
+    const positionCanvas = () => {
+        const offset = window.scrollY
+        if (offset === canvasOffset) {
+            return
+        }
+
+        canvasOffset = offset
+        canvas.style.transform = `translateY(${offset}px)`
+    }
 
     const readPalette = () => {
         const style = window.getComputedStyle(canvas)
@@ -713,6 +725,7 @@
         }
 
         const renderStarted = window.performance.now()
+        positionCanvas()
         update(dt)
         render()
         if (0 === frameCap) {
@@ -765,6 +778,7 @@
             updateSurfaceRects()
         }
 
+        positionCanvas()
         render()
         if (shouldAnimate()) {
             start()
@@ -827,6 +841,7 @@
             return
         }
 
+        positionCanvas()
         rectsDirty = true
         if (reducedMotion) {
             updateSurfaceRects()
