@@ -28,7 +28,7 @@ use App\State\Photo\AlbumProvider;
             security: "is_granted('" . ApiPermissions::PhotoAlbumsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::PhotoAlbumsR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
         new Get(
@@ -42,7 +42,7 @@ use App\State\Photo\AlbumProvider;
             security: "is_granted('" . ApiPermissions::PhotoAlbumsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::PhotoAlbumsR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::CURRENT],
             name: self::OPERATION_ITEM,
         ),
     ],

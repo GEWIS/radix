@@ -133,11 +133,8 @@ class ApiService
      *
      * @throws VersionExpectedException if not allowed.
      */
-    public function assertVersion(
-        SemanticVersion $lower,
-        ?SemanticVersion $upper,
-        ?string $acceptHeader,
-    ): void {
+    public function parseVersion(?string $acceptHeader): SemanticVersion
+    {
         if (null === $acceptHeader) {
             throw new VersionExpectedException();
         }
@@ -159,6 +156,16 @@ class ApiService
         if (1 !== $count) {
             throw new VersionExpectedException();
         }
+
+        return $given;
+    }
+
+    public function assertVersion(
+        SemanticVersion $lower,
+        ?SemanticVersion $upper,
+        ?string $acceptHeader,
+    ): void {
+        $given = $this->parseVersion($acceptHeader);
 
         if (
             $given->lt(

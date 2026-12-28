@@ -10,6 +10,10 @@ use App\ApiResource\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Serializer\Api\ApiSerializerContextBuilder;
 use App\Serializer\Api\MemberSerializationGroups;
+use App\Serializer\Api\VersionedAttributes;
+use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionRegistry;
+use App\Tests\Support\Api\VersionedContextFixture;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -113,6 +117,43 @@ final class ApiSerializerContextBuilderTest extends TestCase
         );
     }
 
+    public function testAResolvedContractVersionFiltersPropertiesFromTheOutput(): void
+    {
+        $request = Request::create('/api/bodies');
+        $request->attributes->set(
+            ApiVersion::RESOLVED_REQUEST_ATTRIBUTE,
+            '5.0.0',
+        );
+
+        $context = $this->builder([])->createFromRequest(
+            $request,
+            true,
+            ['resource_class' => VersionedContextFixture::class],
+        );
+
+        self::assertSame(
+            [
+                'id',
+                'removed',
+            ],
+            $context['attributes'],
+        );
+    }
+
+    public function testAnUnavailableVersionAttributeIsIgnoredWithoutAResolvedVersion(): void
+    {
+        $context = $this->builder([])->createFromRequest(
+            Request::create('/api/bodies'),
+            true,
+            ['resource_class' => VersionedContextFixture::class],
+        );
+
+        self::assertArrayNotHasKey(
+            'attributes',
+            $context,
+        );
+    }
+
     /**
      * @param list<string> $granted
      */
@@ -139,6 +180,8 @@ final class ApiSerializerContextBuilderTest extends TestCase
         return new ApiSerializerContextBuilder(
             $decorated,
             new MemberSerializationGroups($checker),
+            new ApiVersionRegistry(['5.0.0']),
+            new VersionedAttributes(),
         );
     }
 }

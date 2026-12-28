@@ -6,6 +6,8 @@ namespace App\Tests\Integration\Api;
 
 use ApiPlatform\OpenApi\Factory\OpenApiFactoryInterface;
 use App\Service\Api\ApiOpenApiFactory;
+use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Routing\RouterInterface;
@@ -45,24 +47,43 @@ final class ApiDocumentationTest extends KernelTestCase
             $normalizer,
         );
 
-        $generated = $normalizer->normalize(
-            $factory(['spec_version' => '3.1.0']),
-            'json',
-            ['spec_version' => '3.1.0'],
+        $versions = self::getContainer()->get(ApiVersionRegistry::class);
+        self::assertInstanceOf(
+            ApiVersionRegistry::class,
+            $versions,
         );
 
+        foreach ($versions->all() as $version) {
+            $generated = $normalizer->normalize(
+                $factory([
+                    ApiVersion::OPENAPI_VERSION_CONTEXT => $version->wire,
+                    'spec_version' => '3.1.0',
+                ]),
+                'json',
+                ['spec_version' => '3.1.0'],
+            );
+
+            self::assertSame(
+                file_get_contents(self::projectDir() . '/openapi/' . $version->wire . '.yaml'),
+                Yaml::dump(
+                    $generated,
+                    10,
+                    2,
+                    Yaml::DUMP_OBJECT_AS_MAP
+                        | Yaml::DUMP_EMPTY_ARRAY_AS_SEQUENCE
+                        | Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK
+                        | Yaml::DUMP_NUMERIC_KEY_AS_STRING,
+                ),
+                'openapi/' . $version->wire . '.yaml is out of date; run `make openapi`',
+            );
+        }
+
         self::assertSame(
-            file_get_contents(self::projectDir() . '/openapi.yaml'),
-            Yaml::dump(
-                $generated,
-                10,
-                2,
-                Yaml::DUMP_OBJECT_AS_MAP
-                    | Yaml::DUMP_EMPTY_ARRAY_AS_SEQUENCE
-                    | Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK
-                    | Yaml::DUMP_NUMERIC_KEY_AS_STRING,
+            file_get_contents(
+                self::projectDir() . '/openapi/' . $versions->current()->wire . '.yaml',
             ),
-            'openapi.yaml is out of date; run `make openapi`',
+            file_get_contents(self::projectDir() . '/openapi.yaml'),
+            'openapi.yaml must be a copy of the current contract document',
         );
     }
 

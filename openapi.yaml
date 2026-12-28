@@ -65,7 +65,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -139,6 +139,8 @@ paths:
             type: string
             examples:
               - 5.0.0
+            enum:
+              - 5.0.0
           style: simple
           explode: false
   '/api/activities/{id}':
@@ -191,7 +193,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -218,6 +220,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -272,7 +276,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -325,6 +329,8 @@ paths:
             type: string
             examples:
               - 5.0.0
+            enum:
+              - 5.0.0
           style: simple
           explode: false
   /api/boards:
@@ -372,7 +378,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -426,6 +432,8 @@ paths:
             type: string
             examples:
               - 5.0.0
+            enum:
+              - 5.0.0
           style: simple
           explode: false
   /api/bodies:
@@ -473,7 +481,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -537,6 +545,8 @@ paths:
             type: string
             examples:
               - 5.0.0
+            enum:
+              - 5.0.0
           style: simple
           explode: false
   '/api/bodies/{id}':
@@ -589,7 +599,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -616,6 +626,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -670,7 +682,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -733,6 +745,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -1020,7 +1034,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -1074,6 +1088,8 @@ paths:
             type: string
             examples:
               - 5.0.0
+            enum:
+              - 5.0.0
           style: simple
           explode: false
   /api/mailing-lists:
@@ -1121,7 +1137,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -1163,6 +1179,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -1216,7 +1234,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -1243,6 +1261,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -1297,7 +1317,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -1349,6 +1369,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -1563,7 +1585,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -1605,6 +1627,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -1717,7 +1741,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -1780,6 +1804,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -1893,7 +1919,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -1935,6 +1961,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -1988,7 +2016,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -2015,6 +2043,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false
@@ -2133,7 +2163,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResponseError'
         '406':
-          description: 'The `Accept` header named no contract version, named one older than 5.0.0, or could not be parsed.'
+          description: 'No contract version was given, the version is not one this server serves, or this endpoint does not exist in it.'
           content:
             application/json:
               schema:
@@ -2150,6 +2180,8 @@ paths:
           schema:
             type: string
             examples:
+              - 5.0.0
+            enum:
               - 5.0.0
           style: simple
           explode: false

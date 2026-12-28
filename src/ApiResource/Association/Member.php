@@ -82,7 +82,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             security: "is_granted('" . ApiPermissions::MembersBirthdaysR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MembersBirthdaysR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::CURRENT],
             name: self::OPERATION_BIRTHDAYS,
         ),
         new Get(

@@ -12,8 +12,9 @@ Everything under `^/api` is stateless, read with `Authorization: Bearer <token>`
 - `meta` is present on every collection and nowhere else; `/api/docs.json` is the one path exempt, because an OpenAPI
   document has to stay one.
 - **The envelope, status codes, wire names and version negotiation are a contract with other GEWIS applications.** A
-  field name change changes someone else's input. `openapi.yaml` publishes it and is **generated**: run `make openapi`
-  after touching a resource, never edit it by hand. `ApiDocumentationTest` fails on drift.
+  field name change changes someone else's input. `openapi.yaml` publishes the current version and
+  `openapi/<version>.yaml` every other supported one; all of them are **generated**: run `make openapi` after touching
+  a resource, never edit them by hand. `ApiDocumentationTest` fails on drift.
 
 ## Where things live
 
@@ -40,11 +41,14 @@ Everything under `^/api` is stateless, read with `Authorization: Bearer <token>`
   (`ApiPermissions::MembersDeleted`) applied in the query rather than to the page, or the totals stop matching.
 - **Versioning.** Everything added when the API moved onto API Platform requires a contract version, declared as
   `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` or `X-Api-Version: 5.0.0` (the second exists because
-  Swagger UI cannot send an `Accept` parameter). A new operation declares
-  `extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT]`; `App\State\Api\MinimumVersionProvider` enforces it,
-  after the permission check and before the read. The member endpoints that predate the versioned contract require no
-  version; that list is `ApiOpenApiFactory::UNVERSIONED_PATHS` and it does not grow.
+  Swagger UI cannot send an `Accept` parameter). The supported versions are `app.api.contract_versions`. An operation
+  declares `extraProperties: [ApiVersion::SINCE => ApiVersion::CURRENT]`, and a removed one adds
+  `ApiVersion::UNTIL => '<next version>'`. A DTO property that appears in a later version or disappears in one carries
+  `#[ApiVersionAvailability(since: ..., until: ...)]`. `App\State\Api\ApiVersionProvider` enforces both bounds after
+  the permission check and before the read; `App\Serializer\Api\VersionedAttributes` filters normalized fields and
+  `App\Service\Api\ApiVersionOpenApiFilter` filters each version's document. The member endpoints that predate the
+  versioned contract require no version; that list is `ApiOpenApiFactory::UNVERSIONED_PATHS` and it does not grow.
 - `GET /api/members/{lidnr}` returns **204 with no body** for a member that does not exist *or that the principal may not
   see*. It is the legacy contract, not an oversight, which is why `MemberProvider` returns a `Response`.
 - Swagger UI is served on `/api-docs`, outside `^/api`, because a browser cannot send an `Authorization` header on the
-  first navigation. It is public, since `openapi.yaml` is committed to a public repository.
+  first navigation. It is public, since the OpenAPI documents are committed to a public repository.

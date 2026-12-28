@@ -44,7 +44,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             security: "is_granted('" . ApiPermissions::MailingListMembersR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MailingListMembersR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
     ],

@@ -210,9 +210,10 @@ Tip: to reduce the wait for a checkout session to expire, run `docker compose ex
 Note: the links in the e-mails do not resolve in the development setup. Replace the host with `http://localhost/` to follow them.
 
 ### Using the API
-To experiment with the API, import the `openapi.yaml` file into your favourite REST client. That file is generated
-from the application by `make openapi` and is never edited by hand; a running deployment serves the same document at
-`GET /api/docs.json`.
+To experiment with the API, import the `openapi.yaml` file (the current contract version) or a pinned document from
+`openapi/<version>.yaml` into your favourite REST client. Those files are generated from the application by
+`make openapi` and are never edited by hand; a running deployment serves the current document at `GET /api/docs.json`.
+Older contract versions remain under `openapi/` for as long as the server serves them.
 
 A running deployment also serves Swagger UI at [`/api-docs`](http://localhost/api-docs), where you can paste a token
 and try the endpoints.

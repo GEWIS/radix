@@ -236,6 +236,25 @@ final class ApiContractTest extends ApiTestCase
         );
     }
 
+    public function testAVersionThisServerDoesNotServeIsRefused(): void
+    {
+        $response = $this->get(
+            '/api/bodies',
+            $this->principalWith([ApiPermissions::BodiesR]),
+            headers: ['HTTP_X_API_VERSION' => '5.1.0'],
+            withVersion: false,
+        );
+
+        self::assertSame(
+            Response::HTTP_NOT_ACCEPTABLE,
+            $response->getStatusCode(),
+        );
+        self::assertSame(
+            'API version must be 5.0.0, but 5.1.0 was given.',
+            $this->json($response)['error']['exception'],
+        );
+    }
+
     public function testAMissingPermissionIsReportedBeforeAMissingVersion(): void
     {
         $response = $this->get(

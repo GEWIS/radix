@@ -27,6 +27,12 @@ class VersionIncompatible extends ApiException
                 $lower,
                 $given,
             );
+        } elseif ((string) $lower === (string) $upper) {
+            $message = sprintf(
+                'API version must be %s, but %s was given.',
+                $lower,
+                $given,
+            );
         } else {
             $message = sprintf(
                 'API version must be between %s and %s, but %s was given.',

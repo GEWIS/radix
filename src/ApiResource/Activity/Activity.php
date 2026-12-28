@@ -91,7 +91,7 @@ use App\State\Api\ApiVersion;
             security: "is_granted('" . ApiPermissions::ActivitiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::ActivitiesR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::CURRENT],
             name: self::OPERATION_COLLECTION,
         ),
         new Get(
@@ -106,7 +106,7 @@ use App\State\Api\ApiVersion;
             security: "is_granted('" . ApiPermissions::ActivitiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::ActivitiesR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::CURRENT],
             name: self::OPERATION_ITEM,
         ),
     ],

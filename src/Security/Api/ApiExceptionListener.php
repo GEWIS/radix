@@ -9,6 +9,7 @@ use App\Entity\User\Enums\ApiPermissions;
 use App\Exception\Api\VersionExpected;
 use App\Exception\Api\VersionFormat;
 use App\Exception\Api\VersionIncompatible;
+use App\Exception\Api\VersionRemoved;
 use App\Exception\Register\AnnulmentNotPossible;
 use App\Exception\User\ApiException;
 use App\Exception\User\NotAllowed;
@@ -71,6 +72,7 @@ final class ApiExceptionListener
         VersionExpected::class => 'Database\\Model\\Exception\\VersionExpected',
         VersionFormat::class => 'Database\\Model\\Exception\\VersionFormat',
         VersionIncompatible::class => 'Database\\Model\\Exception\\VersionIncompatible',
+        VersionRemoved::class => 'Database\\Model\\Exception\\VersionIncompatible',
         AnnulmentNotPossible::class => 'Database\\Model\\Exception\\AnnulmentNotPossible',
     ];
 

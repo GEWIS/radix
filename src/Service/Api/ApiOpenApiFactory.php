@@ -18,14 +18,19 @@ use ApiPlatform\OpenApi\Model\Server;
 use ApiPlatform\OpenApi\OpenApi;
 use App\Entity\User\Enums\ApiPermissions;
 use App\EventListener\Api\VendorAcceptListener;
+use App\State\Api\ApiContractVersion;
 use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionRegistry;
 use ArrayObject;
+use InvalidArgumentException;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 
 use function array_key_exists;
 use function in_array;
+use function is_string;
+use function sprintf;
 use function str_starts_with;
 
 #[AsDecorator(decorates: 'api_platform.openapi.factory')]
@@ -34,8 +39,6 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
     private const string SECURITY_SCHEME = 'api_auth';
 
     private const string VENDOR_ACCEPT = 'application/vnd.gewis.gewisdb+json;version=4.3.3';
-
-    private const string VERSIONED_ACCEPT = 'application/vnd.gewis.gewisdb+json;version=5.0.0';
 
     private const array UNVERSIONED_PATHS = [
         '/api/members',
@@ -46,6 +49,8 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
     public function __construct(
         #[AutowireDecorated]
         private OpenApiFactoryInterface $decorated,
+        private ApiVersionRegistry $versions,
+        private ApiVersionOpenApiFilter $versionFilter,
     ) {
     }
 
@@ -55,25 +60,63 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
     #[Override]
     public function __invoke(array $context = []): OpenApi
     {
+        $version = $this->contractVersion($context);
         $openApi = ($this->decorated)($context);
+        $openApi = $this->versionFilter->filter(
+            $openApi,
+            $version,
+        );
 
-        $openApi = $this->describeApi($openApi);
+        $openApi = $this->describeApi(
+            $openApi,
+            $version,
+        );
         $openApi = $this->addComponents($openApi);
-        $openApi = $this->enveloped($openApi);
+        $openApi = $this->enveloped(
+            $openApi,
+            $version,
+        );
 
         $this->addControllerPaths($openApi);
 
         return $openApi;
     }
 
-    private function describeApi(OpenApi $openApi): OpenApi
+    /**
+     * @param array<string, mixed> $context
+     */
+    private function contractVersion(array $context): ApiContractVersion
     {
+        $requested = $context[ApiVersion::OPENAPI_VERSION_CONTEXT] ?? $this->versions->current()->wire;
+
+        if (!is_string($requested)) {
+            throw new InvalidArgumentException('The OpenAPI contract version must be a string.');
+        }
+
+        $version = $this->versions->findByWire($requested);
+
+        if (null === $version) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    'Unknown API contract version "%s".',
+                    $requested,
+                ),
+            );
+        }
+
+        return $version;
+    }
+
+    private function describeApi(
+        OpenApi $openApi,
+        ApiContractVersion $version,
+    ): OpenApi {
         $info = $openApi->getInfo();
 
         return $openApi
             ->withInfo(new Info(
                 title: $info->getTitle(),
-                version: $info->getVersion(),
+                version: $version->wire,
                 description: 'The API of GEWIS: the association\'s register of members, bodies and decisions, and '
                     . 'the activities and photos of its website. Every path is read with a bearer token belonging '
                     . 'to an API principal, and what that principal may read is decided per permission.',
@@ -212,8 +255,10 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
         );
     }
 
-    private function enveloped(OpenApi $openApi): OpenApi
-    {
+    private function enveloped(
+        OpenApi $openApi,
+        ApiContractVersion $version,
+    ): OpenApi {
         foreach ($openApi->getPaths()->getPaths() as $path => $pathItem) {
             $operation = $pathItem->getGet();
 
@@ -230,7 +275,10 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
                     true,
                 )
             ) {
-                $operation = $this->versionedOperation($operation);
+                $operation = $this->versionedOperation(
+                    $operation,
+                    $version,
+                );
             }
 
             $openApi->getPaths()->addPath(
@@ -242,20 +290,24 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
         return $openApi;
     }
 
-    private function versionedOperation(Operation $operation): Operation
-    {
+    private function versionedOperation(
+        Operation $operation,
+        ApiContractVersion $version,
+    ): Operation {
         return $operation
             ->withParameter($this->versionParameter(
                 'The contract version this consumer speaks. Required: this endpoint did not exist before the '
-                    . 'contract was versioned. `Accept: ' . self::VERSIONED_ACCEPT . '` says the same thing, but '
-                    . 'OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.',
+                    . 'contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version='
+                    . $version->wire . '` says the same thing, but OpenAPI requires tooling to ignore an `Accept` '
+                    . 'parameter, so it cannot be offered here.',
                 true,
+                $version->wire,
             ))
             ->withResponse(
                 406,
                 $this->errorResponse(
-                    'The `Accept` header named no contract version, named one older than '
-                        . ApiVersion::CURRENT_WIRE . ', or could not be parsed.',
+                    'No contract version was given, the version is not one this server serves, or this endpoint '
+                        . 'does not exist in it.',
                 ),
             );
     }
@@ -387,16 +439,23 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
     private function versionParameter(
         string $description,
         bool $required,
+        ?string $fixedVersion = null,
     ): Parameter {
+        $schema = [
+            'type' => 'string',
+            'examples' => [$fixedVersion ?? ApiVersion::CURRENT_WIRE],
+        ];
+
+        if (null !== $fixedVersion) {
+            $schema['enum'] = [$fixedVersion];
+        }
+
         return new Parameter(
             name: VendorAcceptListener::VERSION_HEADER,
             in: 'header',
             description: $description,
             required: $required,
-            schema: [
-                'type' => 'string',
-                'examples' => ['5.0.0'],
-            ],
+            schema: $schema,
         );
     }
 

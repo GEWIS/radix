@@ -9,7 +9,6 @@ use ApiPlatform\State\ProviderInterface;
 use App\EventListener\Api\VendorAcceptListener;
 use App\Service\Api\ApiService;
 use Override;
-use PHLAK\SemVer\Version as SemanticVersion;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,7 +22,7 @@ use function is_string;
     decorates: 'api_platform.state_provider.read',
     priority: 20,
 )]
-final readonly class MinimumVersionProvider implements ProviderInterface
+final readonly class ApiVersionProvider implements ProviderInterface
 {
     /**
      * @param ProviderInterface<object> $decorated
@@ -32,6 +31,7 @@ final readonly class MinimumVersionProvider implements ProviderInterface
         #[AutowireDecorated]
         private ProviderInterface $decorated,
         private ApiService $apiService,
+        private ApiVersionRegistry $versions,
     ) {
     }
 
@@ -45,14 +45,30 @@ final readonly class MinimumVersionProvider implements ProviderInterface
         array $uriVariables = [],
         array $context = [],
     ): object|array|null {
-        $minimum = $operation->getExtraProperties()[ApiVersion::MINIMUM] ?? null;
+        $extra = $operation->getExtraProperties();
+        $since = $extra[ApiVersion::SINCE] ?? null;
+        $until = $extra[ApiVersion::UNTIL] ?? null;
 
-        if (is_string($minimum)) {
-            $this->apiService->assertVersion(
-                new SemanticVersion($minimum),
-                null,
-                $this->negotiated($context),
+        if (
+            is_string($since)
+            || is_string($until)
+        ) {
+            $version = $this->versions->assertOperationAvailable(
+                is_string($since) ? $since : null,
+                is_string($until) ? $until : null,
+                $this->apiService->parseVersion(
+                    $this->negotiated($context),
+                ),
             );
+
+            $request = $context['request'] ?? null;
+
+            if ($request instanceof Request) {
+                $request->attributes->set(
+                    ApiVersion::RESOLVED_REQUEST_ATTRIBUTE,
+                    $version->wire,
+                );
+            }
         }
 
         return $this->decorated->provide(
