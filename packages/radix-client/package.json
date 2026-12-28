@@ -1,0 +1,34 @@
+{
+  "name": "@gewis/radix-client",
+  "version": "0.1.0",
+  "description": "TypeScript client for the GEWIS radix API.",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "bun scripts/generate.mjs",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@kubb/adapter-oas": "5.44.0",
+    "@kubb/plugin-ts": "6.0.15",
+    "@types/bun": "^1.5.0",
+    "kubb": "5.44.0",
+    "typescript": "^5.9.0",
+    "yaml": "^2.9.1"
+  }
+}

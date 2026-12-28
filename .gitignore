@@ -57,6 +57,11 @@ config/schema.json
 phpstan.neon
 ###< phpstan/phpstan ###
 
+###> app/client ###
+/packages/*/node_modules/
+/packages/*/dist/
+###< app/client ###
+
 ###> app/phpstan ###
 # `make phpstan-pr` writes a baseline generated against main into the repository root and leaves it there, so the
 # branch it was meant to help analyse would otherwise show it as a new file.
