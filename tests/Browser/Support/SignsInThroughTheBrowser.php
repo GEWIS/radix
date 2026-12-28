@@ -7,6 +7,8 @@ namespace App\Tests\Browser\Support;
 use Symfony\Component\Panther\Client;
 
 use function is_string;
+use function preg_match;
+use function trim;
 
 /**
  * Signs in by filling in the form, because {@see \App\Tests\Support\SignsInThroughTheKernel} authenticates through
@@ -23,21 +25,35 @@ trait SignsInThroughTheBrowser
         Client $client,
         ?string $login = null,
     ): void {
+        $login ??= self::seededCredential('DEMO_CREDENTIALS_USERNAME');
         $client->request(
             'GET',
             '/en/user/login',
         );
 
         // One browser is shared by every test in the run, so a later one arrives already signed in and this page
-        // shows a sign-out rather than a sign-in.
+        // shows a sign-out rather than a sign-in. Another test may have used a different account, so compare the
+        // signed-in member before reusing the session.
         if (0 < $client->getCrawler()->filter('[href*="logout"]')->count()) {
-            return;
+            if ($this->signedInIdentifier($client) === $login) {
+                return;
+            }
+
+            $client->request(
+                'GET',
+                '/en/user/logout',
+            );
+            $client->waitFor('a[href*="/user/login"]');
+            $client->request(
+                'GET',
+                '/en/user/login',
+            );
         }
 
         $client->submitForm(
             'Sign in',
             [
-                '_username' => $login ?? self::seededCredential('DEMO_CREDENTIALS_USERNAME'),
+                '_username' => $login,
                 '_password' => self::seededCredential('DEMO_CREDENTIALS_PASSWORD'),
             ],
         );
@@ -45,6 +61,37 @@ trait SignsInThroughTheBrowser
         // The form posts to itself and returns a redirect, so waiting for the sign-out link is what tells the
         // difference between having arrived and having been refused.
         $client->waitFor('[href*="logout"]');
+    }
+
+    private function signedInIdentifier(Client $client): ?string
+    {
+        $meta = $client->getCrawler()->filter('.nav-menu-identity-meta');
+
+        if (
+            0 < $meta->count()
+            && 1 === preg_match(
+                '/([0-9]+)\s*$/',
+                trim($meta->text()),
+                $matches,
+            )
+        ) {
+            return $matches[1];
+        }
+
+        $loginNotice = $client->getCrawler()->filter('form div.mb-3');
+
+        if (
+            0 < $loginNotice->count()
+            && 1 === preg_match(
+                '/logged in as\s+([^\s,]+)/',
+                $loginNotice->text(),
+                $matches,
+            )
+        ) {
+            return $matches[1];
+        }
+
+        return null;
     }
 
     /**
