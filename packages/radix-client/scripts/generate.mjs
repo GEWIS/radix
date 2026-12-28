@@ -11,7 +11,7 @@ const packageDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pin = JSON.parse(
     await readFile(resolve(packageDir, 'api-version.json'), 'utf8'),
 );
-const specLabel = '../../openapi.yaml';
+const specLabel = `../../openapi/${pin.version}.yaml`;
 const specPath = resolve(packageDir, specLabel);
 const spec = parse(await readFile(specPath, 'utf8'));
 

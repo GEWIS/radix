@@ -569,7 +569,7 @@ export type ApiActivitiesHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiActivitiesStatus200 = {
@@ -628,7 +628,7 @@ export type ApiActivityHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiActivityStatus200 = {
@@ -708,7 +708,7 @@ export type ApiPhotosAlbumPhotosHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiPhotosAlbumPhotosStatus200 = {
@@ -784,7 +784,7 @@ export type ApiBoardsHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiBoardsStatus200 = {
@@ -861,7 +861,7 @@ export type ApiBodiesHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiBodiesStatus200 = {
@@ -920,7 +920,7 @@ export type ApiBodyHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiBodyStatus200 = {
@@ -1005,7 +1005,7 @@ export type ApiBodyMembersHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiBodyMembersStatus200 = {
@@ -1290,7 +1290,7 @@ export type ApiKeyholdersHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiKeyholdersStatus200 = {
@@ -1358,7 +1358,7 @@ export type ApiMailingListsHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiMailingListsStatus200 = {
@@ -1417,7 +1417,7 @@ export type ApiMailingListHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiMailingListStatus200 = {
@@ -1497,7 +1497,7 @@ export type ApiMailingListMembersHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiMailingListMembersStatus200 = {
@@ -1692,7 +1692,7 @@ export type ApiMembersBirthdaysHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiMembersBirthdaysStatus200 = {
@@ -1825,7 +1825,7 @@ export type ApiMemberBodiesHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiMemberBodiesStatus200 = {
@@ -1947,7 +1947,7 @@ export type ApiPhotosAlbumsHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiPhotosAlbumsStatus200 = {
@@ -2006,7 +2006,7 @@ export type ApiPhotosAlbumHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiPhotosAlbumStatus200 = {
@@ -2114,7 +2114,7 @@ export type ApiPhotosPhotoOfTheWeekHeaders = {
    * @description The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.
    * @example 5.0.0
    */
-  'X-Api-Version': string;
+  'X-Api-Version': '5.0.0';
 }
 
 export type ApiPhotosPhotoOfTheWeekStatus200 = {

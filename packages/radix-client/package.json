@@ -19,6 +19,7 @@
   },
   "scripts": {
     "generate": "bun scripts/generate.mjs",
+    "generate:check": "bun scripts/generate.mjs --check",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "bun test"
