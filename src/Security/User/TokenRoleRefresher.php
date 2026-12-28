@@ -6,41 +6,34 @@ namespace App\Security\User;
 
 use Symfony\Component\Security\Core\Authentication\Token\AbstractToken;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken;
 
 /**
- * Rebuilds the current session's token after the account's roles have changed.
+ * Rebuilds a token so its stored role names match the account's current roles.
  *
- * A token keeps its own role names, separate from the user's roles, and Symfony deauthenticates the session when a
- * refresh finds them different. Enrolling MFA under enforcement is such a change: the protected roles withheld at
- * sign-in are restored once the second factor exists. Replacing the token with the same kind and attributes keeps the
- * session signed in with the new roles.
+ * A token keeps its own role names, separate from the user's roles. Replacing the token with the same kind and
+ * attributes lets a session take up changed roles without being deauthenticated by Symfony's user refresh.
  */
 final readonly class TokenRoleRefresher
 {
-    public function __construct(
-        private TokenStorageInterface $tokenStorage,
-    ) {
-    }
-
-    public function refreshFor(UserInterface $user): void
-    {
-        $token = $this->tokenStorage->getToken();
-
+    public function refresh(
+        TokenInterface $token,
+        UserInterface $user,
+    ): ?AbstractToken {
         if (
             !$token instanceof AbstractToken
             || $token->getUser()?->getUserIdentifier() !== $user->getUserIdentifier()
         ) {
-            return;
+            return null;
         }
 
         $roles = $user->getRoles();
         if ($token->getRoleNames() === $roles) {
-            return;
+            return null;
         }
 
         $replacement = match (true) {
@@ -69,10 +62,11 @@ final readonly class TokenRoleRefresher
         };
 
         if (null === $replacement) {
-            return;
+            return null;
         }
 
         $replacement->setAttributes($token->getAttributes());
-        $this->tokenStorage->setToken($replacement);
+
+        return $replacement;
     }
 }
