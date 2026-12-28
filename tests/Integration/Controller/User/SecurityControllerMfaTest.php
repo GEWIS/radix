@@ -8,6 +8,7 @@ use App\Controller\User\UserController;
 use App\Entity\User\Enums\UserRoles;
 use App\Entity\User\User;
 use App\Security\User\BackupCodeManager;
+use App\Security\User\MfaEnforcementSwitch;
 use App\Security\User\MfaPolicy;
 use App\Service\User\SecurityNotifier;
 use App\Tests\Integration\DatabaseTestCase;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 use function array_filter;
@@ -86,6 +88,80 @@ final class SecurityControllerMfaTest extends DatabaseTestCase
         self::assertNotSame(
             [],
             $request->getSession()->get('_mfa_pending_backup_codes'),
+        );
+    }
+
+    /**
+     * Under enforcement an administrator signs in with the protected roles withheld, and gets them back the moment
+     * MFA is enrolled. The session token has to follow: Symfony deauthenticates a session whose stored role names no
+     * longer match the refreshed account, which used to leave the user on the login page with the backup-code flash.
+     */
+    public function testEnablingMfaRestoresTheWithheldRolesInTheCurrentToken(): void
+    {
+        MfaEnforcementSwitch::setEnabled(true);
+        $user = $this->user(8001);
+        self::assertNotContains(
+            UserRoles::Admin->value,
+            $user->getRoles(),
+        );
+
+        $token = new UsernamePasswordToken(
+            $user,
+            'main',
+            $user->getRoles(),
+        );
+        $token->setAttribute(
+            'proof',
+            'password',
+        );
+
+        $tokenStorage = self::getContainer()->get('security.token_storage');
+        self::assertInstanceOf(
+            TokenStorageInterface::class,
+            $tokenStorage,
+        );
+        $tokenStorage->setToken($token);
+
+        $request = $this->request('/en/user/security/mfa/enable');
+        $request->getSession()->set(
+            '_mfa_setup_secret',
+            self::SECRET,
+        );
+        $this->submitCode(
+            $request,
+            $this->currentCode(),
+        );
+
+        $response = $this->enable(
+            $request,
+            $user,
+        );
+
+        self::assertSame(
+            Response::HTTP_FOUND,
+            $response->getStatusCode(),
+        );
+        self::assertStringContainsString(
+            '/user/security/mfa/backup-codes',
+            self::redirectTarget($response),
+        );
+
+        $refreshed = $tokenStorage->getToken();
+        self::assertInstanceOf(
+            UsernamePasswordToken::class,
+            $refreshed,
+        );
+        self::assertSame(
+            $user->getRoles(),
+            $refreshed->getRoleNames(),
+        );
+        self::assertContains(
+            UserRoles::Admin->value,
+            $refreshed->getRoleNames(),
+        );
+        self::assertSame(
+            'password',
+            $refreshed->getAttribute('proof'),
         );
     }
 
@@ -347,13 +423,15 @@ final class SecurityControllerMfaTest extends DatabaseTestCase
         );
     }
 
-    private function enable(Request $request): Response
-    {
+    private function enable(
+        Request $request,
+        ?User $user = null,
+    ): Response {
         return self::getContainer()->get(UserController::class)->mfaEnable(
             $request,
             self::getContainer()->get(BackupCodeManager::class),
             self::getContainer()->get(SecurityNotifier::class),
-            $this->user(),
+            $user ?? $this->user(),
         );
     }
 
@@ -406,9 +484,9 @@ final class SecurityControllerMfaTest extends DatabaseTestCase
         return $session;
     }
 
-    private function user(): User
+    private function user(int $lidnr = self::MEMBER): User
     {
-        $user = $this->entityManager->getRepository(User::class)->find(self::MEMBER);
+        $user = $this->entityManager->getRepository(User::class)->find($lidnr);
         self::assertInstanceOf(
             User::class,
             $user,
