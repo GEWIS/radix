@@ -36,5 +36,6 @@ Closes GH-NNN.
 - [ ] The changes have been tested locally
 - [ ] Documentation has been updated where the changes affect it
 - [ ] If user-facing text has changed, `make translations` has been run and every new entry has a Dutch target
+- [ ] If this changes user-facing behaviour, I added an entry under `Unreleased` in `CHANGELOG.md`
 - [ ] I understand every change in this PR and can explain it (see our [AI policy](https://github.com/GEWIS/radix/blob/main/AI_POLICY.md))
 

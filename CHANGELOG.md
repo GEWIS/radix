@@ -8,34 +8,77 @@ were made by separate applications on separate schedules and reading them as one
 
 The releases of the merged application. Tags and links point at this repository.
 
-### [v5.11.2](https://github.com/GEWIS/radix/tree/v5.11.2) (2026-12-25
+### Unreleased
+
+#### Added
+* Added versioned API contracts with per-version OpenAPI documents and a generated TypeScript client.
+* Added a What's new page, and a one-time overview that shows the highlighted changes of the releases a member has not seen. <!-- highlight -->
+
+#### Fixed
+* Fixed an issue where members were signed out after receiving a new role. <!-- highlight -->
+* Fixed an issue where members were signed out after enabling MFA. <!-- highlight -->
+* Fixed the API changes for the v5.10.0 contract being published without a matching contract version.
+
+#### Internal
+* Updated FrankenPHP to v1.14.3.
+* Improved the browser test suite to switch between shared accounts correctly.
+
+### [v5.11.2](https://github.com/GEWIS/radix/tree/v5.11.2) (2026-12-25)
+
+#### Fixed
 * Fixed an issue where the 2FA code field was not recognised as such by password managers for autofill.
 
 ### [v5.11.1](https://github.com/GEWIS/radix/tree/v5.11.1) (2026-12-25)
+
+#### Changed
 * Improved the snow effect, which now accumulates with more variation across desktop and mobile, wraps over panel corners, and includes periodic snowstorms.
-* Improved the fireworks, which now use a canvas and offers more burst shapes, including the GEWIS logo.
+* Improved the fireworks, which now use a canvas and offer more burst shapes, including the GEWIS logo.
+
+#### Fixed
 * Fixed an issue where settled snow detached from panels when the page was overscrolled.
 * Fixed an issue where the snow edge appeared too dark in the light winter theme.
 
 ### [v5.11.0](https://github.com/GEWIS/radix/tree/v5.11.0) (2026-12-24)
+
+#### Added
 * Added winter themes for December 24 to 31, which replace the day and night themes with winter colours.
 * Added the student number to the member projection and a stored query to list expiring studying members for renewal verification.
+
+#### Changed
 * Changed the admin activity overview to always be scoped to the member and the bodies they are installed in.
 * Moved saved queries out of the register, which requires a manual data migration when deploying.
-* Fixed an issue where the empty state icon was not square.
 * Improved the snow effect, which now settles on panels and at the bottom of the viewport, pauses when the page is hidden or unfocused, and can be brushed away with the pointer.
 * Improved the festive effects to respect the reduced motion setting.
 * Improved the pagination of saved-query results and the untranslated-decision queue, which now updates without reloading the page.
+
+#### Removed
 * Removed the Mailman integration.
+
+#### Fixed
+* Fixed an issue where the empty state icon was not square.
+
+#### Internal
 * Updated dependencies.
 
 ### [v5.10.0](https://github.com/GEWIS/radix/tree/v5.10.0) (2026-12-18)
+
+#### Added
 * Added discussions to meeting documents, with tags, a deadline and Agree/Disagree reactions.
 * Added videos and images to company and vacancy descriptions.
 * Added a badge to albums with recently updated sub-albums.
 * Added a Merchandise link to the navbar.
+
+#### Changed
 * Changed the public archive sync from SFTP to Nextcloud WebDAV, as the old file server is being decommissioned.
 * Moved the API principals out of the register, which requires a manual data migration when deploying.
+* Improved the admin overviews with a common page header, and pagination and search on the remaining tables.
+* Improved the sudo window, which now expires an hour after the last admin action instead of outright after two hours.
+
+#### Removed
+* Removed company accounts, which allowed companies to manage their own profile and vacancies.
+* Removed the IP filter from the register, as multi-factor authentication makes it unnecessary.
+
+#### Fixed
 * Fixed an issue where the privacy policy was not correctly referenced in the privacy widget.
 * Fixed an issue where the privacy widget could show multiple states at the same time.
 * Fixed inconsistencies in the admin section's sidebar menu, breadcrumbs and wording.
@@ -47,60 +90,88 @@ The releases of the merged application. Tags and links point at this repository.
 * Fixed an issue where the album scroll position was lost when closing the photo viewer.
 * Fixed an issue where the decision export did not work.
 * Fixed an issue where member deletion, mailing list deletion, address removal and membership extension used the old confirmation form instead of the confirmation modal.
-* Improved the admin overviews with a common page header, and pagination and search on the remaining tables.
-* Improved the sudo window, which now expires an hour after the last admin action instead of outright after two hours.
-* Removed company accounts, which allowed companies to manage their own profile and vacancies.
-* Removed the IP filter from the register, as multi-factor authentication makes it unnecessary.
+
+#### Internal
 * Updated dependencies (Symfony 8.2, FrankenPHP 1.14, Matomo 6).
 
 ### [v5.9.1](https://github.com/GEWIS/radix/tree/v5.9.1) (2026-11-21)
+
+#### Changed
 * Improved the dev stack by removing Matomo, MariaDB, and PhpMyAdmin.
+
+#### Removed
 * Removed the script for data migration from MariaDB to PostgreSQL.
 * Removed support for MariaDB.
+
+#### Fixed
 * Fixed an issue where future meetings would include meetings from yesterday.
+
+#### Internal
 * Updated dependencies (addresses PHP vulnerabilities from 2026-11-19).
 
 ### [v5.9.0](https://github.com/GEWIS/radix/tree/v5.9.0) (2026-11-21)
+
+#### Added
 * Added label management for committees.
-* Added script for data migration from MariaDB to PostgreSQL.
+* Added a script for data migration from MariaDB to PostgreSQL.
+
+#### Fixed
 * Fixed an issue where the navbar would cover two rows due to small screens.
 * Fixed an issue where modals would not scroll.
-* Fixex deprecation warnings.
+* Fixed deprecation warnings.
+
+#### Internal
 * Updated dependencies.
 
 ### [v5.8.1](https://github.com/GEWIS/radix/tree/v5.8.1) (2026-11-14)
+
+#### Fixed
 * Fixed an issue where Mercure requests were unauthorised due to mismatching issuer and audiences.
 
 ### [v5.8.0](https://github.com/GEWIS/radix/tree/v5.8.0) (2026-11-14)
-* Added functionality to email expected admittees and waiting list for first-come-first-serve lists
-* Added photographer/GEFLITST Kaneo integration
-* Added a signup badge to activities for which the user has already registered
-* Changed Master IST to Cybersecurity
-* Changed Mercure protocol from v0.x to v1.1 (incl. temporary fix to retain original behaviour during transition)
-* Changed navigation; moved wellbeing 1 level up
-* Changed sanitazion to keep `<details>` and `<summary>` HTML elements
-* Fixed hyperlink behaviour from photo albums by disabling turbo
-* Fixed query execution without saving the query by disabling turbo
-* Fixed bulk renewal by disabling turbo
-* Fixed deselecting sign-ups after selecting all
-* Improved development experience (devcontainers, AI policy, PR template, AGENTS.md, splitting `Report` domain)
-* Improved member search on the database to be accent-insensitive
-* Removed photographer/GEFLITST Planka integration
-* Restored form field autofocus for member and decision search
 
+#### Added
+* Added the option to e-mail expected admittees and the waiting list of first-come-first-serve lists.
+* Added the Kaneo integration for photographers and GEFLITST.
+* Added a sign-up badge to activities for which the member has already registered.
+
+#### Changed
+* Changed the master's programme from IST to Cybersecurity.
+* Changed the Mercure protocol from v0.x to v1.1, with a temporary compatibility layer during the transition.
+* Changed the navigation by moving wellbeing up one level.
+* Changed sanitisation to keep `<details>` and `<summary>` HTML elements.
+* Improved the development experience with devcontainers, an AI policy, a pull request template, `AGENTS.md`, and a split of the `Report` domain.
+* Improved member search in the database to ignore accents.
+* Restored form field autofocus for member and decision search.
+
+#### Removed
+* Removed the Planka integration for photographers and GEFLITST.
+
+#### Fixed
+* Fixed the hyperlink behaviour of photo albums by disabling Turbo on them.
+* Fixed executing a query without saving it by disabling Turbo on it.
+* Fixed bulk renewal by disabling Turbo on it.
+* Fixed deselecting sign-ups after selecting all.
 
 ### [v5.7.0](https://github.com/GEWIS/radix/tree/v5.7.0) (2026-10-21)
-* Added focus view for viewing meeting documents.
-* Added functionality to clear all notifications at once (marking them as read is still possible).
-* Changed the default value for new activity signup lists: new default is that only GEWIS members can subscribe.
+
+#### Added
+* Added a focus view for viewing meeting documents.
+* Added functionality to clear all notifications at once, while marking them as read remains possible.
+
+#### Changed
+* Changed the default value for new activity sign-up lists so that only GEWIS members can subscribe.
+
+#### Fixed
 * Fixed an issue where a body could not be loaded when there were revisions, but no live revisions.
-* Fixed deprecation warnings in twig templates resulting in GBs of log files.
-* Fixed the reference to the corporate identity. It can now be found on the wiki. 
-* Fixed redirect after entering decision.
+* Fixed deprecation warnings in Twig templates that produced gigabytes of log files.
+* Fixed the reference to the corporate identity, which can now be found on the wiki.
+* Fixed the redirect after entering a decision.
 * Fixed viewing company pages with many vacancies.
 
 ### [v5.6.0](https://github.com/GEWIS/radix/tree/v5.6.0) (2026-09-23)
 
+#### Added
 * Added read access to the member pages of the register for every board member.
 * Added a re-run of a form submission that a lapsed sudo grant refused.
 * Added a share card to an activity, drawn when a revision is approved.
@@ -110,12 +181,16 @@ The releases of the merged application. Tags and links point at this repository.
 * Added management of the labels of an activity, on the same base as the labels of a vacancy.
 * Added a colour vision palette for the marks of a revision review to the general settings.
 * Added a warning before a page is left while a form on it has unsaved changes.
+
+#### Changed
 * Improved the sudo grant, which now extends on continued use instead of expiring a fixed half hour after the password was entered.
 * Improved the display of the date options of the activity calendar and rejected a range of days on an option that is not for multiple days.
 * Changed the navigation to Turbo Drive, so that every page is fetched and swapped in rather than loaded.
 * Changed the closing day of a vacancy to the day from which it is no longer shown.
 * Changed the renewal and payment links that the register mails to the split token the password reset already uses.
 * Changed the opcache parameters to the values Symfony now recommends.
+
+#### Fixed
 * Fixed an issue where the sub-albums of an album were listed newest first instead of oldest first.
 * Fixed an issue where the public archive showed the metadata files that Explorer and Finder create on the share it mirrors.
 * Fixed an issue where Turbo's prefetch of a link on hover was recorded as the address to return to after a sign-in.
@@ -127,19 +202,25 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### [v5.5.1](https://github.com/GEWIS/radix/tree/v5.5.1) (2026-09-11)
 
+#### Changed
 * Changed the migrations of both databases into a single base each. Both production databases have to be rolled up before this release migrates them.
 * Changed the calls that Doctrine, Twig and Symfony deprecate, none of which behaves differently.
+
+#### Fixed
 * Fixed an issue where a placeholder in the message to the sign-ups of an activity was sent as written, because the composer escapes the underscore in its name.
 * Fixed an issue where the decision export and the query export contained HTML entities, as a macro does not inherit the escaping of the block it is written in.
 
 ### [v5.5.0](https://github.com/GEWIS/radix/tree/v5.5.0) (2026-09-10)
 
+#### Added
 * Added a security log, which records sign-ins, terminated sessions, password changes and second-factor changes, since the application log discards everything below `warning` unless the request failed. It omits user agents, tokens and session identifiers, and an event is deleted after 180 days.
 * Added placeholders to the message an organiser sends to the sign-ups of an activity, which was one text for everybody. `{{PLACEHOLDER}}` takes its value from the activity, the organising body, the sign-up list, or a question on that list, which gives each recipient their own answer.
 * Added "Admitted, not present" as a group a message can be addressed to, offered once admission is settled, as a limited list whose draw is still open admits nobody.
 * Added a report of the scheduled tasks that are no longer running to the dashboard, as a schedule that stops dispatching produces the same empty queues as one with nothing due. It reads the compiled schedule, so a new `#[AsCronTask]` is covered without registering it.
 * Added a sudo grant that survives impersonation, resolved through `SwitchUserToken` to the administrator's own account, as an administrator does not know the password of the member they impersonate.
 * Added the administrative activity overview to the activities menu, which linked to the option calendar and the form to create an activity but not to the overview of the activities a member organises.
+
+#### Changed
 * Improved the loading of the Stimulus controllers, which were all downloaded on every page and are now fetched when their `data-controller` first appears. Modulepreloads per page drop from 67 to 10.
 * Improved the fonts, four of the seven preloaded ahead of the stylesheet rendering nothing. Lato and Raleway are removed, and the icon font with them, as only the logo was used and it is inlined as a mask.
 * Improved the document head, which asked for three stylesheets and two blocking scripts, by compiling the styles into `app.scss`, dropping Font Awesome's v4 shims and inlining or deferring both scripts. The frontpage critical path goes from 80 requests and about 554 KB gzipped to 13 and about 121 KB.
@@ -149,6 +230,8 @@ The releases of the merged application. Tags and links point at this repository.
 * Improved the fetching of the photo of the week, which loaded the photo and its album as separate queries part-way through the frontpage render. Both are now joined.
 * Improved the reading of a setting, which was a query each time, by caching the answers for the request alone, since one of them is the lock the mailing-list synchronisation takes.
 * Changed the row of a failed message to show the command line rather than the class, which reported twenty-eight scheduled jobs as the same `RunCommandMessage`.
+
+#### Fixed
 * Fixed an issue where roughly two in three runs of every daily and weekly scheduled task never happened, as the scheduler worker rebuilds its triggers every ten minutes and a rebuild between the cron minute and the jittered dispatch advanced the task to its next cron date. The jitter is removed.
 * Fixed an issue where a second tab dropped the sudo grant, as a session is read at the start of a request and written back at the end, so a request that read it before the grant was recorded overwrote it. The grant is written to a key of its own instead.
 * Fixed an issue where a request that changed nothing rewrote the session every second to update the last-used timestamp, which `metadata_update_threshold` now prevents.
@@ -160,6 +243,7 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### [v5.4.0](https://github.com/GEWIS/radix/tree/v5.4.0) (2026-09-07)
 
+#### Added
 * Added priority modifiers to a sign-up list, so an activity with fewer places than sign-ups can admit the members it is meant for before everyone else. A list can order by membership type, study phase, or cohort, or reserve seats for the members installed in the organising body. The membership types that are admitted together share a rank, so a list that sets no order behaves as it did before.
 * Added roles that an activity cannot go ahead without, each with a guaranteed number of seats. The organiser assigns them after sign-up has closed, and the draw then fills only the shortfall that is left. Such a list is drawn by hand, because two of the three cutoff rules trigger before the list closes.
 * Added storage of the position the draw assigned to every sign-up, admitted or not, so the waiting list keeps that order instead of being recalculated later against a pool that has changed since.
@@ -167,6 +251,8 @@ The releases of the merged application. Tags and links point at this repository.
 * Added the study a member follows to the projection, which previously recorded it in the register only. Existing rows read `Unknown` until the register next writes the member, or immediately if the projection is rebuilt with `app:decision:generate`.
 * Added the initials, name, e-mail address, and date of birth of a member to the profile as the board sees it, which the board may be asked by the member to look up or to pass on to a third party. Addresses remain visible to the member alone.
 * Added `--force` to `app:application:delete-stale-revisions`, which also removes abandoned activities that have sign-ups on their lists. These activities were never approved, so neither they nor their sign-ups can be reached from the site, and they were skipped by every nightly run. Votes, comments, sold packages, and representative accounts are still never removed.
+
+#### Changed
 * Improved the review of a revision, which was a single long page of panels, by splitting it into the steps the author filled in, one at a time, each with a count of how much changed. Every domain that revises something now uses the same outline.
 * Improved the sign-ups page of an activity, which showed a separate panel per list and nothing that compared them. It now shows one list at a time, selected from a set of cards, or everyone on the activity side by side with one row per person and one column per list. The selected list, view, and filter are kept in the address.
 * Improved the stepper of every multi-step form, which only offered the steps already completed, so returning to a form meant walking through it from the start. A step is now offered as soon as every step before it is valid, and finishing the form reports which step is incomplete.
@@ -175,7 +261,11 @@ The releases of the merged application. Tags and links point at this repository.
 * Changed the review of a revision to compare against the live revision rather than against the one it was created from, which after a round of changes is a draft that was never published. The revision it was created from is offered alongside, for checking whether the author did what was asked.
 * Changed the development ports of the application and Matomo to be configurable, as a rootless Docker daemon cannot bind the ports below 1024 that both used. The addresses pointing at the stack are derived from `APP_URL`.
 * Changed the development Mailman to run on MariaDB, which is what it uses in production and the only one of the two databases it supports.
+
+#### Removed
 * Removed the legacy storage migrators now that the migration is complete: `app:storage:migrate` and `app:page:migrate-images`, the journal that made them resumable, the `/data/{path}` route that caught old bookmarks, and the two tables containing the flat meeting documents and minutes from GEWISWEB.
+
+#### Fixed
 * Fixed an issue where the sign-up lists of an activity were emptied by leaving their step and returning, as they were edited on the revision, which is rebuilt on every request, instead of on the data object that is carried between the steps.
 * Fixed an issue where the sign-up lists showed the Dutch and English fields side by side regardless of the language the activity was written in, and where a language that is switched off had its text cleared instead of kept.
 * Fixed an issue where the settings required by an allocation method were validated on the server but not marked as required, and where a number question was not validated against its bounds at all.
@@ -184,14 +274,17 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### [v5.3.2](https://github.com/GEWIS/radix/tree/v5.3.2) (2026-09-02)
 
+#### Fixed
 * Fixed an issue where the link to the books in the welcome e-mail for new members was missing the language prefix, which every page on the website requires.
 
 ### [v5.3.1](https://github.com/GEWIS/radix/tree/v5.3.1) (2026-09-02)
 
+#### Fixed
 * Fixed an issue where the IP databases included in the image could not be read by the user the application runs as, so device recognition and the location in a security notice had no data until the twice-weekly refresh had written its own copy.
 
 ### [v5.3.0](https://github.com/GEWIS/radix/tree/v5.3.0) (2026-09-02)
 
+#### Added
 * Added recognition of the devices an account has signed in from, so coming back on one of them no longer sends a security notice. A device is known by a long-lived cookie, and where that is refused or cleared by the browser family, the operating system family and the languages the request asks for, with the network taken separately and at the level of the autonomous system. Every address in `TUE_IP_RANGES` reduces to one campus network first, because the internal side of the university's NAT reaches us on shared space that no database names and whose prefixes rotate.
 * Added `app:user:update-ip-databases`, which refreshes the address databases twice a week. With `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` set it fetches the GeoLite ASN and City editions, which puts "Eindhoven, The Netherlands" in a security notice rather than the country alone; without them it keeps to IPLocate's free files, which know no cities. The dashboard says how old the databases are and turns red when the runs are failing or the files are missing, and the security page credits both sources, as their licences ask.
 * Added an image browser to the editor for custom pages, so an image uploaded for a page can be found again instead of being lost the moment it is taken back out of the text. An image can only be placed once the sizes the website serves have been rendered, which a worker reports over Mercure, and removing one throws away its cached variants as well. `app:page:migrate-images` files the images of the pages that already exist, and `app:page:prune-images` clears out daily what was uploaded to a page that was never finished.
@@ -202,12 +295,16 @@ The releases of the merged application. Tags and links point at this repository.
 * Added a notice to an administrator reading the website while maintenance is on, which says whether the site is closed or read-only for everybody else and links to the maintenance page. It stands in place of the usual administrator notice rather than beside it.
 * Added the rainbow navigation bar back for the board, in colours of its own in the dark theme so that it is not a wall of neon.
 * Added a mark on the photo of the week in the album grids: a gold ring, a star in the corner and a sheen that sweeps over the thumbnail every few seconds, where the old website gave it a bigger thumbnail.
+
+#### Changed
 * Improved sudo mode by asking for it once for everything under `/{_locale}/admin` rather than per controller and per method, and by granting it for a while on signing in, as GitHub does.
 * Improved the realtime notifications by keeping one connection per browser instead of one per tab. Whichever tab wins a Web Lock opens the connection and passes what arrives to the rest over a `BroadcastChannel`, so a notification is drawn once and dismissing it dismisses it everywhere. Closing that tab hands the connection to the next one without either of them arranging anything, and a tab on its way into the back/forward cache stands down.
 * Improved seeding, which drops and rebuilds both schemas so that it returns a clean state rather than whatever was left of the previous one.
 * Improved the image handling in CI, which tested against GD while every other environment runs libvips.
 * Improved the caching of the migration check in CI, which cached one of the two things it was asked to.
 * Changed the Mercure authorization to be granted per URI template instead of being written fresh on every render, so a second tab on another page no longer replaces the topics the first one is listening to. It can also be refreshed without reloading the page.
+
+#### Fixed
 * Fixed an issue where the topic a device listened on to be signed out remotely was the remember-me series itself, which is not something to publish.
 * Fixed an issue where a device with more than one tab open read as a replayed remember-me cookie and was signed out of every device the account was signed in on. The token a rotation replaces is now accepted for another minute, and a rotation only writes when the row still contains the token that was read.
 * Fixed an issue where the sudo grants of both firewalls were kept in one place with nothing to tell them apart.
@@ -230,17 +327,23 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### [v5.2.1](https://github.com/GEWIS/radix/tree/v5.2.1) (2026-08-27)
 
+#### Added
 * Added `failed_fallback` on RabbitMQ for a failure that cannot be written to the database, which `app:messenger:recover-failures` moves back into `failed` every ten minutes. Losing an envelope now takes both stores being unreachable at once.
 * Added a connection timeout to both database connections, which bounds the attempt to connect but cannot end a query that has already started.
+
+#### Changed
 * Improved the workers, which no longer end their process when the broker goes away: a receive that throws yields nothing, so the worker sleeps and asks again in the process it already has. Only receiving is caught, as a failing acknowledgement has to stay an error or a message the broker will hand out again is reported as handled.
 * Improved the entrypoint, which no longer exits on an unreachable database, so a container restarted during an outage comes up to serve the maintenance page instead of crash-looping. It records that it did not migrate and leaves a retry behind, and the healthcheck stays red until both databases answer with nothing left to migrate.
 * Improved the restart of a worker by keeping an opcache file cache, so it no longer costs a full recompile.
 * Changed `/health` to answer the container's own probe over the loopback and nothing else, as it opens both connections on every request and during an outage that is two connect timeouts occupying one of the eight FrankenPHP worker threads.
 * Changed the production log to the shared `data` volume, with a copy on stderr, because `var/` belongs to a single container and is orphaned with it.
+
+#### Fixed
 * Fixed an issue where a scheduled command whose retries were spent took the website and the host under it down. The failure was written to `failed`, which is the database that was unreachable, the exception left the worker loop, `messenger:consume` exited before the message was rejected, and RabbitMQ handed it straight back to the container Docker had just restarted.
 
 ### [v5.2.0](https://github.com/GEWIS/radix/tree/v5.2.0) (2026-08-26)
 
+#### Added
 * Added a queue overview to the administration, which reports what each transport contains and lists the messages that failed, without acknowledging, retrying or removing any of them.
 * Added an official warning and a suspension as decisions about a member of their own, each naming the member it is about, rather than being written as free text.
 * Added a decision putting candidates forward for a coming board, with one sub-decision per candidate and the constitutional order carried by the order of those sub-decisions.
@@ -249,6 +352,8 @@ The releases of the merged application. Tags and links point at this repository.
 * Added an explanation of the password requirements wherever a password is set, which reads the length bounds off the policy and says why we count guesses rather than character classes.
 * Added a search over the name and both descriptions of a mailing list.
 * Added a red asterisk to the label of every required form input.
+
+#### Changed
 * Improved the multi-step forms by moving them onto Symfony's form flow, so a step is validated on the server as it is handed in rather than everything at the end. The sign-up, an external application, a custom page, a body's page, a company profile, a vacancy and an activity all go through it.
 * Improved `app:image:pregenerate`, which now only walks storage and dispatches, leaving the encoding to the image workers instead of doing it in the container that serves requests, and which gained `--force` for a changed variant set, quality or encoder.
 * Improved the overviews by giving all of them the same pagination, which asks for rows and a total rather than for a Doctrine paginator, and by turning the four admin tables that paged by hand into components.
@@ -262,7 +367,11 @@ The releases of the merged application. Tags and links point at this repository.
 * Changed the activity form to ask for the organising body, the company and the category rather than opening each of them on whatever came first in the list.
 * Changed the forms for a budget, a financial statement and a body regulation to turn down a date later than the meeting that approved it, and the checker to report the ones already recorded.
 * Changed the removal of a decision that names a deleted member to be refused, since that record is kept for the sake of the decisions naming it.
+
+#### Removed
 * Removed three capped member searches that nothing calls any more, among them the one that answered `GET /api/members` with the first thirty-two members and said nothing about the rest.
+
+#### Fixed
 * Fixed an issue where changing the page on the meetings overview and on both account overviews left the rows of the previous page in place.
 * Fixed an issue where the page, the search and the sort of those overviews were missing from the address, so a page could not be linked to and a reload went back to the first one.
 * Fixed an issue where a body's members and e-mail address were shown only on a full authentication, so a member returning on a remembered session was told to sign in on a page they were already signed in to.
@@ -276,16 +385,20 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### [v5.1.1](https://github.com/GEWIS/radix/tree/v5.1.1) (2026-08-25)
 
-* Fixed an issue where (re)setting passwords was not possible due to incorrect pwned passwords API call.
+#### Fixed
+* Fixed an issue where (re)setting passwords was not possible due to an incorrect pwned passwords API call.
 * Fixed an issue where the birthday picture carousel did not update its links.
 
 ### [v5.1.0](https://github.com/GEWIS/radix/tree/v5.1.0) (2026-08-25)
 
+#### Added
 * Added restriction of the register to the association's own network; `ROLE_DATABASE_ADMIN` and `ROLE_DATABASE_READ_ONLY` are only granted to requests coming from `REGISTER_IP_RANGES`.
 * Added a 'Decisions' tab to the meeting management component, which reads the decisions of a meeting straight from the register and knows the next free numbers.
 * Added `app:image:pregenerate` to fill the image variant cache ahead of time, at a paced rate.
 * Added lapsing of abandoned revisions for companies, vacancies, bodies, and polls, instead of only for activities.
 * Added cleanup of the files a lapsed revision named, such as company logos and body images, once the removal is committed.
+
+#### Changed
 * Improved serving of image variants by moving the encoding off the request path onto a bounded queue, which re-enables the images that were disabled in v5.0.3.
 * Improved scheduling of recurring work by merging the three schedules into one and dispatching every task onto the `cron`, `gdpr`, or `maintenance` transport, so that consumers can be scaled and a failed run is kept.
 * Improved the safety of scheduled commands by giving each of them a lock that is shared between containers, rather than relying on there being a single worker.
@@ -299,8 +412,12 @@ The releases of the merged application. Tags and links point at this repository.
 * Improved the GitHub issue templates.
 * Changed when a revision lapses: everything that is not approved now lapses after thirty days, and only once the activity, vacancy, or poll it belongs to is in the past.
 * Changed `app:activity:delete-stale-drafts` to `app:application:delete-stale-revisions`, as it is no longer an activity command.
+
+#### Removed
 * Removed the panel that spoke of synchronising a meeting, as the projection follows the register within the same request.
 * Removed the requirement on the LDAP extension, which is no longer used.
+
+#### Fixed
 * Fixed an issue where the commit hash was not available in production.
 * Fixed an issue where the link to the Confidential Peer Support page still used the old term (CCP).
 * Fixed an issue where the editor for custom pages did not use the background of the page itself, so an author did not see the content as it would be read.
@@ -311,12 +428,16 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### [v5.0.3](https://github.com/GEWIS/radix/tree/v5.0.3) (2026-08-24)
 
+#### Changed
 * Temporarily disabled the serving of image variants, as a page of uncached thumbnails was enough to saturate the host.
 
 ### [v5.0.2](https://github.com/GEWIS/radix/tree/v5.0.2) (2026-08-24)
 
+#### Changed
 * Improved the transactional e-mails by setting the facts of a notice out as a labelled block and by giving every e-mail the same button and fallback link.
 * Changed production mail to be relayed through Postfix instead of Mailpit, so that a message is accepted into a local queue and retried.
+
+#### Fixed
 * Fixed an issue where the proxies the deployment is reached through were not named, so every visitor was recorded as the proxy. This left the exam archive open to everyone, kept the July registration window open, and made the rate limiters share a single bucket.
 * Fixed an issue where read-only maintenance refused everything that was not a safe HTTP method, which refused signing in and stopped live components from paging, filtering, sorting, and loading more.
 * Fixed an issue where the dropdown menus in dark mode used the styling of the light mode.
@@ -324,192 +445,83 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### [v5.0.1](https://github.com/GEWIS/radix/tree/v5.0.1) (2026-08-23)
 
+#### Changed
 * Improved the layout of the career overview, where the closing date of a vacancy now sits below the vacancy on narrow screens instead of beside it.
 * Changed `report:generate:full` to `app:decision:generate`, so that it carries the `app:` prefix every other command has.
+
+#### Fixed
 * Fixed an issue where the read-only maintenance banner could not be closed, hiding the page behind it.
 * Fixed an issue where the hero on the frontpage grew out over the navigation bar on short phones.
 
 ### [v5.0.0](https://github.com/GEWIS/radix/tree/v5.0.0) (2026-08-23)
 
-The first release of radix, and the largest either application has ever had. Both were rewritten from Laminas MVC onto
-Symfony, and then merged: the website and the register now share one codebase, one deployment and one kernel, and the
-twice-hourly synchronisation between them is gone. The number is 5.0.0 because GEWISWEB stood at 4.9.1 and GEWISDB at
-4.7.0, and neither of them is the one that continues here.
+#### Security
+* Put the member records and the query tool behind sudo. A member's record carries their address, telephone number, date of birth, student number and mailing list subscriptions, and the query tool reads the register directly; both were reachable for as long as a session lasted.
 
-Nothing was tagged on either side after those two versions, so this entry covers the whole of the rewrite as well as
-the merge. It is long because two applications' worth of rewriting arrives at once.
+#### Added
+* Added radix as the first release of the merged application, the largest either application has ever had. Both applications were rewritten from Laminas MVC onto Symfony and then merged, and nothing was tagged on either side after GEWISWEB v4.9.1 and GEWISDB v4.7.0, so this entry covers the whole rewrite as well as the merge.
+* Added two roles of its own to the register, worked out from the board's own decisions rather than written down against an account: `ROLE_DATABASE_ADMIN` for whoever is secretary right now, and `ROLE_DATABASE_READ_ONLY` for one who has been relieved but whose year is not yet discharged, so the questions their report raises can still be asked. Neither is granted before multi-factor authentication is enrolled.
+* Added drag-and-drop ordering of sign-up questions and the options of a choice question, and marking one option as the default.
+* Added reading of EXIF metadata from uploads and deriving the album's date range from it.
+* Added a setting for a member to hide the photos they are tagged in from their own photo page (none of them, the ones they pick, or all of them), alongside their other privacy preferences.
+* Added an account and identity for every company representative instead of one shared login. Invitations carry a hashed split token valid for a week, an address can belong to only one representative, and administrators can reissue or withdraw an invite, assign the primary contact, invalidate sessions, and suspend or remove an account.
+* Added the members area, and reworked meeting documents into a master document with versioned files, filed under free-form numbered agenda points. Minutes are versioned the same way.
+* Added member settings for privacy and cosmetics.
+* Added self-service data export: a member asks for their data and is e-mailed a link when it is ready, with the notification centre saying so as well.
+* Added a real-time layer over Mercure: one application-wide connection, a private per-session topic, a private per-user topic and a public broadcast topic, with toasts rendered by cloning the existing markup so server flashes keep working unchanged.
+* Added site-wide announcements and an application-level maintenance mode, so everyone currently online can be reached.
+* Added versioning to the API contract. New endpoints ask for version 5.0.0, named either in the `Accept` header or in `X-Api-Version`.
 
-#### The merger
+#### Changed
+* Changed the two applications into one Symfony application, radix, with a single `src/`, `config/`, `templates/` and `composer.json`.
+* Changed the version numbering to 5.0.0, as GEWISWEB stood at v4.9.1 and GEWISDB at v4.7.0 and neither of them is the application that continues here.
+* Replaced the twice-hourly synchronisation between the two applications with two entity managers in one kernel: the register on PostgreSQL, and the website's own data and its projection of the register on MariaDB.
+* Retired the separate report database, keeping the projection alongside the rest of the website's data and regenerating it from the register.
+* Moved the register into the administration under `/{_locale}/admin` with the rest of it, and grouped the sidebar by subject rather than by application. A meeting used to be described twice, by its decisions in one place and by its documents in the other, and a body likewise had its composition in one and its page in the other. Each is one record now, with one owner. The website's own URLs are unchanged.
+* Changed the sign-up, checkout and renewal pages to use the site's own navigation bar and footer, and gave them the language in their address like every other page. `/join` still answers and sends the visitor into whichever language they are already reading.
+* Replaced the two legacy storage migrations with a single resumable command, `app:storage:migrate`, which moves every inherited file out of the flat content-addressed pool and into the `data/` layout: photos, company and body images, course documents, the images embedded in custom pages, and the flat meeting documents. It journals each item as it commits, so an interrupted run continues where it stopped rather than starting over.
+* Migrated both applications from Laminas MVC to Symfony 8.1, as Laminas MVC could not be maintained sustainably after the decline in upstream contributions.
+* Rebuilt the frontend on Bootstrap 5 with Symfony UX, Stimulus and Live Components. jQuery is gone, SCSS is compiled with `dart-sass` and TypeScript with `swc`, and the website has a dark theme.
+* Changed the application to be served from FrankenPHP rather than NGINX with PHP-FPM, alongside Mercure, RabbitMQ for messages and scheduled tasks (`high_priority`, `normal_priority` and `bulk` workers, plus `default` and `gdpr` schedulers) and Valkey for caching.
+* Rebuilt authentication and account security on Symfony's security components: per-device remember-me tokens that are signed and rotate, every active session listed under `/security` and terminable on its own, TOTP two-factor authentication with single-use backup codes stored encrypted, and a sudo mode in front of anything sensitive. Board members and administrators are stripped of their roles until they enrol.
+* Replaced the legacy "unapproved" copies of activities, companies and vacancies with one immutable revision lifecycle on `symfony/workflow`: draft, submitted, in review, changes requested, rejected, approved, closed. An approved revision is live and is never edited; editing writes the next one.
+* Put a body's own page through the same workflow, and polls with it. A poll is never edited: a question members have started answering cannot be rewritten underneath them, so asking again after a rejection writes a new revision that carries the previous wording over, for the board to read side by side. Approving a question is also scheduling it, so the closing date is filled in on the decision screen; taking a poll down early moves that date to today, and nothing that was asked is thrown away.
+* Changed revision review notifications to write to the reviewer when a revision is handed in: internal affairs for an activity, a poll or a body's page, external affairs and C4 together for a company profile or a vacancy. Nothing is sent when the person who handed it in has the role that reviews it, which is what made the old website's version easy to ignore.
+* Rebuilt the activity overview as a live component: search by name, filter by category, labels, organising body, open sign-up and date range, loading more on scroll instead of paginating, with a year selector and a search that looks across every association year at once.
+* Redesigned the activity listing around a stacked date badge, month dividers, and a sign-up deadline that always names the next list still to close, so a deadline no longer disappears once an earlier list has closed.
+* Made a category mandatory on every activity, replacing the `isMyFuture` flag with a `career` category that the MyFuture logo now follows.
+* Rebuilt the option calendar so that nothing is written down per body. How many activities a body may propose is worked out when it is asked for, so a body founded after a period was opened is no longer shut out of it by a row nobody wrote. A period keeps its two windows apart (when proposals may be handed in, and which days they may fall on), and limits are exceptions, either standing for a body or for one period.
+* Changed an activity to ask GEFLITST and the treasurer for a facility as soon as the box is ticked on a draft rather than when the activity is submitted, because both have people and equipment to arrange and the board may take days to decide.
+* Changed an activity abandoned with the board or already decided against to lapse after three months, the way a draft lapses after thirty days. An activity whose sign-up lists carry sign-ups is still never deleted.
+* Rebuilt the photo module on namespaced file storage and a `libvips` image pipeline. Variants are pre-generated asynchronously over Messenger and served with day-signed URLs and `X-Sendfile`. Glide is gone; the application authorises every image itself.
+* Gave the album manage view a masonry grid, and album search a pass across every association year.
+* Rebuilt the public career pages: a companies overview with a featured spotlight, a company page with its open positions and its upcoming activities in a sidebar, and a vacancies overview whose filters sync to the query string.
+* Replaced the free-form vacancy categories with a fixed set (jobs, internships, traineeships, student jobs and thesis projects), each carrying its own labels and badge colour.
+* Gave the Career menu its own Companies entry, so a company stays reachable when it has no active vacancies.
+* Changed companies to provide two logos, one square-ish and one rectangular-ish, and fit each whole into the box where it belongs, with a monogram fallback that lands in exactly the same box so lists line up either way.
+* Rebuilt the exam and summary archive. An uploaded document is rasterised once, into a JPEG per page, and downloads are built from those pages: the old site rasterised on every single download, which is how it ran out of time and memory on a long exam.
+* Restored both kinds of watermarking, now built off the request thread at around 50 ms per page.
+* Paginated the queue of documents waiting to become downloadable, and stopped naming a summary's author to a reader who may not download it.
+* Moved recurring documents into an association-wide reference library that a meeting selects from, and gave meetings a local time and place and an audit log of their own.
+* Redesigned the member profile into panels that adapt to who is looking: your own information and a link to your security settings for you, the membership end date and keycode status for the board, and the public committee history and photos for everyone else.
+* Turned the administration's full-red sidebar into a white surface on a soft grey page, opened its dropdowns to the side rather than over the items beneath them, and made it stick to the top of the viewport the way the breadcrumbs already did.
+* Changed external applications to authenticate members and to give every one of them the `sub` claim whatever their signature scheme, ahead of the deprecated `lidnr` claim being removed before the end of 2026.
+* Rebuilt the register's own screens: a paginated and filterable member list, the member record laid out as panels, an overview and a readable detail page for registrations, a five-step registration flow, a dashboard built around what needs someone, and a query console built around its editor. A decision reads as one text rather than a line per subdecision.
+* Improved the register's status, which now has one reader and one home. The admin sidebar's two badges ran a dozen queries on every page of the administration to print two numbers; they are counted on their own now, cached for a minute, and what the register needs doing is shown in the member notification centre to whoever may act on it.
+* Changed the notification centre to group on what a notification says and when it happened, rather than collapsing every consecutive notification of one kind. Two sign-ins from different devices are two lines, and a line reaches back at most a day from its newest notification.
+* Paginated the overviews that listed everything they could find (polls, news, education and pending activities), and gave the course and album overviews the infinite scroll the career, activity, body and news overviews already use.
+* Moved the API onto API Platform. Almost every endpoint is a resource in `src/ApiResource` fed by a state provider in `src/State`; the legacy endpoints are byte-identical, with the member payload's key order and wire names frozen on the DTO.
 
-* Merged GEWISWEB and GEWISDB into a single Symfony application, radix: one `src/`, one `config/`, one `templates/`,
-  one `composer.json`.
-* Replaced the twice-hourly synchronisation between the two applications with two entity managers in one kernel: the
-  register on PostgreSQL, and everything else (the website's own data and the projection of the register it renders) on
-  MariaDB.
-* Retired the separate report database. The projection lives alongside the rest of the website's data and is
-  regenerated from the register.
-* Moved the register into the administration, answering under `/{_locale}/admin` with the rest of it, and grouped the
-  sidebar by subject rather than by application. A meeting used to be described twice, by its decisions in one place
-  and by its documents in the other, and a body likewise had its composition in one and its page in the other. Each
-  is one record now, with one owner. The website's own URLs are unchanged.
-* Gave the register two roles of its own, worked out from the board's own decisions rather than written down against
-  an account: `ROLE_DATABASE_ADMIN` for whoever is secretary right now, and `ROLE_DATABASE_READ_ONLY` for one who has
-  been relieved but whose year is not yet discharged, so the questions their report raises can still be asked. Neither
-  is granted before multi-factor authentication is enrolled.
-* Put the sign-up, checkout and renewal pages on the site's own navigation bar and footer, and gave them the language
-  in their address like every other page. `/join` still answers, and sends the visitor into whichever language they
-  are already reading.
-* Replaced the two legacy storage migrations with a single resumable command, `app:storage:migrate`, which moves every
-  inherited file out of the flat content-addressed pool and into the `data/` layout: photos, company and body images,
-  course documents, the images embedded in custom pages, and the flat meeting documents. It journals each item as it
-  commits, so an interrupted run continues where it stopped rather than starting over.
+#### Fixed
+* Fixed annulment to propagate: annulling a decision reverts or removes each subdecision it made, so a body founded at a board switch and later annulled no longer lingers in the projection because the entity behind it was never removed.
+* Fixed the replay where it walks into the parts of the register the old per-type generation never looked at. A decision put right by turning the original into a textual one and taking it again is now replaced by what the register actually says, and what it brought about is reverted first, so the body member it discharged is a member again.
+* Fixed submenus on dropdowns, which were lost in the move from Bootstrap 3 to 5.
+* Fixed unknown `/api` paths to answer the `error-router-no-match` that `openapi.yaml` has always documented and that the catch-all was swallowing.
+* Fixed the order of `GET /api/members`, which carries a limit of 32 and had no `ORDER BY`, so it returned an arbitrary 32 of the eligible members, and a different arbitrary 32 on the next call.
 
-#### The rewrite
-
-* Migrated both applications from Laminas MVC to Symfony 8.1. Laminas MVC could not be maintained sustainably after
-  the decline in upstream contributions.
-* Rebuilt the frontend on Bootstrap 5 with Symfony UX, Stimulus and Live Components. jQuery is gone, SCSS is compiled
-  with `dart-sass` and TypeScript with `swc`, and the website finally has a dark theme.
-* Serve the application from FrankenPHP rather than NGINX with PHP-FPM, alongside Mercure, RabbitMQ for messages and
-  scheduled tasks (`high_priority`, `normal_priority` and `bulk` workers, plus `default` and `gdpr` schedulers) and
-  Valkey for caching.
+#### Internal
 * Upgraded to Doctrine ORM 3, and wrote seeders and fixtures that produce a register the checker passes.
 * Moved the translations to XLIFF.
-* Rebuilt authentication and account security on Symfony's security components: per-device remember-me tokens that are
-  signed and rotate, every active session listed under `/security` and terminable on its own, TOTP two-factor
-  authentication with single-use backup codes stored encrypted, and a sudo mode in front of anything sensitive. Board
-  members and administrators are stripped of their roles until they enrol.
-
-#### Review and approval
-
-* Replaced the legacy "unapproved" copies of activities, companies and vacancies with one immutable revision lifecycle
-  on `symfony/workflow`: draft, submitted, in review, changes requested, rejected, approved, closed. An approved
-  revision is live and is never edited; editing writes the next one.
-* Put a body's own page through the same workflow, and polls with it. A poll is never edited: a question members have
-  started answering cannot be rewritten underneath them, so asking again after a rejection writes a new revision that
-  carries the previous wording over, for the board to read side by side. Approving a question is also scheduling it,
-  so the closing date is filled in on the decision screen; taking a poll down early moves that date to today, and
-  nothing that was asked is thrown away.
-* Write to the reviewer of a revision when it is handed in: internal affairs for an activity, a poll or a
-  body's page, external affairs and C4 together for a company profile or a vacancy. Nothing is sent when the person
-  who handed it in has the role that reviews it, which is what made the old website's version easy to ignore.
-
-#### Activities
-
-* Rebuilt the overview as a live component: search by name, filter by category, labels, organising body, open sign-up
-  and date range, loading more on scroll instead of paginating, with a year selector and a search that looks across
-  every association year at once.
-* Redesigned the listing around a stacked date badge, month dividers, and a sign-up deadline that always names the
-  next list still to close, so a deadline no longer disappears once an earlier list has closed.
-* Made a category mandatory on every activity, replacing the `isMyFuture` flag with a `career` category that the
-  MyFuture logo now follows.
-* Let an organiser drag sign-up questions, and the options of a choice question, into the order they want, and mark
-  one option as the default.
-* Rebuilt the option calendar so that nothing is written down per body. How many activities a body may propose is
-  worked out when it is asked for, so a body founded after a period was opened is no longer shut out of it by a row
-  nobody wrote. A period keeps its two windows apart (when proposals may be handed in, and which days they may fall
-  on), and limits are exceptions, either standing for a body or for one period.
-* Ask GEFLITST and the treasurer for a facility as soon as the box is ticked on a draft rather than when the activity
-  is submitted, because both have people and equipment to arrange and the board may take days to decide.
-* Let an activity abandoned with the board or already decided against lapse after three months, the way a draft lapses
-  after thirty days. An activity whose sign-up lists carry sign-ups is still never deleted.
-
-#### Photos
-
-* Rebuilt the photo module on namespaced file storage and a `libvips` image pipeline. Variants are pre-generated
-  asynchronously over Messenger and served with day-signed URLs and `X-Sendfile`. Glide is gone; the application
-  authorises every image itself.
-* Read EXIF metadata from uploads, and derive the album's date range from it.
-* Let a member hide the photos they are tagged in from their own photo page (none of them, the ones they pick, or all
-  of them), alongside their other privacy preferences.
-* Gave the album manage view a masonry grid, and album search a pass across every association year.
-
-#### Career
-
-* Rebuilt the public career pages: a companies overview with a featured spotlight, a company page with its open
-  positions and its upcoming activities in a sidebar, and a vacancies overview whose filters sync to the query string.
-* Replaced the free-form vacancy categories with a fixed set (jobs, internships, traineeships, student jobs and
-  thesis projects), each carrying its own labels and badge colour.
-* Gave the Career menu its own Companies entry, so a company stays reachable when it has no active vacancies.
-* Ask a company for two logos, one square-ish and one rectangular-ish, and fit each whole into the box where it
-  belongs, with a monogram fallback that lands in exactly the same box so lists line up either way.
-* Gave every company representative their own account and identity instead of one shared login. Invitations carry a
-  hashed split token valid for a week, an address can belong to only one representative, and administrators can
-  reissue or withdraw an invite, assign the primary contact, invalidate sessions, and suspend or remove an account.
-
-#### Education
-
-* Rebuilt the exam and summary archive. An uploaded document is rasterised once, into a JPEG per page, and downloads
-  are built from those pages: the old site rasterised on every single download, which is how it ran out of time and
-  memory on a long exam.
-* Restored both kinds of watermarking, now built off the request thread at around 50 ms per page.
-* Paginated the queue of documents waiting to become downloadable, and stopped naming a summary's author to a reader
-  who may not download it.
-
-#### Meetings, documents and the members area
-
-* Added the members area, and reworked meeting documents into a master document with versioned files, filed under
-  free-form numbered agenda points. Minutes are versioned the same way.
-* Moved recurring documents into an association-wide reference library that a meeting selects from, and gave meetings
-  a local time and place and an audit log of their own.
-
-#### Members, accounts and privacy
-
-* Redesigned the member profile into panels that adapt to who is looking: your own information and a link to your
-  security settings for you, the membership end date and keycode status for the board, and the public committee
-  history and photos for everyone else.
-* Turned the administration's full-red sidebar into a white surface on a soft grey page, opened its dropdowns to the
-  side rather than over the items beneath them, and made it stick to the top of the viewport the way the breadcrumbs
-  already did.
-* Added member settings for privacy and cosmetics.
-* Added self-service data export: a member asks for their data and is e-mailed a link when it is ready, with the
-  notification centre saying so as well.
-* Let external applications authenticate members, and give every one of them the `sub` claim whatever their signature
-  scheme, ahead of the deprecated `lidnr` claim being removed before the end of 2026.
-* Put the member records and the query tool behind sudo. A member's record carries their address, telephone number,
-  date of birth, student number and mailing list subscriptions, and the query tool reads the register directly; both
-  were reachable for as long as a session lasted.
-
-#### The register
-
-* Rebuilt the register's own screens: a paginated and filterable member list, the member record laid out as panels, an
-  overview and a readable detail page for registrations, a five-step registration flow, a dashboard built around what
-  needs someone, and a query console built around its editor. A decision reads as one text rather than a line per
-  subdecision.
-* Made annulment propagate. Annulling a decision reverts or removes each subdecision it made, so a body founded at a
-  board switch and later annulled no longer lingers in the projection because the entity behind it was never removed.
-* Fixed the replay where it walks into the parts of the register the old per-type generation never looked at. A decision
-  put right by turning the original into a textual one and taking it again is now replaced by what the register
-  actually says, and what it brought about is reverted first, so the body member it discharged is a member again.
-* Gave the register's status one reader and one home. The admin sidebar's two badges ran a dozen queries on every page
-  of the administration to print two numbers; they are counted on their own now, cached for a minute, and what the
-  register needs doing is shown in the member notification centre to whoever may act on it.
-
-#### Notifications, announcements and the interface
-
-* Added a real-time layer over Mercure: one application-wide connection, a private per-session topic, a private
-  per-user topic and a public broadcast topic, with toasts rendered by cloning the existing markup so server flashes
-  keep working unchanged.
-* Added site-wide announcements and an application-level maintenance mode, so everyone currently online can be
-  reached.
-* Made the notification centre group on what a notification says and when it happened, rather than collapsing every
-  consecutive notification of one kind. Two sign-ins from different devices are two lines, and a line reaches back at
-  most a day from its newest notification.
-* Restored submenus on dropdowns, lost in the move from Bootstrap 3 to 5.
-* Paginated the overviews that listed everything they could find (polls, news, education and pending activities), and
-  gave the course and album overviews the infinite scroll the career, activity, body and news overviews already use.
-
-#### The API
-
-* Moved the API onto API Platform. Almost every endpoint is a resource in `src/ApiResource` fed by a state provider in
-  `src/State`; the legacy endpoints are byte-identical, with the member payload's key order and wire names frozen on
-  the DTO.
-* Versioned the contract. New endpoints ask for version 5.0.0, named either in the `Accept` header or in
-  `X-Api-Version`.
-* An unknown `/api` path finally answers the `error-router-no-match` that `openapi.yaml` has always documented and
-  that the catch-all was swallowing.
-* Gave `GET /api/members` a deterministic order. It carries a limit of 32 and had no `ORDER BY`, so it returned an
-  arbitrary 32 of the eligible members, and a different arbitrary 32 on the next call.
 
 ---
 

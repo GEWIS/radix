@@ -25,4 +25,6 @@ final class ClampedText
     public int $lines = 3;
 
     public string $class = '';
+
+    public string $lang = '';
 }

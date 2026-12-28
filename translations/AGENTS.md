@@ -2,6 +2,8 @@
 
 `make translations` extracts into `translations/{messages,validators}.{en,nl}.xlf` with the project's expected flags (`--sort=asc --no-fill --force --clean`). Never hand-roll `bin/console translation:extract`. `--clean` removes entries no longer referenced in source, which is safe for `validators` because Symfony falls back to the vendor files.
 
+Release note prose in `CHANGELOG.md` is English by design and is not extracted into XLIFF.
+
 **Extraction alone is not enough.** `--no-fill` leaves new entries with an empty `<target/>` in *both* locales, and an empty target is used *as* the translation, so the interface renders blank rather than falling back. Find them:
 
 ```

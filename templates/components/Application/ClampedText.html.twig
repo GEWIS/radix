@@ -3,7 +3,8 @@
      data-description-toggle-more-value="{{ 'Show more'|trans }}"
      data-description-toggle-less-value="{{ 'Show less'|trans }}">
     <div class="clamped-text__content" data-description-toggle-target="content"
-         style="--clamp-lines: {{ lines }}">
+         style="--clamp-lines: {{ lines }}"
+         {% if lang is not empty %}lang="{{ lang }}"{% endif %}>
         {{ content|raw }}
     </div>
     <twig:Application:Button variant="link" size="sm" class="p-0 d-none" data-description-toggle-target="button" data-action="description-toggle#toggle">
