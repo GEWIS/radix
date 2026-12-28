@@ -51,6 +51,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -89,6 +90,7 @@ abstract class AbstractSecurityController extends AbstractController
         protected readonly KnownDeviceRegistry $knownDevices,
         protected readonly RealtimeAuthorization $realtime,
         protected readonly SecurityEventLogger $securityEvents,
+        protected readonly TokenStorageInterface $tokenStorage,
         protected readonly TokenRoleRefresher $tokenRoleRefresher,
         protected readonly string $routePrefix,
     ) {
@@ -1143,7 +1145,16 @@ abstract class AbstractSecurityController extends AbstractController
 
         // Enrolling under MFA enforcement restores roles withheld at sign-in, so the current token has to carry
         // them or the refresh on the next request treats the account as changed and signs the session out.
-        $this->tokenRoleRefresher->refreshFor($user);
+        $token = $this->tokenStorage->getToken();
+        if (null !== $token) {
+            $refreshed = $this->tokenRoleRefresher->refresh(
+                $token,
+                $user,
+            );
+            if (null !== $refreshed) {
+                $this->tokenStorage->setToken($refreshed);
+            }
+        }
 
         $this->knownDevices->forget(
             $user->getUserIdentifier(),

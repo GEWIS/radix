@@ -210,22 +210,6 @@ services:
             $transportLocator: '@messenger.receiver_locator'
             $failureTransportName: '%app.messenger.failure_transport%'
 
-    # Named against the firewall's own event dispatcher, which is where `LogoutEvent` is fired. Here rather than in
-    # `packages/session.yaml` with the rest of the session wiring, because the `App\` prototype above is loaded last
-    # and would replace a definition made there.
-    App\EventListener\User\ClearRealtimeGrantListener:
-        tags:
-            - name: kernel.event_listener
-              event: Symfony\Component\Security\Http\Event\LogoutEvent
-              dispatcher: security.event_dispatcher.main
-
-    App\EventListener\User\ClearSudoGrantListener:
-        tags:
-            - name: kernel.event_listener
-              event: Symfony\Component\Security\Http\Event\LogoutEvent
-              dispatcher: security.event_dispatcher.main
-              priority: 10
-
     # The public archive is read over WebDAV from Nextcloud. flysystem's WebDAV adapter requires a Sabre client for the
     # requests; its base URI and credentials come from the environment.
     Sabre\DAV\Client:

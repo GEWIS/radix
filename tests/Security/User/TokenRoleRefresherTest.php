@@ -8,7 +8,6 @@ use App\Security\User\TokenRoleRefresher;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\AbstractToken;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\SwitchUserToken;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -18,7 +17,6 @@ final class TokenRoleRefresherTest extends TestCase
 {
     public function testRebuildingAUsernamePasswordTokenKeepsItsAttributes(): void
     {
-        $storage = new TokenStorage();
         $old = $this->user(['ROLE_MEMBER']);
         $token = new UsernamePasswordToken(
             $old,
@@ -29,12 +27,13 @@ final class TokenRoleRefresherTest extends TestCase
             'proof',
             'password',
         );
-        $storage->setToken($token);
 
         $new = $this->user(['ROLE_MEMBER', 'ROLE_ADMIN']);
-        $this->refresher($storage)->refreshFor($new);
+        $refreshed = $this->refresher()->refresh(
+            $token,
+            $new,
+        );
 
-        $refreshed = $storage->getToken();
         self::assertInstanceOf(
             UsernamePasswordToken::class,
             $refreshed,
@@ -58,14 +57,18 @@ final class TokenRoleRefresherTest extends TestCase
 
     public function testRebuildingARememberMeTokenDoesNotPromoteItToFullAuthentication(): void
     {
-        $storage = new TokenStorage();
         $old = $this->user(['ROLE_MEMBER']);
-        $storage->setToken(new RememberMeToken($old, 'main'));
+        $token = new RememberMeToken(
+            $old,
+            'main',
+        );
 
         $new = $this->user(['ROLE_MEMBER', 'ROLE_ADMIN']);
-        $this->refresher($storage)->refreshFor($new);
+        $refreshed = $this->refresher()->refresh(
+            $token,
+            $new,
+        );
 
-        $refreshed = $storage->getToken();
         self::assertInstanceOf(
             RememberMeToken::class,
             $refreshed,
@@ -85,7 +88,6 @@ final class TokenRoleRefresherTest extends TestCase
 
     public function testRebuildingAnImpersonationKeepsTheOriginalToken(): void
     {
-        $storage = new TokenStorage();
         $administrator = $this->user(['ROLE_ADMIN']);
         $original = new UsernamePasswordToken(
             $administrator,
@@ -93,12 +95,20 @@ final class TokenRoleRefresherTest extends TestCase
             $administrator->getRoles(),
         );
         $old = $this->user(['ROLE_MEMBER']);
-        $storage->setToken(new SwitchUserToken($old, 'main', $old->getRoles(), $original, '/en/admin/users'));
+        $token = new SwitchUserToken(
+            $old,
+            'main',
+            $old->getRoles(),
+            $original,
+            '/en/admin/users',
+        );
 
         $new = $this->user(['ROLE_MEMBER', 'ROLE_ADMIN']);
-        $this->refresher($storage)->refreshFor($new);
+        $refreshed = $this->refresher()->refresh(
+            $token,
+            $new,
+        );
 
-        $refreshed = $storage->getToken();
         self::assertInstanceOf(
             SwitchUserToken::class,
             $refreshed,
@@ -126,14 +136,19 @@ final class TokenRoleRefresherTest extends TestCase
 
     public function testRebuildingAPostAuthenticationTokenKeepsItsKind(): void
     {
-        $storage = new TokenStorage();
         $old = $this->user(['ROLE_MEMBER']);
-        $storage->setToken(new PostAuthenticationToken($old, 'main', $old->getRoles()));
+        $token = new PostAuthenticationToken(
+            $old,
+            'main',
+            $old->getRoles(),
+        );
 
         $new = $this->user(['ROLE_MEMBER', 'ROLE_ADMIN']);
-        $this->refresher($storage)->refreshFor($new);
+        $refreshed = $this->refresher()->refresh(
+            $token,
+            $new,
+        );
 
-        $refreshed = $storage->getToken();
         self::assertInstanceOf(
             PostAuthenticationToken::class,
             $refreshed,
@@ -153,33 +168,29 @@ final class TokenRoleRefresherTest extends TestCase
 
     public function testAnUnchangedAccountLeavesTheTokenAlone(): void
     {
-        $storage = new TokenStorage();
         $old = $this->user(['ROLE_MEMBER']);
         $token = new UsernamePasswordToken(
             $old,
             'main',
             $old->getRoles(),
         );
-        $storage->setToken($token);
 
-        $this->refresher($storage)->refreshFor($old);
-
-        self::assertSame(
-            $token,
-            $storage->getToken(),
+        self::assertNull(
+            $this->refresher()->refresh(
+                $token,
+                $old,
+            ),
         );
     }
 
     public function testATokenForAnotherAccountIsLeftAlone(): void
     {
-        $storage = new TokenStorage();
         $old = $this->user(['ROLE_MEMBER']);
         $token = new UsernamePasswordToken(
             $old,
             'main',
             $old->getRoles(),
         );
-        $storage->setToken($token);
 
         $other = $this->user(
             [
@@ -188,34 +199,33 @@ final class TokenRoleRefresherTest extends TestCase
             ],
             '8002',
         );
-        $this->refresher($storage)->refreshFor($other);
 
-        self::assertSame(
-            $token,
-            $storage->getToken(),
+        self::assertNull(
+            $this->refresher()->refresh(
+                $token,
+                $other,
+            ),
         );
     }
 
     public function testAnUnknownTokenKindIsLeftAlone(): void
     {
-        $storage = new TokenStorage();
         $old = $this->user(['ROLE_MEMBER']);
         $token = new class ($old->getRoles()) extends AbstractToken {
         };
         $token->setUser($old);
-        $storage->setToken($token);
 
-        $this->refresher($storage)->refreshFor($this->user(['ROLE_MEMBER', 'ROLE_ADMIN']));
-
-        self::assertSame(
-            $token,
-            $storage->getToken(),
+        self::assertNull(
+            $this->refresher()->refresh(
+                $token,
+                $this->user(['ROLE_MEMBER', 'ROLE_ADMIN']),
+            ),
         );
     }
 
-    private function refresher(TokenStorage $storage): TokenRoleRefresher
+    private function refresher(): TokenRoleRefresher
     {
-        return new TokenRoleRefresher($storage);
+        return new TokenRoleRefresher();
     }
 
     /**

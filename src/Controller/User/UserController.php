@@ -34,6 +34,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use function assert;
@@ -62,6 +63,7 @@ class UserController extends AbstractSecurityController
         KnownDeviceRegistry $knownDevices,
         RealtimeAuthorization $realtime,
         SecurityEventLogger $securityEvents,
+        TokenStorageInterface $tokenStorage,
         TokenRoleRefresher $tokenRoleRefresher,
         private readonly UserRepository $userRepository,
         private readonly ExternalAppRepository $externalAppRepository,
@@ -79,6 +81,7 @@ class UserController extends AbstractSecurityController
             $knownDevices,
             $realtime,
             $securityEvents,
+            $tokenStorage,
             $tokenRoleRefresher,
             routePrefix: 'user_',
         );
