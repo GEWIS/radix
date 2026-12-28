@@ -24,6 +24,7 @@ use App\Security\User\HandlerRegistry;
 use App\Security\User\MfaPolicy;
 use App\Security\User\SudoMode;
 use App\Security\User\SudoReplay;
+use App\Security\User\TokenRoleRefresher;
 use App\Service\Application\RealtimeAuthorization;
 use App\Service\User\AccountPasswordService;
 use App\Service\User\KnownDeviceRegistry;
@@ -88,6 +89,7 @@ abstract class AbstractSecurityController extends AbstractController
         protected readonly KnownDeviceRegistry $knownDevices,
         protected readonly RealtimeAuthorization $realtime,
         protected readonly SecurityEventLogger $securityEvents,
+        protected readonly TokenRoleRefresher $tokenRoleRefresher,
         protected readonly string $routePrefix,
     ) {
     }
@@ -1138,6 +1140,10 @@ abstract class AbstractSecurityController extends AbstractController
             $request,
             $firewall->value,
         );
+
+        // Enrolling under MFA enforcement restores roles withheld at sign-in, so the current token has to carry
+        // them or the refresh on the next request treats the account as changed and signs the session out.
+        $this->tokenRoleRefresher->refreshFor($user);
 
         $this->knownDevices->forget(
             $user->getUserIdentifier(),

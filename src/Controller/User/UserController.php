@@ -16,6 +16,7 @@ use App\Repository\User\ExternalAppAuthenticationRepository;
 use App\Repository\User\ExternalAppRepository;
 use App\Repository\User\UserRepository;
 use App\Security\User\HandlerRegistry;
+use App\Security\User\TokenRoleRefresher;
 use App\Service\Application\RealtimeAuthorization;
 use App\Service\User\AccountPasswordService;
 use App\Service\User\ExternalAppService;
@@ -61,6 +62,7 @@ class UserController extends AbstractSecurityController
         KnownDeviceRegistry $knownDevices,
         RealtimeAuthorization $realtime,
         SecurityEventLogger $securityEvents,
+        TokenRoleRefresher $tokenRoleRefresher,
         private readonly UserRepository $userRepository,
         private readonly ExternalAppRepository $externalAppRepository,
         private readonly ExternalAppAuthenticationRepository $externalAppAuthenticationRepository,
@@ -77,6 +79,7 @@ class UserController extends AbstractSecurityController
             $knownDevices,
             $realtime,
             $securityEvents,
+            $tokenRoleRefresher,
             routePrefix: 'user_',
         );
     }
