@@ -95,9 +95,9 @@ paths:
           style: form
           explode: true
         -
-          name: body
+          name: organ
           in: query
-          description: 'Narrow the list to the body organising the activity, by the id used in `/bodies/{id}`. A value that is not a whole number is ignored rather than refused.'
+          description: 'Narrow the list to the body organising the activity, by the id `/bodies/{id}` answers to. A value that is not a whole number is ignored rather than refused.'
           required: false
           deprecated: false
           schema:
@@ -846,16 +846,16 @@ paths:
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
       security:
         -
           api_auth:
             - boards_functionslist_read
-  /api/bodyFunctions:
+  /api/organFunctions:
     get:
-      operationId: getBodyFunctions
+      operationId: getOrganFunctions
       tags:
         - Function
       responses:
@@ -895,7 +895,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ResponseError'
-      summary: 'Get body functions'
+      summary: 'Get organ functions'
       description: 'Every function a member can be installed in, with its Dutch and English name. Requires a client version through the `Accept` header.'
       parameters:
         -
@@ -907,7 +907,7 @@ paths:
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
       security:
@@ -1422,7 +1422,7 @@ paths:
       description: 'Every member of the association, paged.'
       parameters:
         -
-          name: includeBodies
+          name: includeOrgans
           in: query
           description: 'Include the bodies the member is currently installed in. Needs the `members_bodies_read` permission; expensive, which is why it is off by default. A value that is not recognisably true is read as false rather than refused.'
           required: false
@@ -2251,7 +2251,7 @@ components:
         category:
           description: 'The single category the activity is filed under, e.g. `social-drink` or `career`. `uncategorised` is only ever carried by activities that predate categories.'
           type: string
-        body:
+        organ:
           description: 'The body organising the activity, or null when no body does.'
           type:
             - object
@@ -2548,13 +2548,13 @@ components:
         expiration:
           description: 'When the membership expires, in the `Y-m-d\TH:i:sP` format.'
           type: string
-        bodies:
+        organs:
           description: 'The bodies the member is currently installed in. Present only with `members_bodies_read`, and on `/members` only when `includeBodies` asks for it.'
           type: array
           items:
             type: object
             properties:
-              body:
+              organ:
                 type: object
                 properties:
                   id: { type: integer }

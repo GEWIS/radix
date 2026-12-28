@@ -13,6 +13,7 @@ use App\State\Api\ApiVersion;
 use App\State\Api\ApiVersionRegistry;
 use App\Tests\Support\Api\FilteredChildFixture;
 use App\Tests\Support\Api\FilteredFixture;
+use ArrayObject;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Serializer\SerializerInterface;
@@ -23,9 +24,7 @@ use function json_decode;
 use const JSON_THROW_ON_ERROR;
 
 /**
- * Exercises the two contract versions with a fixture DTO before a real breaking change exists. The same object and the
- * same serializer must produce the old shape for 5.0.0 and the new shape for 5.1.0; a later contract version can then
- * change a resource without changing how the serialization pipeline is tested.
+ * Exercises the contract split between the original shape and the renamed 5.10.0 shape.
  */
 final class VersionedShapeTest extends KernelTestCase
 {
@@ -66,7 +65,7 @@ final class VersionedShapeTest extends KernelTestCase
             [
                 AbstractNormalizer::ATTRIBUTES => $attributes->forClass(
                     FilteredFixture::class,
-                    ApiContractVersion::fromWire('5.1.0'),
+                    ApiContractVersion::fromWire('5.10.0'),
                 ),
             ],
         );
@@ -120,7 +119,7 @@ final class VersionedShapeTest extends KernelTestCase
 
         $factory = new ApiOpenApiFactory(
             $inner,
-            new ApiVersionRegistry(['5.0.0', '5.1.0']),
+            new ApiVersionRegistry(['5.0.0', '5.10.0']),
             $filter,
         );
 
@@ -129,7 +128,7 @@ final class VersionedShapeTest extends KernelTestCase
             'spec_version' => '3.1.0',
         ]);
         $new = $factory([
-            ApiVersion::OPENAPI_VERSION_CONTEXT => '5.1.0',
+            ApiVersion::OPENAPI_VERSION_CONTEXT => '5.10.0',
             'spec_version' => '3.1.0',
         ]);
 
@@ -138,12 +137,42 @@ final class VersionedShapeTest extends KernelTestCase
             $old->getInfo()->getVersion(),
         );
         self::assertSame(
-            '5.1.0',
+            '5.10.0',
             $new->getInfo()->getVersion(),
         );
-        self::assertSame(
-            array_keys($old->getPaths()->getPaths()),
-            array_keys($new->getPaths()->getPaths()),
+        self::assertNotNull($old->getPaths()->getPath('/api/organFunctions'));
+        self::assertNull($old->getPaths()->getPath('/api/bodyFunctions'));
+        self::assertNotNull($new->getPaths()->getPath('/api/bodyFunctions'));
+        self::assertNull($new->getPaths()->getPath('/api/organFunctions'));
+
+        $oldActivity = $old->getComponents()->getSchemas()['Activity'] ?? null;
+        $newActivity = $new->getComponents()->getSchemas()['Activity'] ?? null;
+
+        if ($oldActivity instanceof ArrayObject) {
+            $oldActivity = $oldActivity->getArrayCopy();
+        }
+
+        if ($newActivity instanceof ArrayObject) {
+            $newActivity = $newActivity->getArrayCopy();
+        }
+
+        self::assertIsArray($oldActivity);
+        self::assertIsArray($newActivity);
+        self::assertContains(
+            'organ',
+            array_keys($oldActivity['properties'] ?? []),
+        );
+        self::assertNotContains(
+            'body',
+            array_keys($oldActivity['properties'] ?? []),
+        );
+        self::assertContains(
+            'body',
+            array_keys($newActivity['properties'] ?? []),
+        );
+        self::assertNotContains(
+            'organ',
+            array_keys($newActivity['properties'] ?? []),
         );
     }
 }

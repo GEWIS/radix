@@ -17,6 +17,7 @@ use function array_column;
 use function array_intersect;
 use function array_keys;
 use function array_merge;
+use function array_search;
 use function array_unique;
 use function count;
 use function strtotime;
@@ -393,6 +394,70 @@ final class ActivityApiTest extends ApiTestCase
             $everything['meta']['totalItems'],
             $nonsense['meta']['totalItems'],
         );
+    }
+
+    public function testThePreviousContractNamesTheBodyFieldOrgan(): void
+    {
+        $body = $this->json($this->get(
+            '/api/activities',
+            $this->principalWith([ApiPermissions::ActivitiesR]),
+            ['itemsPerPage' => 1],
+            ['HTTP_ACCEPT' => self::PREVIOUS_ACCEPT],
+        ));
+
+        $expectedKeys = self::ACTIVITY_KEYS;
+        $index = array_search(
+            'body',
+            $expectedKeys,
+            true,
+        );
+        self::assertIsInt($index);
+        $expectedKeys[$index] = 'organ';
+
+        self::assertSame(
+            $expectedKeys,
+            array_keys($body['data'][0]),
+        );
+    }
+
+    public function testThePreviousContractFiltersOnTheOrganQueryParameter(): void
+    {
+        $token = $this->principalWith([ApiPermissions::ActivitiesR]);
+        $body = $this->anyBodyId();
+
+        $everything = $this->json($this->get(
+            '/api/activities',
+            $token,
+            ['itemsPerPage' => 500],
+            ['HTTP_ACCEPT' => self::PREVIOUS_ACCEPT],
+        ));
+        $narrowed = $this->json($this->get(
+            '/api/activities',
+            $token,
+            [
+                'itemsPerPage' => 500,
+                'organ' => $body,
+            ],
+            ['HTTP_ACCEPT' => self::PREVIOUS_ACCEPT],
+        ));
+
+        self::assertNotEmpty($everything['data']);
+        self::assertLessThan(
+            $everything['meta']['totalItems'],
+            $narrowed['meta']['totalItems'],
+            'the old contract reads the organ query parameter instead of ignoring it',
+        );
+
+        foreach ($narrowed['data'] as $row) {
+            self::assertSame(
+                $body,
+                $row['organ']['id'],
+            );
+            self::assertArrayNotHasKey(
+                'body',
+                $row,
+            );
+        }
     }
 
     public function testTheBodyParameterNarrowsToTheOrganisingBodyAndIsIgnoredWhenItIsNotANumber(): void

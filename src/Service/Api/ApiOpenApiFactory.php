@@ -77,7 +77,10 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
             $version,
         );
 
-        $this->addControllerPaths($openApi);
+        $this->addControllerPaths(
+            $openApi,
+            $version,
+        );
 
         return $openApi;
     }
@@ -485,8 +488,10 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
         );
     }
 
-    private function addControllerPaths(OpenApi $openApi): void
-    {
+    private function addControllerPaths(
+        OpenApi $openApi,
+        ApiContractVersion $version,
+    ): void {
         $paths = $openApi->getPaths();
 
         $health = new Operation(
@@ -525,12 +530,29 @@ final readonly class ApiOpenApiFactory implements OpenApiFactoryInterface
             ),
         );
 
+        $bodyFunctionsPath = $version->permits(
+            null,
+            ApiVersion::V5_10_0,
+        )
+            ? '/api/organFunctions'
+            : '/api/bodyFunctions';
+
         foreach (
             [
-                '/api/bodyFunctions' => [
-                    'operationId' => 'getBodyFunctions',
+                $bodyFunctionsPath => [
+                    'operationId' => $version->permits(
+                        null,
+                        ApiVersion::V5_10_0,
+                    )
+                        ? 'getOrganFunctions'
+                        : 'getBodyFunctions',
                     'permission' => ApiPermissions::BodyFunctionsListR,
-                    'summary' => 'Get body functions',
+                    'summary' => $version->permits(
+                        null,
+                        ApiVersion::V5_10_0,
+                    )
+                        ? 'Get organ functions'
+                        : 'Get body functions',
                     'description' => 'Every function a member can be installed in, with its Dutch and English name.',
                 ],
                 '/api/boardFunctions' => [

@@ -223,12 +223,14 @@ administration, and is limited to the permissions that principal was given. Coll
 `?itemsPerPage=` (100 by default, 500 at most), with the totals in the response's `meta`.
 
 Everything except the oldest member endpoints needs the contract version, as either
-`Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` or `X-Api-Version: 5.0.0`.
+`Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` or `X-Api-Version: 5.10.0`. Contract versions follow the
+application release that changed the wire contract; `5.0.0` remains available for clients that still use the original
+organ names.
 
 Alternatively, you can use PowerShell, for example:
 
 ```powershell
-((Invoke-WebRequest -Uri http://localhost/api/organFunctions -Headers @{"Authorization" = "Bearer APITOKEN"; "Accept" = "application/vnd.gewis.gewisdb+json;version=5.0.0"}).Content | ConvertFrom-Json).data | Format-List
+((Invoke-WebRequest -Uri http://localhost/api/bodyFunctions -Headers @{"Authorization" = "Bearer APITOKEN"; "Accept" = "application/vnd.gewis.gewisdb+json;version=5.10.0"}).Content | ConvertFrom-Json).data | Format-List
 ```
 
 ## License

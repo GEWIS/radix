@@ -13,6 +13,7 @@ use App\Serializer\Api\MemberSerializationGroups;
 use App\Serializer\Api\VersionedAttributes;
 use App\State\Api\ApiVersion;
 use App\State\Api\ApiVersionRegistry;
+use App\State\Api\ApiVersionResolver;
 use App\Tests\Support\Api\VersionedContextFixture;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -177,10 +178,15 @@ final class ApiSerializerContextBuilderTest extends TestCase
             ),
         );
 
+        $resolver = new ApiVersionResolver(new ApiVersionRegistry(['5.0.0', '5.10.0']));
+
         return new ApiSerializerContextBuilder(
             $decorated,
-            new MemberSerializationGroups($checker),
-            new ApiVersionRegistry(['5.0.0']),
+            new MemberSerializationGroups(
+                $checker,
+                $resolver,
+            ),
+            $resolver,
             new VersionedAttributes(),
         );
     }

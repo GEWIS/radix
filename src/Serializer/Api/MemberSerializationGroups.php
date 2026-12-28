@@ -7,6 +7,8 @@ namespace App\Serializer\Api;
 use ApiPlatform\Metadata\Operation;
 use App\ApiResource\Association\Member;
 use App\Entity\User\Enums\ApiPermissions;
+use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionResolver;
 use App\Util\Application\QueryValue;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -26,8 +28,10 @@ final readonly class MemberSerializationGroups
         ApiPermissions::MembersPropertyType->value => Member::GROUP_TYPE,
     ];
 
-    public function __construct(private AuthorizationCheckerInterface $authorizationChecker)
-    {
+    public function __construct(
+        private AuthorizationCheckerInterface $authorizationChecker,
+        private ApiVersionResolver $versions,
+    ) {
     }
 
     /**
@@ -84,9 +88,17 @@ final readonly class MemberSerializationGroups
             return true;
         }
 
+        $version = $this->versions->resolvedOrCurrent($request);
+        $parameter = $version->permits(
+            null,
+            ApiVersion::V5_10_0,
+        )
+            ? 'includeOrgans'
+            : 'includeBodies';
+
         return QueryValue::isSet(
             $request,
-            'includeBodies',
+            $parameter,
         );
     }
 }

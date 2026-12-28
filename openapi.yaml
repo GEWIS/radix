@@ -8,7 +8,7 @@ info:
   license:
     name: 'GNU GENERAL PUBLIC LICENSE Version 3'
     url: 'https://github.com/GEWIS/radix/blob/main/LICENSE.txt'
-  version: 5.0.0
+  version: 5.10.0
 servers:
   -
     url: 'https://gewis.nl'
@@ -132,15 +132,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/activities/{id}':
@@ -214,15 +214,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/photos/albums/{id}/photos':
@@ -322,15 +322,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   /api/boards:
@@ -425,15 +425,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   /api/bodies:
@@ -538,15 +538,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/bodies/{id}':
@@ -620,15 +620,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/bodies/{id}/members':
@@ -739,15 +739,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   /api/example404:
@@ -846,7 +846,7 @@ paths:
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
       security:
@@ -907,7 +907,7 @@ paths:
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
       security:
@@ -1081,15 +1081,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   /api/mailing-lists:
@@ -1173,15 +1173,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/mailing-lists/{name}':
@@ -1255,15 +1255,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/mailing-lists/{name}/members':
@@ -1363,15 +1363,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   /api/members:
@@ -1621,15 +1621,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/members/{lidnr}':
@@ -1798,15 +1798,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/photos/{id}/image/{variant}':
@@ -1955,15 +1955,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/photos/albums/{id}':
@@ -2037,15 +2037,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
   '/api/photos/albums/{id}/cover/{variant}':
@@ -2174,15 +2174,15 @@ paths:
         -
           name: X-Api-Version
           in: header
-          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
+          description: 'The contract version this consumer speaks. Required: this endpoint did not exist before the contract was versioned. `Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` says the same thing, but OpenAPI requires tooling to ignore an `Accept` parameter, so it cannot be offered here.'
           required: true
           deprecated: false
           schema:
             type: string
             examples:
-              - 5.0.0
+              - 5.10.0
             enum:
-              - 5.0.0
+              - 5.10.0
           style: simple
           explode: false
 components:

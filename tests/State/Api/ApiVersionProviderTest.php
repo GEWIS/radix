@@ -40,7 +40,7 @@ final class ApiVersionProviderTest extends TestCase
         self::assertInstanceOf(
             stdClass::class,
             $provider->provide(
-                $this->operation(ApiVersion::CURRENT),
+                $this->operation(ApiVersion::INITIAL),
                 [],
                 ['request' => $request],
             ),
@@ -113,7 +113,7 @@ final class ApiVersionProviderTest extends TestCase
         $api = $this->apiService();
         $api->expects(self::once())->method('parseVersion')->with(null)->willReturn(new Version('5.0.0'));
 
-        $this->provider($api)->provide($this->operation(ApiVersion::CURRENT));
+        $this->provider($api)->provide($this->operation(ApiVersion::INITIAL));
     }
 
     public function testARequestThatNegotiatedNothingPassesNullOn(): void
@@ -122,9 +122,60 @@ final class ApiVersionProviderTest extends TestCase
         $api->expects(self::once())->method('parseVersion')->with(null)->willReturn(new Version('5.0.0'));
 
         $this->provider($api)->provide(
-            $this->operation(ApiVersion::CURRENT),
+            $this->operation(ApiVersion::INITIAL),
             [],
             ['request' => Request::create('/api/members')],
+        );
+    }
+
+    public function testAnUnversionedOperationResolvesASupportedVersionWhenSent(): void
+    {
+        $request = Request::create('/api/members');
+        $request->attributes->set(
+            VendorAcceptListener::NEGOTIATED_VERSION,
+            '5.10.0',
+        );
+
+        $api = $this->apiService();
+        $api->expects(self::once())
+            ->method('tryParseVersion')
+            ->with('5.10.0')
+            ->willReturn(new Version('5.10.0'));
+
+        $this->provider($api)->provide(
+            new Get(),
+            [],
+            ['request' => $request],
+        );
+
+        self::assertSame(
+            '5.10.0',
+            $request->attributes->get(ApiVersion::RESOLVED_REQUEST_ATTRIBUTE),
+        );
+    }
+
+    public function testAnUnversionedOperationIgnoresAnUnsupportedVersion(): void
+    {
+        $request = Request::create('/api/members');
+        $request->attributes->set(
+            VendorAcceptListener::NEGOTIATED_VERSION,
+            '4.3.3',
+        );
+
+        $api = $this->apiService();
+        $api->expects(self::once())
+            ->method('tryParseVersion')
+            ->with('4.3.3')
+            ->willReturn(new Version('4.3.3'));
+
+        $this->provider($api)->provide(
+            new Get(),
+            [],
+            ['request' => $request],
+        );
+
+        self::assertNull(
+            $request->attributes->get(ApiVersion::RESOLVED_REQUEST_ATTRIBUTE),
         );
     }
 
@@ -133,7 +184,7 @@ final class ApiVersionProviderTest extends TestCase
         return new ApiVersionProvider(
             $this->decorated(),
             $api,
-            new ApiVersionRegistry(['5.0.0']),
+            new ApiVersionRegistry(['5.0.0', '5.10.0']),
         );
     }
 

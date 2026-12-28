@@ -8,7 +8,7 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.locales: en|nl
-    app.api.contract_versions: ['5.0.0']
+    app.api.contract_versions: ['5.0.0', '5.10.0']
     # Default for the infra-level maintenance flag so an unset variable resolves to "off" rather than null.
     env(MAINTENANCE): ''
     # Names this container's log file on the shared `data` volume; compose.yaml gives each worker its own.

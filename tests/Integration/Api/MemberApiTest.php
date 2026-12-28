@@ -135,6 +135,89 @@ final class MemberApiTest extends ApiTestCase
         ];
     }
 
+    public function testThePreviousContractUsesOrganNamesThroughTheOldQueryParameter(): void
+    {
+        $token = $this->principalWith([
+            ApiPermissions::MembersR,
+            ApiPermissions::MemberBodiesR,
+        ]);
+
+        $withOrgans = $this->json($this->get(
+            '/api/members',
+            $token,
+            [
+                'itemsPerPage' => 1,
+                'includeOrgans' => 'true',
+            ],
+            ['HTTP_ACCEPT' => self::PREVIOUS_ACCEPT],
+        ));
+        self::assertArrayHasKey(
+            'organs',
+            $withOrgans['data'][0],
+        );
+        self::assertArrayNotHasKey(
+            'bodies',
+            $withOrgans['data'][0],
+        );
+
+        $withNewName = $this->json($this->get(
+            '/api/members',
+            $token,
+            [
+                'itemsPerPage' => 1,
+                'includeBodies' => 'true',
+            ],
+            ['HTTP_ACCEPT' => self::PREVIOUS_ACCEPT],
+        ));
+        self::assertArrayNotHasKey(
+            'organs',
+            $withNewName['data'][0],
+        );
+    }
+
+    public function testThePreviousContractRenamesTheNestedBodyKey(): void
+    {
+        $token = $this->principalWith([
+            ApiPermissions::MembersActiveR,
+            ApiPermissions::MemberBodiesR,
+        ]);
+
+        $old = $this->json($this->get(
+            '/api/members/active',
+            $token,
+            ['itemsPerPage' => 1],
+            ['HTTP_ACCEPT' => self::PREVIOUS_ACCEPT],
+        ));
+        self::assertNotEmpty($old['data']);
+        self::assertArrayHasKey(
+            'organs',
+            $old['data'][0],
+        );
+        self::assertNotEmpty($old['data'][0]['organs']);
+        self::assertArrayHasKey(
+            'organ',
+            $old['data'][0]['organs'][0],
+        );
+        self::assertArrayNotHasKey(
+            'body',
+            $old['data'][0]['organs'][0],
+        );
+
+        $current = $this->json($this->get(
+            '/api/members/active',
+            $token,
+            ['itemsPerPage' => 1],
+        ));
+        self::assertArrayHasKey(
+            'bodies',
+            $current['data'][0],
+        );
+        self::assertArrayHasKey(
+            'body',
+            $current['data'][0]['bodies'][0],
+        );
+    }
+
     public function testBodyMembershipIsWithheldFromTheListUnlessItIsAskedFor(): void
     {
         $token = $this->principalWith([

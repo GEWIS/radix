@@ -97,8 +97,21 @@ final class ApiDocumentationTest extends KernelTestCase
             $router,
         );
 
-        $committed = Yaml::parseFile(self::projectDir() . '/openapi.yaml');
-        self::assertTrue(is_array($committed));
+        $versions = self::getContainer()->get(ApiVersionRegistry::class);
+        self::assertInstanceOf(
+            ApiVersionRegistry::class,
+            $versions,
+        );
+
+        $documents = [];
+
+        foreach ($versions->all() as $version) {
+            $document = Yaml::parseFile(
+                self::projectDir() . '/openapi/' . $version->wire . '.yaml',
+            );
+            self::assertTrue(is_array($document));
+            $documents[] = $document;
+        }
 
         foreach ($router->getRouteCollection() as $name => $route) {
             if (
@@ -124,10 +137,19 @@ final class ApiDocumentationTest extends KernelTestCase
                 continue;
             }
 
-            self::assertArrayHasKey(
-                $route->getPath(),
-                $committed['paths'],
-                $name . ' is served under /api but openapi.yaml does not describe it',
+            $documented = false;
+
+            foreach ($documents as $document) {
+                if (isset($document['paths'][$route->getPath()])) {
+                    $documented = true;
+
+                    break;
+                }
+            }
+
+            self::assertTrue(
+                $documented,
+                $name . ' is served under /api but no contract document describes it',
             );
         }
     }

@@ -6,9 +6,8 @@ namespace App\Serializer\Api;
 
 use ApiPlatform\State\SerializerContextBuilderInterface;
 use App\ApiResource\Association\Member;
-use App\State\Api\ApiContractVersion;
 use App\State\Api\ApiVersion;
-use App\State\Api\ApiVersionRegistry;
+use App\State\Api\ApiVersionResolver;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
@@ -27,7 +26,7 @@ final readonly class ApiSerializerContextBuilder implements SerializerContextBui
         #[AutowireDecorated]
         private SerializerContextBuilderInterface $decorated,
         private MemberSerializationGroups $memberGroups,
-        private ApiVersionRegistry $versions,
+        private ApiVersionResolver $versions,
         private VersionedAttributes $versionedAttributes,
     ) {
     }
@@ -63,13 +62,16 @@ final readonly class ApiSerializerContextBuilder implements SerializerContextBui
             );
         }
 
-        $version = $this->resolvedVersion($request);
+        $version = $this->versions->fromRequest($request);
+
+        if (null === $version) {
+            return $context;
+        }
+
+        $context[ApiVersion::SERIALIZER_VERSION_CONTEXT] = $version->wire;
         $resourceClass = $context['resource_class'] ?? null;
 
-        if (
-            null !== $version
-            && is_string($resourceClass)
-        ) {
+        if (is_string($resourceClass)) {
             $attributes = $this->versionedAttributes->forClass(
                 $resourceClass,
                 $version,
@@ -81,16 +83,5 @@ final readonly class ApiSerializerContextBuilder implements SerializerContextBui
         }
 
         return $context;
-    }
-
-    private function resolvedVersion(Request $request): ?ApiContractVersion
-    {
-        $wire = $request->attributes->get(ApiVersion::RESOLVED_REQUEST_ATTRIBUTE);
-
-        if (!is_string($wire)) {
-            return null;
-        }
-
-        return $this->versions->findByWire($wire);
     }
 }

@@ -15,6 +15,7 @@ use ApiPlatform\OpenApi\OpenApi;
 use App\State\Api\ApiContractVersion;
 use App\State\Api\ApiVersion;
 use App\State\Api\ApiVersionAvailability;
+use App\State\Api\ApiVersionName;
 use ArrayObject;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -23,8 +24,11 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 use function array_filter;
 use function array_key_exists;
+use function array_map;
+use function array_pop;
 use function array_values;
 use function class_exists;
+use function explode;
 use function is_array;
 use function is_string;
 use function str_starts_with;
@@ -285,10 +289,59 @@ final readonly class ApiVersionOpenApiFilter
                 is_string($until) ? $until : null,
             )
         ) {
+            $parameterVersions = $extra[ApiVersion::PARAMETERS] ?? null;
+
+            if (is_array($parameterVersions)) {
+                return $this->filterParameters(
+                    $operation,
+                    $parameterVersions,
+                    $version,
+                );
+            }
+
             return $operation;
         }
 
         return null;
+    }
+
+    /**
+     * @param array<string, mixed> $parameterVersions
+     */
+    private function filterParameters(
+        OpenApiOperation $operation,
+        array $parameterVersions,
+        ApiContractVersion $version,
+    ): OpenApiOperation {
+        $parameters = $operation->getParameters();
+
+        if (null === $parameters) {
+            return $operation;
+        }
+
+        $kept = [];
+
+        foreach ($parameters as $parameter) {
+            $metadata = $parameterVersions[$parameter->getName()] ?? null;
+
+            if (is_array($metadata)) {
+                $since = $metadata[ApiVersion::SINCE] ?? null;
+                $until = $metadata[ApiVersion::UNTIL] ?? null;
+
+                if (
+                    !$version->permits(
+                        is_string($since) ? $since : null,
+                        is_string($until) ? $until : null,
+                    )
+                ) {
+                    continue;
+                }
+            }
+
+            $kept[] = $parameter;
+        }
+
+        return $operation->withParameters($kept);
     }
 
     /**
@@ -316,11 +369,11 @@ final readonly class ApiVersionOpenApiFilter
         $reflection = new ReflectionClass($class);
 
         foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
-            $wireName = $this->wireName($property);
+            $currentWireName = $this->currentWireName($property);
 
             if (
                 !array_key_exists(
-                    $wireName,
+                    $currentWireName,
                     $schema['properties'],
                 )
             ) {
@@ -333,7 +386,7 @@ final readonly class ApiVersionOpenApiFilter
                 [] !== $availability
                 && !$availability[0]->newInstance()->permits($version)
             ) {
-                unset($schema['properties'][$wireName]);
+                unset($schema['properties'][$currentWireName]);
 
                 if (
                     isset($schema['required'])
@@ -342,7 +395,7 @@ final readonly class ApiVersionOpenApiFilter
                     $schema['required'] = array_values(
                         array_filter(
                             $schema['required'],
-                            static fn (mixed $required): bool => $wireName !== $required,
+                            static fn (mixed $required): bool => $currentWireName !== $required,
                         ),
                     );
                 }
@@ -350,27 +403,159 @@ final readonly class ApiVersionOpenApiFilter
                 continue;
             }
 
-            $type = $property->getType();
-
-            if (
-                !$type instanceof ReflectionNamedType
-                || $type->isBuiltin()
-            ) {
-                continue;
-            }
-
-            $propertySchema = $schema['properties'][$wireName];
+            $propertySchema = $schema['properties'][$currentWireName];
 
             if (!is_array($propertySchema)) {
                 continue;
             }
 
-            $schema['properties'][$wireName] = $this->filterNestedSchema(
+            $propertySchema = $this->applyPathRenames(
                 $propertySchema,
-                $type->getName(),
+                $property,
                 $version,
-                $seen,
             );
+            $type = $property->getType();
+
+            if (
+                $type instanceof ReflectionNamedType
+                && !$type->isBuiltin()
+            ) {
+                $propertySchema = $this->filterNestedSchema(
+                    $propertySchema,
+                    $type->getName(),
+                    $version,
+                    $seen,
+                );
+            }
+
+            $versionedWireName = $this->versionedWireName(
+                $property,
+                $version,
+            );
+
+            if ($versionedWireName !== $currentWireName) {
+                $schema = $this->renameSchemaProperty(
+                    $schema,
+                    $currentWireName,
+                    $versionedWireName,
+                    $propertySchema,
+                );
+
+                continue;
+            }
+
+            $schema['properties'][$currentWireName] = $propertySchema;
+        }
+
+        return $schema;
+    }
+
+    /**
+     * @param array<string, mixed> $schema
+     * @param array<string, mixed> $propertySchema
+     *
+     * @return array<string, mixed>
+     */
+    private function renameSchemaProperty(
+        array $schema,
+        string $from,
+        string $to,
+        array $propertySchema,
+    ): array {
+        if (
+            !isset($schema['properties'])
+            || !is_array($schema['properties'])
+        ) {
+            return $schema;
+        }
+
+        $properties = [];
+
+        foreach ($schema['properties'] as $key => $value) {
+            $properties[$key === $from ? $to : $key] = $key === $from
+                ? $propertySchema
+                : $value;
+        }
+
+        $schema['properties'] = $properties;
+
+        if (
+            isset($schema['required'])
+            && is_array($schema['required'])
+        ) {
+            $schema['required'] = array_values(
+                array_map(
+                    static fn (mixed $required): mixed => $required === $from ? $to : $required,
+                    $schema['required'],
+                ),
+            );
+        }
+
+        return $schema;
+    }
+
+    /**
+     * @param array<string, mixed> $schema
+     *
+     * @return array<string, mixed>
+     */
+    private function applyPathRenames(
+        array $schema,
+        ReflectionProperty $property,
+        ApiContractVersion $version,
+    ): array {
+        foreach ($property->getAttributes(ApiVersionName::class) as $attribute) {
+            $name = $attribute->newInstance();
+
+            if (
+                null === $name->path
+                || !$name->permits($version)
+            ) {
+                continue;
+            }
+
+            $parts = explode(
+                '.',
+                $name->path,
+            );
+            $oldKey = array_pop($parts);
+            $node = &$schema;
+            $found = null !== $oldKey;
+
+            foreach ($parts as $part) {
+                if (
+                    !$found
+                    || !isset($node[$part])
+                    || !is_array($node[$part])
+                ) {
+                    $found = false;
+
+                    break;
+                }
+
+                $node = &$node[$part];
+            }
+
+            if (
+                !$found
+                || !array_key_exists(
+                    $oldKey,
+                    $node,
+                )
+            ) {
+                unset($node);
+
+                continue;
+            }
+
+            $renamed = [];
+
+            foreach ($node as $key => $value) {
+                $renamed[$key === $oldKey ? $name->name : $key] = $value;
+            }
+
+            $node = $renamed;
+            unset($node);
         }
 
         return $schema;
@@ -433,7 +618,7 @@ final readonly class ApiVersionOpenApiFilter
         return $value;
     }
 
-    private function wireName(ReflectionProperty $property): string
+    private function currentWireName(ReflectionProperty $property): string
     {
         $serializedName = $property->getAttributes(SerializedName::class);
 
@@ -442,5 +627,23 @@ final readonly class ApiVersionOpenApiFilter
         }
 
         return $serializedName[0]->newInstance()->serializedName;
+    }
+
+    private function versionedWireName(
+        ReflectionProperty $property,
+        ApiContractVersion $version,
+    ): string {
+        foreach ($property->getAttributes(ApiVersionName::class) as $attribute) {
+            $name = $attribute->newInstance();
+
+            if (
+                null === $name->path
+                && $name->permits($version)
+            ) {
+                return $name->name;
+            }
+        }
+
+        return $this->currentWireName($property);
     }
 }

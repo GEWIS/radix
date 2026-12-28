@@ -69,12 +69,52 @@ final readonly class ApiVersionProvider implements ProviderInterface
                     $version->wire,
                 );
             }
+        } else {
+            $this->resolveOptionalVersion($context);
         }
 
         return $this->decorated->provide(
             $operation,
             $uriVariables,
             $context,
+        );
+    }
+
+    /**
+     * An unversioned endpoint stays callable without a version, but a consumer that sends a supported version gets
+     * that contract's shape. Older versions and malformed values are ignored rather than refused.
+     *
+     * @param array<string, mixed> $context
+     */
+    private function resolveOptionalVersion(array $context): void
+    {
+        $request = $context['request'] ?? null;
+
+        if (!($request instanceof Request)) {
+            return;
+        }
+
+        $negotiated = $this->negotiated($context);
+
+        if (null === $negotiated) {
+            return;
+        }
+
+        $given = $this->apiService->tryParseVersion($negotiated);
+
+        if (null === $given) {
+            return;
+        }
+
+        $version = $this->versions->find($given);
+
+        if (null === $version) {
+            return;
+        }
+
+        $request->attributes->set(
+            ApiVersion::RESOLVED_REQUEST_ATTRIBUTE,
+            $version->wire,
         );
     }
 

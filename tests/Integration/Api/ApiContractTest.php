@@ -250,7 +250,7 @@ final class ApiContractTest extends ApiTestCase
             $response->getStatusCode(),
         );
         self::assertSame(
-            'API version must be 5.0.0, but 5.1.0 was given.',
+            'API version must be between 5.0.0 and 5.10.0, but 5.1.0 was given.',
             $this->json($response)['error']['exception'],
         );
     }
@@ -274,14 +274,32 @@ final class ApiContractTest extends ApiTestCase
     {
         foreach (
             [
-                '/api/bodies' => ApiPermissions::BodiesR,
-                '/api/bodyFunctions' => ApiPermissions::BodyFunctionsListR,
-            ] as $path => $permission
+                [
+                    '/api/bodies',
+                    ApiPermissions::BodiesR,
+                    '5.0.0',
+                ],
+                [
+                    '/api/bodies',
+                    ApiPermissions::BodiesR,
+                    '5.10.0',
+                ],
+                [
+                    '/api/organFunctions',
+                    ApiPermissions::BodyFunctionsListR,
+                    '5.0.0',
+                ],
+                [
+                    '/api/bodyFunctions',
+                    ApiPermissions::BodyFunctionsListR,
+                    '5.10.0',
+                ],
+            ] as [$path, $permission, $version]
         ) {
             $response = $this->get(
                 $path,
                 $this->principalWith([$permission]),
-                headers: ['HTTP_X_API_VERSION' => '5.0.0'],
+                headers: ['HTTP_X_API_VERSION' => $version],
                 withVersion: false,
             );
 
@@ -407,7 +425,7 @@ final class ApiContractTest extends ApiTestCase
         );
 
         $accepted = $this->get(
-            '/api/bodyFunctions',
+            '/api/organFunctions',
             $token,
             headers: ['HTTP_ACCEPT' => 'application/vnd.gewis.gewisdb+json;version=4.3.3'],
         );
@@ -425,6 +443,39 @@ final class ApiContractTest extends ApiTestCase
         self::assertArrayHasKey(
             'Voorzitter',
             $body['data'],
+        );
+    }
+
+    public function testTheFunctionPathFollowsTheContractVersion(): void
+    {
+        $token = $this->principalWith([ApiPermissions::BodyFunctionsListR]);
+
+        $legacyPathOnNewContract = $this->get(
+            '/api/organFunctions',
+            $token,
+            headers: ['HTTP_ACCEPT' => self::VERSIONED_ACCEPT],
+        );
+        self::assertSame(
+            Response::HTTP_NOT_ACCEPTABLE,
+            $legacyPathOnNewContract->getStatusCode(),
+        );
+        self::assertSame(
+            'API version must be lower than 5.10.0, but 5.10.0 was given.',
+            $this->json($legacyPathOnNewContract)['error']['exception'],
+        );
+
+        $newPathOnOldContract = $this->get(
+            '/api/bodyFunctions',
+            $token,
+            headers: ['HTTP_ACCEPT' => self::PREVIOUS_ACCEPT],
+        );
+        self::assertSame(
+            Response::HTTP_NOT_ACCEPTABLE,
+            $newPathOnOldContract->getStatusCode(),
+        );
+        self::assertSame(
+            'API version must be at least 5.10.0, but 5.0.0 was given.',
+            $this->json($newPathOnOldContract)['error']['exception'],
         );
     }
 }

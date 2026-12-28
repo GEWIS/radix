@@ -43,7 +43,7 @@ use App\State\Photo\AlbumPhotoProvider;
             security: "is_granted('" . ApiPermissions::PhotoAlbumsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::PhotoAlbumsR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::SINCE => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::INITIAL],
             name: self::OPERATION_ALBUM_COLLECTION,
         ),
     ],

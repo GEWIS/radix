@@ -12,6 +12,8 @@ use App\Entity\Activity\ActivityRevision;
 use App\Entity\Activity\Enums\ActivityCategories;
 use App\Entity\Application\LocalisedText;
 use App\Repository\Activity\ActivityRepository;
+use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionResolver;
 use App\State\Api\CollectionPagination;
 use App\Util\Application\QueryValue;
 use DateTimeInterface;
@@ -36,6 +38,7 @@ final readonly class ActivityProvider implements ProviderInterface
     public function __construct(
         private ActivityRepository $activityRepository,
         private CollectionPagination $pagination,
+        private ApiVersionResolver $versions,
     ) {
     }
 
@@ -79,9 +82,16 @@ final readonly class ActivityProvider implements ProviderInterface
         $offset = $window[1];
         $limit = $window[2];
 
+        $version = $this->versions->resolvedOrCurrent($request);
+        $bodyParameter = $version->permits(
+            null,
+            ApiVersion::V5_10_0,
+        )
+            ? 'organ'
+            : 'body';
         $bodyId = QueryValue::number(
             $request,
-            'body',
+            $bodyParameter,
         );
 
         $paginator = $this->activityRepository->findForOverview(
