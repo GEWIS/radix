@@ -13,6 +13,8 @@ use App\Entity\Association\Member as ProjectedMember;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Repository\Association\MemberRepository;
 use App\Serializer\Api\MemberSerializationGroups;
+use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionResolver;
 use App\State\Api\CollectionPagination;
 use App\Util\Application\QueryValue;
 use DateTimeInterface;
@@ -36,6 +38,7 @@ final readonly class MemberProvider implements ProviderInterface
         private CollectionPagination $pagination,
         private MemberSerializationGroups $groups,
         private AuthorizationCheckerInterface $authorizationChecker,
+        private ApiVersionResolver $versions,
     ) {
     }
 
@@ -54,12 +57,19 @@ final readonly class MemberProvider implements ProviderInterface
             $request instanceof Request ? $request : null,
             $operation,
         );
+        $legacyBodyNames = $this->versions
+            ->resolvedOrCurrent($request instanceof Request ? $request : null)
+            ->permits(
+                null,
+                ApiVersion::V5_10_0,
+            );
 
         return match ($operation->getName()) {
             MemberResource::OPERATION_COLLECTION => $this->normal(
                 $operation,
                 $context,
                 $groups,
+                $legacyBodyNames,
             ),
             MemberResource::OPERATION_ACTIVE => $this->active(
                 $operation,
@@ -69,15 +79,18 @@ final readonly class MemberProvider implements ProviderInterface
                     $request instanceof Request ? $request : null,
                     'includeInactive',
                 ),
+                $legacyBodyNames,
             ),
             MemberResource::OPERATION_BIRTHDAYS => $this->birthdays(
                 $operation,
                 $context,
                 $groups,
+                $legacyBodyNames,
             ),
             default => $this->one(
                 $uriVariables,
                 $groups,
+                $legacyBodyNames,
             ),
         };
     }
@@ -92,6 +105,7 @@ final readonly class MemberProvider implements ProviderInterface
         Operation $operation,
         array $context,
         array $groups,
+        bool $legacyBodyNames,
     ): iterable {
         $window = $this->pagination->window(
             $operation,
@@ -112,6 +126,7 @@ final readonly class MemberProvider implements ProviderInterface
                     false,
                 ),
                 $groups,
+                $legacyBodyNames,
             ),
             $page,
             $limit,
@@ -130,6 +145,7 @@ final readonly class MemberProvider implements ProviderInterface
         array $context,
         array $groups,
         bool $includeInactiveFraternity,
+        bool $legacyBodyNames,
     ): iterable {
         $window = $this->pagination->window(
             $operation,
@@ -152,6 +168,7 @@ final readonly class MemberProvider implements ProviderInterface
                     false,
                 ),
                 $groups,
+                $legacyBodyNames,
             ),
             $page,
             $limit,
@@ -169,6 +186,7 @@ final readonly class MemberProvider implements ProviderInterface
         Operation $operation,
         array $context,
         array $groups,
+        bool $legacyBodyNames,
     ): iterable {
         $window = $this->pagination->window(
             $operation,
@@ -183,6 +201,7 @@ final readonly class MemberProvider implements ProviderInterface
             $this->resources(
                 $members,
                 $groups,
+                $legacyBodyNames,
             ),
             $offset,
             $limit,
@@ -196,6 +215,7 @@ final readonly class MemberProvider implements ProviderInterface
     private function one(
         array $uriVariables,
         array $groups,
+        bool $legacyBodyNames,
     ): MemberResource|Response {
         $lidnr = $uriVariables['lidnr'] ?? null;
         $member = null;
@@ -217,6 +237,7 @@ final readonly class MemberProvider implements ProviderInterface
         return $this->resource(
             $member,
             $groups,
+            $legacyBodyNames,
         );
     }
 
@@ -229,6 +250,7 @@ final readonly class MemberProvider implements ProviderInterface
     private function resources(
         iterable $members,
         array $groups,
+        bool $legacyBodyNames,
     ): array {
         $resources = [];
 
@@ -236,6 +258,7 @@ final readonly class MemberProvider implements ProviderInterface
             $resources[] = $this->resource(
                 $member,
                 $groups,
+                $legacyBodyNames,
             );
         }
 
@@ -248,6 +271,7 @@ final readonly class MemberProvider implements ProviderInterface
     private function resource(
         ProjectedMember $member,
         array $groups,
+        bool $legacyBodyNames,
     ): MemberResource {
         return new MemberResource(
             lidnr: $member->lidnr,
@@ -264,7 +288,10 @@ final readonly class MemberProvider implements ProviderInterface
                 $groups,
                 MemberResource::GROUP_BODIES,
             )
-                ? $this->bodies($member)
+                ? $this->bodies(
+                    $member,
+                    $legacyBodyNames,
+                )
                 : [],
             email: $member->email,
             birthdate: $member->birth->format(DateTimeInterface::ATOM),
@@ -288,11 +315,19 @@ final readonly class MemberProvider implements ProviderInterface
      *     installDate: string,
      *     dischargeDate: string|null,
      *     current: bool,
+     * }|array{
+     *     organ: array{id: int|null, abbreviation: string},
+     *     function: string,
+     *     installDate: string,
+     *     dischargeDate: string|null,
+     *     current: bool,
      * }>
      */
-    private function bodies(ProjectedMember $member): array
-    {
-        return array_values(
+    private function bodies(
+        ProjectedMember $member,
+        bool $legacyBodyNames,
+    ): array {
+        $bodies = array_values(
             array_map(
                 static function (BodyMember $installation): array {
                     return $installation->toArray();
@@ -304,6 +339,23 @@ final readonly class MemberProvider implements ProviderInterface
                     },
                 ),
             ),
+        );
+
+        if (!$legacyBodyNames) {
+            return $bodies;
+        }
+
+        return array_map(
+            static function (array $body): array {
+                $renamed = [];
+
+                foreach ($body as $key => $value) {
+                    $renamed['body' === $key ? 'organ' : $key] = $value;
+                }
+
+                return $renamed;
+            },
+            $bodies,
         );
     }
 

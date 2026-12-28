@@ -6,13 +6,18 @@ namespace App\Serializer\Api;
 
 use ApiPlatform\State\SerializerContextBuilderInterface;
 use App\ApiResource\Association\Member;
+use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionResolver;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
+
+use function is_string;
 
 #[AsDecorator(decorates: 'api_platform.serializer.context_builder')]
 final readonly class ApiSerializerContextBuilder implements SerializerContextBuilderInterface
@@ -21,6 +26,8 @@ final readonly class ApiSerializerContextBuilder implements SerializerContextBui
         #[AutowireDecorated]
         private SerializerContextBuilderInterface $decorated,
         private MemberSerializationGroups $memberGroups,
+        private ApiVersionResolver $versions,
+        private VersionedAttributes $versionedAttributes,
     ) {
     }
 
@@ -44,17 +51,36 @@ final readonly class ApiSerializerContextBuilder implements SerializerContextBui
         $context[JsonEncode::OPTIONS] = JsonResponse::DEFAULT_ENCODING_OPTIONS;
         $context[AbstractObjectNormalizer::SKIP_NULL_VALUES] = false;
 
-        if (
-            !$normalization
-            || Member::class !== ($context['resource_class'] ?? null)
-        ) {
+        if (!$normalization) {
             return $context;
         }
 
-        $context['groups'] = $this->memberGroups->for(
-            $request,
-            $context['operation'] ?? null,
-        );
+        if (Member::class === ($context['resource_class'] ?? null)) {
+            $context['groups'] = $this->memberGroups->for(
+                $request,
+                $context['operation'] ?? null,
+            );
+        }
+
+        $version = $this->versions->fromRequest($request);
+
+        if (null === $version) {
+            return $context;
+        }
+
+        $context[ApiVersion::SERIALIZER_VERSION_CONTEXT] = $version->wire;
+        $resourceClass = $context['resource_class'] ?? null;
+
+        if (is_string($resourceClass)) {
+            $attributes = $this->versionedAttributes->forClass(
+                $resourceClass,
+                $version,
+            );
+
+            if (null !== $attributes) {
+                $context[AbstractNormalizer::ATTRIBUTES] = $attributes;
+            }
+        }
 
         return $context;
     }

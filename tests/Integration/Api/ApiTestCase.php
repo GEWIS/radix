@@ -7,6 +7,7 @@ namespace App\Tests\Integration\Api;
 use App\Entity\User\ApiPrincipal;
 use App\Entity\User\Enums\ApiPermissions;
 use App\Repository\User\ApiPrincipalRepository;
+use App\State\Api\ApiVersion;
 use App\Tests\Integration\DatabaseTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +22,9 @@ use const JSON_THROW_ON_ERROR;
 
 abstract class ApiTestCase extends DatabaseTestCase
 {
-    protected const string VERSIONED_ACCEPT = 'application/vnd.gewis.gewisdb+json;version=5.0.0';
+    protected const string VERSIONED_ACCEPT = 'application/vnd.gewis.gewisdb+json;version=' . ApiVersion::CURRENT_WIRE;
+
+    protected const string PREVIOUS_ACCEPT = 'application/vnd.gewis.gewisdb+json;version=' . ApiVersion::INITIAL_WIRE;
 
     /**
      * @param ApiPermissions[] $permissions

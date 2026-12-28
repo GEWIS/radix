@@ -13,6 +13,7 @@ use ApiPlatform\OpenApi\Model\Parameter;
 use ApiPlatform\OpenApi\Model\Response as OpenApiResponse;
 use App\Entity\User\Enums\ApiPermissions;
 use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionName;
 use App\State\Association\MemberProvider;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Attribute\SerializedName;
@@ -28,6 +29,18 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
                 summary: 'Get members',
                 description: 'Every member of the association, paged.',
                 parameters: [
+                    new Parameter(
+                        name: 'includeOrgans',
+                        in: 'query',
+                        description: 'Include the bodies the member is currently installed in. Needs the `'
+                            . ApiPermissions::MemberBodiesR->value . '` permission; expensive, which is why it '
+                            . 'is off by default. A value that is not recognisably true is read as false rather '
+                            . 'than refused.',
+                        schema: [
+                            'type' => 'boolean',
+                            'default' => false,
+                        ],
+                    ),
                     new Parameter(
                         name: 'includeBodies',
                         in: 'query',
@@ -45,6 +58,12 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             security: "is_granted('" . ApiPermissions::MembersR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MembersR->value
                 . '` is needed but is not currently granted.',
+            extraProperties: [
+                ApiVersion::PARAMETERS => [
+                    'includeOrgans' => [ApiVersion::UNTIL => ApiVersion::V5_10_0],
+                    'includeBodies' => [ApiVersion::SINCE => ApiVersion::V5_10_0],
+                ],
+            ],
             name: self::OPERATION_COLLECTION,
         ),
         new GetCollection(
@@ -82,7 +101,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             security: "is_granted('" . ApiPermissions::MembersBirthdaysR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::MembersBirthdaysR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::INITIAL],
             name: self::OPERATION_BIRTHDAYS,
         ),
         new Get(
@@ -132,6 +151,12 @@ final readonly class Member
      *     installDate: string,
      *     dischargeDate: string|null,
      *     current: bool,
+     * }|array{
+     *     organ: array{id: int|null, abbreviation: string},
+     *     function: string,
+     *     installDate: string,
+     *     dischargeDate: string|null,
+     *     current: bool,
      * }> $bodies
      */
     public function __construct(
@@ -175,6 +200,15 @@ final readonly class Member
         #[ApiProperty(description: 'When the membership expires, in the `Y-m-d\TH:i:sP` format.')]
         public string $expiration,
         #[Groups([self::GROUP_BODIES])]
+        #[ApiVersionName(
+            'organs',
+            until: ApiVersion::V5_10_0,
+        )]
+        #[ApiVersionName(
+            'organ',
+            until: ApiVersion::V5_10_0,
+            path: 'items.properties.body',
+        )]
         #[SerializedName('bodies')]
         #[ApiProperty(
             description: 'The bodies the member is currently installed in. Present only with `'

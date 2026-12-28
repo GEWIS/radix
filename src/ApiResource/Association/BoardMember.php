@@ -43,7 +43,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             security: "is_granted('" . ApiPermissions::BoardsR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::BoardsR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::INITIAL],
             name: self::OPERATION_COLLECTION,
         ),
     ],

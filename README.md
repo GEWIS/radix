@@ -210,9 +210,10 @@ Tip: to reduce the wait for a checkout session to expire, run `docker compose ex
 Note: the links in the e-mails do not resolve in the development setup. Replace the host with `http://localhost/` to follow them.
 
 ### Using the API
-To experiment with the API, import the `openapi.yaml` file into your favourite REST client. That file is generated
-from the application by `make openapi` and is never edited by hand; a running deployment serves the same document at
-`GET /api/docs.json`.
+To experiment with the API, import the `openapi.yaml` file (the current contract version) or a pinned document from
+`openapi/<version>.yaml` into your favourite REST client. Those files are generated from the application by
+`make openapi` and are never edited by hand; a running deployment serves the current document at `GET /api/docs.json`.
+Older contract versions remain under `openapi/` for as long as the server serves them.
 
 A running deployment also serves Swagger UI at [`/api-docs`](http://localhost/api-docs), where you can paste a token
 and try the endpoints.
@@ -222,12 +223,14 @@ administration, and is limited to the permissions that principal was given. Coll
 `?itemsPerPage=` (100 by default, 500 at most), with the totals in the response's `meta`.
 
 Everything except the oldest member endpoints needs the contract version, as either
-`Accept: application/vnd.gewis.gewisdb+json;version=5.0.0` or `X-Api-Version: 5.0.0`.
+`Accept: application/vnd.gewis.gewisdb+json;version=5.10.0` or `X-Api-Version: 5.10.0`. Contract versions follow the
+application release that changed the wire contract; `5.0.0` remains available for clients that still use the original
+organ names.
 
 Alternatively, you can use PowerShell, for example:
 
 ```powershell
-((Invoke-WebRequest -Uri http://localhost/api/organFunctions -Headers @{"Authorization" = "Bearer APITOKEN"; "Accept" = "application/vnd.gewis.gewisdb+json;version=5.0.0"}).Content | ConvertFrom-Json).data | Format-List
+((Invoke-WebRequest -Uri http://localhost/api/bodyFunctions -Headers @{"Authorization" = "Bearer APITOKEN"; "Accept" = "application/vnd.gewis.gewisdb+json;version=5.10.0"}).Content | ConvertFrom-Json).data | Format-List
 ```
 
 ## License

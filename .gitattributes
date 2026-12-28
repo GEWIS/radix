@@ -4,6 +4,8 @@
 *.min.js linguist-generated
 *.xlf linguist-generated
 
-openapi.yaml linguist-documentation
+openapi/*.yaml linguist-generated linguist-documentation
+openapi.yaml linguist-generated linguist-documentation
+packages/radix-client/src/generated/** linguist-generated
 
 vendor/** linguist-vendored

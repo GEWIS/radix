@@ -7,7 +7,11 @@ namespace App\Controller\Api;
 use App\Entity\Application\Enums\ApiResponseStatuses;
 use App\Entity\User\Enums\ApiPermissions;
 use App\EventListener\Api\VendorAcceptListener;
+use App\Exception\Api\VersionIncompatible;
+use App\Exception\Api\VersionRemoved;
 use App\Service\Api\ApiService;
+use App\State\Api\ApiVersion;
+use PHLAK\SemVer\Version as SemanticVersion;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -61,6 +65,22 @@ final class ApiController extends AbstractController
     }
 
     #[Route(
+        path: '/organFunctions',
+        name: 'api_organ_functions',
+        methods: ['GET'],
+    )]
+    #[IsGranted(ApiPermissions::BodyFunctionsListR->value)]
+    public function organFunctions(Request $request): JsonResponse
+    {
+        $this->assertFunctionPathVersion(
+            $request,
+            true,
+        );
+
+        return $this->functionListResponse($request);
+    }
+
+    #[Route(
         path: '/bodyFunctions',
         name: 'api_body_functions',
         methods: ['GET'],
@@ -68,10 +88,12 @@ final class ApiController extends AbstractController
     #[IsGranted(ApiPermissions::BodyFunctionsListR->value)]
     public function bodyFunctions(Request $request): JsonResponse
     {
-        return new JsonResponse([
-            'status' => ApiResponseStatuses::Success->value,
-            'data' => $this->apiService->getBodyFunctions($this->negotiatedVersion($request)),
-        ]);
+        $this->assertFunctionPathVersion(
+            $request,
+            false,
+        );
+
+        return $this->functionListResponse($request);
     }
 
     #[Route(
@@ -86,6 +108,43 @@ final class ApiController extends AbstractController
             'status' => ApiResponseStatuses::Success->value,
             'data' => $this->apiService->getBoardFunctions($this->negotiatedVersion($request)),
         ]);
+    }
+
+    private function functionListResponse(Request $request): JsonResponse
+    {
+        return new JsonResponse([
+            'status' => ApiResponseStatuses::Success->value,
+            'data' => $this->apiService->getBodyFunctions($this->negotiatedVersion($request)),
+        ]);
+    }
+
+    private function assertFunctionPathVersion(
+        Request $request,
+        bool $legacyPath,
+    ): void {
+        $version = $this->apiService->parseVersion($this->negotiatedVersion($request));
+        $boundary = new SemanticVersion(ApiVersion::V5_10_0);
+
+        if (
+            $legacyPath
+            && !$version->lt($boundary)
+        ) {
+            throw new VersionRemoved(
+                $boundary,
+                $version,
+            );
+        }
+
+        if (
+            !$legacyPath
+            && $version->lt($boundary)
+        ) {
+            throw new VersionIncompatible(
+                $boundary,
+                null,
+                $version,
+            );
+        }
     }
 
     private function negotiatedVersion(Request $request): ?string

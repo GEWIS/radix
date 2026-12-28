@@ -131,13 +131,11 @@ class ApiService
      *
      * The version is negotiated through the `Accept` header, which is passed in verbatim.
      *
-     * @throws VersionExpectedException if not allowed.
+     * @throws VersionExpectedException if no version was given.
+     * @throws VersionFormatException if the version cannot be parsed.
      */
-    public function assertVersion(
-        SemanticVersion $lower,
-        ?SemanticVersion $upper,
-        ?string $acceptHeader,
-    ): void {
+    public function parseVersion(?string $acceptHeader): SemanticVersion
+    {
         if (null === $acceptHeader) {
             throw new VersionExpectedException();
         }
@@ -159,6 +157,25 @@ class ApiService
         if (1 !== $count) {
             throw new VersionExpectedException();
         }
+
+        return $given;
+    }
+
+    public function tryParseVersion(?string $acceptHeader): ?SemanticVersion
+    {
+        try {
+            return $this->parseVersion($acceptHeader);
+        } catch (VersionExpectedException | VersionFormatException) {
+            return null;
+        }
+    }
+
+    public function assertVersion(
+        SemanticVersion $lower,
+        ?SemanticVersion $upper,
+        ?string $acceptHeader,
+    ): void {
+        $given = $this->parseVersion($acceptHeader);
 
         if (
             $given->lt(

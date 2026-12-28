@@ -51,7 +51,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             security: "is_granted('" . ApiPermissions::BodiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::BodiesR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::INITIAL],
             name: self::OPERATION_COLLECTION,
         ),
         new Get(
@@ -66,7 +66,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             security: "is_granted('" . ApiPermissions::BodiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::BodiesR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::INITIAL],
             name: self::OPERATION_ITEM,
         ),
     ],

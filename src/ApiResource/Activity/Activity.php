@@ -13,6 +13,7 @@ use ApiPlatform\OpenApi\Model\Parameter;
 use App\Entity\User\Enums\ApiPermissions;
 use App\State\Activity\ActivityProvider;
 use App\State\Api\ApiVersion;
+use App\State\Api\ApiVersionName;
 
 /**
  * @phpstan-type ActivityApiText = array{
@@ -80,6 +81,13 @@ use App\State\Api\ApiVersion;
                         schema: ['type' => 'string'],
                     ),
                     new Parameter(
+                        name: 'organ',
+                        in: 'query',
+                        description: 'Narrow the list to the body organising the activity, by the id `/bodies/{id}` '
+                            . 'answers to. A value that is not a whole number is ignored rather than refused.',
+                        schema: ['type' => 'integer'],
+                    ),
+                    new Parameter(
                         name: 'body',
                         in: 'query',
                         description: 'Narrow the list to the body organising the activity, by the id used in '
@@ -91,7 +99,13 @@ use App\State\Api\ApiVersion;
             security: "is_granted('" . ApiPermissions::ActivitiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::ActivitiesR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [
+                ApiVersion::SINCE => ApiVersion::INITIAL,
+                ApiVersion::PARAMETERS => [
+                    'organ' => [ApiVersion::UNTIL => ApiVersion::V5_10_0],
+                    'body' => [ApiVersion::SINCE => ApiVersion::V5_10_0],
+                ],
+            ],
             name: self::OPERATION_COLLECTION,
         ),
         new Get(
@@ -106,7 +120,7 @@ use App\State\Api\ApiVersion;
             security: "is_granted('" . ApiPermissions::ActivitiesR->value . "')",
             securityMessage: 'Permission `' . ApiPermissions::ActivitiesR->value
                 . '` is needed but is not currently granted.',
-            extraProperties: [ApiVersion::MINIMUM => ApiVersion::CURRENT],
+            extraProperties: [ApiVersion::SINCE => ApiVersion::INITIAL],
             name: self::OPERATION_ITEM,
         ),
     ],
@@ -195,6 +209,10 @@ final readonly class Activity
                     'name' => ['type' => 'string'],
                 ],
             ],
+        )]
+        #[ApiVersionName(
+            'organ',
+            until: ApiVersion::V5_10_0,
         )]
         public ?array $body,
         #[ApiProperty(

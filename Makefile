@@ -62,10 +62,9 @@ translations: ## Extract untranslated text to the XLIFF files (also removes entr
 igor: ## Run Igor (static linter to validate Symfony project for the persistent memory model of FrankenPHP)
 	@$(PHP) ./vendor/bin/igor-php .
 
-# Never edit openapi.yaml by hand; ApiDocumentationTest fails on drift.
-openapi: ## Regenerate openapi.yaml from the application
-	@$(SYMFONY) api:openapi:export --yaml --output=openapi.yaml
-	@$(DOCKER) cp "$$($(DOCKER_COMP) ps -q app)":/app/openapi.yaml ./openapi.yaml
+# Never edit the OpenAPI documents by hand; ApiDocumentationTest fails on drift.
+openapi: ## Regenerate openapi.yaml and every versioned document from the application
+	@$(SYMFONY) app:api:openapi:export
 
 lint: ## Linter using PHP_CodeSniffer
 	@$(PHP) ./vendor/bin/phpcs -p
