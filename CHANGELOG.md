@@ -10,6 +10,8 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### Unreleased
 
+### [v5.12.0](https://github.com/GEWIS/radix/tree/v5.12.0) (2026-12-31)
+
 #### Added
 * Added versioned API contracts with per-version OpenAPI documents and a generated TypeScript client.
 * Added a What's new page, and a one-time overview that shows the highlighted changes of the releases a member has not seen. <!-- highlight -->
