@@ -5,7 +5,7 @@ PHPUnit runs inside the `app` container against isolated copies of both database
 ## Commands
 
 ```
-make test-prepare      # (re)build both schemas from the mapping and load the seed; once, and after schema/fixture changes
+make test-prepare      # (re)build both schemas from the migrations, load the seed, and refresh the worker clones; test targets run it automatically when missing
 make test              # the ordinary suite in parallel; excludes Browser/
 make test-browser      # the Panther e2e suite in parallel; re-seeds when the run ends
 make test-coverage     # the ordinary suite's coverage of src/, as CI measures it
@@ -13,7 +13,9 @@ make test-coverage     # the ordinary suite's coverage of src/, as CI measures i
 
 `make test`, `make test-browser` and `make test-coverage` run ParaTest with one worker per CPU (capped at 8 for the
 ordinary suite and 4 for the browser suite). Each worker gets its own clone of the prepared `_test` databases and its
-own cache directory; `scripts/test-databases.php` creates the clones, and `make test-prepare` invalidates them.
+own cache directory. `make test-prepare` rebuilds the prepared databases and refreshes every clone through
+`scripts/test-databases.php`. The test targets run it automatically when it has not been prepared yet; re-run it after
+a schema or fixture change. `make test` reuses the fresh clones and creates any worker database that is missing.
 `TEST_PROCESSES` and `BROWSER_PROCESSES` override the worker count. Because every worker gets the seed, tests must still
 be independent of each other, as they already are under the rollback-per-test transaction.
 
@@ -24,7 +26,7 @@ Run a single test through the container, e.g. `make exec cmd="bin/phpunit --filt
 - Integration tests boot the kernel and grab the managers (`tests/Integration/DatabaseTestCase`). **Query the seeded fixtures; don't hand-build entity graphs.**
 - `dama/doctrine-test-bundle` wraps each test in a transaction and rolls it back, so one schema and one seed serve the whole run and tests share the seed without leaking writes.
 - Pure domain logic (mappers, voters, guard listeners, enums) stays a DB-less `TestCase`.
-- CI builds the test databases from migrations instead of the mapping.
+- Both CI and `make test-prepare` build the test databases from the migrations.
 - `tests/` mostly mirrors `src/`.
 
 ## Browser tests (`tests/Browser/`)

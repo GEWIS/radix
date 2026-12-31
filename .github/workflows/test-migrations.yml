@@ -194,9 +194,7 @@ jobs:
       # bundle's takes one entity manager at a time, and the website's own drops the foreign key checks its purge
       # cannot resolve in order.
       - name: seed base
-        run: |
-          docker compose $COMPOSE_FILES exec -T app bin/console app:fixtures:load --no-interaction
-          docker compose $COMPOSE_FILES exec -T app bin/console app:decision:generate
+        run: docker compose $COMPOSE_FILES exec -T app bin/console app:fixtures:load --no-interaction
 
       - name: Record the base dependency set
         id: deps
@@ -245,9 +243,7 @@ jobs:
           echo "All migrations are up to date."
 
       - name: seed head
-        run: |
-          docker compose $COMPOSE_FILES exec -T app bin/console app:fixtures:load --no-interaction
-          docker compose $COMPOSE_FILES exec -T app bin/console app:decision:generate
+        run: docker compose $COMPOSE_FILES exec -T app bin/console app:fixtures:load --no-interaction
 
       - name: revert to base migration
         run: |

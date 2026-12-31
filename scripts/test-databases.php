@@ -167,6 +167,36 @@ foreach ($dsns as $dsn) {
     $terminate = $pdo->prepare('SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = :name AND pid <> pg_backend_pid()');
     $terminate->execute(['name' => $prepared]);
 
+    if (!$reuse) {
+        // Worker counts can change between runs, so every old clone is stale after the prepared databases changed,
+        // not just the ones this run reuses.
+        $databases = $pdo->query('SELECT datname FROM pg_database')->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($databases as $database) {
+            if (
+                !is_string($database)
+                || !str_starts_with($database, $prepared)
+            ) {
+                continue;
+            }
+
+            $suffix = substr(
+                $database,
+                strlen($prepared),
+            );
+            if (
+                '' === $suffix
+                || !ctype_digit($suffix)
+            ) {
+                continue;
+            }
+
+            $pdo->exec(sprintf(
+                'DROP DATABASE IF EXISTS %s WITH (FORCE)',
+                identifier($database),
+            ));
+        }
+    }
+
     for ($token = 1; $token <= $count; ++$token) {
         $target = sprintf(
             '%s%s',
@@ -183,10 +213,6 @@ foreach ($dsns as $dsn) {
         }
 
         try {
-            $pdo->exec(sprintf(
-                'DROP DATABASE IF EXISTS %s WITH (FORCE)',
-                identifier($target),
-            ));
             $pdo->exec(sprintf(
                 'CREATE DATABASE %s TEMPLATE %s',
                 identifier($target),
