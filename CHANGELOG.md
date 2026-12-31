@@ -20,6 +20,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Fixed the API changes for the v5.10.0 contract being published without a matching contract version.
 
 #### Internal
+* Replaced the custom TypeScript declaration download with `typescript:types:install` from `sensiolabs/typescript-bundle`.
 * Updated FrankenPHP to v1.14.3.
 * Improved the browser test suite to switch between shared accounts correctly.
 

@@ -23,6 +23,10 @@ sensiolabs_typescript:
     # harmlessly (if needlessly) transpiles into var/typescript, where nothing reads it.
     source_dir:
         - '%kernel.project_dir%/assets'
+    # The project root rather than the default var/typescript-types: TypeScript resolves the downloaded packages
+    # through the node_modules directory written there. A tsconfig extending the generated paths could not also map
+    # the local @symfony/ux-live-component entry, because extends replaces paths rather than merging them.
+    types_dir: '%kernel.project_dir%'
     swc_binary: /usr/local/bin/swc
     swc_config_file: '%kernel.project_dir%/.swcrc'
 
