@@ -40,7 +40,7 @@ Run these before reporting work complete. The condition column says when each is
 | `make typecheck` | TypeScript in `assets/` changed, including the declarations in `assets/types/` |
 | `make igor` | Any non-trivial change (worker-mode safety: state must not leak between requests) |
 | `make test` | Always |
-| `make test-prepare` first | Schema or fixtures changed (builds both test schemas and the seed) |
+|`make test-prepare` first|Schema or fixtures changed (builds both test schemas and the seed; test targets prepare automatically on a fresh database)|
 |`make test-browser`|A critical workflow that depends on browser JavaScript changed (write the covering browser test)|
 |`make test-coverage`|Code added or removed in `src/`: CI reports the total against `main` and annotates the files whose coverage fell|
 | `make openapi` | An API resource, operation or serializer group changed |

@@ -98,7 +98,6 @@ runs:
                 APP_DEBUG: '0'
             run: |
                 bin/console app:fixtures:load --no-interaction
-                bin/console app:decision:generate
 
         -   name: Cache the built front-end assets
             id: assets-cache
