@@ -98,7 +98,7 @@
         "symfony/web-link": "8.2.*",
         "symfony/workflow": "8.2.*",
         "symfony/yaml": "8.2.*",
-        "symfonycasts/sass-bundle": "^0.10.0",
+        "symfonycasts/sass-bundle": "^0.11.0",
         "tito10047/altcha-bundle": "^3.2.2",
         "twbs/bootstrap": "^5.3.8",
         "twig/extra-bundle": "^3.31.0",
