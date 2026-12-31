@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Application\ReleaseNotes;
 
+use App\DataFixtures\User\UserReleaseSeenFixture;
 use App\Entity\User\User;
 use App\Entity\User\UserReleaseSeen;
 use App\Repository\User\UserReleaseSeenRepository;
@@ -51,7 +52,7 @@ final class ReleaseNotesServiceTest extends DatabaseTestCase
             $this->entityManager,
         );
 
-        $user = $this->user(8000);
+        $user = $this->user(UserReleaseSeenFixture::UNSEEN_MEMBER);
 
         self::assertCount(
             4,
