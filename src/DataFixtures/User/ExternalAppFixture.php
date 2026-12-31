@@ -52,21 +52,21 @@ class ExternalAppFixture extends Fixture implements FixtureGroupInterface
         ]);
         $manager->persist($hubble);
 
-        // A test application on the recommended EdDSA profile, so the default modern path has something to exercise.
-        $eddsa = new ExternalApp();
-        $eddsa->appId = 'eddsa-test';
-        $eddsa->signature = ExternalAppSignature::EdDSA;
-        $eddsa->tokenDelivery = ExternalAppTokenDelivery::Fragment;
-        $eddsa->callback = 'https://eddsa.test.gewis.nl/auth/callback';
-        $eddsa->url = 'https://eddsa.test.gewis.nl';
-        $eddsa->setClaims([
+        // A test application on the recommended Ed25519 profile, so the default modern path has something to exercise.
+        $ed25519 = new ExternalApp();
+        $ed25519->appId = 'ed25519-test';
+        $ed25519->signature = ExternalAppSignature::Ed25519;
+        $ed25519->tokenDelivery = ExternalAppTokenDelivery::Fragment;
+        $ed25519->callback = 'https://ed25519.test.gewis.nl/auth/callback';
+        $ed25519->url = 'https://ed25519.test.gewis.nl';
+        $ed25519->setClaims([
             JWTClaims::Name,
             JWTClaims::GivenName,
             JWTClaims::Email,
             JWTClaims::EmailVerified,
             JWTClaims::IsMember,
         ]);
-        $manager->persist($eddsa);
+        $manager->persist($ed25519);
 
         $manager->flush();
     }

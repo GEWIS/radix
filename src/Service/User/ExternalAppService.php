@@ -15,7 +15,7 @@ use IgorPhp\IgorBundle\Attribute\WorkerSafe;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use Jose\Component\KeyManagement\JWKFactoryInterface;
-use Jose\Component\Signature\JWSBuilder;
+use Jose\Component\Signature\JWSBuilderInterface;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -34,7 +34,7 @@ class ExternalAppService
     public function __construct(
         #[Autowire(service: 'doctrine.orm.application_entity_manager')]
         private readonly EntityManagerInterface $entityManager,
-        private readonly JWSBuilder $jwsBuilder,
+        private readonly JWSBuilderInterface $jwsBuilder,
         private readonly JWKFactoryInterface $jwkFactory,
         private readonly JWKSet $signingKeySet,
         private readonly SecurityEventLogger $securityEvents,

@@ -13,11 +13,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * How an external application's token is signed, in order of preference. Modern applications use one of the
  * association's asymmetric keys, which they verify through the JWKS endpoint; the legacy shared-secret profile signs
  * with a per-application secret. New registrations should pick the strongest algorithm the application supports,
- * starting from EdDSA.
+ * starting from Ed25519.
  */
 enum ExternalAppSignature: string implements TranslatableInterface
 {
-    case EdDSA = 'EdDSA';
+    case Ed25519 = 'Ed25519';
     case ES512 = 'ES512';
     case PS512 = 'PS512';
     case RS512 = 'RS512';
@@ -34,7 +34,7 @@ enum ExternalAppSignature: string implements TranslatableInterface
     public function label(): TranslatableMessage
     {
         return match ($this) {
-            self::EdDSA => new TranslatableMessage('EdDSA (recommended)'),
+            self::Ed25519 => new TranslatableMessage('Ed25519 (recommended)'),
             self::ES512 => new TranslatableMessage('ES512'),
             self::PS512 => new TranslatableMessage('PS512'),
             self::RS512 => new TranslatableMessage('RS512 (legacy, avoid for new applications)'),

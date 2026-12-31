@@ -3261,9 +3261,9 @@
         <source>Earlier polls</source>
         <target state="translated">Earlier polls</target>
       </trans-unit>
-      <trans-unit id="SovLeQu" resname="EdDSA (recommended)">
-        <source>EdDSA (recommended)</source>
-        <target>EdDSA (recommended)</target>
+      <trans-unit id="LuVxIk0" resname="Ed25519 (recommended)">
+        <source>Ed25519 (recommended)</source>
+        <target>Ed25519 (recommended)</target>
       </trans-unit>
       <trans-unit id="M.l1CPU" resname="Edit">
         <source>Edit</source>
@@ -4837,9 +4837,9 @@
         <source>It should start on its own. If it does not, use the button below.</source>
         <target state="translated">It should start on its own. If it does not, use the button below.</target>
       </trans-unit>
-      <trans-unit id="7gJgnyX" resname="It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer EdDSA, ES512, or PS512 whenever the application supports them.">
-        <source>It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer EdDSA, ES512, or PS512 whenever the application supports them.</source>
-        <target>It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer EdDSA, ES512, or PS512 whenever the application supports them.</target>
+      <trans-unit id="ulxjEmt" resname="It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer Ed25519, ES512, or PS512 whenever the application supports them.">
+        <source>It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer Ed25519, ES512, or PS512 whenever the application supports them.</source>
+        <target>It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer Ed25519, ES512, or PS512 whenever the application supports them.</target>
       </trans-unit>
       <trans-unit id="ZMKVhSD" resname="It was declared, but never initialised.">
         <source>It was declared, but never initialised.</source>

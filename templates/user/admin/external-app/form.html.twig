@@ -55,7 +55,7 @@
                         <div class="alert alert-warning d-none" role="alert"
                              data-external-app-signing-target="warning">
                             <strong>{{ 'Avoid RS512 for new applications.'|trans }}</strong>
-                            {{ 'It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer EdDSA, ES512, or PS512 whenever the application supports them.'|trans }}
+                            {{ 'It signs with PKCS#1 v1.5, kept only for applications that cannot verify anything stronger. Prefer Ed25519, ES512, or PS512 whenever the application supports them.'|trans }}
                         </div>
                         <div data-external-app-signing-target="secretField">
                             {{ form_row(form.signing.secret, {'attr': {'data-external-app-signing-target': 'secret'}}) }}

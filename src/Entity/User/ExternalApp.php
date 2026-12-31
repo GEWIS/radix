@@ -31,9 +31,9 @@ class ExternalApp
     #[Column(
         type: Types::STRING,
         enumType: ExternalAppSignature::class,
-        options: ['default' => ExternalAppSignature::EdDSA->value],
+        options: ['default' => ExternalAppSignature::Ed25519->value],
     )]
-    public ExternalAppSignature $signature = ExternalAppSignature::EdDSA;
+    public ExternalAppSignature $signature = ExternalAppSignature::Ed25519;
 
     /**
      * How the token is returned to the application.
