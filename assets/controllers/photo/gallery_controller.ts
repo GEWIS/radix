@@ -628,8 +628,12 @@ export default class extends Controller<HTMLElement> {
             if (undefined === pswp) {
                 return;
             }
+            const ui = pswp.ui;
+            if (undefined === ui) {
+                return;
+            }
 
-            pswp.ui.registerElement({
+            ui.registerElement({
                 name: 'share-button',
                 order: 12,
                 isButton: true,
@@ -643,30 +647,30 @@ export default class extends Controller<HTMLElement> {
                 },
             });
 
-            pswp.ui.registerElement({
+            ui.registerElement({
                 name: 'download-button',
                 order: 13,
                 isButton: true,
                 tagName: 'a',
                 html: spriteIcon(this.iconSpriteUrlValue, 'download'),
-                onInit: (element: HTMLAnchorElement): void => {
+                onInit: (element: HTMLElement): void => {
                     element.setAttribute('download', '');
                     element.setAttribute('rel', 'noopener');
                     pswp.on('change', (): void => {
-                        element.href = this.slides[pswp.currIndex].downloadUrl;
+                        element.setAttribute('href', this.slides[pswp.currIndex].downloadUrl);
                     });
                 },
             });
 
             // Only virtual albums (the weekly album) set an albumUrl; there the button links to the photo's real album,
             // otherwise it stays hidden (order > the preloader divider so it is placed with the right-hand buttons).
-            pswp.ui.registerElement({
+            ui.registerElement({
                 name: 'album-button',
                 order: 9,
                 isButton: true,
                 tagName: 'a',
                 html: spriteIcon(this.iconSpriteUrlValue, 'images'),
-                onInit: (element: HTMLAnchorElement): void => {
+                onInit: (element: HTMLElement): void => {
                     // Disable Turbo for this link so the history stack stays clean and the back button
                     // returns to the member photos page without the viewer open.
                     element.dataset.turbo = 'false';
@@ -677,7 +681,7 @@ export default class extends Controller<HTMLElement> {
                         const albumUrl = this.slides[pswp.currIndex]?.albumUrl ?? null;
                         element.hidden = null === albumUrl;
                         if (null !== albumUrl) {
-                            element.href = albumUrl;
+                            element.setAttribute('href', albumUrl);
                         }
                     });
                 },
@@ -685,13 +689,13 @@ export default class extends Controller<HTMLElement> {
 
             // Per slide rather than per page, so a member's or a body's tagged photos link to each photo's own
             // activity.
-            pswp.ui.registerElement({
+            ui.registerElement({
                 name: 'activity-button',
                 order: 8,
                 isButton: true,
                 tagName: 'a',
                 html: spriteIcon(this.iconSpriteUrlValue, 'calendar-day'),
-                onInit: (element: HTMLAnchorElement): void => {
+                onInit: (element: HTMLElement): void => {
                     // Same fix: disable Turbo so the back button works correctly.
                     element.dataset.turbo = 'false';
                     element.title = this.labelsValue.goToActivity ?? '';
@@ -700,7 +704,7 @@ export default class extends Controller<HTMLElement> {
                         const activityUrl = this.slides[pswp.currIndex]?.activityUrl ?? null;
                         element.hidden = null === activityUrl;
                         if (null !== activityUrl) {
-                            element.href = activityUrl;
+                            element.setAttribute('href', activityUrl);
                         }
                     });
                 },

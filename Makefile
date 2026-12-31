@@ -80,7 +80,11 @@ phpstan: ## Static analysis using PHPStan
 
 # SWC compiles the TypeScript without checking it, so this is the only check of the types.
 typecheck: ## Type-check the TypeScript in assets/ with tsc (configured in tsconfig.json)
-	@$(PHP_CONT) assets/types/fetch.sh
+	@if [ ! -f node_modules/.radix-importmap-sha256 ] || [ ! -f tsconfig.importmap.json ] \
+		|| [ "$$(cat node_modules/.radix-importmap-sha256)" != "$$(sha256sum importmap.php | cut -d' ' -f1)" ]; then \
+		$(SYMFONY) typescript:types:install \
+			&& sha256sum importmap.php | cut -d' ' -f1 > node_modules/.radix-importmap-sha256; \
+	fi
 	@$(PHP_CONT) tsc
 
 phpstan-pr: ## Regenerate the baseline against main, then analyse this branch against it

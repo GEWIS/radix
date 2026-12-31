@@ -33,7 +33,8 @@ jobs:
                     persist-credentials: false
 
             # Besides the TypeScript itself: the declarations and their versions (assets/types/, importmap.php,
-            # composer.lock), the tsc version (Dockerfile), and the configuration of the check.
+            # composer.lock), the tsc version (Dockerfile), and the configuration of the check (tsconfig.json,
+            # config/packages/asset_mapper.yaml).
             -   name: Check whether anything the type check reads changed
                 id: filter
                 env:
@@ -41,7 +42,7 @@ jobs:
                     HEAD_SHA: ${{ github.event.pull_request.head.sha }}
                 run: |
                     if git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA" \
-                        | grep -Eq '^(assets/.*\.ts|assets/types/.*|tsconfig\.json|importmap\.php|composer\.lock|Dockerfile|\.github/workflows/type-check\.yml)$'; then
+                        | grep -Eq '^(assets/.*\.ts|assets/types/.*|tsconfig\.json|config/packages/asset_mapper\.yaml|importmap\.php|composer\.lock|Dockerfile|\.github/workflows/type-check\.yml)$'; then
                         echo "relevant=true" >> "$GITHUB_OUTPUT"
                     else
                         echo "relevant=false" >> "$GITHUB_OUTPUT"
@@ -61,7 +62,8 @@ jobs:
                 with:
                     persist-credentials: false
 
-            # Composer installs the declarations of @symfony/ux-live-component, which tsconfig.json reads from vendor/.
+            # Composer installs the declarations of @symfony/ux-live-component, which tsconfig.json reads from vendor/,
+            # and the test-environment bundles and autoloader the types installer command needs to boot the kernel.
             -   name: Install PHP
                 uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
                 with:
@@ -75,10 +77,18 @@ jobs:
                     path: vendor
                     key: vendor-ts-${{ runner.os }}-${{ hashFiles('composer.lock') }}
 
+            -   name: Cache TypeScript declarations
+                uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+                with:
+                    path: |
+                        node_modules
+                        tsconfig.importmap.json
+                    key: types-ts-${{ runner.os }}-${{ hashFiles('importmap.php') }}
+
             -   name: Install dependencies with Composer
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
                 with:
-                    composer-options: '--no-dev --no-scripts --no-autoloader'
+                    composer-options: '--no-scripts'
 
             # The same binary the development image installs, at the version pinned in the Dockerfile, so a local
             # `make typecheck` and this job cannot disagree.
@@ -90,8 +100,17 @@ jobs:
                         | tar -xz -C "$RUNNER_TEMP/typescript" --strip-components=2 package/lib
                     echo "$RUNNER_TEMP/typescript" >> "$GITHUB_PATH"
 
-            -   name: Download the Stimulus declarations
-                run: assets/types/fetch.sh
+            -   name: Install the importmap declarations
+                env:
+                    APP_ENV: test
+                run: |
+                    hash="$(sha256sum importmap.php | cut -d' ' -f1)"
+                    if [ ! -f node_modules/.radix-importmap-sha256 ] \
+                        || [ ! -f tsconfig.importmap.json ] \
+                        || [ "$(cat node_modules/.radix-importmap-sha256)" != "$hash" ]; then
+                        php bin/console typescript:types:install
+                        echo "$hash" > node_modules/.radix-importmap-sha256
+                    fi
 
             -   name: Run tsc
                 run: tsc --pretty false

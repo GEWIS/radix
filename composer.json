@@ -50,7 +50,7 @@
         "scheb/2fa-backup-code": "^8.10.0",
         "scheb/2fa-bundle": "^8.10.0",
         "scheb/2fa-totp": "^8.10.0",
-        "sensiolabs/typescript-bundle": "^0.2.2",
+        "sensiolabs/typescript-bundle": "^0.3.0",
         "setasign/fpdf": "^1.9",
         "stripe/stripe-php": "^23.1.0",
         "symfony/asset": "8.2.*",

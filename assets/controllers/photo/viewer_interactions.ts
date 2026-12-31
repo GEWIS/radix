@@ -1,5 +1,4 @@
 import type PhotoSwipeLightbox from 'photoswipe/lightbox';
-import type { PhotoSwipeKeydownEvent } from 'photoswipe/lightbox';
 
 interface MemberTag {
     id: number;
@@ -159,7 +158,7 @@ export class ViewerInteractions {
         });
         // PhotoSwipe handles 'z' and every arrow, and ignores a keydown prevented inside this hook, so the tag panel
         // can intercept the ones it needs.
-        this.lightbox.on('keydown', (event: PhotoSwipeKeydownEvent): void => {
+        this.lightbox.on('keydown', (event): void => {
             const key = event.originalEvent.key;
 
             if (this.placing) {
@@ -273,6 +272,9 @@ export class ViewerInteractions {
         }
 
         const ui = pswp.ui;
+        if (undefined === ui) {
+            return;
+        }
 
         // Reposition the point markers whenever the image moves (zoom/pan) or the window resizes.
         pswp.on('zoomPanUpdate', (): void => this.positionMarkers());

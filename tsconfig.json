@@ -12,15 +12,12 @@
         "noEmit": true,
         // Stimulus defines the target and value properties as getters on the prototype. With define semantics a
         // declared class field becomes an own property set to undefined, which hides those getters.
-        "useDefineForClassFields": false,
-        // The vendored packages in assets/vendor/ carry no declarations; assets/types/README.md documents where these
-        // come from.
-        "paths": {
-            "@hotwired/stimulus": ["./assets/types/vendor/@hotwired/stimulus/index.d.ts"],
-            "@symfony/ux-live-component": ["./vendor/symfony/ux-live-component/assets/dist/live_controller.d.ts"]
-        }
+        "useDefineForClassFields": false
+        // The declarations of the importmap packages come from the file `typescript:types:install` writes (see
+        // sensiolabs_typescript.types_dir in config/packages/asset_mapper.yaml); assets/types/ maps the local live
+        // component to the declarations Composer installed.
     },
+    "extends": "./tsconfig.importmap.json",
     "include": ["assets/**/*.ts"],
-    // assets/types/vendor/ is still read through `paths`; the package's own test declarations in it are not.
-    "exclude": ["assets/vendor", "assets/types/vendor"]
+    "exclude": ["assets/vendor"]
 }

@@ -44,8 +44,9 @@ config/schema.json
 ###< app/local ###
 
 ###> app/typecheck ###
-# Downloaded by assets/types/fetch.sh.
-/assets/types/vendor/
+# Written by `typescript:types:install` from importmap.php.
+/node_modules/
+/tsconfig.importmap.json
 ###< app/typecheck ###
 
 ###> app/storage ###
