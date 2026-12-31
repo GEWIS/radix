@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Browser;
 
+use App\DataFixtures\User\UserReleaseSeenFixture;
 use App\Tests\Browser\Support\SignsInThroughTheBrowser;
 
 use function json_decode;
@@ -17,12 +18,29 @@ final class ReleaseNotesTest extends BrowserTestCase
     public function testTheOverviewShowsAndMarksSeenWhenClosed(): void
     {
         $client = static::createPantherClient();
-        $this->signIn($client);
+        $this->signIn(
+            $client,
+            (string) UserReleaseSeenFixture::UNSEEN_MEMBER,
+        );
         $client->request(
             'GET',
             '/en/',
         );
-        $client->waitFor('meta[name="gewis-release-notes-url"]');
+        $client->waitFor('#release-notes-modal');
+
+        $client->wait()->until(
+            static fn (): bool => true === $client->executeScript(<<<'JS'
+                const modal = document.getElementById('release-notes-modal');
+
+                if (modal === null || !modal.classList.contains('show')) {
+                    return false;
+                }
+
+                const dialog = modal.querySelector('.modal-dialog');
+
+                return dialog !== null && 'none' === getComputedStyle(dialog).transform;
+                JS),
+        );
 
         $client->executeScript(<<<'JS'
             window.__releaseNotesCalls = [];
@@ -35,34 +53,10 @@ final class ReleaseNotesTest extends BrowserTestCase
                     return response;
                 });
             };
-
-            const modal = document.createElement('div');
-            modal.id = 'release-notes-test-modal';
-            modal.className = 'modal fade';
-            modal.innerHTML = `
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Release notes</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body">A highlighted change.</div>
-                    </div>
-                </div>`;
-            modal.dataset.controller = 'release-notes';
-            modal.dataset.releaseNotesMarkUrlValue =
-                document.querySelector('meta[name="gewis-release-notes-url"]').content;
-            modal.dataset.releaseNotesCsrfValue =
-                document.querySelector('meta[name="gewis-release-notes-csrf"]').content;
-            modal.addEventListener('shown.bs.modal', () => {
-                modal.dataset.shown = '1';
-            });
-            document.body.appendChild(modal);
             JS);
 
-        $client->waitFor('#release-notes-test-modal.show[data-shown="1"]');
-        $client->executeScript('document.querySelector("#release-notes-test-modal .btn-close").click();');
-        $client->waitForInvisibility('#release-notes-test-modal.show');
+        $client->executeScript('document.querySelector("#release-notes-modal .btn-close").click();');
+        $client->waitForInvisibility('#release-notes-modal.show');
         $client->wait()->until(
             static fn (): bool => 204 === (int) $client->executeScript('return window.__releaseNotesStatus;'),
         );
