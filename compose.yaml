@@ -422,7 +422,7 @@ services:
             interval: 5s
             retries: 5
     rabbitmq:
-        image: rabbitmq:4.3-alpine
+        image: rabbitmq:4.4-alpine
         restart: unless-stopped
         hostname: rabbitmq
         environment:

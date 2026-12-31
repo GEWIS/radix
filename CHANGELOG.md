@@ -24,6 +24,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Replaced the custom TypeScript declaration download with `typescript:types:install` from `sensiolabs/typescript-bundle`.
 * Updated FrankenPHP to v1.14.3.
 * Improved the browser test suite to switch between shared accounts correctly.
+* Updated dependencies.
 
 ### [v5.11.2](https://github.com/GEWIS/radix/tree/v5.11.2) (2026-12-25)
 

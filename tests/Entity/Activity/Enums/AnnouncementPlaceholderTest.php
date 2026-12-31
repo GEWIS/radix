@@ -31,8 +31,18 @@ final class AnnouncementPlaceholderTest extends TestCase
             array_unique($values),
         );
         self::assertSame(
-            'ACTIVITY_NAME',
-            AnnouncementPlaceholder::ActivityName->value,
+            [
+                'ACTIVITY_NAME',
+                'SIGNUPLIST_NAME',
+                'BODY_NAME',
+                'BODY_ABBR',
+                'COMPANY_NAME',
+                'LOCATION',
+                'COSTS',
+                'BEGIN_TIME',
+                'END_TIME',
+            ],
+            $values,
         );
     }
 

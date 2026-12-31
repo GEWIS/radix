@@ -5,7 +5,7 @@ ARG FRANKENPHP_VERSION=1.14.3
 # host. They live outside /app/data because the volume mounts over it; the entrypoint seeds that volume from them
 # and app:user:update-ip-databases keeps it fresh. Pinned to a commit so the layer caches, as IPLocate rebuilds
 # daily. Keep this above the first `FROM`, or the stage below redeclares it empty and the URL 404s.
-ARG IPLOCATE_REVISION=ad56716d0dcc4d2d3d2ec2e02b1e64a77853c81a
+ARG IPLOCATE_REVISION=456a615cd1f83f945fff98a7da2db4ab7d3a94dd
 
 FROM dunglas/frankenphp:${FRANKENPHP_VERSION}-php${PHP_VERSION} AS frankenphp_upstream
 
@@ -60,8 +60,8 @@ EOF
 # Builders for AssetMapper. The binaries are arch-specific, so select them based on the build target (set by BuildKit)
 # to avoid pulling linux-x64 binaries that only run through (failing) emulation on arm64 hosts (e.g. Apple Silicon).
 ARG TARGETARCH
-ARG SASS_VERSION=1.104.1
-ARG SWC_VERSION=v1.16.2
+ARG SASS_VERSION=1.109.0
+ARG SWC_VERSION=v1.16.32
 
 RUN <<-EOF
     case "$TARGETARCH" in

@@ -80,8 +80,8 @@ final class ExternalAppTest extends TestCase
         $translator->method('trans')->willReturnArgument(0);
 
         self::assertSame(
-            'EdDSA (recommended)',
-            ExternalAppSignature::EdDSA->trans($translator),
+            'Ed25519 (recommended)',
+            ExternalAppSignature::Ed25519->trans($translator),
         );
         self::assertSame(
             'URL fragment (#token=)',

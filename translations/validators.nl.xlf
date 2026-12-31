@@ -521,6 +521,10 @@
         <source>This round only covers %from% to %until%.</source>
         <target state="translated">Deze ronde beslaat alleen %from% tot %until%.</target>
       </trans-unit>
+      <trans-unit id="wlGn1pP" resname="This value is not a valid HTML5 color.">
+        <source>This value is not a valid HTML5 color.</source>
+        <target>Dit is geen geldige HTML5 kleur.</target>
+      </trans-unit>
       <trans-unit id="mdHmLw3" resname="To pay the membership fee you must accept Stripe's privacy policy.">
         <source>To pay the membership fee you must accept Stripe's privacy policy.</source>
         <target state="translated">Om de lidmaatschapsbijdrage te betalen, moet je het privacybeleid van Stripe accepteren.</target>

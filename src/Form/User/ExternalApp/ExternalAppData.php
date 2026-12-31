@@ -42,7 +42,7 @@ final class ExternalAppData
     public ?string $url = null;
 
     #[Assert\NotNull(groups: [self::STEP_SIGNING])]
-    public ?ExternalAppSignature $signature = ExternalAppSignature::EdDSA;
+    public ?ExternalAppSignature $signature = ExternalAppSignature::Ed25519;
 
     #[Assert\NotNull(groups: [self::STEP_SIGNING])]
     public ?ExternalAppTokenDelivery $tokenDelivery = ExternalAppTokenDelivery::Fragment;
@@ -77,7 +77,7 @@ final class ExternalAppData
         $app->appId = (string) $this->appId;
         $app->callback = (string) $this->callback;
         $app->url = (string) $this->url;
-        $app->signature = $this->signature ?? ExternalAppSignature::EdDSA;
+        $app->signature = $this->signature ?? ExternalAppSignature::Ed25519;
         $app->tokenDelivery = $this->tokenDelivery ?? ExternalAppTokenDelivery::Fragment;
         $app->secret = $this->secret;
         $app->setClaims($this->claims);

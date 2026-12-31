@@ -612,7 +612,7 @@ export type ApiActivitiesResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiActivitiesResponse = ApiActivitiesStatus200
 
@@ -676,7 +676,7 @@ export type ApiActivityResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiActivityResponse = ApiActivityStatus200
 
@@ -754,7 +754,7 @@ export type ApiPhotosAlbumPhotosResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiPhotosAlbumPhotosResponse = ApiPhotosAlbumPhotosStatus200
 
@@ -827,7 +827,7 @@ export type ApiBoardsResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiBoardsResponse = ApiBoardsStatus200
 
@@ -904,7 +904,7 @@ export type ApiBodiesResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiBodiesResponse = ApiBodiesStatus200
 
@@ -968,7 +968,7 @@ export type ApiBodyResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiBodyResponse = ApiBodyStatus200
 
@@ -1051,7 +1051,7 @@ export type ApiBodyMembersResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiBodyMembersResponse = ApiBodyMembersStatus200
 
@@ -1148,7 +1148,7 @@ export type GetBoardFunctionsResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type GetBoardFunctionsResponse = GetBoardFunctionsStatus200
 
@@ -1189,7 +1189,7 @@ export type GetBodyFunctionsResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type GetBodyFunctionsResponse = GetBodyFunctionsStatus200
 
@@ -1226,7 +1226,7 @@ export type GetHealthAtRootResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type GetHealthAtRootResponse = GetHealthAtRootStatus200
 
@@ -1260,7 +1260,7 @@ export type GetHealthResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type GetHealthResponse = GetHealthStatus200
 
@@ -1333,7 +1333,7 @@ export type ApiKeyholdersResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiKeyholdersResponse = ApiKeyholdersStatus200
 
@@ -1401,7 +1401,7 @@ export type ApiMailingListsResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiMailingListsResponse = ApiMailingListsStatus200
 
@@ -1465,7 +1465,7 @@ export type ApiMailingListResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiMailingListResponse = ApiMailingListStatus200
 
@@ -1543,7 +1543,7 @@ export type ApiMailingListMembersResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiMailingListMembersResponse = ApiMailingListMembersStatus200
 
@@ -1605,7 +1605,7 @@ export type ApiMembersResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiMembersResponse = ApiMembersStatus200
 
@@ -1667,7 +1667,7 @@ export type ApiMembersActiveResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiMembersActiveResponse = ApiMembersActiveStatus200
 
@@ -1735,7 +1735,7 @@ export type ApiMembersBirthdaysResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiMembersBirthdaysResponse = ApiMembersBirthdaysStatus200
 
@@ -1788,7 +1788,7 @@ export type ApiMemberResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiMemberResponse = ApiMemberStatus200 | ApiMemberStatus204
 
@@ -1871,7 +1871,7 @@ export type ApiMemberBodiesResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiMemberBodiesResponse = ApiMemberBodiesStatus200
 
@@ -1922,7 +1922,7 @@ export type GetPhotoImageResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type GetPhotoImageResponse = GetPhotoImageStatus200
 
@@ -1990,7 +1990,7 @@ export type ApiPhotosAlbumsResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiPhotosAlbumsResponse = ApiPhotosAlbumsStatus200
 
@@ -2054,7 +2054,7 @@ export type ApiPhotosAlbumResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiPhotosAlbumResponse = ApiPhotosAlbumStatus200
 
@@ -2105,7 +2105,7 @@ export type GetAlbumCoverResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type GetAlbumCoverResponse = GetAlbumCoverStatus200
 
@@ -2162,6 +2162,6 @@ export type ApiPhotosPhotoOfTheWeekResponses = {
 }
 
 /**
- * @description Union of all possible responses
+ * @description Union of the success response bodies
  */
 export type ApiPhotosPhotoOfTheWeekResponse = ApiPhotosPhotoOfTheWeekStatus200
