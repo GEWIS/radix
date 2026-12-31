@@ -48,7 +48,7 @@ jobs:
 
             # symfony/lock points at Valkey in every environment, including this one; see config/packages/lock.yaml.
             valkey:
-                image: valkey/valkey:8-alpine
+                image: valkey/valkey:9.2-alpine
                 ports:
                     - 6379:6379
                 options: >-

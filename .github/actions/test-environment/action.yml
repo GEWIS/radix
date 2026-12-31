@@ -27,7 +27,7 @@ runs:
                 sudo apt-get install -y --no-install-recommends libvips42t64 poppler-utils fonts-dejavu-core fonts-inter
 
         -   name: Install PHP
-            uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+            uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
             with:
                 php-version: '8.5'
                 extensions: 'curl, ffi, gd, intl, opcache, pcntl, pdo_pgsql, posix, redis, sockets, zip'
@@ -120,7 +120,7 @@ runs:
             shell: bash
             env:
                 APP_ENV: test
-                SWC_VERSION: v1.16.2
+                SWC_VERSION: v1.16.32
             # Full pages are rendered by both suites, so base.html.twig and app.scss resolve the Font Awesome
             # fonts/sprites and Bootstrap bundle (copied out of vendor/ by assets:update), the importmap's vendored JS
             # (importmap:install), and the Sass/TypeScript compiled to var/sass and var/typescript. None of it is
