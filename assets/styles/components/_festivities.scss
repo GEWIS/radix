@@ -15,6 +15,8 @@ html[data-cosmetics='off'] #gewis-festivities {
     display: block;
     width: 100%;
     height: 100vh;
+    // Follow the visible viewport when a mobile browser shows or hides its toolbar.
+    height: 100dvh;
     pointer-events: none;
 }
 

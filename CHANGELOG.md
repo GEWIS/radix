@@ -15,6 +15,7 @@ The releases of the merged application. Tags and links point at this repository.
 * Added a What's new page, and a one-time overview that shows the highlighted changes of the releases a member has not seen. <!-- highlight -->
 
 #### Fixed
+* Fixed an issue where the snow on mobile was drawn behind the browser toolbar. <!-- highlight -->
 * Fixed an issue where members were signed out after receiving a new role. <!-- highlight -->
 * Fixed an issue where members were signed out after enabling MFA. <!-- highlight -->
 * Fixed the API changes for the v5.10.0 contract being published without a matching contract version.

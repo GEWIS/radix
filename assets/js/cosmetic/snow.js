@@ -1109,6 +1109,7 @@
     }
 
     const cosmeticsObserver = new MutationObserver(sync)
+    const resizeObserver = new ResizeObserver(onResize)
     let api = null
 
     const destroy = () => {
@@ -1118,6 +1119,7 @@
         document.removeEventListener('visibilitychange', onVisibilityChange)
         window.removeEventListener('gewis:themechange', onThemeChange)
         window.removeEventListener('resize', onResize)
+        resizeObserver.disconnect()
         window.removeEventListener('scroll', onScroll)
         window.removeEventListener('pointermove', onPointer)
         window.removeEventListener('pointerdown', onPointer)
@@ -1140,6 +1142,7 @@
     document.addEventListener('visibilitychange', onVisibilityChange)
     window.addEventListener('gewis:themechange', onThemeChange)
     window.addEventListener('resize', onResize)
+    resizeObserver.observe(canvas)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('pointermove', onPointer, { passive: true })
     window.addEventListener('pointerdown', onPointer, { passive: true })
