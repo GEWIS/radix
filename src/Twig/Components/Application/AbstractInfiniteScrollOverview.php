@@ -29,9 +29,10 @@ abstract class AbstractInfiniteScrollOverview
     /**
      * How many rows a reader starts with, and how many more each request for more adds.
      *
-     * One number for every overview. Every grid on the site is one, two, three or four columns wide, so a step has to
-     * divide by twelve to leave no half-finished row at any breakpoint; twenty-four is the one of those that still
-     * fills six rows of the widest grid.
+     * The default step for every overview. Every grid on the site is one, two, three or four columns wide, so a step
+     * has to divide by twelve to leave no half-finished row at any breakpoint; twenty-four is the one of those that
+     * still fills six rows of the widest grid. An overview that is not a grid overrides the constant and
+     * {@see self::stepSize()}.
      */
     public const int STEP = 24;
 
@@ -49,6 +50,14 @@ abstract class AbstractInfiniteScrollOverview
     #[ReadOnlySafe]
     public function loadMore(): void
     {
-        $this->limit += self::STEP;
+        $this->limit += $this->stepSize();
+    }
+
+    /**
+     * The number of rows each request for more adds, overridable by an overview that is not a grid.
+     */
+    protected function stepSize(): int
+    {
+        return self::STEP;
     }
 }

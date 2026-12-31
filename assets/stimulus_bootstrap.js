@@ -47,6 +47,7 @@ loadControllers(
         'notification-settings': () => import('./controllers/application/notification_settings_controller.ts'),
         'print': () => import('./controllers/application/print_controller.ts'),
         'privacy-widget': () => import('./controllers/application/privacy_widget_controller.ts'),
+        'release-notes': () => import('./controllers/application/release_notes_controller.ts'),
         'sidebar-fit': () => import('./controllers/application/sidebar_fit_controller.ts'),
         'sortable': () => import('./controllers/application/sortable_controller.ts'),
         'submit-once': () => import('./controllers/application/submit_once_controller.ts'),

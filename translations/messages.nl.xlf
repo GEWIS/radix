@@ -2097,6 +2097,10 @@
         <source>Change(s) of %entity% have been saved!</source>
         <target state="translated">Wijziging(en) van %entity% zijn opgeslagen!</target>
       </trans-unit>
+      <trans-unit id="27Z7YKi" resname="Changes in recent releases of the website.">
+        <source>Changes in recent releases of the website.</source>
+        <target>Wijzigingen in recente versies van de website.</target>
+      </trans-unit>
       <trans-unit id="jygrwRx" resname="Changes requested">
         <source>Changes requested</source>
         <target state="translated">Wijzigingen gevraagd</target>
@@ -4041,6 +4045,10 @@
         <source>Full</source>
         <target state="translated">Volledig</target>
       </trans-unit>
+      <trans-unit id="srmro1N" resname="Full changelog on GitHub">
+        <source>Full changelog on GitHub</source>
+        <target>Volledig changelog op GitHub</target>
+      </trans-unit>
       <trans-unit id="i9.ArB8" resname="Full name">
         <source>Full name</source>
         <target>Volledige naam</target>
@@ -4224,6 +4232,10 @@
       <trans-unit id="xdtp3HU" resname="Got a question?">
         <source>Got a question?</source>
         <target state="translated">Heb je een vraag?</target>
+      </trans-unit>
+      <trans-unit id="vgVUWMD" resname="Got it">
+        <source>Got it</source>
+        <target>Begrepen</target>
       </trans-unit>
       <trans-unit id="668IPfl" resname="Graduate">
         <source>Graduate</source>
@@ -9897,6 +9909,10 @@
         <source>There are no recipients in the selected group.</source>
         <target>Er zijn geen ontvangers in de geselecteerde groep.</target>
       </trans-unit>
+      <trans-unit id="Bl2.CpO" resname="There are no release notes yet.">
+        <source>There are no release notes yet.</source>
+        <target>Er zijn nog geen release-opmerkingen.</target>
+      </trans-unit>
       <trans-unit id="xqkRW6p" resname="There are no saved queries.">
         <source>There are no saved queries.</source>
         <target state="translated">Er zijn geen opgeslagen queries.</target>
@@ -10885,6 +10901,10 @@
         <source>View all meetings</source>
         <target state="translated">Bekijk alle vergaderingen</target>
       </trans-unit>
+      <trans-unit id="Paf_SYk" resname="View all updates">
+        <source>View all updates</source>
+        <target>Alle updates bekijken</target>
+      </trans-unit>
       <trans-unit id="2Yhisx3" resname="View as member">
         <source>View as member</source>
         <target state="translated">Bekijk als lid</target>
@@ -11204,6 +11224,10 @@
       <trans-unit id="EYgzCv_" resname="What your body is recognised by on an overview card.">
         <source>What your body is recognised by on an overview card.</source>
         <target state="translated">Waaraan je orgaan wordt herkend op een overzichtskaart.</target>
+      </trans-unit>
+      <trans-unit id="JnIi7R1" resname="What's new">
+        <source>What's new</source>
+        <target>Wat is er nieuw</target>
       </trans-unit>
       <trans-unit id="5boi_9J" resname="When">
         <source>When</source>

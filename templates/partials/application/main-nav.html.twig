@@ -413,6 +413,8 @@
                                 {{ menu.item(path('admin/index'), 'fa-screwdriver-wrench', 'Admin'|trans) }}
                             {% endif %}
                             <li><hr class="dropdown-divider"></li>
+                            {{ menu.item(path('user_release_notes_index'), 'fa-bullhorn', "What's new"|trans, unseenReleases is not empty ? unseenReleases|length : null) }}
+                            <li><hr class="dropdown-divider"></li>
                             {{ menu.item(path('user_logout'), 'fa-arrow-right-from-bracket', 'Logout'|trans, null, false, false) }}
                         </ul>
                     {% endif %}

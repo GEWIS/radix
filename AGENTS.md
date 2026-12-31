@@ -115,6 +115,10 @@ When adding to a domain, follow the sibling pattern; do not invent a new home. P
 
 Twig: `templates/components/<Namespace>/` holds Live component templates paired with a class in `src/Twig/Components/<Namespace>/` (names use `:` separators, set explicitly in `#[AsLiveComponent]`; the namespace mirrors `src/Controller/`). `templates/partials/application/` holds stateless `{% include %}` fragments in kebab-case without a leading underscore. Render a component with `{{ component('User:Admin:UsersOverview') }}`.
 
+## Changelog
+
+- **The changelog is the What's new source.** A user-facing PR adds a bullet under `### Unreleased` in `CHANGELOG.md`, in a canonical subsection in this order: `Security`, `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Internal`. Omit empty subsections. `Changed` includes improvements. `Internal` is for dependency, build, tooling, infrastructure and refactor notes; it appears in the archive and cannot carry a highlight marker. A headline change ends with `<!-- highlight -->`. The maintainer confirms markers and, at release, renames `Unreleased` to `[vX.Y.Z](url) (YYYY-MM-DD)` and opens a new `Unreleased` section. Releases since v5.0.0 use this format; the older GEWISWEB and GEWISDB entries keep their old format. Release prose is English only and stays out of XLIFF; interface labels around it are translated. The parser in `src/Service/Application/ReleaseNotes` reads only released entries with canonical subsections and ignores the old flat entries.
+
 ## Coding style
 
 - `declare(strict_types=1);` in every file, immediately after `<?php`.

@@ -1,0 +1,20 @@
+<twig:Application:Modal id="release-notes-modal" :title="'What\'s new'|trans" size="lg" centered scrollable
+        data-controller="release-notes"
+        data-release-notes-mark-url-value="{{ path('user_release_notes_seen') }}"
+        data-release-notes-csrf-value="{{ csrf_token('release_notes_seen') }}">
+    <twig:block name="body">
+        {% for release in unseenReleases %}
+            <section class="{{ not loop.first ? 'mt-4 pt-3 border-top' : '' }}">
+                <h6 class="mb-2">
+                    <a href="{{ release.url }}" class="text-body" target="_blank" rel="noopener noreferrer">{{ release.version }}</a>
+                    <span class="text-muted small fw-normal ms-1">{{ release.publishedAt|date('j F Y') }}</span>
+                </h6>
+                <div lang="en">{{ release.highlightsMarkdown|markdown }}</div>
+            </section>
+        {% endfor %}
+    </twig:block>
+    <twig:block name="footer">
+        <twig:Application:Button href="{{ path('user_release_notes_index') }}" outline>{{ 'View all updates'|trans }}</twig:Application:Button>
+        <twig:Application:Button data-bs-dismiss="modal">{{ 'Got it'|trans }}</twig:Application:Button>
+    </twig:block>
+</twig:Application:Modal>

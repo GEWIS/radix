@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 {% set user_theme = app.user is not null ? app.user.theme : null %}
+{% set unseenReleases = [] %}
+{% if app.user is not null and not ((app.current_route ?? '') starts with 'user_release_notes') %}
+    {% set unseenReleases = unseen_release_notes(app.user) %}
+{% endif %}
 {% set user_unlocked_themes = app.user is not null ? app.user.unlockedThemeValues : [] %}
 <html lang="{{ app.request.locale }}" class="h-100"
       {% if winter_season() %}data-winter-season="1"{% endif %}
@@ -19,6 +23,8 @@
         {% if app.user is not null %}
             <meta name="gewis-theme-url" content="{{ path('user_theme') }}">
             <meta name="gewis-theme-csrf" content="{{ csrf_token('theme') }}">
+            <meta name="gewis-release-notes-url" content="{{ path('user_release_notes_seen') }}">
+            <meta name="gewis-release-notes-csrf" content="{{ csrf_token('release_notes_seen') }}">
         {% endif %}
         {# The output of a block is escaped already, so it is printed raw rather than escaped a second time. #}
         {% set site_name = 'Study Association GEWIS'|trans %}
@@ -127,6 +133,9 @@
         {% include 'partials/application/announcements.html.twig' %}
         {% block body %}{% endblock %}
         {% include 'partials/application/toasts.html.twig' %}
+        {% if unseenReleases is not empty %}
+            {% include 'partials/application/release-notes-modal.html.twig' %}
+        {% endif %}
         {# The cookie grants more than the shared connection subscribes to: a page-specific topic is granted here
            but subscribed by its own EventSource, so it is not delivered twice. #}
         {% set realtime_base = realtime_topics() %}

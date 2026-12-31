@@ -1,0 +1,24 @@
+{% extends 'layout.html.twig' %}
+
+{% block page_title %}{{ "What's new"|trans|page_title }}{{ parent() }}{% endblock %}
+
+{% block contents %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+         {% if hasUnseen %}
+             data-controller="release-notes"
+             data-release-notes-mark-url-value="{{ path('user_release_notes_seen') }}"
+             data-release-notes-csrf-value="{{ csrf_token('release_notes_seen') }}"
+             data-release-notes-auto-mark-value="true"
+         {% endif %}>
+        <div>
+            <h2 class="mb-0">{{ "What's new"|trans }}</h2>
+            <p class="text-muted mb-0">{{ 'Changes in recent releases of the website.'|trans }}</p>
+        </div>
+        <a href="https://github.com/GEWIS/radix/blob/main/CHANGELOG.md"
+           class="btn btn-sm btn-outline-gewis-primary" target="_blank" rel="noopener noreferrer">
+            {{ 'Full changelog on GitHub'|trans }}
+        </a>
+    </div>
+
+    <twig:Application:ReleaseNotesOverview />
+{% endblock %}
