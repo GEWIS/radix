@@ -48,7 +48,6 @@ use function array_merge;
 use function array_unique;
 use function array_values;
 use function assert;
-use function date;
 use function in_array;
 use function uasort;
 
@@ -282,14 +281,11 @@ class Member
 
         $approveMessages = [];
 
-        // During the remainder of 2026, show a warning.
-        if (2026 >= date('Y')) {
-            $approveMessages[] = [
-                'info',
-                // phpcs:ignore -- user-visible strings should not be split
-                '<b>Warning:</b> TU/e data is no longer automatically being checked as of 2026. Suggestions are based on member-inputted information.',
-            ];
-        }
+        $approveMessages[] = [
+            'info',
+            // phpcs:ignore -- user-visible strings should not be split
+            '<b>Warning:</b> TU/e data is no longer automatically being checked as of 2026. Suggestions are based on member-inputted information.',
+        ];
 
         if ($member->study->isMcsStudy()) {
             $approveMessages[] = [
