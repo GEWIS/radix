@@ -1,6 +1,8 @@
 **/*~
 **/*.log
 **/*.md
+# Read at runtime by the release notes, so the image needs it unlike the other documentation.
+!CHANGELOG.md
 **/*.php~
 **/*.dist.php
 **/*.dist
