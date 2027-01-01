@@ -10,6 +10,8 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### Unreleased
 
+### [v5.12.1](https://github.com/GEWIS/radix/tree/v5.12.1) (2027-01-01)
+
 #### Fixed
 * Fixed an issue where fireworks changed shape when the viewport changed size, for example when a mobile browser toolbar appeared or disappeared.
 * Fixed an issue where the GEWIS logo firework appeared horizontally compressed in Firefox. <!-- highlight -->
