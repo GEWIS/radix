@@ -40,7 +40,9 @@
         'M179.2 631.7h30.1l65.2 44.1c.8-4.8 1.3-9.7 1.3-14.8 0-49.4-40-89.4-89.4-89.4-38.1 0-70.5 23.8-83.4 57.3l90.8 61.4h-30.1l-65.4-44.2c-.8 4.9-1.3 9.8-1.3 14.9 0 49.4 40 89.4 89.4 89.4 38.1 0 70.5-23.9 83.4-57.4zM201.1 558.2l54.3-176.3H117.5l54.2 176.3zM259.8 367.2l54.4-176.3h-69L215.8 279l-29.3-66-29.4 66-29.4-88.1H58.8l54.1 176.3h44.2l29.4-66.1 29.3 66.1z',
         'M201.1 367.2v-14.7h-29.4v14.7zM318.6 176.3l11.4-36.7h-77.5v-36.9h88.8l9-29.3h-97.8V36.7h109L372.9 0H193.8v176.3zM179.2 176.3V88.1h-58.9v36.7h22v14.8h-31.8L76.3 36.7h66V44h36.9V0H0l54.2 176.3z',
     ]
-    const GEWIS_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372.9 750.4" fill-rule="evenodd"><path d="${GEWIS_LOGO_PATHS[0]}"/><path d="${GEWIS_LOGO_PATHS[1]}"/></svg>`
+    // Without explicit dimensions Firefox rasterises the SVG in a 300x150 viewport, letterboxing the logo and
+    // compressing the burst horizontally.
+    const GEWIS_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="372.9" height="750.4" viewBox="0 0 372.9 750.4" fill-rule="evenodd"><path d="${GEWIS_LOGO_PATHS[0]}"/><path d="${GEWIS_LOGO_PATHS[1]}"/></svg>`
     const GEWIS_LOGO_STRETCH_X = 1.45
     const GEWIS_LOGO_STRETCH_Y = 0.75
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -146,8 +148,6 @@
     }
 
     const resize = () => {
-        const previousWidth = width
-        const previousHeight = height
         width = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth))
         height = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight))
         scale = Math.max(
@@ -163,32 +163,8 @@
         context.setTransform(scale, 0, 0, scale, 0, 0)
         context.lineCap = 'round'
         context.lineJoin = 'round'
-
-        if (previousWidth > 0 && previousHeight > 0 && (previousWidth !== width || previousHeight !== height)) {
-            const ratioX = width / previousWidth
-            const ratioY = height / previousHeight
-            for (const particle of particles) {
-                particle.x *= ratioX
-                particle.y *= ratioY
-                particle.vx *= ratioX
-                particle.vy *= ratioY
-            }
-            for (const rocket of rockets) {
-                rocket.x *= ratioX
-                rocket.y *= ratioY
-                rocket.prevX *= ratioX
-                rocket.prevY *= ratioY
-                rocket.startX *= ratioX
-                rocket.startY *= ratioY
-                rocket.targetX *= ratioX
-                rocket.targetY *= ratioY
-            }
-            for (const flash of flashes) {
-                flash.x *= ratioX
-                flash.y *= ratioY
-                flash.radius *= Math.min(ratioX, ratioY)
-            }
-        }
+        // Particles keep their coordinates so a viewport resize cannot distort a burst already in flight. They
+        // expire within a few seconds; later bursts use the new dimensions.
     }
 
     const createParticle = (x, y, vx, vy, options) => {
@@ -1057,6 +1033,7 @@
         }
     }
 
+    const canvasObserver = new ResizeObserver(onResize)
     const cosmeticsObserver = new MutationObserver(sync)
     let api = null
 
@@ -1068,6 +1045,7 @@
         window.removeEventListener('gewis:themechange', onThemeChange)
         window.removeEventListener('resize', onResize)
         motionQuery.removeEventListener('change', onMotionChange)
+        canvasObserver.disconnect()
         cosmeticsObserver.disconnect()
         if (window.gewisFireworks === api) {
             delete window.gewisFireworks
@@ -1081,6 +1059,7 @@
     window.addEventListener('gewis:themechange', onThemeChange)
     window.addEventListener('resize', onResize)
     motionQuery.addEventListener('change', onMotionChange)
+    canvasObserver.observe(canvas)
     cosmeticsObserver.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-cosmetics'],
