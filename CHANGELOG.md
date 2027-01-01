@@ -11,6 +11,7 @@ The releases of the merged application. Tags and links point at this repository.
 ### Unreleased
 
 #### Fixed
+* Fixed an issue where the fireworks were only shown to signed-in visitors.
 * Fixed an issue where the release notes were not appearing in production. <!-- highlight -->
 * Fixed an issue where the warning that TU/e data is no longer checked automatically disappeared from prospective member approval after 2026.
 
