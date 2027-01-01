@@ -10,6 +10,9 @@ The releases of the merged application. Tags and links point at this repository.
 
 ### Unreleased
 
+#### Fixed
+* Fixed an issue where the warning that TU/e data is no longer checked automatically disappeared from prospective member approval after 2026.
+
 ### [v5.12.0](https://github.com/GEWIS/radix/tree/v5.12.0) (2026-12-31)
 
 #### Added

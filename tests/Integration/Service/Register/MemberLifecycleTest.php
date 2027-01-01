@@ -398,7 +398,7 @@ final class MemberLifecycleTest extends DatabaseTestCase
             $this->approveMessageOf($other->lidnr),
         );
 
-        // Every approval message list starts with the 2026 warning, followed by the study recommendation.
+        // Every approval message list starts with the TU/e warning, followed by the study recommendation.
         $messages = $result['approveMessages'];
         self::assertNotNull($messages);
         self::assertSame(
