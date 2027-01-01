@@ -12,6 +12,12 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 use function hash_equals;
 
+/**
+ * Symfony 8.2.3 computes the second half of the signature hash with the secret instead of as a plain hash. Stored
+ * fingerprints from before that update no longer match, so deploying it ends every existing session once. The old
+ * unkeyed format is not accepted: the update fixes that weakness, local authentication is being replaced, and
+ * compatibility would only be needed until the existing session rows expire.
+ */
 final class CredentialsSignature
 {
     public const array PROPERTIES = [
