@@ -138,6 +138,7 @@
     let resizeDirty = true
     let surfacesNeedScan = true
     let rectsDirty = false
+    let groundVisible = false
     let pointer = null
     const surfaceStates = new Map()
     const visibleSurfaces = []
@@ -793,6 +794,15 @@
         brushAtPointer(dt)
     }
 
+    const setGroundVisible = (visible) => {
+        if (groundVisible === visible) {
+            return
+        }
+
+        groundVisible = visible
+        canvas.classList.toggle('gewis-snow--ground', visible)
+    }
+
     const drawGround = () => {
         const last = heights.length - 1
         let tallest = 0
@@ -802,8 +812,10 @@
             }
         }
         if (tallest < 0.15) {
+            setGroundVisible(false)
             return
         }
+        setGroundVisible(true)
 
         context.beginPath()
         context.moveTo(0, height)

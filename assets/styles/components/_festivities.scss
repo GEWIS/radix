@@ -20,6 +20,15 @@ html[data-cosmetics='off'] #gewis-festivities {
     pointer-events: none;
 }
 
+// Safari on iOS ends the viewport above its bottom toolbar or home indicator. Continue the snow ground behind
+// the browser toolbar so the drift reaches the bottom of the screen. A shadow does not contribute to scrollable
+// overflow, unlike making the canvas taller. The class is set while ground snow exists, so brushing the drift
+// away also clears the extension.
+.gewis-snow--ground {
+    box-shadow: 0 100vh 0 0 var(--#{$prefix}snow-ground-shade);
+    box-shadow: 0 100dvh 0 0 var(--#{$prefix}snow-ground-shade);
+}
+
 .gewis-fireworks {
     position: fixed;
     inset: 0;
