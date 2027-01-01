@@ -172,7 +172,7 @@
                         <script src="{{ asset('js/cosmetic/snow.js') }}" nonce="{{ csp_nonce('script') }}" data-turbo-eval="false"></script>
                     {% endif %}
 
-                    {% if null !== app.user and '01-01' === today_md %}
+                    {% if '01-01' === today_md %}
                         <canvas id="gewis-fireworks" class="gewis-fireworks" aria-hidden="true"></canvas>
                         <script src="{{ asset('js/cosmetic/fireworks.js') }}" nonce="{{ csp_nonce('script') }}" data-turbo-eval="false"></script>
                     {% endif %}
